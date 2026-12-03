@@ -7,10 +7,12 @@ export const DIVISIONS: DivisionDef[] = [
     shortName: '5. Div',
     description: 'Lahden ilta-ajojen aloitusluokka. Ladoja, Deksuja ja ensimmäisiä virityksiä.',
     racesPerSeason: 8,
-    winPrize: 550,
-    participationPrize: 180,
-    seasonBonus1st: 1600,
+    winPrize: 320,
+    participationPrize: 90,
+    seasonBonus1st: 1000,
     etRange: [15.4, 17.6],
+    maxClass: 'E',
+    maxHp: 180,
     rivals: [
       {
         id: 'div5_1',
@@ -100,10 +102,12 @@ export const DIVISIONS: DivisionDef[] = [
     shortName: '4. Div',
     description: 'Turbot viheltävät ja semisliksit savuavat Vesivehmaan pääsuoralla.',
     racesPerSeason: 8,
-    winPrize: 1150,
-    participationPrize: 350,
-    seasonBonus1st: 3400,
+    winPrize: 850,
+    participationPrize: 220,
+    seasonBonus1st: 2600,
     etRange: [13.2, 15.1],
+    maxClass: 'C',
+    maxHp: 360,
     rivals: [
       {
         id: 'div4_1',
@@ -197,6 +201,8 @@ export const DIVISIONS: DivisionDef[] = [
     participationPrize: 700,
     seasonBonus1st: 7200,
     etRange: [11.2, 12.9],
+    maxClass: 'B',
+    maxHp: 580,
     rivals: [
       {
         id: 'div3_1',
@@ -286,10 +292,12 @@ export const DIVISIONS: DivisionDef[] = [
     shortName: '2. Div',
     description: 'Lasikuitukorit, drag-sliksit ja isot ahtimet. Vakio-osat sulavat täällä.',
     racesPerSeason: 8,
-    winPrize: 4800,
-    participationPrize: 1300,
-    seasonBonus1st: 14500,
+    winPrize: 7200,
+    participationPrize: 1800,
+    seasonBonus1st: 26000,
     etRange: [9.4, 10.9],
+    maxClass: 'A',
+    maxHp: 900,
     rivals: [
       {
         id: 'div2_1',
@@ -379,10 +387,12 @@ export const DIVISIONS: DivisionDef[] = [
     shortName: '1. Div',
     description: 'Putkirunkohirviöiden taistelutanner. Kiitotie kapenee silmissä.',
     racesPerSeason: 8,
-    winPrize: 9500,
-    participationPrize: 2500,
-    seasonBonus1st: 29000,
+    winPrize: 22000,
+    participationPrize: 5500,
+    seasonBonus1st: 80000,
     etRange: [7.2, 8.9],
+    maxClass: null,
+    maxHp: null,
     rivals: [
       {
         id: 'div1_1',
@@ -472,10 +482,12 @@ export const DIVISIONS: DivisionDef[] = [
     shortName: 'Top Fuel',
     description: 'Suomen nopeimmat nitrometaanidragsterit Vesivehmaan finaaliviikonlopussa.',
     racesPerSeason: 8,
-    winPrize: 22000,
-    participationPrize: 5500,
-    seasonBonus1st: 65000,
+    winPrize: 55000,
+    participationPrize: 14000,
+    seasonBonus1st: 220000,
     etRange: [4.85, 6.2],
+    maxClass: null,
+    maxHp: null,
     rivals: [
       {
         id: 'tf_1',

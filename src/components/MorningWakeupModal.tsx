@@ -54,66 +54,13 @@ export function MorningWakeupModal() {
           ))}
         </svg>
 
-        {/* Custom Comic Cartoon Rooster (Kukko) SVG */}
-        <div className="relative mx-auto flex h-24 w-24 items-center justify-center rounded-full border-[3.5px] border-slate-950 bg-sky-200 shadow-[4px_4px_0_#020617]">
-          <svg viewBox="0 0 100 100" className="h-20 w-20" aria-hidden="true">
-            {/* Rising sun behind rooster */}
-            <circle cx="76" cy="24" r="14" fill="#fde047" stroke="#020617" strokeWidth="2.5" />
-            {/* Tail feathers */}
-            <path
-              d="M 28 62 C 12 52 10 34 22 28 C 20 40 26 46 34 52 Z"
-              fill="#0f766e"
-              stroke="#020617"
-              strokeWidth="2.8"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M 26 68 C 12 64 8 50 18 44 C 20 52 24 58 32 62 Z"
-              fill="#15803d"
-              stroke="#020617"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-            />
-            {/* Body */}
-            <ellipse cx="47" cy="64" rx="22" ry="18" fill="#f8fafc" stroke="#020617" strokeWidth="3" />
-            {/* Wing */}
-            <path
-              d="M 38 58 Q 52 54 58 68 Q 44 74 36 66 Z"
-              fill="#f59e0b"
-              stroke="#020617"
-              strokeWidth="2.4"
-            />
-            {/* Neck & Head */}
-            <path
-              d="M 54 56 Q 58 34 68 32 Q 78 32 76 46 Q 74 58 62 62 Z"
-              fill="#f8fafc"
-              stroke="#020617"
-              strokeWidth="3"
-            />
-            {/* Red Comb (Heltta) */}
-            <path
-              d="M 56 32 C 54 21 63 19 65 26 C 68 18 76 20 74 29 C 78 24 83 28 77 34 Z"
-              fill="#ef4444"
-              stroke="#020617"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-            />
-            {/* Beak open crowing! */}
-            <polygon points="75,38 92,35 76,43" fill="#f59e0b" stroke="#020617" strokeWidth="2.2" strokeLinejoin="round" />
-            <polygon points="75,43 89,48 74,47" fill="#d97706" stroke="#020617" strokeWidth="2.2" strokeLinejoin="round" />
-            {/* Red Wattle */}
-            <ellipse cx="73" cy="51" rx="4.2" ry="5.5" fill="#dc2626" stroke="#020617" strokeWidth="2.2" />
-            {/* Eye */}
-            <circle cx="67" cy="39" r="2.8" fill="#020617" />
-            <circle cx="68" cy="38" r="0.9" fill="#ffffff" />
-            {/* Legs */}
-            <line x1="44" y1="81" x2="44" y2="91" stroke="#d97706" strokeWidth="3.2" strokeLinecap="round" />
-            <line x1="54" y1="81" x2="54" y2="91" stroke="#d97706" strokeWidth="3.2" strokeLinecap="round" />
-            {/* Musical note */}
-            <text x="82" y="25" fontSize="14" fontWeight="900" fill="#020617">
-              ♪
-            </text>
-          </svg>
+        {/* Illustrated Comic-Book Rooster (Kukko) Medallion matching game art style */}
+        <div className="relative mx-auto h-32 w-32 overflow-hidden rounded-full border-[3.5px] border-slate-950 bg-sky-200 shadow-[4px_4px_0_#020617]">
+          <img
+            src="/scenes/kukko_aamu.jpg"
+            alt="Kukkokiekuu — Aamukukko"
+            className="h-full w-full object-cover object-center"
+          />
         </div>
 
         <div className="relative mt-2.5 inline-block rounded-lg border-2 border-slate-950 bg-slate-950 px-3 py-0.5 text-[11px] font-black uppercase tracking-widest text-amber-300">

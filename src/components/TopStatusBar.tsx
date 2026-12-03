@@ -3,9 +3,12 @@ import {
   Beer,
   Calendar,
   Car,
+  ChevronDown,
+  ChevronUp,
   Fuel,
   Globe,
   HelpCircle,
+  Map,
   Moon,
   RotateCcw,
   Trophy,
@@ -16,13 +19,19 @@ import {
 import { getCalendarDateInfo, getEventForDay, TIME_OF_DAY_INFO } from '../data/calendar';
 import { getCarModel } from '../data/cars';
 import { DIVISIONS } from '../data/divisions';
+import { WEATHER_DATA } from '../data/world';
 import { audioEngine } from '../engine/audioEngine';
+import { checkDivisionEligibility } from '../engine/carRating';
+import { computeCarSpecs } from '../engine/carSpecs';
 import { getCarBrokenReason, useGameStore } from '../store/useGameStore';
+import { CarClassBadge } from './CarClassBadge';
 import { RivalAvatar } from './art/RivalAvatar';
 
 export function TopStatusBar() {
   const money = useGameStore((s) => s.money);
   const playerName = useGameStore((s) => s.playerName);
+  const leaderboardOptIn = useGameStore((s) => s.leaderboardOptIn);
+  const setLeaderboardOpen = useGameStore((s) => s.setLeaderboardOpen);
   const playerAvatar = useGameStore((s) => s.playerAvatar);
   const playerAvatarBg = useGameStore((s) => s.playerAvatarBg);
   const setProfileOpen = useGameStore((s) => s.setProfileOpen);
@@ -42,8 +51,11 @@ export function TopStatusBar() {
   const setGarageTab = useGameStore((s) => s.setGarageTab);
   const setCalendarOpen = useGameStore((s) => s.setCalendarOpen);
   const setGuideOpen = useGameStore((s) => s.setGuideOpen);
+  const weather = useGameStore((s) => s.weather);
   const sleepNextDay = useGameStore((s) => s.sleepNextDay);
   const [focusInfoOpen, setFocusInfoOpen] = useState(false);
+  const [classInfoOpen, setClassInfoOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const resetCareer = useGameStore((s) => s.resetCareer);
 
@@ -55,12 +67,14 @@ export function TopStatusBar() {
 
   const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
   const activeModel = activeCar ? getCarModel(activeCar.modelId) : null;
-  const brokenReason = getCarBrokenReason(activeCar);
+  const activeSpecs = activeCar ? computeCarSpecs(activeCar, WEATHER_DATA[weather]) : null;
+  const brokenReason = getCarBrokenReason(activeCar, day);
   const fuelPct =
     activeCar && activeModel
       ? Math.round((activeCar.fuel / activeModel.fuelCapacity) * 100)
       : 0;
   const division = DIVISIONS[divisionIndex] ?? DIVISIONS[0];
+  const activeEligibility = activeSpecs ? checkDivisionEligibility(activeSpecs, division) : null;
   const daysLeftInSeason = Math.max(0, (seasonEndDay || day + 20) - day);
   const deadlineEndDate = getCalendarDateInfo(seasonEndDay || day + 20).dateLabel;
 
@@ -73,15 +87,401 @@ export function TopStatusBar() {
   return (
     <>
       <header className="sticky top-0 z-30 border-b-[3px] border-slate-950 bg-[#1b2234] shadow-[0_4px_0_#020617] safe-top">
-        <div className="hazard-strip h-1.5 w-full" />
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2">
+        <div className="hazard-strip h-1 w-full lg:h-1.5" />
+
+        {/* ================= ULTRA-COMPACT MOBILE / TABLET HEADER (< lg, max 2 slim rows) ================= */}
+        <div className="lg:hidden">
+          {/* Mobile Row 1 (~34px): Logo + Money + Date + Icon-only Map/Netti + Collapse-down */}
+          <div className="flex items-center justify-between gap-1 px-2 py-1">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playUiClick('button');
+                  setMobileMenuOpen(false);
+                  setLocation('map');
+                }}
+                title="Palaa Lahden kartalle"
+                className="flex shrink-0 cursor-pointer items-center rounded-md border-2 border-slate-950 bg-amber-400 px-1.5 py-0.5 shadow-[1.5px_1.5px_0_#020617] -rotate-1 active:translate-y-0.5"
+              >
+                <span className="font-comic text-sm leading-none tracking-wider text-slate-950">
+                  VARTTIMAILI
+                </span>
+              </button>
+              <div className="shrink-0 rounded-md border-2 border-slate-950 bg-emerald-500 px-1.5 py-0.5 font-mono text-[11px] font-black text-slate-950 shadow-[1.5px_1.5px_0_#020617]">
+                {money.toLocaleString('fi-FI')} €
+              </div>
+              <button
+                type="button"
+                onClick={() => setCalendarOpen(true)}
+                className="flex h-7 shrink-0 items-center gap-1 rounded-md border-2 border-slate-950 px-1.5 font-mono text-[10px] font-black shadow-[1.5px_1.5px_0_#020617]"
+                style={{ backgroundColor: todInfo.badgeBg, color: todInfo.badgeText }}
+              >
+                <span>
+                  {dateInfo.dateLabel} {todInfo.label}
+                </span>
+                {todayEvent && (
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-red-600 ring-1 ring-white" />
+                )}
+              </button>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
+              {(timeOfDay === 'night' || drivingBanAlcohol) && (
+                <button
+                  type="button"
+                  onClick={() => sleepNextDay()}
+                  aria-label="Nuku aamuun"
+                  className="flex h-7 animate-pulse items-center justify-center rounded-md border-2 border-slate-950 bg-indigo-500 px-1.5 text-[10px] font-black text-white ring-1 ring-amber-300"
+                >
+                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+
+              {/* Map icon-only button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setLocation('map');
+                }}
+                aria-label="Lahden kartta"
+                className={`flex h-7 w-7 items-center justify-center rounded-md border-2 border-slate-950 shadow-[1.5px_1.5px_0_#020617] ${
+                  currentLocation === 'map'
+                    ? 'bg-emerald-400 text-slate-950'
+                    : 'bg-emerald-600 text-white'
+                }`}
+              >
+                <Map className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+
+              {/* Netti icon-only button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setLocation(currentLocation === 'netti' ? 'map' : 'netti');
+                }}
+                aria-label="Avaa Netti"
+                className={`relative flex h-7 w-7 items-center justify-center rounded-md border-2 border-slate-950 shadow-[1.5px_1.5px_0_#020617] ${
+                  currentLocation === 'netti'
+                    ? 'bg-sky-400 text-slate-950'
+                    : 'bg-blue-600 text-white'
+                }`}
+              >
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                {pendingDeliveries.length > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-amber-400 px-0.5 text-[8px] font-black text-slate-950">
+                    {pendingDeliveries.length}
+                  </span>
+                )}
+              </button>
+
+              {/* Collapse-Down Toggle Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setFocusInfoOpen(false);
+                  setClassInfoOpen(false);
+                  setMobileMenuOpen((v) => !v);
+                }}
+                aria-label={mobileMenuOpen ? 'Piilota lisävalikko' : 'Avaa lisävalikko'}
+                className={`flex h-7 w-7 items-center justify-center rounded-md border-2 border-slate-950 shadow-[1.5px_1.5px_0_#020617] ${
+                  mobileMenuOpen
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'bg-slate-800 text-slate-100'
+                }`}
+              >
+                {mobileMenuOpen ? (
+                  <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Row 2 (~26px): Ultra-slim single-line status strip (no player name, no max limit!) */}
+          <div className="flex items-center gap-1 overflow-x-auto border-t border-slate-800/80 bg-[#141a28] px-2 py-0.5 text-[10px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                audioEngine.playUiClick('pin');
+                setGarageTab('specs');
+                setLocation('sopenkorpi');
+              }}
+              className="flex shrink-0 items-center gap-1 rounded border border-slate-700 bg-slate-800/90 px-1.5 py-0.5 font-bold text-slate-100"
+            >
+              <Car className="h-3 w-3 shrink-0 text-amber-400" aria-hidden="true" />
+              <span className="max-w-[92px] truncate">
+                {activeModel ? activeModel.name : 'Ei autoa'}
+              </span>
+              {activeSpecs && (
+                <CarClassBadge carClass={activeSpecs.carClass} pi={activeSpecs.pi} size="xs" />
+              )}
+              {activeCar && (
+                <span
+                  className={`font-mono text-[10px] font-black ${
+                    fuelPct < 20
+                      ? 'text-red-400'
+                      : activeModel?.engineType === 'electric'
+                        ? 'text-sky-300'
+                        : 'text-emerald-300'
+                  }`}
+                >
+                  {fuelPct}%
+                </span>
+              )}
+            </button>
+
+            {brokenReason && (
+              <button
+                type="button"
+                onClick={() => setLocation('kujala')}
+                className="shrink-0 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-black text-white"
+              >
+                RIKKI!
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setClassInfoOpen(false);
+                setMobileMenuOpen(false);
+                setFocusInfoOpen((v) => !v);
+              }}
+              className={`flex shrink-0 items-center gap-0.5 rounded border border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-black ${
+                fiilis >= 75
+                  ? 'bg-emerald-950 text-emerald-300'
+                  : fiilis >= 45
+                    ? 'bg-slate-800 text-amber-300'
+                    : 'bg-red-950 text-red-300'
+              }`}
+            >
+              <Zap className="h-2.5 w-2.5" aria-hidden="true" />
+              <span>{fiilis}%</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCalendarOpen(true)}
+              className={`flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-black ${
+                daysLeftInSeason <= 2
+                  ? 'bg-red-600 text-white'
+                  : daysLeftInSeason <= 5
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'bg-purple-600 text-white'
+              }`}
+            >
+              <Trophy className="h-2.5 w-2.5" aria-hidden="true" />
+              <span>
+                {daysLeftInSeason}pv ({raceInSeason}/{division.racesPerSeason})
+              </span>
+            </button>
+
+            {leaderboardOptIn && (
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playUiClick('button');
+                  setLeaderboardOpen(true);
+                }}
+                className="flex shrink-0 items-center gap-0.5 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950"
+              >
+                <Trophy className="h-2.5 w-2.5" aria-hidden="true" />
+                <span>Top 10</span>
+              </button>
+            )}
+
+            {drivingBanAlcohol && (
+              <span className="flex shrink-0 items-center gap-0.5 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-black text-white">
+                <Beer className="h-2.5 w-2.5" aria-hidden="true" />
+                Esto
+              </span>
+            )}
+          </div>
+
+          {/* Collapse-Down Mobile Drawer (Profile, Division Limits, Top 10, Help, Audio, Reset) */}
+          {mobileMenuOpen && (
+            <div className="border-t-2 border-slate-950 bg-[#161d2d] p-2.5 shadow-2xl">
+              {/* Division class limit info inside collapse-down */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setClassInfoOpen(true);
+                }}
+                className={`mb-2 flex w-full items-center justify-between rounded-xl border-2 border-slate-950 px-3 py-1.5 text-xs font-black ${
+                  activeEligibility && !activeEligibility.allowed
+                    ? 'bg-orange-500 text-slate-950'
+                    : 'bg-slate-900 text-amber-300'
+                }`}
+              >
+                <span>🏁 {division.shortName} luokkaraja:</span>
+                <span className="font-mono">
+                  {division.maxClass || division.maxHp
+                    ? `Max ${division.maxClass} / ${division.maxHp} hv →`
+                    : 'Avoin luokka →'}
+                </span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-1.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setProfileOpen(true);
+                  }}
+                  className="comic-btn flex min-h-[38px] items-center gap-2 rounded-xl bg-slate-800 px-2.5 py-1.5 font-black text-white"
+                >
+                  <RivalAvatar
+                    archetype={playerAvatar}
+                    bg={playerAvatarBg}
+                    seed={playerName}
+                    size={22}
+                  />
+                  <span className="truncate">{playerName}</span>
+                </button>
+
+                {leaderboardOptIn && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setLeaderboardOpen(true);
+                    }}
+                    className="comic-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-2.5 py-1.5 font-black text-slate-950"
+                  >
+                    <Trophy className="h-4 w-4" aria-hidden="true" />
+                    <span>Top 10</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setGuideOpen(true);
+                  }}
+                  className="comic-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-2.5 py-1.5 font-black text-amber-300"
+                >
+                  <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Ohjeet &amp; Patch</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleToggleMute}
+                  className="comic-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-2.5 py-1.5 font-black text-slate-200"
+                >
+                  {muted ? (
+                    <>
+                      <VolumeX className="h-4 w-4 text-red-400" aria-hidden="true" />
+                      <span>Äänet pois</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                      <span>Äänet päällä</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    resetDialogRef.current?.showModal();
+                  }}
+                  className="comic-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-red-950/80 px-2.5 py-1.5 font-black text-red-300"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>Uusi ura</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Mobile Popovers for Fokus & Division Class Limits */}
+          {focusInfoOpen && (
+            <div className="border-t-2 border-slate-950 bg-[#161c2a] p-3 text-left text-xs text-slate-200 shadow-2xl">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-comic text-base tracking-wide text-amber-300">
+                  ⚡ KUSKIN FOKUS ({fiilis} %)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFocusInfoOpen(false)}
+                  className="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-black text-slate-300"
+                >
+                  ✕
+                </button>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-snug text-slate-300">
+                Korkea Fokus terävöittää reaktioaikaa (jopa <strong>-0,045 s</strong>) ja leventää
+                vihreää vaihtoaluetta. Palautus: sauna, kahvi, ruoka, nukkuminen ja BTi-lehti.
+              </p>
+            </div>
+          )}
+
+          {classInfoOpen && (
+            <div className="border-t-2 border-slate-950 bg-[#161c2a] p-3 text-left text-xs text-slate-200 shadow-2xl">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-comic text-base tracking-wide text-amber-300">
+                  🏁 SARJOJEN LUOKKARAJAT
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setClassInfoOpen(false)}
+                  className="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-black text-slate-300"
+                >
+                  ✕
+                </button>
+              </div>
+              {activeSpecs && activeEligibility && !activeEligibility.allowed && (
+                <div className="mt-1.5 rounded-lg border border-orange-500/60 bg-orange-950/70 p-2 text-[11px] font-bold text-orange-200">
+                  ⚠️ {activeEligibility.reason}
+                </div>
+              )}
+              <div className="mt-2 grid grid-cols-2 gap-1 text-[10px]">
+                {DIVISIONS.map((d) => (
+                  <div
+                    key={d.index}
+                    className={`flex items-center justify-between rounded-lg px-2 py-1 ${
+                      d.index === divisionIndex
+                        ? 'border border-amber-400/70 bg-amber-500/20 font-black text-amber-200'
+                        : 'bg-slate-900/80 text-slate-300'
+                    }`}
+                  >
+                    <span>{d.shortName}</span>
+                    <span className="font-mono">
+                      {d.maxClass || d.maxHp ? `${d.maxClass}/${d.maxHp}hv` : 'Avoin'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* ================= DESKTOP HEADER (lg and up) ================= */}
+        <div className="mx-auto hidden max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2 lg:flex">
           {/* Playful Comic Brand + Driver Badge + Money Sticker */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 rounded-lg border-2 border-slate-950 bg-amber-400 px-2.5 py-0.5 shadow-[2px_2px_0_#020617] -rotate-1">
+            <button
+              type="button"
+              onClick={() => {
+                audioEngine.playUiClick('button');
+                setLocation('map');
+              }}
+              title="Palaa Lahden kartalle"
+              className="flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-slate-950 bg-amber-400 px-2.5 py-0.5 shadow-[2px_2px_0_#020617] -rotate-1 transition hover:bg-amber-300 active:translate-y-0.5"
+            >
               <span className="font-comic text-xl leading-none tracking-wider text-slate-950 sm:text-2xl">
                 VARTTIMAILI
               </span>
-            </div>
+            </button>
             <button
               type="button"
               onClick={() => setProfileOpen(true)}
@@ -108,6 +508,7 @@ export function TopStatusBar() {
               <button
                 type="button"
                 onClick={() => {
+                  audioEngine.playUiClick('pin');
                   setGarageTab('specs');
                   setLocation('sopenkorpi');
                 }}
@@ -115,9 +516,16 @@ export function TopStatusBar() {
                 className="flex items-center gap-1.5 rounded-lg px-1 py-0.5 text-left transition hover:bg-slate-700"
               >
                 <Car className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-                <span className="max-w-[105px] truncate font-bold sm:max-w-[155px]">
+                <span className="max-w-[95px] truncate font-bold sm:max-w-[140px]">
                   {activeModel ? activeModel.name : 'Ei autoa'}
                 </span>
+                {activeSpecs && (
+                  <CarClassBadge
+                    carClass={activeSpecs.carClass}
+                    pi={activeSpecs.pi}
+                    size="xs"
+                  />
+                )}
                 {activeCar && (
                   <span
                     className={`ml-1 flex items-center gap-0.5 font-mono text-[11px] font-black ${
@@ -231,6 +639,22 @@ export function TopStatusBar() {
               </button>
             )}
 
+            {/* Leaderboard Top 10 Button — visible ONLY when player has opted in! */}
+            {leaderboardOptIn && (
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playUiClick('button');
+                  setLeaderboardOpen(true);
+                }}
+                title="Avaa Varttimaili Top 10 -Leaderboard"
+                className="comic-btn flex h-9 items-center gap-1.5 rounded-xl bg-amber-400 px-2.5 text-xs font-black text-slate-950 hover:bg-amber-300"
+              >
+                <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Top 10</span>
+              </button>
+            )}
+
             {/* Persona-style Date, Time-of-Day & Calendar trigger */}
             <button
               type="button"
@@ -247,6 +671,91 @@ export function TopStatusBar() {
                 <span className="inline-block h-2 w-2 rounded-full bg-red-600 ring-2 ring-white" />
               )}
             </button>
+
+            {/* Division Class & HP Limit Pill (always visible, clickable for full division rules) */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playUiClick('button');
+                  setClassInfoOpen((v) => !v);
+                }}
+                title={
+                  division.maxClass || division.maxHp
+                    ? `${division.shortName} luokkarajoitus: Max luokka ${division.maxClass} / ${division.maxHp} hv. Klikkaa nähdäksesi kaikki sarjarajat.`
+                    : `${division.shortName}: Avoin luokka — ei teho- tai luokkarajoitusta!`
+                }
+                className={`comic-btn flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-black transition ${
+                  activeEligibility && !activeEligibility.allowed
+                    ? 'animate-pulse bg-orange-500 text-slate-950 ring-2 ring-red-400 hover:bg-orange-400'
+                    : division.maxClass || division.maxHp
+                      ? 'bg-slate-800 text-amber-300 hover:bg-slate-700'
+                      : 'bg-emerald-950 text-emerald-300 hover:bg-emerald-900'
+                }`}
+              >
+                <span className="font-mono text-[11px] font-black">
+                  {division.maxClass || division.maxHp ? (
+                    <>
+                      {activeEligibility && !activeEligibility.allowed ? '⚠️ ' : ''}
+                      Max {division.maxClass} / {division.maxHp} hv
+                    </>
+                  ) : (
+                    '🏁 Avoin luokka'
+                  )}
+                </span>
+              </button>
+
+              {classInfoOpen && (
+                <div className="comic-card absolute right-0 top-10 z-50 w-72 bg-[#161c2a] p-3 text-left text-xs text-slate-200 shadow-2xl sm:w-80">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-comic text-base tracking-wide text-amber-300">
+                      🏁 SARJOJEN LUOKKARAJAT
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setClassInfoOpen(false)}
+                      className="rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-black text-slate-300 hover:bg-slate-700"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  {activeSpecs && activeEligibility && !activeEligibility.allowed && (
+                    <div className="mt-2 rounded-lg border border-orange-500/60 bg-orange-950/70 p-2 text-[11px] font-bold text-orange-200">
+                      ⚠️ {activeEligibility.reason}
+                    </div>
+                  )}
+
+                  <div className="mt-2 space-y-1 text-[11px]">
+                    {DIVISIONS.map((d) => {
+                      const isCurrent = d.index === divisionIndex;
+                      return (
+                        <div
+                          key={d.index}
+                          className={`flex items-center justify-between rounded-lg px-2 py-1 ${
+                            isCurrent
+                              ? 'border border-amber-400/70 bg-amber-500/20 font-black text-amber-200'
+                              : 'bg-slate-900/80 text-slate-300'
+                          }`}
+                        >
+                          <span>{d.shortName}</span>
+                          <span className="font-mono">
+                            {d.maxClass || d.maxHp
+                              ? `Max ${d.maxClass} • ${d.maxHp} hv`
+                              : 'Avoin (ei rajaa)'}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <p className="mt-2 text-[10px] text-slate-400">
+                    Laittomissa katukisoissa, testivedoissa, sivuvedoissa ja E75-motarilla saa
+                    ajaa millaisella autolla tahansa!
+                  </p>
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -265,6 +774,21 @@ export function TopStatusBar() {
               <span className="font-mono text-[11px]">
                 • {daysLeftInSeason === 0 ? 'VIIM. PV!' : `${daysLeftInSeason} pv`} ({raceInSeason}/{division.racesPerSeason})
               </span>
+            </button>
+
+            {/* Map / Kartta shortcut button on right side */}
+            <button
+              type="button"
+              onClick={() => setLocation('map')}
+              className={`comic-btn flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-black ${
+                currentLocation === 'map'
+                  ? 'bg-emerald-400 text-slate-950'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-500'
+              }`}
+              title="Palaa Lahden kartalle"
+            >
+              <Map className="h-4 w-4" aria-hidden="true" />
+              <span>Kartta</span>
             </button>
 
             {/* Netti / Puhelin shortcut button */}

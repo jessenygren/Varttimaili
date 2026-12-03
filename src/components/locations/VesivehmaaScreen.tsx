@@ -14,7 +14,9 @@ import { getCarModel } from '../../data/cars';
 import { DIVISIONS } from '../../data/divisions';
 import { WEATHER_DATA } from '../../data/world';
 import { computeCarSpecs } from '../../engine/carSpecs';
+import { checkDivisionEligibility } from '../../engine/carRating';
 import { getCarBrokenReason, useGameStore } from '../../store/useGameStore';
+import { CarClassBadge } from '../CarClassBadge';
 import { CarSideArt } from '../art/CarSideArt';
 import { RivalAvatar } from '../art/RivalAvatar';
 import { LocationShell } from './LocationShell';
@@ -78,19 +80,21 @@ export function VesivehmaaScreen() {
     })),
   ].sort((a, b) => b.points - a.points || b.wins - a.wins);
 
-  const brokenReason = getCarBrokenReason(activeCar);
+  const brokenReason = getCarBrokenReason(activeCar, day);
+  const eligibility = specs ? checkDivisionEligibility(specs, div) : null;
   const canRace =
     !drivingBanAlcohol &&
     activeCar !== null &&
     activeCar.fuel >= 4 &&
     brokenReason === null;
+  const canSeasonRace = canRace && (eligibility?.allowed ?? false);
 
   return (
     <LocationShell
       title="Vesivehmaan lentokenttä"
       subtitle="Virallinen 402 metrin kiihdytysrata — Asikkala / Lahti"
       accentColor="#ef4444"
-      sceneImage="/scenes/vesivehmaa_kentta.svg"
+      sceneImage="/scenes/vesivehmaa.jpg"
     >
       {timeOfDay === 'night' && (
         <div className="comic-card flex flex-wrap items-center justify-between gap-3 bg-indigo-950/90 p-4 text-sm text-indigo-100">
@@ -222,6 +226,32 @@ export function VesivehmaaScreen() {
           </div>
           <p className="mt-2 text-xs text-slate-300">{div.description}</p>
 
+          {/* Division Class & HP Regulation Strip */}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-slate-950 bg-slate-950/80 px-3 py-1.5 text-xs">
+            <span className="font-bold text-slate-300">
+              {div.maxClass || div.maxHp ? (
+                <>
+                  Sarjarajoitus:{' '}
+                  <strong className="text-amber-300">
+                    Max luokka {div.maxClass ?? '—'} • Max {div.maxHp ?? '∞'} hv
+                  </strong>
+                </>
+              ) : (
+                <strong className="text-emerald-400">
+                  🏁 AVOIN LUOKKA — Ei teho- tai luokkarajoitusta!
+                </strong>
+              )}
+            </span>
+            {specs && (
+              <CarClassBadge
+                carClass={specs.carClass}
+                pi={specs.pi}
+                size="xs"
+                showHpPerTon={specs.hpPerTon}
+              />
+            )}
+          </div>
+
           {/* Season Calendar Deadline Strip */}
           <div
             className={`mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border-2 border-slate-950 px-3 py-1.5 text-xs font-bold ${
@@ -268,6 +298,28 @@ export function VesivehmaaScreen() {
         </div>
       </div>
 
+      {eligibility && !eligibility.allowed && (
+        <div className="comic-card flex flex-wrap items-center justify-between gap-3 bg-orange-950/90 p-4 text-sm text-orange-100">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-6 w-6 shrink-0 text-amber-400" aria-hidden="true" />
+            <div>
+              <strong>KATSASTUS HYLÄTTY ({div.shortName})!</strong> {eligibility.reason}{' '}
+              <span className="text-xs text-orange-200/90">
+                Laske ahtopainetta tai vaihda maltillisempi auto Sopenkorven tallissa. Testivedot,
+                sivuvedot ja laittomat katukisat ovat täysin vapaita ilman tehorajoitusta!
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLocation('sopenkorpi')}
+            className="comic-btn min-h-[44px] rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-amber-300"
+          >
+            Säädä Sopenkorvessa →
+          </button>
+        </div>
+      )}
+
       {/* Race Launch Actions */}
       <div className="grid gap-3 md:grid-cols-2">
         {/* Official Season Race with Rival Avatar & Car Art */}
@@ -312,12 +364,16 @@ export function VesivehmaaScreen() {
 
           <button
             type="button"
-            disabled={!canRace}
+            disabled={!canSeasonRace}
             onClick={() => startSeasonRace()}
             className="comic-btn mt-4 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-red-500 px-5 py-3 font-comic text-xl tracking-wider text-white hover:bg-red-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
           >
             <Flag className="h-5 w-5" aria-hidden="true" />
-            <span>AJA KAUSIKISA (402 M • ⏱ +1 JAKSO)!</span>
+            <span>
+              {eligibility && !eligibility.allowed
+                ? `YLITTÄÄ ${div.shortName.toUpperCase()} TEHORAJAN`
+                : 'AJA KAUSIKISA (402 M • ⏱ +1 JAKSO)!'}
+            </span>
           </button>
         </div>
 

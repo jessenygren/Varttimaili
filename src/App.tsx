@@ -4,11 +4,14 @@ import { CharacterCreatorModal } from './components/CharacterCreatorModal';
 import { ComicFxOverlay } from './components/ComicFxOverlay';
 import { HelpGuideModal } from './components/HelpGuideModal';
 import { LahtiMapHub } from './components/LahtiMapHub';
+import { LeaderboardModal } from './components/LeaderboardModal';
 import { MorningWakeupModal } from './components/MorningWakeupModal';
 import { SmsNotificationModal } from './components/SmsNotificationModal';
 import { TitleSplashScreen } from './components/TitleSplashScreen';
 import { TopStatusBar } from './components/TopStatusBar';
 import { KilpiainenScreen } from './components/locations/KilpiainenScreen';
+import { DetailPutkaScreen } from './components/locations/DetailPutkaScreen';
+import { GrillikahvilaScreen } from './components/locations/GrillikahvilaModal';
 import { KujalaShopScreen } from './components/locations/KujalaShopScreen';
 import { LauneDealershipScreen } from './components/locations/LauneDealershipScreen';
 import { LiipolaHomeScreen } from './components/locations/LiipolaHomeScreen';
@@ -76,17 +79,22 @@ export default function App() {
       <main className="flex flex-1 flex-col">
         {currentLocation === 'map' && <LahtiMapHub />}
         {currentLocation === 'vesivehmaa' && <VesivehmaaScreen />}
+        {currentLocation === 'grillikahvila' && <GrillikahvilaScreen />}
         {currentLocation === 'kilpiainen' && <KilpiainenScreen />}
         {currentLocation === 'moysa' && <MoysaEssoScreen />}
         {currentLocation === 'sopenkorpi' && <SopenkorpiGarageScreen />}
-        {currentLocation === 'laune' && <LauneDealershipScreen />}
+        {currentLocation === 'laune' && <LauneDealershipScreen dealershipId="laune" />}
+        {currentLocation === 'mukkula' && <LauneDealershipScreen dealershipId="mukkula" />}
+        {currentLocation === 'ahtiala' && <LauneDealershipScreen dealershipId="ahtiala" />}
         {currentLocation === 'kujala' && <KujalaShopScreen />}
+        {currentLocation === 'detailputka' && <DetailPutkaScreen />}
         {currentLocation === 'liipola' && <LiipolaHomeScreen />}
         {currentLocation === 'netti' && <NettiScreen />}
       </main>
 
       {/* Modals (Native <dialog>) */}
       <CharacterCreatorModal />
+      <LeaderboardModal />
       <HelpGuideModal />
       <CalendarModal />
       <MorningWakeupModal />

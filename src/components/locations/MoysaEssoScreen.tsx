@@ -14,6 +14,7 @@ import { getCarModel } from '../../data/cars';
 import { getCityById, getWeeklyCourierOffers } from '../../data/e75Route';
 import { FUEL_GRADES } from '../../data/parts';
 import { SPONSORS } from '../../data/world';
+import { computeCarSpecs } from '../../engine/carSpecs';
 import { getCarBrokenReason, useGameStore } from '../../store/useGameStore';
 import { FuelGrade } from '../../types';
 import { LocationShell } from './LocationShell';
@@ -76,7 +77,8 @@ export function MoysaEssoScreen() {
     setLocation('e75');
   };
 
-  const fuelGrades: FuelGrade[] = ['98E5', 'E85', 'NITRO'];
+  const fuelGrades: FuelGrade[] = ['98E5', 'E85', 'DIESEL', 'NITRO'];
+  const activeSpecs = activeCar ? computeCarSpecs(activeCar) : null;
 
   return (
     <LocationShell
@@ -119,13 +121,24 @@ export function MoysaEssoScreen() {
                   </strong>
                 </>
               ) : (
-                <>
-                  Tankissa:{' '}
-                  <strong className="text-emerald-400">
-                    {activeCar.fuel.toFixed(1)} / {activeModel.fuelCapacity} L
-                  </strong>{' '}
-                  ({FUEL_GRADES[activeCar.fuelGrade].name})
-                </>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`rounded-md border border-slate-950 px-2 py-0.5 text-[10px] font-black uppercase ${
+                      activeSpecs?.isDiesel
+                        ? 'bg-slate-950 text-amber-300'
+                        : 'bg-emerald-500 text-slate-950'
+                    }`}
+                  >
+                    {activeSpecs?.isDiesel ? '🛢️ DIESEL-AUTO' : '⛽ BENSA-AUTO'}
+                  </span>
+                  <span>
+                    Tankissa:{' '}
+                    <strong className={activeSpecs?.wrongFuel ? 'text-red-400' : 'text-emerald-400'}>
+                      {activeCar.fuel.toFixed(1)} / {activeModel.fuelCapacity} L
+                    </strong>{' '}
+                    ({FUEL_GRADES[activeCar.fuelGrade]?.name ?? activeCar.fuelGrade})
+                  </span>
+                </div>
               )}
             </div>
           )}
@@ -284,7 +297,7 @@ export function MoysaEssoScreen() {
             </h2>
             <p className="mt-1 text-xs text-slate-200">
               Kassa tyhjä tai kone pamahti? Auta Esson huoltohallissa iltavuoro — tienaat heti{' '}
-              <strong className="text-emerald-400">+250 €</strong> (kuluttaa 1 päivän). Et jää
+              <strong className="text-emerald-400">+100 €</strong> (kuluttaa 1 päivän). Et jää
               koskaan jumiin!
             </p>
           </div>
@@ -294,7 +307,7 @@ export function MoysaEssoScreen() {
             className="comic-btn mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-amber-300"
           >
             <Briefcase className="h-4 w-4" aria-hidden="true" />
-            <span>Tee iltavuoro (+250 € • +1 pv)</span>
+            <span>Tee iltavuoro (+100 € • +1 pv)</span>
           </button>
         </div>
       </div>

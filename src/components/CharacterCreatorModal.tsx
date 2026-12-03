@@ -1,9 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Dices, Sparkles, UserCheck, X } from 'lucide-react';
+import { Check, Dices, ShieldAlert, Sparkles, Trophy, UserCheck, X } from 'lucide-react';
 import { generateRandomPlayerName } from '../data/rivalGenerator';
 import { useGameStore } from '../store/useGameStore';
 import { AvatarArchetype } from '../types';
 import { RivalAvatar } from './art/RivalAvatar';
+
+const RANDOM_NICKNAMES = [
+  'Turbo-Teppo',
+  'Kaasari',
+  'Sliksi-Sami',
+  'Nitro-Noora',
+  'Wankel-Ville',
+  'Ahto-Arska',
+  'Mynä-Make',
+  'Hemi-Henkka',
+  'Kasi-Kake',
+  'Vartti-Vesa',
+  'Lada-Leksa',
+  'Blower-Börje',
+  'Rajoitin-Rami',
+  'Burnout-Bea',
+  'Pelti-Pena',
+  'Kytkin-Kalle',
+];
 
 const AVATAR_OPTIONS: { id: AvatarArchetype; label: string }[] = [
   { id: 'lippalakki_takapiiska', label: 'Lippalakki' },
@@ -33,6 +52,8 @@ const BG_SWATCHES = [
 
 export function CharacterCreatorModal() {
   const playerName = useGameStore((s) => s.playerName);
+  const playerNickname = useGameStore((s) => s.playerNickname);
+  const leaderboardOptIn = useGameStore((s) => s.leaderboardOptIn);
   const playerAvatar = useGameStore((s) => s.playerAvatar);
   const playerAvatarBg = useGameStore((s) => s.playerAvatarBg);
   const hasCreatedCharacter = useGameStore((s) => s.hasCreatedCharacter);
@@ -43,6 +64,10 @@ export function CharacterCreatorModal() {
   const isVisible = !hasCreatedCharacter || profileOpen;
 
   const [nameInput, setNameInput] = useState(playerName === 'Kuski' ? '' : playerName);
+  const [nicknameInput, setNicknameInput] = useState(playerNickname);
+  const [optIn, setOptIn] = useState(leaderboardOptIn);
+  const [confirmOptInOpen, setConfirmOptInOpen] = useState(false);
+  const [nickError, setNickError] = useState<string | null>(null);
   const [selectedAvatar, setSelectedAvatar] = useState<AvatarArchetype>(playerAvatar);
   const [selectedBg, setSelectedBg] = useState(playerAvatarBg);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -50,10 +75,22 @@ export function CharacterCreatorModal() {
   useEffect(() => {
     if (isVisible) {
       setNameInput(playerName === 'Kuski' && !hasCreatedCharacter ? '' : playerName);
+      setNicknameInput(playerNickname || (hasCreatedCharacter ? playerName : ''));
+      setOptIn(leaderboardOptIn);
+      setConfirmOptInOpen(false);
+      setNickError(null);
       setSelectedAvatar(playerAvatar);
       setSelectedBg(playerAvatarBg);
     }
-  }, [isVisible, playerName, playerAvatar, playerAvatarBg, hasCreatedCharacter]);
+  }, [
+    isVisible,
+    playerName,
+    playerNickname,
+    leaderboardOptIn,
+    playerAvatar,
+    playerAvatarBg,
+    hasCreatedCharacter,
+  ]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -68,10 +105,29 @@ export function CharacterCreatorModal() {
   if (!isVisible) return null;
 
   const previewName = nameInput.trim() || 'Kuski';
+  const previewNick = nicknameInput.trim();
+
+  const handleToggleOptInCheckbox = (checked: boolean) => {
+    if (!checked) {
+      setOptIn(false);
+      setConfirmOptInOpen(false);
+      return;
+    }
+    if (!previewNick) {
+      setNickError('Anna ensin pakollinen lempinimi ennen Leaderboardeille liittymistä!');
+      return;
+    }
+    setNickError(null);
+    setConfirmOptInOpen(true);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setPlayerProfile(previewName, selectedAvatar, selectedBg);
+    if (!previewNick) {
+      setNickError('Lempinimi on pakollinen! Kirjoita tai arvo itsellesi lempinimi.');
+      return;
+    }
+    setPlayerProfile(previewName, previewNick, selectedAvatar, selectedBg, optIn);
   };
 
   return (
@@ -133,43 +189,163 @@ export function CharacterCreatorModal() {
               Vesivehmaa Racing License
             </div>
             <div className="mt-1 truncate font-comic text-2xl tracking-wide text-white">
-              {previewName}
+              {previewName}{' '}
+              {previewNick && (
+                <span className="text-lg text-amber-300">&ldquo;{previewNick}&rdquo;</span>
+              )}
             </div>
             <div className="text-xs font-bold text-slate-400">
-              Kotikaupunki: Lahti • Aloituskassa: 3 500 €
+              Kotikaupunki: Lahti •{' '}
+              {optIn ? (
+                <span className="text-emerald-400">🏆 Mukana Leaderboardeilla</span>
+              ) : (
+                <span>Aloituskassa: 3 500 €</span>
+              )}
             </div>
           </div>
         </div>
 
         {/* Name Input + Randomizer */}
-        <div className="mt-4">
-          <label
-            htmlFor="player-driver-name"
-            className="block text-xs font-black uppercase tracking-wider text-amber-300"
-          >
-            Kuskin nimi tai lempinimi
-          </label>
-          <div className="mt-1.5 flex gap-2">
-            <input
-              id="player-driver-name"
-              type="text"
-              maxLength={24}
-              value={nameInput}
-              onChange={(e) => setNameInput(e.target.value)}
-              placeholder='Esim. Make "Kaasari" tai oma nimi...'
-              autoFocus
-              className="min-h-[44px] flex-1 rounded-xl border-2 border-slate-950 bg-slate-900 px-3 py-2 text-sm font-bold text-white placeholder-slate-500 outline-none focus:border-amber-400"
-            />
-            <button
-              type="button"
-              onClick={() => setNameInput(generateRandomPlayerName())}
-              className="comic-btn flex min-h-[44px] items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2 text-xs font-black text-amber-300 hover:bg-slate-700"
-              title="Arvo hauska kuskinnimi"
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="player-driver-name"
+              className="block text-xs font-black uppercase tracking-wider text-amber-300"
             >
-              <Dices className="h-4 w-4" aria-hidden="true" />
-              <span>Arvo</span>
-            </button>
+              Kuskin nimi (yksityinen)
+            </label>
+            <div className="mt-1.5 flex gap-1.5">
+              <input
+                id="player-driver-name"
+                type="text"
+                maxLength={24}
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                placeholder="Esim. Matti Meikäläinen"
+                autoFocus
+                className="min-h-[42px] w-full flex-1 rounded-xl border-2 border-slate-950 bg-slate-900 px-3 py-2 text-xs font-bold text-white placeholder-slate-500 outline-none focus:border-amber-400 sm:text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setNameInput(generateRandomPlayerName())}
+                className="comic-btn flex min-h-[42px] items-center justify-center rounded-xl bg-slate-800 px-2.5 text-amber-300 hover:bg-slate-700"
+                title="Arvo kuskinnimi"
+              >
+                <Dices className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
+
+          <div>
+            <label
+              htmlFor="player-driver-nickname"
+              className="block text-xs font-black uppercase tracking-wider text-amber-300"
+            >
+              Lempinimi <span className="text-red-400">* (pakollinen)</span>
+            </label>
+            <div className="mt-1.5 flex gap-1.5">
+              <input
+                id="player-driver-nickname"
+                type="text"
+                required
+                maxLength={20}
+                value={nicknameInput}
+                onChange={(e) => {
+                  setNicknameInput(e.target.value);
+                  if (nickError) setNickError(null);
+                }}
+                placeholder="Esim. Turbo-Teppo"
+                className={`min-h-[42px] w-full flex-1 rounded-xl border-2 bg-slate-900 px-3 py-2 text-xs font-bold text-white placeholder-slate-500 outline-none sm:text-sm ${
+                  nickError
+                    ? 'border-red-500 focus:border-red-400'
+                    : 'border-slate-950 focus:border-amber-400'
+                }`}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setNicknameInput(
+                    RANDOM_NICKNAMES[Math.floor(Math.random() * RANDOM_NICKNAMES.length)]
+                  );
+                  setNickError(null);
+                }}
+                className="comic-btn flex min-h-[42px] items-center justify-center rounded-xl bg-slate-800 px-2.5 text-amber-300 hover:bg-slate-700"
+                title="Arvo hauska lempinimi"
+              >
+                <Dices className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {nickError && (
+          <div className="mt-2 rounded-lg border border-red-500/60 bg-red-950/50 px-3 py-1.5 text-xs font-bold text-red-200">
+            ⚠️ {nickError}
+          </div>
+        )}
+
+        {/* Optional Leaderboard Opt-In Checkbox + Explicit Kyllä / Ei Confirmation */}
+        <div className="mt-3 rounded-xl border-2 border-slate-950 bg-slate-900/90 p-3">
+          <label className="flex cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={optIn}
+              onChange={(e) => handleToggleOptInCheckbox(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-amber-400"
+            />
+            <div className="text-xs">
+              <div className="flex items-center gap-1.5 font-black text-amber-300">
+                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Liity Varttimaili Top 10 -Leaderboardeille (vapaaehtoinen)</span>
+              </div>
+              <p className="mt-0.5 text-[11px] leading-snug text-slate-300">
+                Leaderboardeilla näytetään <strong>vain antamasi lempinimi</strong> (ei koko
+                nimeäsi) sekä parhaiden autojesi ajat, huippunopeudet ja voitot.
+              </p>
+            </div>
+          </label>
+
+          {/* Explicit Kyllä / Ei Confirmation Prompt when user checks the box */}
+          {confirmOptInOpen && (
+            <div className="mt-3 rounded-xl border-2 border-amber-400 bg-amber-950/60 p-3">
+              <div className="flex items-start gap-2">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                <div className="text-xs text-amber-100">
+                  <div className="font-black text-amber-300">
+                    Vahvista liittyminen Leaderboardeille
+                  </div>
+                  <p className="mt-1 leading-snug">
+                    Ymmärrän, että lempinimeni{' '}
+                    <strong className="text-white">&ldquo;{previewNick}&rdquo;</strong> sekä
+                    parhaiden autojeni tiedot, kuvat ja tulokset tulevat kaikille näkyviksi
+                    Leaderboardeille. Koko nimeäni ei näytetä. Haluatko liittyä?
+                  </p>
+                </div>
+              </div>
+              <div className="mt-2.5 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOptIn(true);
+                    setConfirmOptInOpen(false);
+                  }}
+                  className="comic-btn flex-1 rounded-lg bg-emerald-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-emerald-300"
+                >
+                  ✅ Kyllä, liity!
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOptIn(false);
+                    setConfirmOptInOpen(false);
+                  }}
+                  className="comic-btn flex-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-black text-slate-200 hover:bg-slate-700"
+                >
+                  ❌ Ei
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Avatar Style Picker Grid */}

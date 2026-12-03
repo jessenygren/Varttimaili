@@ -22,6 +22,18 @@ const LAHTI_SELLERS = [
   'Arska Nastolasta',
   'Kalle Sopenkorvesta',
   'Roosa L.',
+  'Make Mukkulasta',
+  'Rami Renkomäestä',
+  'Jari Ahtialasta',
+  'Timppa Hollolasta',
+  'Sepi Liipolasta',
+  'Vesa Vesivehmaalta',
+  'Osku Orimattilasta',
+  'Sami Salpakankaalta',
+  'Pasi Kujalasta',
+  'Henkka Heinolasta',
+  'Tinde Launeelta',
+  'Masa Möysästä',
 ];
 
 const FINNISH_CITIES = [
@@ -34,10 +46,21 @@ const FINNISH_CITIES = [
   'Heinola',
   'Lahti, Liipola',
   'Lahti, Kujala',
+  'Lahti, Ahtiala',
+  'Lahti, Sopenkorpi',
+  'Lahti, Laune',
+  'Vääksy',
+  'Kärkölä',
+  'Salpakangas',
+  'Villähde',
 ];
 
 function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function shuffle<T>(arr: T[]): T[] {
+  return [...arr].sort(() => Math.random() - 0.5);
 }
 
 export interface ForeignWebshopItem {
@@ -218,8 +241,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: 'Katuturbo',
     partCategory: 'induction',
     partId: 'turbo_street',
-    price: 1420,
-    originalPrice: 1850,
+    price: 1520,
+    originalPrice: 1950,
     shippingDays: 5,
     desc: '東京倉庫より国際EMS発送！中回転域から一気に吹け上がる定番ストリートターボ。',
   },
@@ -232,8 +255,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: '3" Putkisto',
     partCategory: 'exhaust',
     partId: 'pipe_30',
-    price: 1090,
-    originalPrice: 1450,
+    price: 690,
+    originalPrice: 890,
     shippingDays: 5,
     desc: '超軽量・爆音ストレート構造！ターボ車の排気効率を最大化します。',
   },
@@ -246,8 +269,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: '-195 kg',
     partCategory: 'weight',
     partId: 'fiberglass',
-    price: 2050,
-    originalPrice: 2650,
+    price: 3050,
+    originalPrice: 3900,
     shippingDays: 7,
     desc: 'ボンネット・フェンダー・アクリルガラス一式。脅威の195kg軽量化！',
   },
@@ -260,8 +283,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: 'Semisliksit',
     partCategory: 'tires',
     partId: 'semislick',
-    price: 890,
-    originalPrice: 1150,
+    price: 660,
+    originalPrice: 850,
     shippingDays: 6,
     desc: '日本製ハイグリップコンパウンド。バーンアウト後の食いつきが別次元！',
   },
@@ -276,8 +299,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: 'Mek. ahdin',
     partCategory: 'induction',
     partId: 'supercharger',
-    price: 2850,
-    originalPrice: 3600,
+    price: 5300,
+    originalPrice: 6800,
     shippingDays: 6,
     desc: 'Shipped direct from Tallmadge, Ohio! Instant off-the-line torque & unmistakable whine.',
   },
@@ -290,8 +313,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: 'Drag-sliksit',
     partCategory: 'tires',
     partId: 'dragslick',
-    price: 2150,
-    originalPrice: 2800,
+    price: 4100,
+    originalPrice: 5200,
     shippingDays: 5,
     desc: 'Wrinkle-wall soft compound drag slicks built to hook hard on 1/4-mile strips.',
   },
@@ -304,8 +327,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: '+160 hv NOS',
     partCategory: 'nos',
     partId: 'pro_120',
-    price: 3050,
-    originalPrice: 3900,
+    price: 3850,
+    originalPrice: 4900,
     shippingDays: 5,
     desc: 'Complete direct-port nitrous kit with 10 lb blue bottle & purge valve.',
   },
@@ -318,8 +341,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: 'Pro Blower',
     partCategory: 'induction',
     partId: 'blower_pro',
-    price: 9800,
-    originalPrice: 12500,
+    price: 29800,
+    originalPrice: 38000,
     shippingDays: 6,
     desc: 'Full-race billet supercharger assembly with red butterfly bugcatcher scoop!',
   },
@@ -334,8 +357,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: 'Vahv. laatikko',
     partCategory: 'gearbox',
     partId: 'reinforced',
-    price: 1480,
-    originalPrice: 1900,
+    price: 1520,
+    originalPrice: 1950,
     shippingDays: 3,
     desc: 'Deutsche Präzision aus Schweinfurt! Schnellere Schaltzeiten und deutlich mehr Haltbarkeit.',
   },
@@ -348,8 +371,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: 'Kisalaatikko',
     partCategory: 'gearbox',
     partId: 'race_dogbox',
-    price: 4250,
-    originalPrice: 5400,
+    price: 19200,
+    originalPrice: 24500,
     shippingDays: 4,
     desc: 'Motorsport-Getriebe für extreme Drehmomente — hält tausende PS ohne Probleme aus!',
   },
@@ -362,8 +385,8 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: 'Iso Kisaturbo',
     partCategory: 'induction',
     partId: 'turbo_race',
-    price: 4900,
-    originalPrice: 6200,
+    price: 12900,
+    originalPrice: 16500,
     shippingDays: 3,
     desc: 'Autobahn-erprobter Ladedruck für höchste Drehzahlen. Nur mit Schmiedekolben empfohlen!',
   },
@@ -376,10 +399,234 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     specBadge: '4" Suoraputki',
     partCategory: 'exhaust',
     partId: 'pipe_40',
-    price: 2290,
-    originalPrice: 2900,
+    price: 3850,
+    originalPrice: 4900,
     shippingDays: 3,
     desc: 'Keine Straßenzulassung, keine Schalldämpfer — nur purer Durchfluss und Flammen!',
+  },
+];
+
+export interface AladdinBabaItem {
+  id: string;
+  title: string;
+  shortTitle: string;
+  partCategory: keyof CarParts;
+  partId: string;
+  price: number;
+  originalPrice: number;
+  discountPct: number;
+  warehouse: 'china' | 'eu';
+  shippingLabel: string;
+  shippingDays: number;
+  soldText: string;
+  rating: string;
+  reviewCount: number;
+  badge: string;
+  specHighlight: string;
+  sellerShop: string;
+  desc: string;
+}
+
+export const ALADDIN_BABA_ITEMS: AladdinBabaItem[] = [
+  {
+    id: 'ab_turbo_t34',
+    title: '2026 NEW HOT Universal T3/T4 Super Turbo Charger Kit 600HP JDM Drift Pro Racing High Boost + FREE Sticker',
+    shortTitle: 'Universal T3/T4 Super Turbo Kit',
+    partCategory: 'induction',
+    partId: 'alibaba_turbo_t34',
+    price: 590,
+    originalPrice: 2890,
+    discountPct: 80,
+    warehouse: 'china',
+    shippingLabel: 'Ships from China',
+    shippingDays: 6,
+    soldText: '14.2k+ sold',
+    rating: '4.9',
+    reviewCount: 2418,
+    badge: '⚡ FLASH DEAL',
+    specHighlight: '+38% HP • +40% Torque',
+    sellerShop: 'Shenzhen SuperPower Auto Parts Co., Ltd.',
+    desc: 'Factory direct wholesale price! Aerospace grade shiny billet aluminum wheel, fits 99% petrol & diesel cars! Super fast spool sound PSHHH! Please leave 5 star feedback dear friend!',
+  },
+  {
+    id: 'ab_gt45_big',
+    title: 'BIG MONSTER GT45 1000HP Billet Turbocharger Universal Drag Strip Pro Mod Racing Turbo Super Quality AAA+++',
+    shortTitle: 'GT45 1000HP Billet Monster Turbo',
+    partCategory: 'induction',
+    partId: 'alibaba_gt45_big',
+    price: 1890,
+    originalPrice: 9990,
+    discountPct: 81,
+    warehouse: 'china',
+    shippingLabel: 'Ships from China',
+    shippingDays: 7,
+    soldText: '4.8k+ sold',
+    rating: '4.9',
+    reviewCount: 912,
+    badge: '🔥 TOP RATED',
+    specHighlight: '+94% HP • +88% Torque',
+    sellerShop: 'Guangzhou MegaBoost Speed Factory Store',
+    desc: 'HUGE 1000HP monster power!! Mirror polish compressor housing, high-speed balanced by laser machine! Best value turbo on internet — why pay 10,000€ for brand name??',
+  },
+  {
+    id: 'ab_blower',
+    title: 'SUPER BLOWER Universal Mechanical Supercharger Kit V8 JDM Muscle Street Racing Instant Torque Pro Edition',
+    shortTitle: 'Super Pro Blower Kit Universal',
+    partCategory: 'induction',
+    partId: 'alibaba_electric_blower',
+    price: 1290,
+    originalPrice: 5890,
+    discountPct: 78,
+    warehouse: 'eu',
+    shippingLabel: 'Ships from European Warehouse',
+    shippingDays: 4,
+    soldText: '3.1k+ sold',
+    rating: '4.8',
+    reviewCount: 645,
+    badge: '🇪🇺 FAST EU STOCK',
+    specHighlight: '+56% HP • +64% Torque',
+    sellerShop: 'Ningbo DragonTorque Global Outlet',
+    desc: 'In stock in EU warehouse for super fast dispatch! Instant throttle power from idle RPM with loud supercharger whine! Heavy duty chrome look pulley included in box.',
+  },
+  {
+    id: 'ab_exhaust_35',
+    title: '3.5 Inch Rainbow Burned Titanium-Look Sport Exhaust Muffler Pipe Universal Loud Flame JDM Drift Sound',
+    shortTitle: '3.5" Rainbow Titanium-Look Exhaust',
+    partCategory: 'exhaust',
+    partId: 'alibaba_pipe_35',
+    price: 390,
+    originalPrice: 2450,
+    discountPct: 84,
+    warehouse: 'eu',
+    shippingLabel: 'Ships from European Warehouse',
+    shippingDays: 3,
+    soldText: '28.5k+ sold',
+    rating: '4.9',
+    reviewCount: 5104,
+    badge: '🏆 #1 BESTSELLER',
+    specHighlight: '+18% HP • -10 kg',
+    sellerShop: 'Yiwu GoldenPipe Exhaust Direct',
+    desc: 'Ultra-lightweight rainbow flame tip! Deep sport racing sound & huge exhaust flow! Easy bolt-on clamp included. Ships fast from European warehouse!',
+  },
+  {
+    id: 'ab_clutch_6puck',
+    title: 'SUPER RACING 6-Puck Gold Ceramic Clutch & Heavy Duty Gear Kit 800Nm Drift Drag Pro Stage 4 Universal',
+    shortTitle: '6-Puck Ceramic Clutch & Gear Kit',
+    partCategory: 'gearbox',
+    partId: 'alibaba_clutch_6puck',
+    price: 690,
+    originalPrice: 3190,
+    discountPct: 78,
+    warehouse: 'china',
+    shippingLabel: 'Ships from China',
+    shippingDays: 5,
+    soldText: '6.9k+ sold',
+    rating: '4.8',
+    reviewCount: 1120,
+    badge: '💎 CHOICE',
+    specHighlight: 'Fast Shifts • +22 Durability',
+    sellerShop: 'Hangzhou IronClutch Racing Official',
+    desc: 'Stage 4 competition gold-painted pressure plate & 6-puck ceramic disc! Crisp fast shifts for high torque turbo builds at 1/4 of local shop price!',
+  },
+  {
+    id: 'ab_seq_6',
+    title: 'PRO 6-SPEED SEQUENTIAL GEARBOX KIT Racing Dog-Ring Fast Shift Universal Rally Drift Drag Motorsport',
+    shortTitle: 'Pro 6-Speed Sequential Gearbox',
+    partCategory: 'gearbox',
+    partId: 'alibaba_seq_6',
+    price: 2490,
+    originalPrice: 11900,
+    discountPct: 79,
+    warehouse: 'china',
+    shippingLabel: 'Ships from China',
+    shippingDays: 7,
+    soldText: '1.9k+ sold',
+    rating: '4.9',
+    reviewCount: 384,
+    badge: '⚡ SUPER DEAL',
+    specHighlight: '6-Speed Sequential • Ultra-Fast',
+    sellerShop: 'Suzhou PrecisionGear Export Co.',
+    desc: 'Real 6-speed sequential lever action! Lightning fast upshifts like WRC rally car! Factory direct CNC machined billet shifter knob included free!',
+  },
+  {
+    id: 'ab_semislick',
+    title: 'NEW Dragon Grip Pro Semi-Slick Racing Tires 245/40R17 Set of 4 Soft Compound Track Street Drift Grip',
+    shortTitle: 'Dragon Grip Semi-Slick Set',
+    partCategory: 'tires',
+    partId: 'alibaba_semislick',
+    price: 340,
+    originalPrice: 1390,
+    discountPct: 76,
+    warehouse: 'eu',
+    shippingLabel: 'Ships from European Warehouse',
+    shippingDays: 3,
+    soldText: '19.4k+ sold',
+    rating: '4.9',
+    reviewCount: 3290,
+    badge: '🇪🇺 FAST EU STOCK',
+    specHighlight: '+0.28 G Grip • Soft Compound',
+    sellerShop: 'Qingdao LuckyRubber Tire Mall',
+    desc: 'Super soft treadwear 100 racing rubber! Hooks hard off the line after burnout! Fresh batch stocked in our EU warehouse — quick 3-day delivery!',
+  },
+  {
+    id: 'ab_dragslick',
+    title: 'SUPER STICKY Drag Slick Racing Tire Set 1/4 Mile Competition Pro Wrinkle Wall High Grip 4PCS',
+    shortTitle: 'Super Sticky Drag Slicks',
+    partCategory: 'tires',
+    partId: 'alibaba_dragslick',
+    price: 790,
+    originalPrice: 3490,
+    discountPct: 77,
+    warehouse: 'china',
+    shippingLabel: 'Ships from China',
+    shippingDays: 6,
+    soldText: '5.3k+ sold',
+    rating: '4.9',
+    reviewCount: 871,
+    badge: '🔥 HOT SALE',
+    specHighlight: '+0.60 G Grip • Drag Slick',
+    sellerShop: 'Qingdao LuckyRubber Tire Mall',
+    desc: 'Competition drag strip slicks for crazy 60ft launches! Pure smooth racing compound sticks like glue to asphalt! Unbelievable factory direct price!',
+  },
+  {
+    id: 'ab_carbon_kit',
+    title: 'REAL-LOOK 3K Glossy Carbon Fiber Hood Fender & Trunk Weight Reduction Kit Universal -180KG Super Light',
+    shortTitle: 'Ultra-Light Carbon Body Kit (-180 kg)',
+    partCategory: 'weight',
+    partId: 'alibaba_carbon_kit',
+    price: 890,
+    originalPrice: 4990,
+    discountPct: 82,
+    warehouse: 'eu',
+    shippingLabel: 'Ships from European Warehouse',
+    shippingDays: 4,
+    soldText: '8.7k+ sold',
+    rating: '4.8',
+    reviewCount: 1502,
+    badge: '🇪🇺 FAST EU STOCK',
+    specHighlight: '-180 kg Weight Reduction',
+    sellerShop: 'Dongguan AeroCarbon Styling Store',
+    desc: 'Insane -180kg weight loss for instant faster 1/4 mile ET! Glossy UV-coated 3K carbon weave finish. Ships from European warehouse in 4 days!',
+  },
+  {
+    id: 'ab_nos_150',
+    title: 'TURBO NITROUS OXIDE 150HP Power Boost Bottle Kit Blue Metallic Solenoid Switch Universal Street Drag',
+    shortTitle: 'Turbo Nitrous 150HP Boost Kit',
+    partCategory: 'nos',
+    partId: 'alibaba_nos_150',
+    price: 890,
+    originalPrice: 4290,
+    discountPct: 79,
+    warehouse: 'china',
+    shippingLabel: 'Ships from China',
+    shippingDays: 5,
+    soldText: '11.1k+ sold',
+    rating: '4.9',
+    reviewCount: 2044,
+    badge: '⚡ FLASH DEAL',
+    specHighlight: '+150 HP Instant NOS',
+    sellerShop: 'Shenzhen FastFurious Tuning Global',
+    desc: 'Press button for INSTANT +150HP rocket acceleration!! Includes shiny blue bottle, high-flow solenoid & red LED cockpit toggle switch! Refillable at Esso.',
   },
 ];
 
@@ -389,37 +636,37 @@ const PART_POOL: Array<{
   name: string;
   basePrice: number;
 }> = [
-  ...INDUCTION_PARTS.filter((p) => p.price > 0).map((p) => ({
+  ...INDUCTION_PARTS.filter((p) => p.price > 0 && !p.aladdinOnly).map((p) => ({
     category: 'induction' as const,
     id: p.id,
     name: p.name,
     basePrice: p.price,
   })),
-  ...EXHAUST_PARTS.filter((p) => p.price > 0).map((p) => ({
+  ...EXHAUST_PARTS.filter((p) => p.price > 0 && !p.aladdinOnly).map((p) => ({
     category: 'exhaust' as const,
     id: p.id,
     name: p.name,
     basePrice: p.price,
   })),
-  ...GEARBOX_PARTS.filter((p) => p.price > 0).map((p) => ({
+  ...GEARBOX_PARTS.filter((p) => p.price > 0 && !p.aladdinOnly).map((p) => ({
     category: 'gearbox' as const,
     id: p.id,
     name: p.name,
     basePrice: p.price,
   })),
-  ...TIRE_PARTS.filter((p) => p.price > 0).map((p) => ({
+  ...TIRE_PARTS.filter((p) => p.price > 0 && !p.aladdinOnly).map((p) => ({
     category: 'tires' as const,
     id: p.id,
     name: p.name,
     basePrice: p.price,
   })),
-  ...WEIGHT_PARTS.filter((p) => p.price > 0).map((p) => ({
+  ...WEIGHT_PARTS.filter((p) => p.price > 0 && !p.aladdinOnly).map((p) => ({
     category: 'weight' as const,
     id: p.id,
     name: p.name,
     basePrice: p.price,
   })),
-  ...NOS_PARTS.filter((p) => p.price > 0).map((p) => ({
+  ...NOS_PARTS.filter((p) => p.price > 0 && !p.aladdinOnly).map((p) => ({
     category: 'nos' as const,
     id: p.id,
     name: p.name,
@@ -427,16 +674,158 @@ const PART_POOL: Array<{
   })),
 ];
 
+interface MysteryTemplate {
+  title: string;
+  desc: string;
+  category: keyof CarParts;
+  normalIds: string[];
+  jackpotIds: string[];
+  minPrice: number;
+  maxPrice: number;
+}
+
+const MYSTERY_TEMPLATES: MysteryTemplate[] = [
+  {
+    title: 'Vanha pakoputki tallin nurkasta',
+    desc: 'Joku putki jäi edelliseltä asukkaalta, kiiltää oudosti eikä paina juuri mitään. En tiedä merkkiä, hae pois!',
+    category: 'exhaust',
+    normalIds: ['pipe_25', 'pipe_30'],
+    jackpotIds: ['pipe_titanium', 'pipe_hood_exit', 'pipe_40'],
+    minPrice: 140,
+    maxPrice: 290,
+  },
+  {
+    title: 'Joku iso metallinen ahdin / turbiini ladosta',
+    desc: 'Propelli pyörii sormella eikä tunnu klappia. En tiiä onko traktorista vai kisa-autosta, halvalla menee!',
+    category: 'induction',
+    normalIds: ['cold_air_intake', 'turbo_street'],
+    jackpotIds: ['holset_hx40', 'twin_turbo', 'turbo_race', 'precision_88'],
+    minPrice: 240,
+    maxPrice: 440,
+  },
+  {
+    title: 'Sileät vanhat kumit vanteilla (varmaan loppuun ajetut)',
+    desc: 'Aika leveet ja ihan sileet, ei näillä talvella tee mitään. Joku jenkkiteksti kyljessä!',
+    category: 'tires',
+    normalIds: ['sport_radial', 'semislick'],
+    jackpotIds: ['drag_radial', 'dragslick', 'pro_slick_big'],
+    minPrice: 160,
+    maxPrice: 320,
+  },
+  {
+    title: 'Painava vaihdelaatikko / kytkinpaketti navetasta',
+    desc: 'Painaa ku synti, jotain rallimerkintöjä kyljessä. Purettu jostain projektista vuosia sitten, en tiedä mikä on.',
+    category: 'gearbox',
+    normalIds: ['sport_clutch', 'reinforced'],
+    jackpotIds: ['zf_gs6', 'sequential_6', 'race_dogbox', 'powerglide_pro'],
+    minPrice: 280,
+    maxPrice: 520,
+  },
+  {
+    title: 'Sininen kaasupullo ja letkuja tallin perältä',
+    desc: 'Löytyi vanhan kisa-auton kontista, näyttää sukelluspullolta mut liittimet on oudot. Nopein hakee!',
+    category: 'nos',
+    normalIds: ['dry_35', 'wet_50'],
+    jackpotIds: ['pro_120', 'progressive_180', 'dual_stage_250'],
+    minPrice: 180,
+    maxPrice: 340,
+  },
+  {
+    title: 'Kevyet irto-osat / luukut varastosta',
+    desc: 'Mustaa kudottua muovia tai lasikuitua, ei paina juuri mitään! Jäi kaverin ralliprojektista yli.',
+    category: 'weight',
+    normalIds: ['bucket_seats', 'stripped'],
+    jackpotIds: ['fiberglass', 'tube_front', 'carbon_body'],
+    minPrice: 190,
+    maxPrice: 380,
+  },
+];
+
+function createMysteryListing(
+  day: number,
+  source: 'naamakirja' | 'roti',
+  idx: number,
+  tpl: MysteryTemplate
+): UsedPartListing {
+  // 24% chance of a massive high-end jackpot, 76% normal/mid street part!
+  const isJackpot = Math.random() < 0.24;
+  const partId = isJackpot ? pick(tpl.jackpotIds) : pick(tpl.normalIds);
+  const price =
+    Math.round((tpl.minPrice + Math.random() * (tpl.maxPrice - tpl.minPrice)) / 10) * 10;
+  return {
+    id: `mystery_${source}_${day}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+    source,
+    title: tpl.title,
+    sellerName: pick(LAHTI_SELLERS),
+    locationLabel: pick(FINNISH_CITIES),
+    description: tpl.desc,
+    price,
+    kind: 'part',
+    partCategory: tpl.category,
+    partId,
+    conditionNote: pick(['Käytetty', 'Nouto / Posti', 'Tallin perältä', 'Purettu']),
+    isMystery: true,
+    sold: false,
+  };
+}
+
 export function generateMarketplaceListings(day: number): UsedPartListing[] {
-  const descriptions = [
+  const descriptions = shuffle([
     'Myydään kaverin puolesta! Ei tinkimistä, haku heti tänään.',
     'Ollut kiinni projektissa yhden kesän, toimii (ehkä).',
     'Jäi tallin nurkkaan kun emäntä käski siivota.',
     'Tästä halpa löytö! Vaihdossa käy vain käteinen.',
     'Ajettu vaan kirkolle sunnuntaisin, ei klappia.',
     'Nopein vie, en varaile kenellekään!',
+    'Purettu toimivasta autosta ennen kun kori lahos alta pois.',
+    'Laitoin uuden tilalle kun piti saada isompaa, tää jäi täysin ehjänä käteen.',
+    'Pieni pintaruoste ei vauhtia haittaa! Nouto Sopenkorven hallilta iltaisin.',
+    'Ei renkaanpotkijoille eikä "tarjoan 20 € ja haen tänään" -viesteille!',
+    'Käytetty vaan yhdet Vesivehmaan kiihdytyspäivät, kuin pakasta vedetty.',
+    'Kaveri sanoi et tää tuo ainakin 50 heppaa lisää, en tiiä mut hyvin pöhis.',
+    'Tallivuokra erääntyy perjantaina niin pakko luopua parhaista palikoista!',
+    'Myydään suoraan hyllystä, alkuperäinen pahvilaatikkokin taitaa olla jossain.',
+    'Ostin vahingossa väärään autoon — mun tappio on sun voitto!',
+    'Tosiostajalle kahvit kaupan päälle Möysän Essolla.',
+    'Ollut hyllyssä koristeena 3 vuotta, nyt kiertoon seuraavalle rakentajalle.',
+    'Ei hitsattu, ei paikkailtu, kierteet ehjät. Lähtee heti matkaan!',
+    'Kokeiltu kerran paikalleen, sitten loppui into ja rahat. Siisti osa!',
+    'Jäi ylimääräiseksi kun vaihdoin suunnitelmaa kesken talven. Pyyhi pölyt ja kiinni!',
+    'En jaksa postitella mihinkään, nouto Lahdesta tai toimitus Esson pihaan.',
+    'Kaikki pultit pitäisi olla tallella, ainakin suurin osa niistä.',
+    'Veli osti tämän Saksasta mutta myi auton ennen asennusta. Täysin iskemätön!',
+    'Jos ilmoitus näkyy, osa on vielä myynnissä! Älä kysy turhaan "vieläkö löytyy".',
+    'Pieni naarmu kyljessä kun tippui työpöydältä, ei vaikuta menoon mitenkään.',
+    'Tällä vedettiin viime kesänä kovia aikoja! Myydään isomman tieltä pois.',
+    'Vaihto mahdollinen vain toimivaan moottorisahaan tai rahapinoon.',
+    'Lämmitetyssä tallissa säilytetty, ei mikään pihalla mädäntynyt romu.',
+    'Kysy ihmeessä jos mietityttää, mutta hinta on valmiiksi tingitty pohjaan.',
+    'Ostin kaverilta velkojen kuittaukseksi, itellä ei oo tälle käyttöä.',
+    'Kiiltää kun papin kalju! Sopii suoraan kun vähän näyttää rälläkkää.',
+    'Joku naapuri valitti metelistä niin jouduin ruuvaamaan takaisin vakioksi.',
+    'Kuitit tallessa (ehkä hanskalokerossa), ostettu uutena viime keväänä.',
+    'Tästä seuraavalle harrastajalle varmaa tavaraa, ei mitään kiinanihmettä!',
+    'Ollut kiinni harrasteautossa jolla ajettu max 500 km kesässä.',
+    'Tarjoa rohkeasti mutta järki päässä! Haku vaikka yöllä jos kiire.',
+    'Myyn pois kun pitää ostaa uudet kesärenkaat perheautoon.',
+    'Täysin ehjä, ei vuoda, ei kolise, ei savuta. Testattu ennen irrotusta.',
+    'Kaveriporukan tallityhjennys — kaikki lähtee sopuhintaan pois tieltä!',
+    'Tämä oli se "vielä yks osa ja sit riittää" -hankinta. Nyt kiertoon!',
+    'Suoraan projektista purettu kun tuli parempi tarjous toisesta tekniikasta.',
+    'Hyvässä iskussa, ei tarvii kun ruuvata kiinni ja antaa hanaa!',
+    'Vähän likainen käsittelyjäljistä, mutta sisuskalut 10/10.',
+    'Jos et osta tätä nyt niin kadut Vesivehmaan viivalla viikonloppuna!',
+  ]);
+  const conditions = [
+    'Hyvä käytetty',
+    'Vähän ruosteinen mutta ehjä',
+    'Melkein uusi!',
+    'Kulumaa on, hinta sen mukaan',
+    'Suoraan ajosta irrotettu',
+    'Tallin perältä kaivettu',
+    'Kerran kokeiltu paikalleen',
+    'Siisti kunto, ei välystä',
   ];
-  const conditions = ['Hyvä käytetty', 'Vähän ruosteinen mutta ehjä', 'Melkein uusi!', 'Kulumaa on, hinta sen mukaan'];
 
   const list: UsedPartListing[] = [];
   for (let i = 0; i < 6; i++) {
@@ -449,7 +838,7 @@ export function generateMarketplaceListings(day: number): UsedPartListing[] {
       title: `Käytetty: ${part.name}`,
       sellerName: pick(LAHTI_SELLERS),
       locationLabel: pick(FINNISH_CITIES),
-      description: pick(descriptions),
+      description: descriptions[i % descriptions.length],
       price,
       kind: 'part',
       partCategory: part.category,
@@ -458,15 +847,46 @@ export function generateMarketplaceListings(day: number): UsedPartListing[] {
       sold: false,
     });
   }
+  // Add 2 vague mystery "seller doesn't know what it is" listings!
+  const mysteryPicks = shuffle(MYSTERY_TEMPLATES).slice(0, 2);
+  list.splice(1, 0, createMysteryListing(day, 'naamakirja', 0, mysteryPicks[0]));
+  list.splice(4, 0, createMysteryListing(day, 'naamakirja', 1, mysteryPicks[1]));
   return list;
 }
 
 export function generateRotiListings(day: number): UsedPartListing[] {
+  const rotiDescs = shuffle([
+    'Annetaan tai myydään halvalla tallin tyhjennyksestä. Nouto Lahti.',
+    'Meni auto paaliin niin tää jäi käteen, hae pois ennen kun vien romulavalle!',
+    'Vähän öljyinen mutta täysin toimiva palikka. MobilePay tai käteinen.',
+    'Löytyi isoisän ladosta vanhojen rengaspinojen takaa — täyttä rautaa!',
+    'Ei kehtaa roskiinkaan heittää kun on vielä pelikunnossa.',
+    'Halvalla lähtee kun tarvii tilaa uudelle projektille!',
+    'Muutto edessä, kaikki ylimääräinen tallikama polkuhintaan pois.',
+    'Testattu toimivaksi viime syksynä, nyt seissyt lämpimässä varastossa.',
+    'Kuolinpesän autotallista löytyi laatikollinen osia — kaikki kiertoon!',
+    'En jaksa enää kattella tätä eteisen nurkassa, nopein hakee!',
+    'Aikaa nähnyt mutta lujaa vanhan liiton tekoa, ei hajoa käsiin.',
+    'Jäi edellisen omistajan peruja liiteriin, en tee itse mitään.',
+    'Puhdistettu jarrukliinerillä ja todettu ehjäksi. Tästä edullisesti!',
+    'ToriDiili ei käy, raha kouraan ja osa kyytiin.',
+    'Jäänyt nurkkiin 90-luvun jokkisaikojen peruja, vielä täyttä tavaraa.',
+    'Ei takuuta eikä palautusoikeutta, mutta kyllä tää pelittää!',
+    'Tarvitsen bensarahaa viikonlopuksi niin nyt lähtee pilkkahintaan!',
+    'Tullut vaihdossa vanhan mopon mukana, mulle ihan turha.',
+    'Varaston siivouspäivä! Kurkkaa myös muut ilmoitukseni.',
+    'Kaivettu esiin pressun alta, yllättävän siisti kunto ikäisekseen.',
+    'Pienellä fiksillä kuin uusi, tai laita suoraan kiinni vaan.',
+    'Vaimo uhkasi viedä kirpparille jos ei mene tällä viikolla!',
+    'Ollut varaosana hyllyssä vuodesta 2014, ei koskaan tarvittu.',
+    'Hae pois ennen kun muutan mieleni ja ruuvaan omaan talviautoon!',
+  ]);
+  const rotiNotes = ['Tori-löytö', 'Tallityhjennys', 'Halpa aihio', 'Noutohinta', 'Nopealle'];
   const list: UsedPartListing[] = [];
 
   // 3 cheap used parts
   for (let i = 0; i < 3; i++) {
-    const part = pick(PART_POOL.filter((p) => p.basePrice <= 4000));
+    const part = pick(PART_POOL.filter((p) => p.basePrice <= 4500));
     const price = Math.max(150, Math.round((part.basePrice * (0.48 + Math.random() * 0.25)) / 10) * 10);
     list.push({
       id: `roti_p_${day}_${i}`,
@@ -474,15 +894,18 @@ export function generateRotiListings(day: number): UsedPartListing[] {
       title: `${part.name} (Käytetty)`,
       sellerName: pick(LAHTI_SELLERS),
       locationLabel: pick(FINNISH_CITIES),
-      description: 'Annetaan tai myydään halvalla tallin tyhjennyksestä. Nouto Lahti.',
+      description: rotiDescs[i % rotiDescs.length],
       price,
       kind: 'part',
       partCategory: part.category,
       partId: part.id,
-      conditionNote: 'Tori-löytö',
+      conditionNote: pick(rotiNotes),
       sold: false,
     });
   }
+
+  // 1 mystery barn-find bargain on roti.tori!
+  list.push(createMysteryListing(day, 'roti', 0, pick(MYSTERY_TEMPLATES)));
 
   // Fuel canister bargain
   list.push({
@@ -548,34 +971,91 @@ export function generateRotiListings(day: number): UsedPartListing[] {
 }
 
 export function generateVerkkoautoListings(day: number): UsedCarListing[] {
-  const ads = [
+  const ads = shuffle([
     'Leimaa ensi kesään! Kova pelti, pientä pintaruostetta kaarissa. Ei vaihtoa mopoihin!',
     'Siisti harrastepeli suoraan ajosta. Kytkin ottaa vähän ylhäältä mutta kulkee!',
     'Myydään ajanpuutteen vuoksi. Kone käy nätisti, mukana kuitteja.',
     'Tästä kova aihio Vesivehmaalle! Ei kedon kaunein kukka mutta tekniikka rokkaa.',
     'Vanhan herran silmäterä, ollut samassa suvussa 20 vuotta. Tosiostajalle tinkivaraa.',
     'Nyt halvalla! Pieni öljyvuoto merkkaa reviirin mutta vedot tallella.',
-  ];
+    'Lähtee käyntiin ku palmun alta kovimmallakin pakkasella! Helmat hitsattu viime kesänä.',
+    'Emäntä sanoi että joko auto lähtee tai minä — no, tästä hyvä peli seuraavalle!',
+    'Ei kolise, ei kilise, ei vetele! Viime leimalta huomautuksitta läpi.',
+    'Sisusta tuoksuu Wunderbaumilta ja 90-luvulta. Kaikki mittarit toimii (melkein).',
+    'Ollut kesäautona lämpimässä hallissa. Ei ajettu suolassa, pohja kuin uusi!',
+    'Pieni lommo takalokarissa kun naapurin mummo peruutti rollaattorilla. Muuten priima!',
+    'Kulkee kun pieni eläin! Koeajot vain käteinen kourassa, ei huviajelijoille.',
+    'Juuri vaihdettu öljyt, suodatin ja tulpat. Suoraan baanalle ilman rassailua!',
+    'Tallin kakkosauto jäänyt vähälle ajolle. Mukaan tulee pari vanhaa varaosaa kontissa.',
+    'Peltitöitä harrastavalle unelma-aihio — tekniikka pomminvarma ja vetoja riittää!',
+    'Ajettu lähinnä Möysän Essolle ja takas. Ei poltettu kumia (ainakaan paljoa).',
+    'Harvoin tarjolla tässä kunnossa! Kääntää päät Launeen parkkiksella.',
+    'Katsastusmies kehui pohjaa ja kysyi myynkö! Nyt olis tilaisuus napata talteen.',
+    'Mukaan huonot talvirenkaat peltivanteilla joissa pari nastaa vielä tallella.',
+    'Ei tupakoitu sisällä, koirankarvoja saattaa löytyä takakontista.',
+    'Lämmitin puhaltaa kuumaa kuin sauna ja radio soittaa ainakin Iskelmää!',
+    'Jakopää tehty 15 tkm sitten, merkintä löytyy huoltokirjasta (ja tussilla konepellin alta).',
+    'Kuskin penkin reuna vähän rispaantunut, mutta muuten sisusta kuin museossa.',
+    'Käsijarru pitää vaikka mäessä, ja tarvittaessa lähtee myös perä irti liukkaalla.',
+    'Vero ja vakuutukset naurettavan halvat! Täydellinen käyttö- tai kisaprojekti.',
+    'Ollut opettajalla uudesta asti vuoteen 2018, sen jälkeen minulla harrasteena.',
+    'Kone ei syö öljyä eikä hävitä nesteitä — täysi luottopeli pidemmällekin reissulle!',
+    'Myydään haikein mielin isomman perheauton tieltä. Älä tarjoa polkupyöriä vaihdossa!',
+    'Maalipinta vähän haalistunut katosta, mutta kiillottamalla saa ihmeitä aikaan.',
+    'Tästä klassikko jonka arvo vain nousee! Tule katsomaan ja totea itse.',
+    'Sähkölasit toimii kun jaksaa vähän auttaa kädellä. Muuten kaikki pelaa!',
+    'Mukaan alkuperäinen käyttöohjekirja ja kaksi avainta (toinen vähän vääntynyt).',
+    'Ei mikään näyttelyvoittaja, mutta teknisesti täysi kymppi! Kovat vedot!',
+    'Seissyt talvet kuivassa ladossa pressun alla. Akku uusittu keväällä.',
+    'Pakoäänet kohdillaan — naapurit tietää aina milloin lähdet töihin.',
+    'Vaihdelaatikko napakka, ei rutise eikä hypi pykälät pois päältä.',
+    'Hinnassa ei ole ilmaa, turhat kyselijät älkööt vaivautuko. Käteiskauppa!',
+    'Juuri vahattu ja imuroitu myyntiä varten. Hyppää rattiin ja nauti!',
+    'Kontissa alkuperäinen tunkki ja vararengas vuodelta miekka ja kirves.',
+    'Loistava aihio vaikka 5. divisioonan kiihdytyksiin tai sunnuntaiajeluun!',
+    'Pohja massattu kunnolla, ei tarvitse hitsipilliä kaivaa esiin.',
+    'Ollut samalla omistajalla 12 vuotta, myydään kun kortti lähti hyllylle.',
+    'Kierrosherkkä kone ja napakka alusta — hymy nousee korviin joka kiihdytyksessä!',
+  ]);
+  const dieselAds = shuffle([
+    'Syöttöä ruuvattu sopivasti — puskee kunnon mustaa voimasavua kun polkasee!',
+    'Ikiliikkuja diesel! Juuri sisäänajettu, miljoona kilometriä vielä edessä.',
+    'Lohkolämmitin pelaa ja turbo viheltää nätisti. Maantieajossa menee pelkällä hajulla!',
+    'Aito Superturbo-aihio! Musta savuvana peittää tarvittaessa koko Nelostien.',
+    'Hehkut vaihdettu syksyllä, tärähtää tulille -25 asteen pakkasessa ekalla!',
+    'Vääntöä löytyy vaikka kyntäisi peltoa! Kone käy kuin sveitsiläinen traktori.',
+    'Syöttöpumppu säädetty penkissä, vetää alhaalta asti niin että penkki natisee.',
+    'Ei DPF:ää, ei AdBlueta, ei turhia vikavaloja — pelkkää rehellistä rautaa!',
+    'Kulkee Nelostiellä 120 km/h pintakaasulla ja kulutus pysyy viidessä litrassa.',
+    'Pakoputken pää vähän mustunut, mutta se kuuluu asiaan kun dieselissä on voimaa!',
+    'Tällä vedät vaikka asuntovaunua tai kaverin hajonnutta bensa-autoa trailerilla.',
+    'Koneessa vasta 480 tkm eli hädin tuskin sisäänajettu! Kova tekniikka!',
+  ]);
 
   // Exclude Top Fuel & Import-Only exclusives from regular used-car classifieds
   const eligible = CAR_MODELS.filter((m) => m.id !== 'top_fuel_dragster' && !m.importOnly);
   const shuffled = [...eligible].sort(() => Math.random() - 0.5).slice(0, 8);
 
   return shuffled.map((model, idx) => {
-    const condEng = Math.round(58 + Math.random() * 34);
-    const condGb = Math.round(55 + Math.random() * 38);
-    const condTire = Math.round(45 + Math.random() * 45);
+    const isBeater = model.year < 2012 && Math.random() < 0.42;
+    const condEng = Math.round((isBeater ? 42 : 66) + Math.random() * 28);
+    const condGb = Math.round((isBeater ? 44 : 64) + Math.random() * 30);
+    const condTire = Math.round((isBeater ? 38 : 55) + Math.random() * 36);
     const avgCond = (condEng + condGb + condTire) / 300;
+    const rustLevel =
+      model.year < 2015 && avgCond < 0.72
+        ? Number(Math.min(0.92, (0.76 - avgCond) * 2.5).toFixed(2))
+        : 0;
 
-    // 18%–35% cheaper than dealership price depending on condition
+    // 18%–38% cheaper than dealership price depending on condition
     const price = Math.max(
-      750,
-      Math.round((model.price * (0.64 + avgCond * 0.22)) / 50) * 50
+      650,
+      Math.round((model.price * (0.58 + avgCond * 0.26)) / 50) * 50
     );
 
     const bonusParts: Partial<CarParts> = {};
-    if (Math.random() < 0.45) {
-      bonusParts.exhaust = Math.random() < 0.6 ? 'pipe_25' : 'pipe_30';
+    if (Math.random() < 0.45 && model.engineType !== 'electric') {
+      bonusParts.exhaust = model.isDiesel ? 'pipe_35_diesel' : Math.random() < 0.6 ? 'pipe_25' : 'pipe_30';
     }
     if (Math.random() < 0.35) {
       bonusParts.tires = 'semislick';
@@ -586,10 +1066,10 @@ export function generateVerkkoautoListings(day: number): UsedCarListing[] {
       modelId: model.id,
       color: pick(PAINT_COLORS).hex,
       year: model.year,
-      mileageKm: Math.round((85000 + Math.random() * 265000) / 1000) * 1000,
+      mileageKm: Math.round(((isBeater ? 195000 : 85000) + Math.random() * 215000) / 1000) * 1000,
       sellerName: pick(LAHTI_SELLERS),
       city: pick(FINNISH_CITIES),
-      description: pick(ads),
+      description: model.isDiesel ? dieselAds[idx % dieselAds.length] : ads[idx % ads.length],
       price,
       condition: {
         engine: condEng,
@@ -597,6 +1077,7 @@ export function generateVerkkoautoListings(day: number): UsedCarListing[] {
         tires: condTire,
       },
       bonusParts,
+      rustLevel,
       sold: false,
     };
   });

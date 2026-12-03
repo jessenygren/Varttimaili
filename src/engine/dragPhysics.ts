@@ -1,4 +1,5 @@
 import { ComputedCarSpecs, OwnedCar, RaceSetupPayload, WeatherInfo } from '../types';
+import { evaluateTorqueCurveAtRpm, getHiddenKnockoffRisk } from './carSpecs';
 
 export const QUARTER_MILE_M = 402.336;
 export const EIGHTH_MILE_M = 201.168;
@@ -326,14 +327,69 @@ export function stepRacePhysics(
   const wheelRadiusM = 0.325;
 
   if (state.phase === 'racing' && state.playerFailure === 'none') {
+    // Wrong fuel in tank (petrol in diesel OR diesel in petrol) blows the engine immediately under load!
+    if (specs.wrongFuel && state.playerLaunched && state.raceClock >= 0.65) {
+      state.playerFailure = 'engine';
+      state.engineWearAccum = 95;
+      state.phase = 'finished';
+      state.finishHoldTimer = 2.0;
+      events.failed = 'engine';
+      return events;
+    }
+
+    // Small realistic random mechanical breakdown chance under hard full-throttle load
+    // (~1.2% per race on a fresh quality car, dramatically higher with cheap AladdinBaba parts!)
+    if (state.playerLaunched && input.throttle && state.raceClock > 1.2) {
+      const knockoff = getHiddenKnockoffRisk(car);
+      const engWearFactor = Math.max(0.25, (110 - car.condition.engine) / 45);
+      const gbWearFactor = Math.max(0.25, (110 - car.condition.gearbox) / 45);
+      const nosKnockoffBonus =
+        state.playerNosActive && car.parts.nos === 'alibaba_nos_150' ? 0.085 : 0;
+      const engChancePerSec =
+        (0.0012 + (specs.engineStressRisk / 100) * 0.0038) * engWearFactor +
+        knockoff.engineRisk * 0.125 +
+        nosKnockoffBonus;
+      const gbChancePerSec =
+        (0.001 + (specs.gearboxStressRisk / 100) * 0.0032) * gbWearFactor +
+        knockoff.gearboxRisk * 0.125;
+
+      // Cheap knockoff parts also chew through condition noticeably faster under full load
+      if (knockoff.engineRisk > 0) {
+        state.engineWearAccum += dt * knockoff.engineRisk * 6.5;
+      }
+      if (knockoff.gearboxRisk > 0) {
+        state.gearboxWearAccum += dt * knockoff.gearboxRisk * 6.5;
+      }
+      if (knockoff.tireRisk > 0) {
+        state.tireWearAccum += dt * knockoff.tireRisk * 7.5;
+      }
+
+      if (Math.random() < engChancePerSec * dt) {
+        state.playerFailure = 'engine';
+        state.engineWearAccum = Math.max(state.engineWearAccum, 88);
+        state.phase = 'finished';
+        state.finishHoldTimer = 2.0;
+        events.failed = 'engine';
+        return events;
+      }
+      if (Math.random() < gbChancePerSec * dt) {
+        state.playerFailure = 'gearbox';
+        state.gearboxWearAccum = Math.max(state.gearboxWearAccum, 88);
+        state.phase = 'finished';
+        state.finishHoldTimer = 2.0;
+        events.failed = 'gearbox';
+        return events;
+      }
+    }
+
     if (input.shiftUpPressed && state.playerGear < specs.gears && state.playerShiftCooldown <= 0) {
       // Shift quality check: near optimalShiftRpm gives faster shift + boost retention + torque surge
       let shiftPenalty =
         car.parts.gearbox === 'powerglide_pro' || car.parts.gearbox === 'race_dogbox'
           ? 0.055
-          : car.parts.gearbox === 'sequential_6'
+          : car.parts.gearbox === 'sequential_6' || car.parts.gearbox === 'alibaba_seq_6'
             ? 0.08
-            : car.parts.gearbox === 'reinforced'
+            : car.parts.gearbox === 'reinforced' || car.parts.gearbox === 'alibaba_clutch_6puck'
               ? 0.13
               : car.parts.gearbox === 'sport_clutch'
                 ? 0.17
@@ -431,14 +487,8 @@ export function stepRacePhysics(
   let accelMs2 = 0;
 
   if (canApplyPower) {
-    // Compute torque at current RPM
-    const rpmFrac = Math.max(
-      0,
-      Math.min(1.15, (state.playerRpm - specs.idleRpm) / (specs.redlineRpm - specs.idleRpm))
-    );
-    const peakT = specs.hasTurbo ? 0.72 : 0.62;
-    const curveShape = Math.exp(-Math.pow(rpmFrac - peakT, 2) / 0.26);
-    const torqueCurve = 0.52 + 0.48 * curveShape;
+    // Compute torque at current RPM using the engine's authentic powerband (low-end vs high-rev)
+    const torqueCurve = evaluateTorqueCurveAtRpm(state.playerRpm, specs);
 
     // Rev limiter cut above redline
     const onLimiter = state.playerRpm >= specs.redlineRpm * 1.01;

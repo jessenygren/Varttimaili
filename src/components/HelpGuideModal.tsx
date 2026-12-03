@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
 
-type GuideTab = 'start' | 'locations' | 'shops' | 'calendar';
+type GuideTab = 'start' | 'locations' | 'shops' | 'calendar' | 'changelog';
 
 export function HelpGuideModal() {
   const guideOpen = useGameStore((s) => s.guideOpen);
@@ -139,7 +139,14 @@ export function HelpGuideModal() {
                   Osta ensimmäinen auto, viritä ja säädä se huippuiskuun, voita kausikisoja
                   Vesivehmaan lentokentällä ja nouse aina <strong>Top Fuel SM -kuninkuusluokkaan</strong>{' '}
                   asti! Jokaisella kaudella ajetaan 8 kisaa: <strong>Top 2 nousee</strong> ylempään
-                  divisioonaan ja <strong>Bottom 2 putoaa</strong>.
+                  divisioonaan ja <strong>Bottom 2 putoaa</strong>. Seuraa edistymistäsi kämpän{' '}
+                  <strong>To-Do -saavutuslistan</strong> edistymispalkista!
+                </p>
+                <p className="mt-2 rounded-lg border border-amber-400/35 bg-amber-950/35 px-2.5 py-1.5 text-xs text-amber-100">
+                  <strong>Autoluokat (F–X) &amp; sarjarajoitukset:</strong> Jokaisella autolla on
+                  luokka ja PI-indeksi. Alemmissa divisioonissa (5.–2. Div) on luokka- ja
+                  tehorajoitukset, jotka näkyvät suoraan <strong>yläpalkissa</strong>. 1. Div Pro
+                  Mod, Top Fuel SM, katukisat, testivedot ja rahahaasteet ovat täysin vapaita!
                 </p>
               </div>
 
@@ -156,12 +163,20 @@ export function HelpGuideModal() {
                   <li>
                     <strong>2. Lähtövalot:</strong> Odota 3 keltaisen valon jälkeen{' '}
                     <strong>vihreää valoa</strong> ja iske kaasu pohjaan! Liian aikainen lähtö ={' '}
-                    <strong className="text-red-400">Varaslähtö (DQ)</strong>.
+                    <strong className="text-red-400">Varaslähtö (DQ)</strong>. Korkea{' '}
+                    <strong>Kuskin Fokus</strong> parantaa reaktioaikaa ja vaihtoja!
                   </li>
                   <li>
-                    <strong>3. Vaihtaminen & NOS:</strong> Paina <strong>VAIHDE +</strong> kun
-                    punainen vaihtovalo syttyy (tarkista optimikohta tallin Dyno-penkistä!).
-                    Varo yliahtamista tai rajoittimen hakkaamista — kone tai laatikko voi räjähtää!
+                    <strong>3. Vaihtaminen &amp; Moottoriluonne:</strong> Alavääntöiset V8:t ja
+                    dieselit kannattaa vaihtaa aikaisemmin, kierroskoneet ja Wankel lähellä
+                    punarajaa (tarkista optimikohta tallin <strong>Dyno-penkistä</strong>!). Paina{' '}
+                    <strong>VAIHDE +</strong> vaihtovalon syttyessä ja varo yliahtamista tai
+                    rajoittimen hakkaamista — kone tai laatikko voi hajota!
+                  </li>
+                  <li>
+                    <strong>4. Oikea polttoaine:</strong> Bensa-autoon 98E5/E85, diesel-autoon{' '}
+                    <strong>Diesel</strong> ja Top Fueliin <strong>Nitrometaani</strong>. Väärä
+                    polttoaine leikkaa moottorin kiinni!
                   </li>
                   <li>
                     <strong>Ohjaimet:</strong> Mobiilissa monikosketus (oikea peukalo KAASU, vasen
@@ -179,51 +194,90 @@ export function HelpGuideModal() {
               <div className="comic-panel p-3">
                 <strong className="text-red-400">🏁 Vesivehmaan lentokenttä</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Kaikki 402 m kausikisat, testivedot ja rahapanoshaasteet. Sää vaihtuu päivittäin
-                  ja vaikuttaa pitoon ja tehoon.
+                  402 m kausikisat (sarjarajoituksineen), testivedot, rahapanoshaasteet ja
+                  erikoisöiden laittomat katukisat. Sää vaihtuu päivittäin ja vaikuttaa pitoon ja
+                  tehoon.
+                </p>
+              </div>
+              <div className="comic-panel p-3">
+                <strong className="text-blue-400">🛣️ Nelostie E75 (Motari)</strong>
+                <p className="mt-0.5 text-xs text-slate-300">
+                  Aja pohjoiseen tai etelään! Testaa huippunopeus, aja rahakkaita kuriirikeikkoja
+                  (kestävät koko päivän) ja poikkea matkalla Nelostien Grillikahvilaan.
+                </p>
+              </div>
+              <div className="comic-panel p-3">
+                <strong className="text-amber-300">☕ Nelostien Grillikahvila</strong>
+                <p className="mt-0.5 text-xs text-slate-300">
+                  Kahvi (+10 % Fokus), lihapiirakka (+25 % Fokus), kahvipöydän juorut, päivän{' '}
+                  <em>Päijät-Hämeen Sanomat</em> (Moottoriurheilu- &amp; Näppispalsta) sekä{' '}
+                  <strong>Ruplapotti</strong>- ja <strong>SokeriPokeri</strong>-pelikoneet!
                 </p>
               </div>
               <div className="comic-panel p-3">
                 <strong className="text-sky-400">🔧 Oma Talli (Sopenkorpi → Jokimaa)</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Hallitse autoja, maalaa, säädä ahtoja/perävälitystä/rengaspaineita ja testaa
-                  Dyno-penkissä. Aluksi mahtuu 2 autoa — osta isompi talli Saksalasta (4),
-                  Salpakankaalta (8) tai Jokimaalta (12)!
+                  Asenna varaston osat (ei kuluta aikaa!), tutki auton osia &amp; tilastoja, säädä
+                  ahtoja/välityksiä/paineita ja testaa Dyno-penkissä. Laajenna tallia aina 12
+                  auton Jokimaan halliin!
+                </p>
+              </div>
+              <div className="comic-panel p-3">
+                <strong className="text-pink-400">🎨 Detail Putka</strong>
+                <p className="mt-0.5 text-xs text-slate-300">
+                  Automaalaamo ja ulkonäköpaja kartan vasemmassa laidassa! HSL-maalaus, 9
+                  tuning-vannetta (BBS Mesh, Fuchs, Cragar ym.), teippaukset, lasien tummennukset
+                  ja ajovalot (Xenon, LED, Kusivalot) live-esikatselulla.
+                </p>
+              </div>
+              <div className="comic-panel p-3">
+                <strong className="text-purple-400">⚙️ Kujala Tuning Shop &amp; Koneistamo</strong>
+                <p className="mt-0.5 text-xs text-slate-300">
+                  Viritysosat, 2"–4.5" putkistot, <strong>moottoriswapit</strong> (mm. 2JZ, LS3,
+                  Wankel), koneistukset sekä korjaamo (korjaushinta ja 1–14 pv korjausaika vian
+                  suuruuden mukaan).
                 </p>
               </div>
               <div className="comic-panel p-3">
                 <strong className="text-orange-400">🚗 Launeen Autokauppa</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Yli 200 autoa 10 maasta ja 8 vuosikymmeneltä (Ladoista ja muskeleista
-                  sähköautoihin ja Top Fueliin). Suodata maan, vuosikymmenen ja moottorin mukaan!
+                  Uudet ja lähes uudet perusautot, sporttifarmarit ja sähköautot luotettavaan
+                  ajoon ja moderniksi virityspohjaksi.
                 </p>
               </div>
               <div className="comic-panel p-3">
-                <strong className="text-purple-400">⚙️ Kujala Tuning Shop & Koneistamo</strong>
+                <strong className="text-yellow-400">🏚️ Mukkulan Jobbari</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Osta turbot, ahtimet, 2"–4" putkistot (muuttaa myös moottoriääntä!), sliksit,
-                  laatikot, NOS, koneistukset sekä korjaukset.
+                  Käytetyt 50–90-luvun klassikot, halvat takavetopommit ja diesel-aihiot. Tarkista
+                  auton kunto ja kilometrit ennen ostopäätöstä!
+                </p>
+              </div>
+              <div className="comic-panel p-3">
+                <strong className="text-rose-400">🏎️ Ahtialan High-End</strong>
+                <p className="mt-0.5 text-xs text-slate-300">
+                  Harvinaiset superautot, rata-autot, Pro Mod -kilpurit ja{' '}
+                  <strong>Top Fuel -dragsterit</strong> sarjan korkeimpiin divisiooniin!
                 </p>
               </div>
               <div className="comic-panel p-3">
                 <strong className="text-emerald-400">⛽ Möysän Esso</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Tankkaa 98E5, E85 tai Nitrometaania, täytä NOS-pullo, allekirjoita
-                  sponsorisopimuksia tai tee <strong>Iltavuoro (+250 €)</strong> jos rahat loppuvat!
+                  Tankkaa 98E5, E85, Diesel tai Nitrometaani, täytä NOS-pullo, nappaa
+                  kuriirikeikat ja sponsorisopimukset tai tee <strong>Iltavuoro (+100 €)</strong>!
                 </p>
               </div>
               <div className="comic-panel p-3">
                 <strong className="text-amber-400">🍺 Kilpiäisten terassi</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Sauno (Fiilis 100 % + fokusbuffi), grillaa makkaraa (huhut & rahahaasteet) tai
-                  ota kylmä olut (asettaa ajo-eston aamuun asti!).
+                  Sauno (Fokus 100 %), grillaa makkaraa (huhut &amp; rahahaasteet), ota kylmä olut
+                  (asettaa ajo-eston aamuun asti) tai jää yöksi.
                 </p>
               </div>
-              <div className="comic-panel p-3 sm:col-span-2">
+              <div className="comic-panel p-3">
                 <strong className="text-indigo-400">🏠 Kämppä – Liipola</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Oma koti! Selaa tietokoneella nettiä, keitä kahvit tai syö pizzaa/pihviä, lue
-                  autolehtiä, tutki seinäkalenteria ja <strong>nuku aamuun</strong>.
+                  Oma koti! Selaa tietokoneella nettiä, syö/juo kahvia, lue BTi-autolehtiä, seuraa{' '}
+                  <strong>To-Do -saavutuslistaa</strong> ja <strong>nuku aamuun</strong>.
                 </p>
               </div>
             </div>
@@ -232,36 +286,43 @@ export function HelpGuideModal() {
           {tab === 'shops' && (
             <div className="space-y-2.5">
               <div className="comic-panel p-3">
+                <strong className="text-amber-400">verkkoauto.auto &amp; Myy omat</strong>
+                <p className="mt-0.5 text-xs text-slate-300">
+                  Osta käytettyjä autoja yksityisiltä edullisemmin kuin liikkeistä TAI myy omia
+                  autojasi ja viritysosiasi pikamyynnillä tai omalla pyyntihinnalla markkinapaikalle!
+                </p>
+              </div>
+              <div className="comic-panel p-3">
                 <strong className="text-blue-400">Naamakirja — Marketplace</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
                   Avaa yläpalkin <strong>Netti</strong>-napista tai Liipolan tietokoneelta!
-                  Päivittäin vaihtuvia käytettyjä viritysosia paikallisilta myyjiltä reiluun
-                  alennushintaan.
+                  Päivittäin vaihtuvia käytettyjä viritysosia ja yllättäviä tallilöytöjä
+                  paikallisilta myyjiltä.
                 </p>
               </div>
               <div className="comic-panel p-3">
                 <strong className="text-red-400">roti.tori (Kirppis)</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Halpoja käytettyjä osia, 25 L E85-kanistereita, NOS-vaihtopulloja ja hauskoja
-                  Fiilis-löytöjä (mm. karvanopat & 10mm hylsyt).
+                  Halpoja tallityhjennysosia, 25 L E85-kanistereita, NOS-vaihtopulloja ja hauskoja
+                  Fokus-löytöjä (mm. karvanopat &amp; 10mm hylsyt).
                 </p>
               </div>
               <div className="comic-panel p-3">
                 <strong className="text-purple-400">
-                  Ulkomaiset verkkokaupat (🇯🇵 JDM-Parts.jp • 🇺🇸 PeakDragUSA • 🇩🇪 AutobahnTuning.de)
+                  Ulkomaiset merkkikaupat (🇯🇵 JDM-Parts.jp • 🇺🇸 PeakDragUSA • 🇩🇪 AutobahnTuning.de)
                 </strong>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Kunkin maan omalla kielellä! Halvempia uusia osia sekä{' '}
+                  Kunkin maan omalla kielellä! Laatumerkkien viritysosia sekä{' '}
                   <strong>12 harvinaista tuontiautoa</strong>, joita ei löydy Suomesta.
-                  Realistiset toimitusajat (3–10 pv) — paketit saapuvat automaattisesti!
+                  Toimitusaika 3–10 pv — paketit ja autot saapuvat suoraan talliisi!
                 </p>
               </div>
-              <div className="comic-panel p-3">
-                <strong className="text-amber-400">verkkoauto.auto & Myy omat</strong>
+              <div className="comic-panel border-orange-500/40 p-3">
+                <strong className="text-orange-400">🪔 AladdinBaba.auto (EN)</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
-                  Osta käytettyjä autoja halvemmalla kuin Launeelta TAI myy omia autojasi ja
-                  viritysosiasi heti pikamyynnillä tai listaa ne omalla pyyntihinnalla
-                  markkinapaikalle!
+                  Englanninkielinen halpakauppa täynnä brändittömiä turboja, sliksejä, laatikoita
+                  ja ilokaasusarjoja hurjilla alennuksilla! Toimitusaika 3–4 pv EU-varastosta tai
+                  5–7 pv suoraan Kiinasta.
                 </p>
               </div>
             </div>
@@ -275,11 +336,12 @@ export function HelpGuideModal() {
                 </h2>
                 <p className="mt-1 text-xs text-slate-300 sm:text-sm">
                   Päivä jakautuu neljään vaiheeseen: <strong>AAMU</strong>, <strong>PÄIVÄ</strong>,{' '}
-                  <strong>ILTA</strong> ja <strong>YÖ</strong>. Kisojen ajaminen, saunominen ja
-                  syöminen siirtävät kelloa eteenpäin. Kun menet nukkumaan (<strong>Liipola</strong>{' '}
-                  tai <strong>Kilpiäinen</strong>), heräät seuraavaan aamuun: sää arvotaan
-                  uudelleen, netti-ilmoitukset päivittyvät, saapuneet ulkomaanpaketit toimitetaan
-                  ja omat myynti-ilmoituksesi tarkistetaan!
+                  <strong>ILTA</strong> ja <strong>YÖ</strong>. Kisat, saunominen ja syöminen
+                  siirtävät kelloa, kun taas osien asentaminen omassa tallissa on{' '}
+                  <strong>välitöntä (0 jaksoa)</strong>. E75-kuriirikeikat vievät aina{' '}
+                  <strong>koko päivän</strong>, ja Kujalan korjaamolla auto voi viipyä{' '}
+                  <strong>1–14 päivää</strong> vian suuruudesta riippuen. Nukkuminen vie seuraavaan
+                  aamuun, jolloin sää, netti-ilmoitukset, saapuvat paketit ja korjaukset päivittyvät!
                 </p>
               </div>
               <div className="comic-panel p-3.5">
@@ -298,12 +360,82 @@ export function HelpGuideModal() {
                     <strong>Launeen Cruising (+50 %):</strong> Kaverihaasteista isommat rahat!
                   </li>
                   <li>
-                    <strong>Vesivehmaan GP & Kiihdytysjuhla (2x €):</strong> Tuplapalkintorahat
+                    <strong>Vesivehmaan GP &amp; Kiihdytysjuhla (2x €):</strong> Tuplapalkintorahat
                     kausikisoista!
                   </li>
                   <li>
-                    <strong>Möysän Esson Halpa Bensa (-35 %):</strong> Bensa, E85, Nitro ja NOS
-                    halvalla!
+                    <strong>Möysän Esson Halpa Bensa (-35 %):</strong> Bensa, E85, Diesel, Nitro ja
+                    NOS halvalla!
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {tab === 'changelog' && (
+            <div className="space-y-3">
+              <div className="comic-panel p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                  <h2 className="font-comic text-2xl tracking-wide text-amber-400">
+                    📋 PÄIVITYSLISTA — v0.5 Beta
+                  </h2>
+                  <span className="rounded-md border border-amber-400/50 bg-amber-950/60 px-2 py-0.5 font-mono text-[11px] font-black text-amber-300">
+                    Uusimmat lisäykset
+                  </span>
+                </div>
+                <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-200 sm:text-sm">
+                  <li>
+                    <strong>🏆 Varttimaili Leaderboard (Top 10):</strong> Vapaaehtoinen liittyminen
+                    lempinimellä (Kyllä/Ei -vahvistus, ei koko nimeä), 3 kategoriaa (Nopein 1/4
+                    maili, Huippunopeus, Eniten voittoja), klikattavat autokortit ulkonäköineen ja
+                    osineen sekä ennätysilmoitukset kisan ja motariajon jälkeen.
+                  </li>
+                  <li>
+                    <strong>🪔 AladdinBaba.auto (Ulkomailta-välilehdellä):</strong> Englanninkielinen
+                    halpaverkkokauppa täynnä brändittömiä viritysosia hurjilla alennuksilla sekä
+                    EU-varaston (3–4 pv) ja Kiinan (5–7 pv) toimituksilla.
+                  </li>
+                  <li>
+                    <strong>Detail Putka (Uusi kauppa kartalla):</strong> Oma automaalaamo ja
+                    ulkonäköpaja (uusi R32 Skyline -maalauskoppikuva) — HSL-väriliukusäätimet,
+                    viimeksi käytetyt maalit, 9 vannemallia (mm. BBS Mesh, Fuchs, Cragar),
+                    teippaukset, lasien tummennukset ja ajovalot (Xenon, LED, Kusivalot)
+                    esikatseluineen.
+                  </li>
+                  <li>
+                    <strong>Nelostien Grillikahvila (E75 Pohjoinen):</strong> Lämmin sisätila,
+                    kahvi, lihapiirakka, juorut, <em>Päijät-Hämeen Sanomat</em> (uusi{' '}
+                    <strong>MOOTTORIURHEILU -</strong> kisapalsta, reilusti lisää uutisia &amp;
+                    Näppispalsta-juttuja) sekä kaksi pelikonetta: <strong>Ruplapotti</strong> (5
+                    linjaa, 96 % RTP, 1 000 € päävoitto) ja <strong>SokeriPokeri</strong>{' '}
+                    sarjakuvatyylisillä kuvakorteilla (K, Q, J &amp; Dragster-Jokeri)!
+                  </li>
+                  <li>
+                    <strong>Forza-tyylinen autoluokitus (F–X &amp; PI) &amp; sarjarajat:</strong>{' '}
+                    Divisioonakohtaiset teho- ja luokkarajat näkyvät nyt suoraan yläpalkissa;
+                    korkeimmat sarjat ja katukisat ovat täysin vapaita.
+                  </li>
+                  <li>
+                    <strong>Täysi äänimoottorin overhaul:</strong> Realistisemmat V8-murinat,
+                    kirkuva Wankel, turbon vihellys &amp; BOV-flutteri, renkaiden sutiminen,
+                    lähtöviivan yleisön kannustus etäisyysvaimennuksella sekä kartan klikkausäänet.
+                  </li>
+                  <li>
+                    <strong>Moottoriluonteet, Swapit &amp; Diesel-voimasavu:</strong> Alavääntöiset
+                    moottorit vs. kierroskoneet, Kujalan moottoriswapit, diesel-autot ja musta
+                    voimasavu sekä väärän polttoaineen konerikko.
+                  </li>
+                  <li>
+                    <strong>Talouden, osien &amp; korjaamon täystasapainotus:</strong> Katutason
+                    osat edullisempia ja oikeat kisaosat arvokkaampia, alkupelin palkinnot ja
+                    sponsorit maltillisempia ja loppupelin suuremmat, Esson iltavuoro 100 €,
+                    kuriirikeikat max 5 000 € (koko päivä), korjaamoajat 1–14 pv vian mukaan, osien
+                    asennus tallissa ilmaista ajallisesti.
+                  </li>
+                  <li>
+                    <strong>Uutta grafiikkaa, ilmoituksia &amp; saavutuksia:</strong> Päivitetty
+                    Mukkulan Jobbarin kuva, kymmeniä uusia myynti-ilmoitustekstejä, 15 uutta
+                    saavutusta sekä keltamusta edistymispalkki kämpän To-Do -listalle.
                   </li>
                 </ul>
               </div>
@@ -312,10 +444,20 @@ export function HelpGuideModal() {
         </div>
 
         {/* Footer CTA */}
-        <div className="mt-4 flex items-center justify-between gap-3 border-t-2 border-slate-950 pt-3">
-          <span className="text-[11px] font-bold text-slate-400">
-            Pääset tähän oppaaseen milloin tahansa yläpalkin <strong>?</strong> -napista.
-          </span>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t-2 border-slate-950 pt-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTab(tab === 'changelog' ? 'start' : 'changelog')}
+              className={`comic-btn rounded-xl px-3 py-2 text-xs font-black ${
+                tab === 'changelog'
+                  ? 'bg-emerald-400 text-slate-950'
+                  : 'bg-slate-800 text-amber-300 hover:bg-slate-700'
+              }`}
+            >
+              📋 Päivityslista (v0.5 Beta)
+            </button>
+          </div>
           <button
             type="button"
             autoFocus

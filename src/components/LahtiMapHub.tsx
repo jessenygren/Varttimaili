@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { getNextUpcomingEvent } from '../data/calendar';
 import { GARAGE_TIERS, getGarageTier, WEATHER_DATA } from '../data/world';
+import { audioEngine } from '../engine/audioEngine';
 import { getCarBrokenReason, useGameStore } from '../store/useGameStore';
 import { GarageTierId, LocationId } from '../types';
 
@@ -148,7 +149,7 @@ export function LahtiMapHub() {
   const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
   const noCarYet = cars.length === 0;
   const lowFuel = activeCar !== null && activeCar.fuel < 8;
-  const brokenReason = getCarBrokenReason(activeCar);
+  const brokenReason = getCarBrokenReason(activeCar, day);
   const needsRepair =
     activeCar !== null &&
     (activeCar.condition.engine < 40 ||
@@ -196,6 +197,7 @@ export function LahtiMapHub() {
   }
 
   const handleOpenLocation = (id: Exclude<LocationId, 'map' | 'netti'>) => {
+    audioEngine.playUiClick('pin');
     if (id === 'sopenkorpi') {
       setGarageTab('specs');
     }
@@ -258,6 +260,15 @@ export function LahtiMapHub() {
       badgeText: activeCar?.bestTopSpeedKmh ? `${activeCar.bestTopSpeedKmh} km/h` : 'E75',
     },
     {
+      id: 'grillikahvila',
+      name: 'Grillikahvila',
+      shortName: 'Grillikahvila',
+      x: 696,
+      y: 44,
+      accent: '#f59e0b',
+      badgeText: 'E75 P',
+    },
+    {
       id: 'kilpiainen',
       name: 'Kilpiäisten terassi',
       shortName: 'Kilpiäinen',
@@ -274,6 +285,15 @@ export function LahtiMapHub() {
       y: 385,
       accent: '#38bdf8',
       badgeText: `${cars.length}/${currentGarage.capacity}`,
+    },
+    {
+      id: 'detailputka',
+      name: 'Detail Putka',
+      shortName: 'Detail Putka',
+      x: 130,
+      y: 315,
+      accent: '#ec4899',
+      badgeText: 'Maalaamo',
     },
     {
       id: 'moysa',
@@ -294,13 +314,31 @@ export function LahtiMapHub() {
       badgeText: brokenReason ? 'RIKKI! Korjaa!' : needsRepair ? 'Korjaa!' : undefined,
     },
     {
+      id: 'mukkula',
+      name: 'Mukkulan Jobbari',
+      shortName: 'Mukkula',
+      x: 295,
+      y: 148,
+      accent: '#d97706',
+      badgeText: noCarYet ? 'Osta auto!' : 'Käytetyt',
+    },
+    {
+      id: 'ahtiala',
+      name: 'Ahtiala High-End & Racing',
+      shortName: 'Ahtiala',
+      x: 654,
+      y: 274,
+      accent: '#a855f7',
+      badgeText: 'Racing',
+    },
+    {
       id: 'laune',
       name: 'Launeen Autokauppa',
       shortName: 'Laune',
       x: 310,
       y: 515,
       accent: '#f97316',
-      badgeText: noCarYet ? 'Osta auto!' : undefined,
+      badgeText: 'Premium',
     },
     {
       id: 'liipola',
@@ -834,7 +872,7 @@ export function LahtiMapHub() {
           {/* ================= 7 INTERACTIVE CLICKABLE LOCATION PINS ================= */}
           {pins.map((pin) => {
             const isPulsing =
-              (noCarYet && pin.id === 'laune') ||
+              (noCarYet && (pin.id === 'mukkula' || pin.id === 'laune')) ||
               (!noCarYet && !drivingBanAlcohol && pin.id === 'vesivehmaa') ||
               (drivingBanAlcohol && pin.id === 'liipola');
 
@@ -956,9 +994,24 @@ export function LahtiMapHub() {
                     </g>
                   )}
 
-                  {pin.id === 'laune' && (
+                  {(pin.id === 'laune' || pin.id === 'mukkula' || pin.id === 'ahtiala') && (
                     <g>
-                      <rect x="-11" y="-3" width="22" height="11" rx="3" fill="#fef08a" stroke="#020617" strokeWidth="2" />
+                      <rect
+                        x="-11"
+                        y="-3"
+                        width="22"
+                        height="11"
+                        rx="3"
+                        fill={
+                          pin.id === 'mukkula'
+                            ? '#fdba74'
+                            : pin.id === 'ahtiala'
+                              ? '#e879f9'
+                              : '#fef08a'
+                        }
+                        stroke="#020617"
+                        strokeWidth="2"
+                      />
                       <path d="M -8 -3 L -5 -10 L 5 -10 L 8 -3 Z" fill="#bae6fd" stroke="#020617" strokeWidth="2" />
                       <circle cx="-6" cy="3" r="2.5" fill="#ffffff" stroke="#020617" strokeWidth="1.2" />
                       <circle cx="6" cy="3" r="2.5" fill="#ffffff" stroke="#020617" strokeWidth="1.2" />
@@ -983,6 +1036,41 @@ export function LahtiMapHub() {
                       <rect x="-5" y="-1" width="3" height="6" rx="0.8" fill="#475569" />
                       <rect x="0" y="-1" width="3" height="6" rx="0.8" fill="#475569" />
                       <rect x="5" y="-1" width="2.5" height="6" rx="0.8" fill="#475569" />
+                    </g>
+                  )}
+
+                  {pin.id === 'grillikahvila' && (
+                    /* Steaming Coffee Cup inside the Grillikahvila map pin */
+                    <g>
+                      <path
+                        d="M -7 -3 L 5 -3 L 4 8 Q 4 10 1 10 L -3 10 Q -6 10 -6 8 Z"
+                        fill="#ffffff"
+                        stroke="#020617"
+                        strokeWidth="2"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M 5 -1 Q 10 -1 10 3 Q 10 7 4.5 7"
+                        fill="none"
+                        stroke="#020617"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                      />
+                      <path d="M -3 -6 Q -4 -9 -2 -11" fill="none" stroke="#fef08a" strokeWidth="1.8" strokeLinecap="round" />
+                      <path d="M 1 -6 Q 0 -9 2 -11" fill="none" stroke="#fef08a" strokeWidth="1.8" strokeLinecap="round" />
+                    </g>
+                  )}
+
+                  {pin.id === 'detailputka' && (
+                    /* Spray Paint Can icon for Detail Putka */
+                    <g>
+                      <rect x="-5.5" y="-3" width="11" height="14" rx="2" fill="#f472b6" stroke="#020617" strokeWidth="2" />
+                      <rect x="-5.5" y="1" width="11" height="5" fill="#fef08a" stroke="#020617" strokeWidth="1.2" />
+                      <path d="M -4 -3 L -2.5 -7 L 2.5 -7 L 4 -3 Z" fill="#e2e8f0" stroke="#020617" strokeWidth="1.6" />
+                      <rect x="-1.8" y="-10" width="3.6" height="3.2" rx="0.8" fill="#ffffff" stroke="#020617" strokeWidth="1.4" />
+                      <circle cx="5.5" cy="-9.5" r="1.4" fill="#38bdf8" />
+                      <circle cx="8.5" cy="-11" r="1.1" fill="#fef08a" />
+                      <circle cx="8.2" cy="-7.5" r="1.1" fill="#f472b6" />
                     </g>
                   )}
 
@@ -1038,6 +1126,7 @@ export function LahtiMapHub() {
 
             const handleGaragePinClick = () => {
               if (dragRef.current.moved) return;
+              audioEngine.playUiClick('pin');
               setGarageTab(isOwned ? 'specs' : 'real_estate');
               setLocation('sopenkorpi');
             };
@@ -1278,10 +1367,10 @@ export function LahtiMapHub() {
       </div>
 
       {/* Compact, Clean Quick-Tap Location Dock */}
-      <nav aria-label="Pikavalikko kohteisiin" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
+      <nav aria-label="Pikavalikko kohteisiin" className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
         {pins.map((pin) => {
           const highlight =
-            (noCarYet && pin.id === 'laune') ||
+            (noCarYet && pin.id === 'mukkula') ||
             (!noCarYet && !drivingBanAlcohol && pin.id === 'vesivehmaa');
           return (
             <button

@@ -2,13 +2,39 @@ export type LocationId =
   | 'map'
   | 'vesivehmaa'
   | 'e75'
+  | 'grillikahvila'
   | 'kilpiainen'
   | 'moysa'
   | 'sopenkorpi'
   | 'laune'
+  | 'mukkula'
+  | 'ahtiala'
   | 'kujala'
+  | 'detailputka'
   | 'liipola'
   | 'netti';
+
+export type WindowTintId = 'none' | 'light' | 'dark' | 'limo';
+export type HeadlightTypeId = 'halogen' | 'xenon' | 'led' | 'kusivalot';
+export type LiveryWrapId =
+  | 'none'
+  | 'racing_stripes'
+  | 'side_flames'
+  | 'rally_stripe'
+  | 'two_tone_black'
+  | 'carbon_hood';
+export type CustomWheelStyleId =
+  | 'stock'
+  | 'steel'
+  | 'alloy'
+  | 'bbs'
+  | 'fuchs'
+  | 'muscle'
+  | 'inca'
+  | 'ev_aero'
+  | 'slick';
+
+export type DealershipId = 'mukkula' | 'laune' | 'ahtiala';
 
 export type TimeOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
 
@@ -66,47 +92,75 @@ export interface GarageTierDef {
   price: number;
   description: string;
 }
-export type FuelGrade = '98E5' | 'E85' | 'NITRO';
+export type FuelGrade = '98E5' | 'E85' | 'DIESEL' | 'NITRO';
 export type WeatherType = 'sunny' | 'cool_evening' | 'windy_damp';
 
 export type ForcedInductionId =
   | 'na'
   | 'cold_air_intake'
   | 'itb_throttle'
+  | 'diesel_pump_7mm'
   | 'turbo_street'
+  | 'holset_hx40'
   | 'supercharger'
+  | 'twin_scroll_gtx'
   | 'twin_turbo'
   | 'turbo_race'
   | 'precision_88'
-  | 'blower_pro';
+  | 'blower_pro'
+  | 'alibaba_turbo_t34'
+  | 'alibaba_electric_blower'
+  | 'alibaba_gt45_big';
 export type ExhaustId =
   | 'pipe_20'
   | 'pipe_25'
   | 'pipe_30'
+  | 'pipe_35_diesel'
+  | 'pipe_side_exit'
   | 'pipe_titanium'
   | 'pipe_40'
-  | 'pipe_hood_exit';
+  | 'pipe_hood_exit'
+  | 'alibaba_pipe_35';
 export type GearboxId =
   | 'stock'
   | 'sport_clutch'
   | 'reinforced'
+  | 'zf_gs6'
   | 'sequential_6'
+  | 'dct_race'
   | 'race_dogbox'
-  | 'powerglide_pro';
+  | 'th400_transbrake'
+  | 'powerglide_pro'
+  | 'alibaba_clutch_6puck'
+  | 'alibaba_seq_6';
 export type TireId =
   | 'street'
   | 'sport_radial'
   | 'semislick'
+  | 'mh_racemaster'
   | 'drag_radial'
+  | 'hoosier_qtp'
   | 'dragslick'
-  | 'pro_slick_big';
+  | 'pro_slick_big'
+  | 'alibaba_semislick'
+  | 'alibaba_dragslick';
 export type WeightReductionId =
   | 'stock'
   | 'bucket_seats'
   | 'stripped'
+  | 'lexan_windows'
   | 'fiberglass'
-  | 'carbon_body';
-export type NosId = 'none' | 'dry_35' | 'wet_50' | 'pro_120' | 'dual_stage_250';
+  | 'tube_front'
+  | 'carbon_body'
+  | 'alibaba_carbon_kit';
+export type NosId =
+  | 'none'
+  | 'dry_35'
+  | 'wet_50'
+  | 'pro_120'
+  | 'progressive_180'
+  | 'dual_stage_250'
+  | 'alibaba_nos_150';
 
 export type MachiningId =
   | 'port_head'
@@ -175,7 +229,14 @@ export interface CarModel {
   description: string;
   defaultInduction?: ForcedInductionId;
   requiresNitro?: boolean;
+  isDiesel?: boolean;
   importOnly?: boolean;
+  dealership: DealershipId;
+  isNew: boolean;
+  isRacingEdition?: boolean;
+  usedConditionPct?: number; // 45-95 for used cars
+  usedMileageKm?: number;
+  rustLevel?: number; // 0-1 visible rust on worn used cars
 }
 
 export interface UsedPartListing {
@@ -190,6 +251,7 @@ export interface UsedPartListing {
   partCategory?: keyof CarParts;
   partId?: string;
   conditionNote: string;
+  isMystery?: boolean;
   sold: boolean;
 }
 
@@ -205,6 +267,7 @@ export interface UsedCarListing {
   price: number;
   condition: CarCondition;
   bonusParts: Partial<CarParts>;
+  rustLevel?: number;
   sold: boolean;
 }
 
@@ -254,6 +317,18 @@ export interface OwnedCar {
   bestTrapKmh: number | null;
   bestTopSpeedKmh?: number | null;
   racesRun: number;
+  wins?: number;
+  losses?: number;
+  isUsed?: boolean;
+  rustLevel?: number; // 0..1 (cleared to 0 on repaint)
+  odometerKm?: number;
+  swappedEngineId?: string; // Optional engine swap installed
+  windowTint?: WindowTintId;
+  headlightType?: HeadlightTypeId;
+  liveryWrap?: LiveryWrapId;
+  customWheelStyle?: CustomWheelStyleId;
+  customWheelColor?: string;
+  repairReadyDay?: number; // If > current day, car is in Kujala repair bay
 }
 
 export interface ComputedCarSpecs {
@@ -273,7 +348,18 @@ export interface ComputedCarSpecs {
   gearboxStressRisk: number; // 0 - 100 (danger above 65)
   estimatedEt: number;
   peakHpRpm: number;
+  peakTorqueRpm: number;
   optimalShiftRpm: number;
+  powerband: 'electric' | 'diesel' | 'low_end' | 'balanced' | 'high_rev' | 'big_turbo';
+  powerbandLabel: string;
+  isDiesel: boolean;
+  voimasavuLevel: number; // 0..1 black diesel smoke intensity
+  wrongFuel: boolean; // true if petrol in diesel or diesel in petrol
+  effectiveEngineType: EngineType;
+  swappedEngineName?: string;
+  carClass: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'X';
+  pi: number; // Forza-style Performance Index (100 - 999)
+  hpPerTon: number;
 }
 
 export interface SponsorContract {
@@ -335,6 +421,8 @@ export interface DivisionDef {
   participationPrize: number;
   seasonBonus1st: number;
   etRange: [number, number]; // [fastest, slowest] AI ET
+  maxClass?: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'X' | null; // null/undefined = open class
+  maxHp?: number | null; // null/undefined = no HP cap
   rivals: Omit<AiRival, 'points' | 'wins'>[];
 }
 

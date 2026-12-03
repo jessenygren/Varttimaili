@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460">
+  <defs>
+    <!-- Golden-hour Finnish Nordic summer sky matching Vesivehmaa comic art -->
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="52%" stop-color="#93c5fd" />
+      <stop offset="82%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="56%" r="34%">
+      <stop offset="0%" stop-color="#fffbeb" stop-opacity="1" />
+      <stop offset="35%" stop-color="#fde047" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="asphalt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="45%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22c55e" />
+      <stop offset="55%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#14532d" />
+    </linearGradient>
+    <linearGradient id="carRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f87171" />
+      <stop offset="45%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#7f1d1d" />
+    </linearGradient>
+    <linearGradient id="carBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="45%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1e3a8a" />
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="48%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky & Horizon Sun -->
+  <rect width="1200" height="270" fill="url(#sky)" />
+  <rect width="1200" height="270" fill="url(#sunGlow)" />
+  <circle cx="600" cy="248" r="56" fill="#fef9c3" stroke="#f59e0b" stroke-width="3" opacity="0.92" />
+
+  <!-- Cel-shaded Comic Clouds -->
+  <g fill="#fef3c7" stroke="#0f172a" stroke-width="3" stroke-linejoin="round">
+    <path d="M 75 96 C 75 72 108 62 128 74 C 144 50 192 50 206 76 C 228 70 250 86 244 106 L 86 106 C 76 106 75 100 75 96 Z" />
+    <path d="M 915 88 C 915 66 946 56 968 68 C 986 44 1038 46 1054 70 C 1080 64 1106 80 1098 100 L 928 100 C 918 100 915 94 915 88 Z" />
+    <path d="M 350 64 C 352 48 378 44 394 52 C 408 38 442 40 452 58 L 356 64 Z" opacity="0.88" />
+    <path d="M 730 72 C 734 56 762 50 780 60 C 798 44 834 48 844 68 L 736 72 Z" opacity="0.88" />
+  </g>
+
+  <!-- Distant Finnish Spruce Ridge Hills -->
+  <path d="M 0 250 L 90 218 L 190 232 L 320 205 L 440 226 L 555 246 L 645 246 L 770 216 L 910 202 L 1060 222 L 1200 198 L 1200 265 L 0 265 Z" fill="#166534" stroke="#0f172a" stroke-width="3" />
+
+  <!-- Ground Verge -->
+  <rect x="0" y="250" width="1200" height="210" fill="url(#grass)" />
+
+  <!-- Layered Comic Pine Trees (Left Side) -->
+  <g stroke="#0f172a" stroke-width="3" stroke-linejoin="round">
+    <polygon points="35,280 78,128 122,280" fill="#15803d" />
+    <polygon points="95,272 138,142 182,272" fill="#16a34a" />
+    <polygon points="168,266 206,162 244,266" fill="#15803d" />
+    <polygon points="235,260 266,184 298,260" fill="#166534" />
+    <polygon points="295,256 320,202 346,256" fill="#15803d" />
+    <!-- Granite rock cut accent on left -->
+    <polygon points="0,350 96,262 162,270 112,375 0,390" fill="#64748b" />
+    <polygon points="26,336 94,274 128,280 86,348" fill="#94a3b8" stroke="none" />
+  </g>
+
+  <!-- Layered Comic Pine Trees (Right Side) -->
+  <g stroke="#0f172a" stroke-width="3" stroke-linejoin="round">
+    <polygon points="1078,282 1124,126 1170,282" fill="#15803d" />
+    <polygon points="1010,274 1054,144 1098,274" fill="#16a34a" />
+    <polygon points="944,266 982,164 1020,266" fill="#15803d" />
+    <polygon points="884,260 916,186 948,260" fill="#166534" />
+    <polygon points="834,256 858,204 884,256" fill="#15803d" />
+  </g>
+
+  <!-- Straight Perspective 4-Lane Finnish Motorway (Nelostie E75) -->
+  <polygon points="548,250 652,250 1140,460 60,460" fill="url(#asphalt)" stroke="#0f172a" stroke-width="4" />
+
+  <!-- Outer White Edge Lines -->
+  <line x1="554" y1="250" x2="112" y2="460" stroke="#f8fafc" stroke-width="6" />
+  <line x1="646" y1="250" x2="1088" y2="460" stroke="#f8fafc" stroke-width="6" />
+
+  <!-- Dashed Center Overtaking Lane Divider -->
+  <polygon points="598,258 602,258 604,280 596,280" fill="#f8fafc" />
+  <polygon points="595,296 605,296 608,332 592,332" fill="#f8fafc" />
+  <polygon points="590,356 610,356 615,410 585,410" fill="#f8fafc" />
+  <polygon points="582,436 618,436 622,460 578,460" fill="#f8fafc" />
+
+  <!-- Left & Right Steel Guardrails with Comic Outlines -->
+  <polygon points="540,250 548,250 66,460 22,460" fill="#94a3b8" stroke="#0f172a" stroke-width="3" />
+  <polygon points="652,250 660,250 1178,460 1134,460" fill="#94a3b8" stroke="#0f172a" stroke-width="3" />
+
+  <!-- Overhead Finnish Green E75 Highway Gantry -->
+  <g stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round">
+    <!-- Steel Truss Towers -->
+    <rect x="278" y="106" width="22" height="248" fill="#94a3b8" />
+    <rect x="900" y="106" width="22" height="248" fill="#94a3b8" />
+    <!-- Overhead Crossbeam -->
+    <rect x="272" y="108" width="656" height="22" fill="#cbd5e1" />
+
+    <!-- Iconic Finnish Green Motorway Signboard -->
+    <rect x="366" y="88" width="468" height="86" rx="10" fill="#15803d" stroke="#0f172a" stroke-width="4" />
+    <rect x="374" y="96" width="452" height="70" rx="6" fill="none" stroke="#ffffff" stroke-width="3.5" />
+
+    <!-- E75 Green Shield + Valtatie 4 Red Shield + 120 Speed Limit Badge -->
+    <rect x="394" y="110" width="66" height="40" rx="6" fill="#16a34a" stroke="#ffffff" stroke-width="2.5" />
+    <text x="427" y="138" text-anchor="middle" fill="#ffffff" font-family="Impact, Arial Black, sans-serif" font-size="24" stroke="none">E75</text>
+
+    <rect x="474" y="110" width="44" height="40" rx="6" fill="#dc2626" stroke="#ffffff" stroke-width="2.5" />
+    <text x="496" y="138" text-anchor="middle" fill="#ffffff" font-family="Impact, Arial Black, sans-serif" font-size="25" stroke="none">4</text>
+
+    <!-- Crisp Direction Text -->
+    <text x="646" y="128" text-anchor="middle" fill="#ffffff" font-family="Arial Black, sans-serif" font-size="21" stroke="none" letter-spacing="1">POHJOINEN / ETELÄ</text>
+    <text x="646" y="152" text-anchor="middle" fill="#fde047" font-family="Arial Black, sans-serif" font-size="14" stroke="none" letter-spacing="1.5">↑  ROVANIEMI  •  HELSINKI  ↓</text>
+
+    <!-- Finnish Yellow/Red 120 Speed Limit Sign on Right Truss -->
+    <circle cx="911" cy="212" r="30" fill="#facc15" stroke="#dc2626" stroke-width="7" />
+    <circle cx="911" cy="212" r="34" fill="none" stroke="#0f172a" stroke-width="2.5" />
+    <text x="911" y="220" text-anchor="middle" fill="#0f172a" font-family="Arial Black, sans-serif" font-size="21" stroke="none">120</text>
+  </g>
+
+  <!-- Right-Lane Traffic Car (120 km/h) in Distance -->
+  <g transform="translate(692, 294) scale(0.58)" stroke="#0f172a" stroke-width="4" stroke-linejoin="round">
+    <ellipse cx="0" cy="40" rx="68" ry="12" fill="#020617" opacity="0.45" stroke="none" />
+    <path d="M -62 32 L -56 -2 L -36 -30 L 36 -30 L 56 -2 L 62 32 Z" fill="url(#carBlue)" />
+    <polygon points="-32,-24 32,-24 44,-4 -44,-4" fill="url(#glass)" />
+    <rect x="-54" y="8" width="22" height="10" rx="3" fill="#ef4444" />
+    <rect x="32" y="8" width="22" height="10" rx="3" fill="#ef4444" />
+    <rect x="-14" y="14" width="28" height="10" rx="2" fill="#f8fafc" stroke-width="2" />
+    <rect x="-54" y="30" width="20" height="14" rx="4" fill="#0f172a" />
+    <rect x="34" y="30" width="20" height="14" rx="4" fill="#0f172a" />
+  </g>
+
+  <!-- Speeding Sports Car in Left Overtaking Lane (Foreground Hero) -->
+  <g transform="translate(424, 378)" stroke="#0f172a" stroke-width="4" stroke-linejoin="round">
+    <!-- Ground shadow -->
+    <ellipse cx="0" cy="52" rx="134" ry="20" fill="#020617" opacity="0.58" stroke="none" />
+    <!-- Wide Rear Tires -->
+    <rect x="-112" y="22" width="38" height="32" rx="8" fill="#0f172a" />
+    <rect x="74" y="22" width="38" height="32" rx="8" fill="#0f172a" />
+    <!-- Sculpted Wide Sports Car Rear Body -->
+    <path d="M -118 28 L -112 -14 L -78 -56 L 78 -56 L 112 -14 L 118 28 Z" fill="url(#carRed)" />
+    <!-- Rear Wing -->
+    <path d="M -114 -14 L -120 -36 L 120 -36 L 114 -14 L 100 -14 L 104 -26 L -104 -26 L -100 -14 Z" fill="#1e293b" />
+    <!-- Rear Window -->
+    <polygon points="-68,-48 68,-48 92,-16 -92,-16" fill="url(#glass)" />
+    <!-- Glowing Quad Taillights -->
+    <circle cx="-86" cy="4" r="11" fill="#ef4444" />
+    <circle cx="-62" cy="4" r="11" fill="#ef4444" />
+    <circle cx="62" cy="4" r="11" fill="#ef4444" />
+    <circle cx="86" cy="4" r="11" fill="#ef4444" />
+    <circle cx="-86" cy="4" r="5" fill="#fef08a" stroke="none" />
+    <circle cx="86" cy="4" r="5" fill="#fef08a" stroke="none" />
+    <!-- Rear Diffuser & Glowing Dual Exhausts -->
+    <rect x="-76" y="24" width="152" height="14" rx="4" fill="#0f172a" />
+    <circle cx="-54" cy="31" r="7" fill="#f97316" stroke="#cbd5e1" stroke-width="2.5" />
+    <circle cx="54" cy="31" r="7" fill="#f97316" stroke="#cbd5e1" stroke-width="2.5" />
+    <!-- Finnish License Plate -->
+    <rect x="-28" y="4" width="56" height="16" rx="3" fill="#f8fafc" stroke-width="2.5" />
+    <rect x="-28" y="4" width="10" height="16" rx="2" fill="#2563eb" stroke="none" />
+    <text x="4" y="16" text-anchor="middle" fill="#0f172a" font-family="monospace" font-weight="900" font-size="11" stroke="none">E75-1</text>
+  </g>
+
+  <!-- Comic Motion Speed Lines -->
+  <g stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.65">
+    <line x1="255" y1="435" x2="310" y2="395" />
+    <line x1="225" y1="398" x2="290" y2="365" />
+    <line x1="560" y1="435" x2="532" y2="398" />
+  </g>
+</svg>

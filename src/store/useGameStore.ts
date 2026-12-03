@@ -1,14 +1,20 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
+import { getAchievementById } from '../data/achievements';
 import { getCarModel } from '../data/cars';
+import { getEngineSwap, getEngineSwapCompatibility } from '../data/engines';
 import { getEventForDay, TIME_OF_DAY_ORDER } from '../data/calendar';
-import { getCityById } from '../data/e75Route';
+import { E75Direction, getCityById } from '../data/e75Route';
+import { computeCarSpecs } from '../engine/carSpecs';
+import { checkDivisionEligibility } from '../engine/carRating';
+import { WEATHER_DATA } from '../data/world';
 import { DIVISIONS } from '../data/divisions';
 import { generateRivalsForDivision, generateSingleRival } from '../data/rivalGenerator';
 import {
   EXHAUST_PARTS,
   FUEL_GRADES,
   GEARBOX_PARTS,
+  getPartCompatibility,
   INDUCTION_PARTS,
   MACHINING_OPTIONS,
   NOS_PARTS,
@@ -48,8 +54,42 @@ import {
 
 export const SEASON_LENGTH_DAYS = 21;
 
-export function getCarBrokenReason(car: OwnedCar | null | undefined): string | null {
+export function getComponentRepairQuote(
+  car: OwnedCar,
+  component: 'engine' | 'gearbox' | 'tires'
+): { cost: number; days: number } {
+  const cond = Math.round(car.condition[component]);
+  const missing = Math.max(0, 100 - cond);
+  if (missing <= 0) return { cost: 0, days: 0 };
+
+  const model = getCarModel(car.modelId);
+  const tierMult = 0.85 + model.tier * 0.65;
+
+  let cost: number;
+  let days: number;
+  if (component === 'engine') {
+    cost = Math.max(180, Math.round(missing * 18 * tierMult + (missing >= 75 ? 550 * tierMult : 0)));
+    days = missing >= 85 ? 14 : missing >= 65 ? 9 : missing >= 40 ? 5 : missing >= 20 ? 2 : 1;
+  } else if (component === 'gearbox') {
+    cost = Math.max(150, Math.round(missing * 14 * tierMult + (missing >= 75 ? 350 * tierMult : 0)));
+    days = missing >= 85 ? 10 : missing >= 60 ? 6 : missing >= 35 ? 3 : 1;
+  } else {
+    cost = Math.max(120, Math.round(missing * 8 * tierMult));
+    days = missing >= 70 ? 2 : 1;
+  }
+
+  return { cost, days: Math.max(1, Math.min(14, days)) };
+}
+
+export function getCarBrokenReason(
+  car: OwnedCar | null | undefined,
+  currentDay?: number
+): string | null {
   if (!car) return null;
+  if (car.repairReadyDay && currentDay !== undefined && currentDay < car.repairReadyDay) {
+    const left = car.repairReadyDay - currentDay;
+    return `Auto on Kujalan korjaamolla! Valmis ${left} pv kuluttua (Päivä ${car.repairReadyDay}).`;
+  }
   const isEv = getCarModel(car.modelId).engineType === 'electric';
   if (car.condition.engine < 15) {
     return isEv
@@ -109,7 +149,12 @@ interface GameState {
   raceInSeason: number; // 0..(racesPerSeason-1)
   playerPoints: number;
   playerSeasonWins: number;
+  totalCareerWins: number;
   trophies: number;
+  unlockedCalendarWeeks: number[]; // 1..24
+  unlockedAchievements: string[];
+  recentPaintColors: string[];
+  magazinesRead: number;
   fiilis: number; // 0..100
   saunaBuffActive: boolean;
   drivingBanAlcohol: boolean; // "Ajo-esto (Otit olutta)"
@@ -120,11 +165,14 @@ interface GameState {
 
   // Player character profile
   playerName: string;
+  playerNickname: string; // Mandatory nickname used publicly on Leaderboards (never full name!)
+  leaderboardOptIn: boolean;
   playerAvatar: AvatarArchetype;
   playerAvatarBg: string;
   hasCreatedCharacter: boolean;
   titleScreenVisible: boolean;
   profileOpen: boolean;
+  leaderboardOpen: boolean;
 
   // Navigation & UI
   currentLocation: LocationId;
@@ -164,13 +212,22 @@ interface GameState {
   playerListings: PlayerSaleListing[];
 
   // Actions
-  setPlayerProfile: (name: string, avatar: AvatarArchetype, avatarBg: string) => void;
+  setPlayerProfile: (
+    name: string,
+    nickname: string,
+    avatar: AvatarArchetype,
+    avatarBg: string,
+    leaderboardOptIn: boolean
+  ) => void;
+  setLeaderboardOptIn: (optIn: boolean, nickname?: string) => void;
+  setLeaderboardOpen: (open: boolean) => void;
   dismissTitleScreen: () => void;
   setProfileOpen: (open: boolean) => void;
   setLocation: (loc: LocationId) => void;
   setGarageTab: (tab: 'parts' | 'specs' | 'tuning' | 'dyno' | 'real_estate') => void;
   setCalendarOpen: (open: boolean) => void;
   setGuideOpen: (open: boolean) => void;
+  syncAchievements: () => void;
   toggleMute: () => void;
   showToast: (msg: string) => void;
   clearToast: () => void;
@@ -180,6 +237,18 @@ interface GameState {
   sellCar: (instanceId: string) => boolean;
   selectCar: (instanceId: string) => void;
   paintCar: (instanceId: string, color: string) => boolean;
+  applyCarCosmetic: (
+    instanceId: string,
+    patch: {
+      windowTint?: OwnedCar['windowTint'];
+      headlightType?: OwnedCar['headlightType'];
+      liveryWrap?: OwnedCar['liveryWrap'];
+      customWheelStyle?: OwnedCar['customWheelStyle'];
+      customWheelColor?: OwnedCar['customWheelColor'];
+    },
+    cost: number,
+    label: string
+  ) => boolean;
   updateTuning: (instanceId: string, tuning: Partial<CarTuning>) => void;
   upgradeGarage: (tierId: GarageTierId) => boolean;
 
@@ -191,6 +260,8 @@ interface GameState {
     partId: CarParts[K]
   ) => boolean;
   buyMachining: (machiningId: MachiningId) => boolean;
+  buyEngineSwap: (engineId: string) => boolean;
+  unlockAchievements: (ids: string[]) => void;
   repairComponent: (component: 'engine' | 'gearbox' | 'tires') => boolean;
 
   // Möysän Esso
@@ -224,6 +295,8 @@ interface GameState {
     nosRemainingPct: number;
     refuelSpent: number;
     deliveredCourierCityId: string | null;
+    reachedEndOfRoad?: boolean;
+    direction?: E75Direction;
   }) => void;
   dismissRaceResult: () => void;
   dismissSeasonSummary: () => void;
@@ -577,6 +650,80 @@ function resolveSeasonDeadline(
   };
 }
 
+function unlockCalendarWeekForDay(existing: number[], day: number): number[] {
+  const weekNum = ((Math.floor((Math.max(1, day) - 1) / 7)) % 24) + 1;
+  if (existing.includes(weekNum)) return existing;
+  return [...existing, weekNum].sort((a, b) => a - b);
+}
+
+function mergeAchievements(
+  existing: string[],
+  candidates: string[]
+): { next: string[]; newlyUnlocked: string[] } {
+  const set = new Set(existing);
+  const newlyUnlocked: string[] = [];
+  for (const id of candidates) {
+    if (!set.has(id)) {
+      set.add(id);
+      newlyUnlocked.push(id);
+    }
+  }
+  return { next: Array.from(set), newlyUnlocked };
+}
+
+function collectStateAchievements(params: {
+  cars: OwnedCar[];
+  garageTier: GarageTierId;
+  divisionIndex: number;
+  trophies: number;
+  totalCareerWins: number;
+  unlockedCalendarWeeks: number[];
+}): string[] {
+  const earned: string[] = [];
+  if (params.cars.length >= 1) earned.push('first_car');
+  if (params.cars.length >= 3) earned.push('garage_collector');
+  if (params.garageTier !== 'sopenkorpi') earned.push('big_garage');
+  if (params.divisionIndex >= 1) earned.push('div_promote');
+  if (params.trophies >= 1) earned.push('champion');
+  if (params.totalCareerWins >= 1) earned.push('first_win');
+  if (params.totalCareerWins >= 5) earned.push('wins_5');
+  if (params.totalCareerWins >= 20) earned.push('wins_20');
+  if (params.unlockedCalendarWeeks.length >= 12) earned.push('calendar_12');
+
+  for (const car of params.cars) {
+    const model = getCarModel(car.modelId);
+    if (model.engineType === 'electric') earned.push('ev_owner');
+    if (model.dealership === 'ahtiala') earned.push('ahtiala_exotic');
+    if (car.swappedEngineId) earned.push('engine_swap');
+    const sp = computeCarSpecs(car);
+    if (sp.hp >= 500) earned.push('hp_500');
+    if (sp.hp >= 1000) earned.push('hp_1000');
+    if (sp.pi >= 800) earned.push('class_s_or_x');
+    if (sp.isDiesel && sp.voimasavuLevel >= 0.4) earned.push('diesel_voimasavu');
+    if (car.bestEt !== null) {
+      if (car.bestEt < 15) earned.push('et_sub_15');
+      if (car.bestEt < 13) earned.push('et_sub_13');
+      if (car.bestEt < 11) earned.push('et_sub_11');
+      if (car.bestEt < 9) earned.push('et_sub_9');
+      if (car.bestEt < 7) earned.push('et_sub_7');
+    }
+    if ((car.bestTopSpeedKmh ?? 0) >= 140) earned.push('speed_over_120');
+    if ((car.bestTopSpeedKmh ?? 0) >= 200) earned.push('speed_200');
+    if ((car.bestTopSpeedKmh ?? 0) >= 250) earned.push('speed_250');
+    if ((car.bestTopSpeedKmh ?? 0) >= 300) earned.push('speed_300');
+  }
+  return earned;
+}
+
+function formatAchievementSuffix(newlyUnlocked: string[]): string {
+  if (newlyUnlocked.length === 0) return '';
+  const names = newlyUnlocked
+    .slice(0, 2)
+    .map((id) => getAchievementById(id)?.title ?? id)
+    .join(', ');
+  return ` 🏆 SAAVUTUS: ${names}!`;
+}
+
 function createInitialState() {
   return {
     money: 3500,
@@ -589,7 +736,12 @@ function createInitialState() {
     raceInSeason: 0,
     playerPoints: 0,
     playerSeasonWins: 0,
+    totalCareerWins: 0,
     trophies: 0,
+    unlockedCalendarWeeks: [1],
+    unlockedAchievements: [] as string[],
+    recentPaintColors: [] as string[],
+    magazinesRead: 0,
     fiilis: 82,
     saunaBuffActive: false,
     drivingBanAlcohol: false,
@@ -598,11 +750,14 @@ function createInitialState() {
     magazineCoupon: 'none' as 'none' | 'kujala_25' | 'free_fuel',
     lastMagazineRewardText: null as string | null,
     playerName: 'Kuski',
+    playerNickname: '',
+    leaderboardOptIn: false,
     playerAvatar: 'lippalakki_takapiiska' as AvatarArchetype,
     playerAvatarBg: '#f59e0b',
     hasCreatedCharacter: false,
     titleScreenVisible: true,
     profileOpen: false,
+    leaderboardOpen: false,
     currentLocation: 'map' as LocationId,
     garageTab: 'specs' as 'parts' | 'specs' | 'tuning' | 'dyno' | 'real_estate',
     calendarOpen: false,
@@ -642,33 +797,88 @@ export const useGameStore = create<GameState>()(
     (set, get) => ({
       ...createInitialState(),
 
-      setPlayerProfile: (name, avatar, avatarBg) => {
+      setPlayerProfile: (name, nickname, avatar, avatarBg, leaderboardOptIn) => {
         const cleanName = name.trim() || 'Kuski';
+        const cleanNick = nickname.trim() || cleanName;
         triggerUiFx({
           kind: 'cruising',
           title: 'KUSKI VALMIS!',
-          subtitle: `Tervetuloa Lahteen, ${cleanName}!`,
+          subtitle: `Tervetuloa Lahteen, ${cleanNick}!`,
         });
         set({
           playerName: cleanName,
+          playerNickname: cleanNick,
+          leaderboardOptIn,
           playerAvatar: avatar,
           playerAvatarBg: avatarBg,
           hasCreatedCharacter: true,
           profileOpen: false,
-          toastMessage: `Kuskiprofiili tallennettu: ${cleanName}!`,
+          toastMessage: leaderboardOptIn
+            ? `Kuskiprofiili tallennettu! Mukana Leaderboardeilla nimellä "${cleanNick}".`
+            : `Kuskiprofiili tallennettu: ${cleanName} (${cleanNick})!`,
         });
       },
+      setLeaderboardOptIn: (optIn, nickname) =>
+        set((s) => {
+          const nextNick = nickname !== undefined ? nickname.trim() : s.playerNickname;
+          return {
+            leaderboardOptIn: optIn,
+            playerNickname: nextNick || s.playerNickname || s.playerName,
+            toastMessage: optIn
+              ? `Liityit Leaderboardeille lempinimellä "${nextNick || s.playerNickname || s.playerName}"!`
+              : 'Poistuit Leaderboardeilta. Autosi eivät enää näy listalla.',
+          };
+        }),
+      setLeaderboardOpen: (open) => set({ leaderboardOpen: open }),
       dismissTitleScreen: () => set({ titleScreenVisible: false, profileOpen: true }),
 
       setProfileOpen: (open) => set({ profileOpen: open }),
       setLocation: (loc) => set({ currentLocation: loc }),
       setGarageTab: (tab) => set({ garageTab: tab }),
-      setCalendarOpen: (open) => set({ calendarOpen: open }),
+      setCalendarOpen: (open) =>
+        set((s) => {
+          if (!open) return { calendarOpen: false };
+          const weeks = unlockCalendarWeekForDay(s.unlockedCalendarWeeks, s.day);
+          const ach = mergeAchievements(s.unlockedAchievements, weeks.length >= 12 ? ['calendar_12'] : []);
+          return {
+            calendarOpen: true,
+            unlockedCalendarWeeks: weeks,
+            unlockedAchievements: ach.next,
+          };
+        }),
       setGuideOpen: (open) =>
         set((s) => ({
           guideOpen: open,
           hasSeenGuide: open ? s.hasSeenGuide : true,
         })),
+
+      syncAchievements: () =>
+        set((s) => {
+          const nextWeeks = unlockCalendarWeekForDay(s.unlockedCalendarWeeks, s.day);
+          const stateAchs = collectStateAchievements({
+            cars: s.cars,
+            garageTier: s.garageTier,
+            divisionIndex: s.divisionIndex,
+            trophies: s.trophies,
+            totalCareerWins: s.totalCareerWins,
+            unlockedCalendarWeeks: nextWeeks,
+          });
+          const ach = mergeAchievements(s.unlockedAchievements, stateAchs);
+          if (
+            ach.newlyUnlocked.length === 0 &&
+            nextWeeks.length === s.unlockedCalendarWeeks.length
+          ) {
+            return {};
+          }
+          return {
+            unlockedCalendarWeeks: nextWeeks,
+            unlockedAchievements: ach.next,
+            toastMessage:
+              ach.newlyUnlocked.length > 0
+                ? formatAchievementSuffix(ach.newlyUnlocked).trim()
+                : s.toastMessage,
+          };
+        }),
 
       toggleMute: () => set((s) => ({ muted: !s.muted })),
 
@@ -689,7 +899,21 @@ export const useGameStore = create<GameState>()(
           set({ toastMessage: 'Rahat eivät riitä tähän autoon!' });
           return false;
         }
-        const newCar = createOwnedCarFromModel(modelId, color);
+        const baseCar = createOwnedCarFromModel(modelId, color);
+        const condPct = model.isNew ? 100 : Math.max(48, model.usedConditionPct ?? 82);
+        const newCar: OwnedCar = {
+          ...baseCar,
+          isUsed: !model.isNew,
+          rustLevel: model.rustLevel ?? 0,
+          odometerKm: model.usedMileageKm ?? 0,
+          condition: model.isNew
+            ? baseCar.condition
+            : {
+                engine: condPct,
+                gearbox: Math.min(100, condPct + 5),
+                tires: Math.max(45, condPct - 4),
+              },
+        };
         triggerUiFx({ kind: 'cash', title: 'KAUPAT TULI!', subtitle: model.name });
         set({
           money: state.money - model.price,
@@ -735,9 +959,15 @@ export const useGameStore = create<GameState>()(
           set({ toastMessage: 'Maalaus maksaa 250 € — rahat eivät riitä.' });
           return false;
         }
+        const targetCar = state.cars.find((c) => c.instanceId === instanceId);
+        const hadRust = (targetCar?.rustLevel ?? 0) > 0.1;
+        const rustAch = mergeAchievements(
+          state.unlockedAchievements,
+          hadRust ? ['rust_restored'] : []
+        );
         const adv = advanceTimeSlot(state.day, state.timeOfDay, 1);
         const updatedCars = state.cars.map((c) =>
-          c.instanceId === instanceId ? { ...c, color } : c
+          c.instanceId === instanceId ? { ...c, color, rustLevel: 0 } : c
         );
         const delivery = adv.dayChanged
           ? applyArrivedDeliveries(updatedCars, state.pendingDeliveries, adv.day, state.ownedParts)
@@ -766,6 +996,13 @@ export const useGameStore = create<GameState>()(
           ownedParts: delivery.ownedParts,
           pendingDeliveries: delivery.remaining,
           playerListings: sales.remaining,
+          unlockedAchievements: rustAch.next,
+          recentPaintColors: [
+            color,
+            ...(state.recentPaintColors ?? []).filter(
+              (c) => c.toLowerCase() !== color.toLowerCase()
+            ),
+          ].slice(0, 10),
           marketplaceListings: adv.dayChanged
             ? generateMarketplaceListings(adv.day)
             : state.marketplaceListings,
@@ -773,7 +1010,28 @@ export const useGameStore = create<GameState>()(
           verkkoautoListings: adv.dayChanged
             ? generateVerkkoautoListings(adv.day)
             : state.verkkoautoListings,
-          toastMessage: `Uusi maalipinta kiiltää! (⏱ Kello siirtyi eteenpäin)`,
+          toastMessage: `Uusi maalipinta kiiltää! (⏱ Kello siirtyi eteenpäin)${formatAchievementSuffix(rustAch.newlyUnlocked)}`,
+        });
+        return true;
+      },
+
+      applyCarCosmetic: (instanceId, patch, cost, label) => {
+        const state = get();
+        if (state.money < cost) {
+          set({ toastMessage: `${label} maksaa ${cost} € — rahat eivät riitä.` });
+          return false;
+        }
+        const ach = mergeAchievements(state.unlockedAchievements, ['detail_putka_style']);
+        triggerUiFx({
+          kind: 'paint',
+          title: 'DETAIL PUTKA!',
+          subtitle: label,
+        });
+        set({
+          money: state.money - cost,
+          cars: state.cars.map((c) => (c.instanceId === instanceId ? { ...c, ...patch } : c)),
+          unlockedAchievements: ach.next,
+          toastMessage: `✨ ${label} asennettu! (-${cost} €)${formatAchievementSuffix(ach.newlyUnlocked)}`,
         });
         return true;
       },
@@ -868,21 +1126,16 @@ export const useGameStore = create<GameState>()(
         if (!car) return false;
         if (car.parts[category] === partId) return false;
 
-        const isEv = getCarModel(car.modelId).engineType === 'electric';
+        const model = getCarModel(car.modelId);
         const stockId = getStockPartId(category);
-        if (
-          isEv &&
-          partId !== stockId &&
-          (category === 'induction' ||
-            category === 'exhaust' ||
-            category === 'gearbox' ||
-            category === 'nos')
-        ) {
-          set({
-            toastMessage:
-              'Sähköautoon ei voi asentaa polttomoottorin osia (turbo, putkisto, kytkin, NOS)! Viritä renkailla ja kevennyksellä.',
-          });
-          return false;
+        if (partId !== stockId) {
+          const compat = getPartCompatibility(model, car, category, String(partId));
+          if (!compat.ok) {
+            set({
+              toastMessage: compat.reason ?? 'Tämä viritysosa ei sovi tähän autoon!',
+            });
+            return false;
+          }
         }
 
         const isInstallingStock = partId === stockId;
@@ -921,7 +1174,6 @@ export const useGameStore = create<GameState>()(
           }
         }
         const updatedNos = category === 'nos' && partId !== 'none' ? 100 : car.nosBottles;
-        const adv = advanceTimeSlot(state.day, state.timeOfDay, 1);
         const nextCarsBase = state.cars.map((c) =>
           c.instanceId === car.instanceId
             ? {
@@ -938,17 +1190,6 @@ export const useGameStore = create<GameState>()(
               }
             : c
         );
-        const delivery = adv.dayChanged
-          ? applyArrivedDeliveries(nextCarsBase, state.pendingDeliveries, adv.day, nextOwnedParts)
-          : {
-              cars: nextCarsBase,
-              ownedParts: nextOwnedParts,
-              remaining: state.pendingDeliveries,
-              arrivedNames: [],
-            };
-        const sales = adv.dayChanged
-          ? processPlayerSales(state.playerListings)
-          : { remaining: state.playerListings, earned: 0, soldTitles: [] };
         const partInfo = getPartPriceAndName(category, String(partId));
 
         triggerUiFx({
@@ -957,27 +1198,103 @@ export const useGameStore = create<GameState>()(
           subtitle: partInfo.name,
         });
         set({
-          money: state.money + sales.earned,
-          day: adv.day,
-          timeOfDay: adv.timeOfDay,
-          weather: adv.dayChanged ? rollWeather() : state.weather,
-          drivingBanAlcohol: adv.dayChanged ? false : state.drivingBanAlcohol,
-          cars: delivery.cars,
-          ownedParts: delivery.ownedParts,
-          pendingDeliveries: delivery.remaining,
-          playerListings: sales.remaining,
-          marketplaceListings: adv.dayChanged
-            ? generateMarketplaceListings(adv.day)
-            : state.marketplaceListings,
-          rotiListings: adv.dayChanged ? generateRotiListings(adv.day) : state.rotiListings,
-          verkkoautoListings: adv.dayChanged
-            ? generateVerkkoautoListings(adv.day)
-            : state.verkkoautoListings,
-          toastMessage: `Asennettu tallissa: ${partInfo.name}! (⏱ +1 jakso)${
+          cars: nextCarsBase,
+          ownedParts: nextOwnedParts,
+          toastMessage: `Asennettu tallissa: ${partInfo.name}!${
             prevPartId !== stockId ? ' Vanha osa palautettu osavarastoon.' : ''
           }`,
         });
         return true;
+      },
+
+      buyEngineSwap: (engineId) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) return false;
+        const model = getCarModel(car.modelId);
+        const eng = getEngineSwap(engineId);
+        if (!eng) return false;
+        const compat = getEngineSwapCompatibility(model, eng);
+        if (!compat.ok) {
+          set({ toastMessage: compat.reason ?? 'Moottori ei sovi tähän autoon!' });
+          return false;
+        }
+        if (car.swappedEngineId === engineId) {
+          set({ toastMessage: 'Tämä moottori on jo asennettu autoosi!' });
+          return false;
+        }
+        if (state.money < eng.price) {
+          set({ toastMessage: 'Rahat eivät riitä moottorinvaihtoon!' });
+          return false;
+        }
+        const adv = advanceTimeSlot(state.day, state.timeOfDay, 1);
+        const updatedCars = state.cars.map((c) => {
+          if (c.instanceId !== car.instanceId) return c;
+          // Clean up any parts that are no longer compatible with the new engine
+          const nextParts = { ...c.parts };
+          const tempCar: OwnedCar = { ...c, swappedEngineId: engineId };
+          if (!getPartCompatibility(model, tempCar, 'induction', nextParts.induction).ok) {
+            nextParts.induction = 'na';
+          }
+          if (!getPartCompatibility(model, tempCar, 'exhaust', nextParts.exhaust).ok) {
+            nextParts.exhaust = 'pipe_20';
+          }
+          return {
+            ...c,
+            swappedEngineId: engineId,
+            parts: nextParts,
+            fuelGrade: eng.isDiesel ? ('DIESEL' as FuelGrade) : ('98E5' as FuelGrade),
+            condition: { ...c.condition, engine: 100 },
+          };
+        });
+        triggerUiFx({
+          kind: 'wrench',
+          title: 'MOOTTORI VAIHDETTU!',
+          subtitle: eng.name,
+        });
+        const swapStateAchs = collectStateAchievements({
+          cars: updatedCars,
+          garageTier: state.garageTier,
+          divisionIndex: state.divisionIndex,
+          trophies: state.trophies,
+          totalCareerWins: state.totalCareerWins,
+          unlockedCalendarWeeks: state.unlockedCalendarWeeks,
+        });
+        const swapAch = mergeAchievements(state.unlockedAchievements, [
+          ...swapStateAchs,
+          'engine_swap',
+        ]);
+        set({
+          money: state.money - eng.price,
+          day: adv.day,
+          timeOfDay: adv.timeOfDay,
+          weather: adv.dayChanged ? rollWeather() : state.weather,
+          drivingBanAlcohol: adv.dayChanged ? false : state.drivingBanAlcohol,
+          cars: updatedCars,
+          unlockedAchievements: swapAch.next,
+          toastMessage:
+            `Moottorinvaihto valmis! ${eng.name} on nyt nokalla (${eng.isDiesel ? 'Muista tankata DIESELIÄ!' : 'Käyttää bensiiniä'}).` +
+            formatAchievementSuffix(swapAch.newlyUnlocked),
+        });
+        return true;
+      },
+
+      unlockAchievements: (ids) => {
+        if (!ids.length) return;
+        set((s) => {
+          const ach = mergeAchievements(s.unlockedAchievements, ids);
+          if (ach.newlyUnlocked.length === 0) return {};
+          const titles = ach.newlyUnlocked
+            .map((id) => {
+              const def = getAchievementById(id);
+              return def ? `${def.icon} ${def.title}` : id;
+            })
+            .join(', ');
+          return {
+            unlockedAchievements: ach.next,
+            toastMessage: `🏆 Saavutus avattu: ${titles}!`,
+          };
+        });
       },
 
       buyMachining: (machiningId) => {
@@ -1054,13 +1371,10 @@ export const useGameStore = create<GameState>()(
         if (!car) return false;
         const current = car.condition[component];
         if (current >= 100) return false;
-        const model = getCarModel(car.modelId);
-        const missing = 100 - current;
-        const baseRate = component === 'engine' ? 7 : component === 'gearbox' ? 6 : 4;
-        const tierMult = 0.7 + model.tier * 0.45;
-        const cost = Math.max(80, Math.round(missing * baseRate * tierMult));
+        const quote = getComponentRepairQuote(car, component);
+        const { cost, days } = quote;
         if (state.money < cost) {
-          set({ toastMessage: `Korjaus maksaa ${cost} € — käy tarvittaessa Essolla iltavuorossa!` });
+          set({ toastMessage: `Korjaus maksaa ${cost.toLocaleString('fi-FI')} € — rahat eivät riitä!` });
           return false;
         }
         const labels = {
@@ -1068,42 +1382,27 @@ export const useGameStore = create<GameState>()(
           gearbox: 'Vaihdelaatikko',
           tires: 'Renkaat',
         };
-        const adv = advanceTimeSlot(state.day, state.timeOfDay, 1);
+        const baseStartDay = Math.max(car.repairReadyDay ?? state.day, state.day);
+        const nextReadyDay = Math.min(state.day + 14, baseStartDay + days);
+        const totalWaitDays = Math.max(1, nextReadyDay - state.day);
         const nextCarsBase = state.cars.map((c) =>
           c.instanceId === car.instanceId
-            ? { ...c, condition: { ...c.condition, [component]: 100 } }
+            ? {
+                ...c,
+                condition: { ...c.condition, [component]: 100 },
+                repairReadyDay: nextReadyDay,
+              }
             : c
         );
-        const delivery = adv.dayChanged
-          ? applyArrivedDeliveries(nextCarsBase, state.pendingDeliveries, adv.day, state.ownedParts)
-          : {
-              cars: nextCarsBase,
-              ownedParts: state.ownedParts,
-              remaining: state.pendingDeliveries,
-              arrivedNames: [],
-            };
-        const sales = adv.dayChanged
-          ? processPlayerSales(state.playerListings)
-          : { remaining: state.playerListings, earned: 0, soldTitles: [] };
-        triggerUiFx({ kind: 'wrench', title: 'HUOLLETTU!', subtitle: `${labels[component]} 100 %` });
+        triggerUiFx({
+          kind: 'wrench',
+          title: 'KORJAAMOLLE!',
+          subtitle: `${labels[component]} • ${totalWaitDays} pv`,
+        });
         set({
-          money: state.money - cost + sales.earned,
-          day: adv.day,
-          timeOfDay: adv.timeOfDay,
-          weather: adv.dayChanged ? rollWeather() : state.weather,
-          drivingBanAlcohol: adv.dayChanged ? false : state.drivingBanAlcohol,
-          cars: delivery.cars,
-          ownedParts: delivery.ownedParts,
-          pendingDeliveries: delivery.remaining,
-          playerListings: sales.remaining,
-          marketplaceListings: adv.dayChanged
-            ? generateMarketplaceListings(adv.day)
-            : state.marketplaceListings,
-          rotiListings: adv.dayChanged ? generateRotiListings(adv.day) : state.rotiListings,
-          verkkoautoListings: adv.dayChanged
-            ? generateVerkkoautoListings(adv.day)
-            : state.verkkoautoListings,
-          toastMessage: `${labels[component]} huollettu 100 % kuntoon (-${cost} €). ⏱ Kello siirtyi eteenpäin.`,
+          money: state.money - cost,
+          cars: nextCarsBase,
+          toastMessage: `🔧 ${labels[component]} viety korjaukseen (-${cost.toLocaleString('fi-FI')} €). Auto on korjaamolla ${totalWaitDays} pv (valmis Päivänä ${nextReadyDay}).`,
         });
         return true;
       },
@@ -1318,7 +1617,7 @@ export const useGameStore = create<GameState>()(
             !dl.triggered && daysLeft <= 3 && dl.raceInSeason < div.racesPerSeason
               ? ` ⚠️ Kausi päättyy ${daysLeft === 0 ? 'TÄNÄÄN' : `${daysLeft} pv päästä`}!`
               : '';
-          const summaryLines: string[] = ['Iltavuoro Möysän Essolla valmis: +250 € palkkaa!'];
+          const summaryLines: string[] = ['Iltavuoro Möysän Essolla valmis: +100 € palkkaa!'];
           if (nextEv) summaryLines.push(`TÄNÄÄN TAPAHTUMA: ${nextEv.title}!`);
           if (delivery.arrivedNames.length > 0) {
             summaryLines.push(`Saapuneet paketit: ${delivery.arrivedNames.join(', ')}`);
@@ -1328,7 +1627,7 @@ export const useGameStore = create<GameState>()(
           }
           if (warnMsg) summaryLines.push(warnMsg.trim());
           return {
-            money: s.money + 250 + sales.earned + dl.bonusMoney,
+            money: s.money + 100 + sales.earned + dl.bonusMoney,
             day: nextDay,
             timeOfDay: 'morning',
             weather: nextWeather,
@@ -1359,7 +1658,7 @@ export const useGameStore = create<GameState>()(
             marketplaceListings: generateMarketplaceListings(nextDay),
             rotiListings: generateRotiListings(nextDay),
             verkkoautoListings: generateVerkkoautoListings(nextDay),
-            toastMessage: `Iltavuoro Essolla (+250 €).${warnMsg}${saleMsg}${pkgMsg}`,
+            toastMessage: `Iltavuoro Essolla (+100 €).${warnMsg}${saleMsg}${pkgMsg}`,
           };
         });
       },
@@ -1373,16 +1672,25 @@ export const useGameStore = create<GameState>()(
         set((s) => {
           const t = advanceTimeSlot(s.day, s.timeOfDay, 1);
           const nextWeather = t.dayChanged ? rollWeather() : s.weather;
+          const nextWeeks = unlockCalendarWeekForDay(s.unlockedCalendarWeeks, t.day);
+          const ach = mergeAchievements(s.unlockedAchievements, [
+            'sauna_lover',
+            ...(nextWeeks.length >= 12 ? ['calendar_12'] : []),
+          ]);
           return {
             day: t.day,
             timeOfDay: t.timeOfDay,
             weather: nextWeather,
             fiilis: t.allNighter ? 0 : 100,
             saunaBuffActive: false,
+            unlockedCalendarWeeks: nextWeeks,
+            unlockedAchievements: ach.next,
             morningPopup: t.allNighter ? buildAllNighterPopup(t.day, nextWeather) : s.morningPopup,
-            toastMessage: t.allNighter
-              ? '⚠️ Saunoit läpi yön nukkumatta! Fokus tippui 0 %:iin!'
-              : 'Kovat löylyt Kilpiäisten saunassa! Fokus 100 %.',
+            toastMessage:
+              (t.allNighter
+                ? '⚠️ Saunoit läpi yön nukkumatta! Fokus tippui 0 %:iin!'
+                : 'Kovat löylyt Kilpiäisten saunassa! Fokus 100 %.') +
+              formatAchievementSuffix(ach.newlyUnlocked),
           };
         });
       },
@@ -1483,6 +1791,16 @@ export const useGameStore = create<GameState>()(
             summaryLines.push('Uusi päivä Lahdessa — kahvit tulille ja tallille!');
           }
           const nextFokus = s.fiilis >= 85 ? s.fiilis : Math.min(85, s.fiilis + 15);
+          const nextWeeks = unlockCalendarWeekForDay(s.unlockedCalendarWeeks, nextDay);
+          const stateAchs = collectStateAchievements({
+            cars: delivery.cars,
+            garageTier: s.garageTier,
+            divisionIndex: dl.divisionIndex,
+            trophies: dl.trophies,
+            totalCareerWins: s.totalCareerWins,
+            unlockedCalendarWeeks: nextWeeks,
+          });
+          const ach = mergeAchievements(s.unlockedAchievements, stateAchs);
           return {
             money: s.money + sales.earned + dl.bonusMoney,
             day: nextDay,
@@ -1491,6 +1809,8 @@ export const useGameStore = create<GameState>()(
             weather: nextWeather,
             drivingBanAlcohol: false,
             fiilis: nextFokus,
+            unlockedCalendarWeeks: nextWeeks,
+            unlockedAchievements: ach.next,
             streetRaceDay: streetRoll.streetRaceDay,
             streetRacesLeftToday: streetRoll.streetRacesLeftToday,
             pendingSmsAlert: streetRoll.pendingSmsAlert,
@@ -1638,6 +1958,7 @@ export const useGameStore = create<GameState>()(
         });
         set({
           lastMagazineWeek: currentWeek,
+          magazinesRead: state.magazinesRead + 1,
           magazineCoupon: nextCoupon,
           lastMagazineRewardText: rewardText,
           activeSideBet: nextSideBet,
@@ -1669,13 +1990,21 @@ export const useGameStore = create<GameState>()(
           });
           return false;
         }
-        const brokenSeason = getCarBrokenReason(car);
+        const brokenSeason = getCarBrokenReason(car, state.day);
         if (brokenSeason) {
           set({ toastMessage: brokenSeason });
           return false;
         }
 
         const div = DIVISIONS[state.divisionIndex];
+        const specs = computeCarSpecs(car, WEATHER_DATA[state.weather]);
+        const elig = checkDivisionEligibility(specs, div);
+        if (!elig.allowed) {
+          set({
+            toastMessage: `${elig.reason} Säädä tehoja Sopenkorvessa, vaihda autoa tai aja vapaassa katukisassa!`,
+          });
+          return false;
+        }
         const rival = state.rivals[state.raceInSeason % state.rivals.length];
         set({
           activeRace: {
@@ -1718,7 +2047,7 @@ export const useGameStore = create<GameState>()(
           });
           return false;
         }
-        const brokenTest = getCarBrokenReason(car);
+        const brokenTest = getCarBrokenReason(car, state.day);
         if (brokenTest) {
           set({ toastMessage: brokenTest });
           return false;
@@ -1766,7 +2095,7 @@ export const useGameStore = create<GameState>()(
           });
           return false;
         }
-        const brokenSide = getCarBrokenReason(car);
+        const brokenSide = getCarBrokenReason(car, state.day);
         if (brokenSide) {
           set({ toastMessage: brokenSide });
           return false;
@@ -1819,7 +2148,7 @@ export const useGameStore = create<GameState>()(
           });
           return false;
         }
-        const brokenStreet = getCarBrokenReason(car);
+        const brokenStreet = getCarBrokenReason(car, state.day);
         if (brokenStreet) {
           set({ toastMessage: brokenStreet });
           return false;
@@ -1957,6 +2286,8 @@ export const useGameStore = create<GameState>()(
             bestTrapKmh:
               result.playerTrapKmh > (c.bestTrapKmh ?? 0) ? result.playerTrapKmh : c.bestTrapKmh,
             racesRun: c.racesRun + 1,
+            wins: (c.wins ?? 0) + (result.mode !== 'test' && result.playerWon ? 1 : 0),
+            losses: (c.losses ?? 0) + (result.mode !== 'test' && !result.playerWon ? 1 : 0),
           };
         });
 
@@ -2089,6 +2420,31 @@ export const useGameStore = create<GameState>()(
         const nextFokusAfterRace = allNighterRace
           ? 0
           : Math.max(10, Math.min(100, state.fiilis + fiilisDelta));
+        const nextTotalWins = state.totalCareerWins + (result.playerWon ? 1 : 0);
+        const nextWeeksAfterRace = unlockCalendarWeekForDay(state.unlockedCalendarWeeks, adv.day);
+        const raceEventAchs: string[] = [];
+        if (result.playerWon) raceEventAchs.push('first_win');
+        if (result.playerWon && result.mode === 'sidebet') raceEventAchs.push('sidebet_win');
+        if (result.playerWon && state.activeRace?.venue === 'street') raceEventAchs.push('street_race_win');
+        if (!result.falseStart && result.playerRt > 0 && result.playerRt < 0.08) {
+          raceEventAchs.push('perfect_rt');
+        }
+        const stateAchsRace = collectStateAchievements({
+          cars: delivery.cars,
+          garageTier: state.garageTier,
+          divisionIndex: nextDivisionIndex,
+          trophies: nextTrophies,
+          totalCareerWins: nextTotalWins,
+          unlockedCalendarWeeks: nextWeeksAfterRace,
+        });
+        const raceAch = mergeAchievements(state.unlockedAchievements, [
+          ...stateAchsRace,
+          ...raceEventAchs,
+          ...(result.mechanicalFailure !== 'none' ? ['breakdown_survivor'] : []),
+          ...(state.cars.some((c) => c.instanceId === state.activeCarId && computeCarSpecs(c).wrongFuel)
+            ? ['wrong_fuel_oops']
+            : []),
+        ]);
 
         set({
           money: state.money + prizeMoney + sponsorMoney + seasonBonus + sales.earned,
@@ -2111,6 +2467,9 @@ export const useGameStore = create<GameState>()(
           activeSideBet: result.mode === 'sidebet' ? null : state.activeSideBet,
           saunaBuffActive: false,
           fiilis: nextFokusAfterRace,
+          totalCareerWins: nextTotalWins,
+          unlockedCalendarWeeks: nextWeeksAfterRace,
+          unlockedAchievements: raceAch.next,
           morningPopup: allNighterRace
             ? buildAllNighterPopup(adv.day, nextWeatherForRace)
             : state.morningPopup,
@@ -2176,6 +2535,8 @@ export const useGameStore = create<GameState>()(
         nosRemainingPct,
         refuelSpent,
         deliveredCourierCityId,
+        reachedEndOfRoad,
+        direction,
       }) => {
         set((s) => {
           const car = s.cars.find((c) => c.instanceId === s.activeCarId);
@@ -2196,7 +2557,10 @@ export const useGameStore = create<GameState>()(
               : c
           );
 
-          const adv = advanceTimeSlot(s.day, s.timeOfDay, 1);
+          // Courier gigs always take a full day! Regular E75 pulls take 1 time slot.
+          const adv = deliveredCity
+            ? { day: s.day + 1, timeOfDay: 'morning' as TimeOfDay, dayChanged: true, allNighter: false }
+            : advanceTimeSlot(s.day, s.timeOfDay, 1);
           const nextWeather = adv.dayChanged ? rollWeather() : s.weather;
           const delivery = adv.dayChanged
             ? applyArrivedDeliveries(updatedCars, s.pendingDeliveries, adv.day, s.ownedParts)
@@ -2206,15 +2570,36 @@ export const useGameStore = create<GameState>()(
             : { remaining: s.playerListings, earned: 0, soldTitles: [] };
           const nextMoney = Math.max(0, s.money - refuelSpent + courierReward + sales.earned);
           const allNighter = adv.allNighter;
+          const nextWeeks = unlockCalendarWeekForDay(s.unlockedCalendarWeeks, adv.day);
+
+          const e75Achs: string[] = [];
+          if (topSpeedKmh >= 140) e75Achs.push('speed_over_120');
+          if (topSpeedKmh >= 200) e75Achs.push('speed_200');
+          if (topSpeedKmh >= 250) e75Achs.push('speed_250');
+          if (topSpeedKmh >= 300) e75Achs.push('speed_300');
+          if (deliveredCity) e75Achs.push('courier_done');
+          if (reachedEndOfRoad && direction === 'south') e75Achs.push('e75_helsinki');
+          if (reachedEndOfRoad && direction === 'north') e75Achs.push('e75_rovaniemi');
+          const stateAchs = collectStateAchievements({
+            cars: delivery.cars,
+            garageTier: s.garageTier,
+            divisionIndex: s.divisionIndex,
+            trophies: s.trophies,
+            totalCareerWins: s.totalCareerWins,
+            unlockedCalendarWeeks: nextWeeks,
+          });
+          const ach = mergeAchievements(s.unlockedAchievements, [...stateAchs, ...e75Achs]);
+
           let toast = isNewBest
             ? `🚀 Uusi Motari-ennätys: ${topSpeedKmh} km/h! (-8 % Fokus • +1 jakso)`
             : `E75 ajo päättyi — huippunopeus ${topSpeedKmh} km/h (-8 % Fokus • +1 jakso).`;
           if (deliveredCity) {
-            toast = `📦 Kuriirikeikka ${deliveredCity.name} toimitettu! +${courierReward.toLocaleString('fi-FI')} € (+1 jakso)!`;
+            toast = `📦 Kuriirikeikka ${deliveredCity.name} toimitettu! +${courierReward.toLocaleString('fi-FI')} € (⏱ Koko päivä kului)!`;
           }
           if (allNighter) {
             toast = '⚠️ Et nukkunut yöllä! Päivä vaihtui ja Fokus tippui 0 %:iin!';
           }
+          toast += formatAchievementSuffix(ach.newlyUnlocked);
 
           const currentWeek = Math.floor((s.day - 1) / 7) + 1;
           return {
@@ -2228,6 +2613,8 @@ export const useGameStore = create<GameState>()(
             pendingDeliveries: delivery.remaining,
             playerListings: sales.remaining,
             fiilis: allNighter ? 0 : Math.max(10, s.fiilis - 8),
+            unlockedCalendarWeeks: nextWeeks,
+            unlockedAchievements: ach.next,
             morningPopup: allNighter ? buildAllNighterPopup(adv.day, nextWeather) : s.morningPopup,
             activeCourierCityId: deliveredCity ? null : s.activeCourierCityId,
             lastCourierWeek: deliveredCity ? currentWeek : s.lastCourierWeek,
@@ -2283,6 +2670,8 @@ export const useGameStore = create<GameState>()(
           );
           msg = 'Vaihtopullo kiinni — NOS täynnä 100 %!';
         } else if (item.kind === 'part' && item.partCategory && item.partId) {
+          const realPart = getPartPriceAndName(item.partCategory, item.partId);
+          const isJackpot = Boolean(item.isMystery && realPart.price >= 3500);
           const newItem: OwnedPartItem = {
             id: `part_used_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
             category: item.partCategory,
@@ -2291,8 +2680,8 @@ export const useGameStore = create<GameState>()(
           };
           triggerUiFx({
             kind: 'cash',
-            title: 'OSA VARASTOON!',
-            subtitle: `${item.title} • Asenna tallissa!`,
+            title: isJackpot ? '🎰 JÄTTIPOTTI!' : item.isMystery ? '🔍 LÖYTÖ PALJASTUI!' : 'OSA VARASTOON!',
+            subtitle: `${realPart.name} • Asenna tallissa!`,
           });
           set({
             money: state.money - item.price,
@@ -2307,7 +2696,15 @@ export const useGameStore = create<GameState>()(
               source === 'roti'
                 ? state.rotiListings.map((l) => (l.id === listingId ? { ...l, sold: true } : l))
                 : state.rotiListings,
-            toastMessage: `Ostettu osavarastoon: ${item.title}! Asenna osa omassa tallissa.`,
+            toastMessage:
+              (isJackpot
+                ? `🎰 JÄTTIPOTTI! "${item.title}" paljastui osaksi: ${realPart.name} (arvo ${realPart.price.toLocaleString('fi-FI')} €)!`
+                : item.isMystery
+                  ? `🔍 Löytö paljastui! "${item.title}" oli oikeasti: ${realPart.name} — meni osavarastoon!`
+                  : `Ostettu osavarastoon: ${item.title}! Asenna osa omassa tallissa.`),
+            unlockedAchievements: item.isMystery
+              ? mergeAchievements(state.unlockedAchievements, ['mystery_jackpot']).next
+              : state.unlockedAchievements,
           });
           return true;
         }
@@ -2538,6 +2935,9 @@ export const useGameStore = create<GameState>()(
         const baseCar = createOwnedCarFromModel(listing.modelId, listing.color);
         const usedCar: OwnedCar = {
           ...baseCar,
+          isUsed: true,
+          rustLevel: listing.rustLevel ?? 0,
+          odometerKm: listing.mileageKm,
           condition: { ...listing.condition },
           parts: { ...baseCar.parts, ...listing.bonusParts },
         };
@@ -2596,7 +2996,12 @@ export const useGameStore = create<GameState>()(
         raceInSeason: state.raceInSeason,
         playerPoints: state.playerPoints,
         playerSeasonWins: state.playerSeasonWins,
+        totalCareerWins: state.totalCareerWins,
         trophies: state.trophies,
+        unlockedCalendarWeeks: state.unlockedCalendarWeeks,
+        unlockedAchievements: state.unlockedAchievements,
+        recentPaintColors: state.recentPaintColors,
+        magazinesRead: state.magazinesRead,
         fiilis: state.fiilis,
         saunaBuffActive: state.saunaBuffActive,
         drivingBanAlcohol: state.drivingBanAlcohol,
@@ -2612,6 +3017,8 @@ export const useGameStore = create<GameState>()(
         muted: state.muted,
         hasSeenGuide: state.hasSeenGuide,
         playerName: state.playerName,
+        playerNickname: state.playerNickname,
+        leaderboardOptIn: state.leaderboardOptIn,
         playerAvatar: state.playerAvatar,
         playerAvatarBg: state.playerAvatarBg,
         hasCreatedCharacter: state.hasCreatedCharacter,
@@ -2639,13 +3046,52 @@ export const useGameStore = create<GameState>()(
           typeof persisted.seasonEndDay === 'number' && persisted.seasonEndDay >= mergedDay
             ? persisted.seasonEndDay
             : mergedDay + SEASON_LENGTH_DAYS - 1;
+        const mergedCars = Array.isArray(persisted.cars) ? persisted.cars : currentState.cars;
+        const mergedDiv =
+          typeof persisted.divisionIndex === 'number'
+            ? persisted.divisionIndex
+            : currentState.divisionIndex;
+        const mergedTrophies =
+          typeof persisted.trophies === 'number' ? persisted.trophies : currentState.trophies;
+        const mergedTotalWins =
+          typeof persisted.totalCareerWins === 'number'
+            ? persisted.totalCareerWins
+            : typeof persisted.playerSeasonWins === 'number'
+              ? persisted.playerSeasonWins
+              : 0;
+        const currentWeekCount = Math.min(24, Math.floor((mergedDay - 1) / 7) + 1);
+        const defaultUnlockedWeeks = Array.from({ length: currentWeekCount }, (_, i) => i + 1);
+        const mergedWeeks =
+          Array.isArray(persisted.unlockedCalendarWeeks) && persisted.unlockedCalendarWeeks.length > 0
+            ? unlockCalendarWeekForDay(persisted.unlockedCalendarWeeks, mergedDay)
+            : defaultUnlockedWeeks;
+        const retroAchs = collectStateAchievements({
+          cars: mergedCars,
+          garageTier: persisted.garageTier ?? currentState.garageTier,
+          divisionIndex: mergedDiv,
+          trophies: mergedTrophies,
+          totalCareerWins: mergedTotalWins,
+          unlockedCalendarWeeks: mergedWeeks,
+        });
+        const mergedAchievements = mergeAchievements(
+          Array.isArray(persisted.unlockedAchievements) ? persisted.unlockedAchievements : [],
+          retroAchs
+        ).next;
+
         return {
           ...currentState,
           ...persisted,
           day: mergedDay,
           seasonEndDay: mergedEndDay,
-          cars: Array.isArray(persisted.cars) ? persisted.cars : currentState.cars,
+          cars: mergedCars,
+          totalCareerWins: mergedTotalWins,
+          unlockedCalendarWeeks: mergedWeeks,
+          unlockedAchievements: mergedAchievements,
+          magazinesRead: typeof persisted.magazinesRead === 'number' ? persisted.magazinesRead : 0,
           ownedParts: Array.isArray(persisted.ownedParts) ? persisted.ownedParts : [],
+          playerNickname:
+            typeof persisted.playerNickname === 'string' ? persisted.playerNickname : '',
+          leaderboardOptIn: Boolean(persisted.leaderboardOptIn),
           rivals:
             Array.isArray(persisted.rivals) && persisted.rivals.length > 0
               ? persisted.rivals

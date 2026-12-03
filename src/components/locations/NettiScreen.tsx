@@ -13,7 +13,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { getCarModel } from '../../data/cars';
-import { FOREIGN_IMPORT_CARS, FOREIGN_WEBSHOP_ITEMS } from '../../data/internet';
+import { ALADDIN_BABA_ITEMS, FOREIGN_IMPORT_CARS, FOREIGN_WEBSHOP_ITEMS } from '../../data/internet';
 import {
   EXHAUST_PARTS,
   GEARBOX_PARTS,
@@ -32,7 +32,7 @@ type NettiSite = 'naamakirja' | 'roti' | 'webshops' | 'verkkoauto' | 'myy';
 const SITE_URLS: Record<NettiSite, string> = {
   naamakirja: 'https://naamakirja.fi/marketplace/lahti-autonosat',
   roti: 'https://www.roti.tori/paijat-hame/autotarvike',
-  webshops: 'https://jdm-parts.jp  |  peakdragusa.com  |  autobahntuning.de',
+  webshops: 'https://jdm-parts.jp  |  peakdragusa.com  |  autobahntuning.de  |  aladdinbaba.auto',
   verkkoauto: 'https://www.verkkoauto.auto/vaihtoautot',
   myy: 'https://www.verkkoauto.auto/omat-ilmoitukset',
 };
@@ -103,8 +103,9 @@ export function NettiScreen() {
   const setLocation = useGameStore((s) => s.setLocation);
 
   const [site, setSite] = useState<NettiSite>('verkkoauto');
-  const [webshopTab, setWebshopTab] = useState<'jdm' | 'usa' | 'de'>('jdm');
+  const [webshopTab, setWebshopTab] = useState<'jdm' | 'usa' | 'de' | 'aladdin'>('jdm');
   const [webshopView, setWebshopView] = useState<'cars' | 'parts'>('cars');
+  const [aladdinCat, setAladdinCat] = useState<'all' | keyof CarParts>('all');
 
   // Verkkoauto.com filters
   const [vaCountry, setVaCountry] = useState<CarCountry | 'all'>('all');
@@ -176,7 +177,11 @@ export function NettiScreen() {
           </div>
 
           <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border-2 border-slate-950 bg-slate-950 px-3 py-1.5 font-mono text-xs text-emerald-400 sm:max-w-md">
-            <span className="truncate">{SITE_URLS[site]}</span>
+            <span className="truncate">
+              {site === 'webshops' && webshopTab === 'aladdin'
+                ? 'https://www.aladdinbaba.auto/flash-deals?lang=en&currency=EUR'
+                : SITE_URLS[site]}
+            </span>
           </div>
         </div>
 
@@ -297,7 +302,9 @@ export function NettiScreen() {
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <span className="rounded-md border-2 border-slate-950 bg-blue-500 px-2 py-0.5 text-[10px] font-black text-white">
-                        {item.conditionNote}
+                        {item.conditionNote.includes('Myyjä ei tiedä')
+                          ? 'Käytetty'
+                          : item.conditionNote}
                       </span>
                       <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400">
                         <MapPin className="h-3 w-3" aria-hidden="true" />
@@ -360,7 +367,9 @@ export function NettiScreen() {
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <span className="rounded-md border-2 border-slate-950 bg-red-500 px-2 py-0.5 text-[10px] font-black text-white">
-                        {item.conditionNote}
+                        {item.conditionNote.includes('Myyjä ei tiedä')
+                          ? 'Käytetty'
+                          : item.conditionNote}
                       </span>
                       <span className="text-[11px] font-bold text-slate-400">
                         {item.locationLabel}
@@ -396,23 +405,28 @@ export function NettiScreen() {
       {/* ================= SITE 3: LOCALIZED FOREIGN IMPORT WEBSHOPS ================= */}
       {site === 'webshops' && (
         <section className="space-y-3">
-          {/* Shop Selector (JDM Japanese / USA English / German Deutsch) */}
-          <div className="grid grid-cols-3 gap-2">
+          {/* Shop Selector (JDM / USA / DE / AladdinBaba.auto) */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(
               [
                 { id: 'jdm', label: '🇯🇵 JDM-Parts.jp (日本語)' },
                 { id: 'usa', label: '🇺🇸 PeakDragUSA (EN)' },
                 { id: 'de', label: '🇩🇪 AutobahnTuning (DE)' },
+                { id: 'aladdin', label: '🪔 AladdinBaba.auto (EN)' },
               ] as const
             ).map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setWebshopTab(s.id)}
-                className={`comic-btn min-h-[46px] rounded-xl px-3 py-2 text-xs font-black ${
+                className={`comic-btn min-h-[46px] rounded-xl px-2.5 py-2 text-xs font-black ${
                   webshopTab === s.id
-                    ? 'bg-purple-500 text-white'
-                    : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                    ? s.id === 'aladdin'
+                      ? 'bg-gradient-to-r from-orange-500 via-red-500 to-orange-500 text-white ring-2 ring-yellow-300'
+                      : 'bg-purple-500 text-white'
+                    : s.id === 'aladdin'
+                      ? 'bg-orange-950/70 text-orange-200 hover:bg-orange-900/80'
+                      : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                 }`}
               >
                 {s.label}
@@ -420,45 +434,47 @@ export function NettiScreen() {
             ))}
           </div>
 
-          {/* Native-language Shop Header */}
-          <div className="comic-card bg-gradient-to-r from-purple-800 to-indigo-900 p-4 text-white">
-            <h1 className="text-lg font-black sm:text-xl">{WEBSHOP_HEADERS[webshopTab].title}</h1>
-            <p className="mt-1 text-xs font-semibold text-purple-100">
-              {WEBSHOP_HEADERS[webshopTab].subtitle}
-            </p>
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                onClick={() => setWebshopView('cars')}
-                className={`comic-btn min-h-[40px] rounded-xl px-4 py-1.5 text-xs font-black ${
-                  webshopView === 'cars'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-slate-900/70 text-slate-200'
-                }`}
-              >
-                {webshopTab === 'jdm'
-                  ? '🚗 限定輸入車 (Erikoisautot)'
-                  : webshopTab === 'usa'
-                    ? '🚗 Exclusive Import Cars'
-                    : '🚗 Seltene Importfahrzeuge'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setWebshopView('parts')}
-                className={`comic-btn min-h-[40px] rounded-xl px-4 py-1.5 text-xs font-black ${
-                  webshopView === 'parts'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-slate-900/70 text-slate-200'
-                }`}
-              >
-                {webshopTab === 'jdm'
-                  ? '⚙️ チューニングパーツ (Osat)'
-                  : webshopTab === 'usa'
-                    ? '⚙️ Performance Parts'
-                    : '⚙️ Motorsportteile'}
-              </button>
+          {/* Native-language Shop Header (JDM / USA / DE) */}
+          {webshopTab !== 'aladdin' && (
+            <div className="comic-card bg-gradient-to-r from-purple-800 to-indigo-900 p-4 text-white">
+              <h1 className="text-lg font-black sm:text-xl">{WEBSHOP_HEADERS[webshopTab].title}</h1>
+              <p className="mt-1 text-xs font-semibold text-purple-100">
+                {WEBSHOP_HEADERS[webshopTab].subtitle}
+              </p>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setWebshopView('cars')}
+                  className={`comic-btn min-h-[40px] rounded-xl px-4 py-1.5 text-xs font-black ${
+                    webshopView === 'cars'
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'bg-slate-900/70 text-slate-200'
+                  }`}
+                >
+                  {webshopTab === 'jdm'
+                    ? '🚗 限定輸入車 (Erikoisautot)'
+                    : webshopTab === 'usa'
+                      ? '🚗 Exclusive Import Cars'
+                      : '🚗 Seltene Importfahrzeuge'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWebshopView('parts')}
+                  className={`comic-btn min-h-[40px] rounded-xl px-4 py-1.5 text-xs font-black ${
+                    webshopView === 'parts'
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'bg-slate-900/70 text-slate-200'
+                  }`}
+                >
+                  {webshopTab === 'jdm'
+                    ? '⚙️ チューニングパーツ (Osat)'
+                    : webshopTab === 'usa'
+                      ? '⚙️ Performance Parts'
+                      : '⚙️ Motorsportteile'}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Incoming Packages & Import Cars Tracker */}
           {pendingDeliveries.length > 0 && (
@@ -490,7 +506,7 @@ export function NettiScreen() {
           )}
 
           {/* Exclusive Import Cars Grid */}
-          {webshopView === 'cars' && (
+          {webshopTab !== 'aladdin' && webshopView === 'cars' && (
             <div className="grid gap-3 md:grid-cols-2">
               {activeShopCars.map((imp) => {
                 const model = getCarModel(imp.modelId);
@@ -546,7 +562,7 @@ export function NettiScreen() {
           )}
 
           {/* Native-Language Parts Grid */}
-          {webshopView === 'parts' && (
+          {webshopTab !== 'aladdin' && webshopView === 'parts' && (
             <div className="grid gap-3 sm:grid-cols-2">
               {activeShopParts.map((item) => {
                 const canAfford = money >= item.price;
@@ -596,6 +612,181 @@ export function NettiScreen() {
                   </div>
                 );
               })}
+            </div>
+          )}
+          {/* ALADDINBABA.AUTO (ENGLISH DISCOUNT MEGA-MALL UNDER ULKOMAILTA) */}
+          {webshopTab === 'aladdin' && (
+            <div className="space-y-3">
+              {/* Over-the-top Orange/Red Flash Sale Header */}
+              <div className="comic-card overflow-hidden bg-gradient-to-r from-orange-600 via-red-600 to-orange-500 p-4 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-lg border-2 border-slate-950 bg-yellow-300 px-2.5 py-0.5 font-comic text-sm tracking-wider text-slate-950">
+                    ⚡ SUPER FLASH SALE
+                  </span>
+                  <span className="rounded-lg border-2 border-slate-950 bg-slate-950/80 px-2 py-0.5 font-mono text-[11px] font-black text-yellow-300">
+                    UP TO -84% OFF TODAY!
+                  </span>
+                </div>
+                <h1 className="mt-1.5 font-comic text-2xl tracking-wider text-white drop-shadow sm:text-3xl">
+                  🪔 AladdinBaba.auto — Global Factory Direct Auto Parts
+                </h1>
+                <p className="mt-0.5 text-xs font-bold text-orange-100">
+                  Shop like a billionaire! Wholesale unbranded racing turbos, slicks &amp; NOS shipped
+                  straight from factory to your garage in 3–7 days!
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-black uppercase">
+              <span className="rounded-md bg-slate-950/40 px-2 py-1 text-yellow-200">
+                🎁 NEW BUYER VIP PRICE APPLIED
+              </span>
+              <span className="rounded-md bg-slate-950/40 px-2 py-1 text-emerald-200">
+                🇪🇺 EU WAREHOUSE: 3–4 DAYS
+              </span>
+              <span className="rounded-md bg-slate-950/40 px-2 py-1 text-orange-100">
+                🇨🇳 CHINA DIRECT: 5–7 DAYS
+              </span>
+              <span className="rounded-md bg-slate-950/40 px-2 py-1 text-white">
+                ★ 4.9/5 TRUSTED BY 2M+ RACERS
+              </span>
+            </div>
+          </div>
+
+          {/* Category Filter Pills (English) */}
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: 'all', label: '🔥 All Super Deals' },
+                { id: 'induction', label: '🌀 Turbo & Boost' },
+                { id: 'exhaust', label: '💨 Exhaust' },
+                { id: 'gearbox', label: '⚙️ Gearbox & Clutch' },
+                { id: 'tires', label: '🛞 Racing Tires' },
+                { id: 'weight', label: '🪶 Carbon & Weight' },
+                { id: 'nos', label: '🚀 Nitrous Kits' },
+              ] as const
+            ).map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setAladdinCat(cat.id)}
+                className={`comic-btn min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-black ${
+                  aladdinCat === cat.id
+                    ? 'bg-orange-500 text-white ring-2 ring-yellow-300'
+                    : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {/* AladdinBaba Product Grid */}
+          <div className="grid gap-3 md:grid-cols-2">
+            {ALADDIN_BABA_ITEMS.filter(
+              (item) => aladdinCat === 'all' || item.partCategory === aladdinCat
+            ).map((item) => {
+              const canAfford = money >= item.price;
+              const isEu = item.warehouse === 'eu';
+              return (
+                <div
+                  key={item.id}
+                  className="comic-card flex flex-col justify-between border-orange-500/40 p-4"
+                >
+                  <div>
+                    {/* Badges row */}
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-md border-2 border-slate-950 bg-red-600 px-2 py-0.5 text-[10px] font-black text-white">
+                          -{item.discountPct}% OFF
+                        </span>
+                        <span className="rounded-md border-2 border-slate-950 bg-yellow-300 px-2 py-0.5 text-[10px] font-black text-slate-950">
+                          {item.badge}
+                        </span>
+                      </div>
+                      <span
+                        className={`rounded-md border border-slate-950 px-2 py-0.5 font-mono text-[10px] font-black ${
+                          isEu
+                            ? 'bg-emerald-500/20 text-emerald-300'
+                            : 'bg-orange-500/20 text-orange-300'
+                        }`}
+                      >
+                        {isEu ? '🇪🇺' : '🇨🇳'} {item.shippingLabel} • {item.shippingDays}d
+                      </span>
+                    </div>
+
+                    {/* Keyword-stuffed AliBaba Title */}
+                    <h2 className="mt-2 text-sm font-black leading-snug text-white">
+                      {item.title}
+                    </h2>
+
+                    {/* Fake 4.9★ ratings + sold count + seller */}
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+                      <span className="font-bold text-amber-400">
+                        ★★★★★ {item.rating}{' '}
+                        <span className="text-slate-400">
+                          ({item.reviewCount.toLocaleString('en-US')})
+                        </span>
+                      </span>
+                      <span className="font-mono text-orange-300">• {item.soldText}</span>
+                    </div>
+                    <div className="mt-0.5 text-[10px] font-semibold text-slate-400">
+                      🏪 {item.sellerShop}
+                    </div>
+
+                    {/* Tempting spec highlight */}
+                    <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-orange-400/40 bg-orange-950/50 px-2.5 py-1 font-mono text-[11px] font-black text-amber-300">
+                      <span>⚡</span>
+                      <span>{item.specHighlight}</span>
+                    </div>
+
+                    {/* Broken-English enthusiastic description */}
+                    <p className="mt-2 text-xs text-slate-300">{item.desc}</p>
+                  </div>
+
+                  {/* Price & Order CTA */}
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t-2 border-slate-950 pt-3">
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[11px] text-slate-500 line-through">
+                          {item.originalPrice.toLocaleString('en-US')} €
+                        </span>
+                        <span className="rounded bg-red-600/25 px-1 text-[10px] font-black text-red-400">
+                          SAVE {(item.originalPrice - item.price).toLocaleString('en-US')} €
+                        </span>
+                      </div>
+                      <div className="font-mono text-xl font-black text-orange-400">
+                        {item.price.toLocaleString('en-US')} €
+                      </div>
+                      <div className="text-[10px] font-bold text-emerald-400">
+                        FREE Shipping • Est. {item.shippingDays} days
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!canAfford}
+                      onClick={() =>
+                        orderForeignPart(
+                          'AladdinBaba.auto',
+                          item.shortTitle,
+                          item.partCategory,
+                          item.partId,
+                          item.price,
+                          item.shippingDays
+                        )
+                      }
+                      className="comic-btn flex min-h-[44px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-4 py-2 text-xs font-black text-white hover:from-orange-400 hover:to-red-400 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500"
+                    >
+                      <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>BUY NOW!</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
             </div>
           )}
         </section>
@@ -687,9 +878,14 @@ export function NettiScreen() {
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-md border-2 border-slate-950 bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
-                        {item.mileageKm.toLocaleString('fi-FI')} km • {model.country}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-md border-2 border-slate-950 bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase text-slate-950">
+                          🔑 KÄYTETTY
+                        </span>
+                        <span className="rounded-md border-2 border-slate-950 bg-slate-800 px-2 py-0.5 text-[10px] font-black text-slate-200">
+                          {item.mileageKm.toLocaleString('fi-FI')} km • {model.country}
+                        </span>
+                      </div>
                       <span className="text-[11px] font-bold text-slate-400">
                         {item.city} ({item.sellerName})
                       </span>
@@ -700,7 +896,12 @@ export function NettiScreen() {
                     </h2>
 
                     <div className="my-2 flex items-center justify-center rounded-xl border-2 border-slate-950 bg-gradient-to-b from-slate-800 to-slate-950 py-2">
-                      <CarSideArt modelId={model.id} color={item.color} className="h-20 w-48" />
+                      <CarSideArt
+                        modelId={model.id}
+                        color={item.color}
+                        rustLevel={item.rustLevel ?? 0}
+                        className="h-20 w-48"
+                      />
                     </div>
 
                     <p className="text-xs italic text-slate-300">&ldquo;{item.description}&rdquo;</p>

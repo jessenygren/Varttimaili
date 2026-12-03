@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360">
+  <defs>
+    <linearGradient id="boothWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="65%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+    <linearGradient id="boothFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="ledGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="carPaint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f43f5e" />
+      <stop offset="50%" stop-color="#e11d48" />
+      <stop offset="100%" stop-color="#881337" />
+    </linearGradient>
+    <linearGradient id="headlightCone" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Paint Booth Ceiling & Back Wall -->
+  <rect x="0" y="0" width="960" height="235" fill="url(#boothWall)" />
+  <!-- Booth Wall Panel Seams -->
+  <g stroke="#64748b" stroke-width="2" opacity="0.55">
+    <line x1="120" y1="0" x2="120" y2="235" />
+    <line x1="240" y1="0" x2="240" y2="235" />
+    <line x1="360" y1="0" x2="360" y2="235" />
+    <line x1="480" y1="0" x2="480" y2="235" />
+    <line x1="600" y1="0" x2="600" y2="235" />
+    <line x1="720" y1="0" x2="720" y2="235" />
+    <line x1="840" y1="0" x2="840" y2="235" />
+  </g>
+  <!-- Exhaust Filter Vent Grids in Booth Wall -->
+  <rect x="380" y="128" width="200" height="72" rx="4" fill="#475569" stroke="#0f172a" stroke-width="3" />
+  <g stroke="#94a3b8" stroke-width="2">
+    <line x1="388" y1="142" x2="572" y2="142" />
+    <line x1="388" y1="156" x2="572" y2="156" />
+    <line x1="388" y1="170" x2="572" y2="170" />
+    <line x1="388" y1="184" x2="572" y2="184" />
+  </g>
+
+  <!-- Overhead Paint Booth LED Light Banks -->
+  <g>
+    <rect x="85" y="14" width="210" height="22" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" />
+    <rect x="375" y="14" width="210" height="22" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" />
+    <rect x="665" y="14" width="210" height="22" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="3.5" />
+    <polygon points="85,36 295,36 335,170 45,170" fill="url(#ledGlow)" opacity="0.32" />
+    <polygon points="375,36 585,36 625,170 335,170" fill="url(#ledGlow)" opacity="0.38" />
+    <polygon points="665,36 875,36 915,170 625,170" fill="url(#ledGlow)" opacity="0.32" />
+  </g>
+
+  <!-- Neon Sign on Back Wall -->
+  <rect x="325" y="54" width="310" height="54" rx="10" fill="#0f172a" stroke="#ec4899" stroke-width="4" />
+  <text x="480" y="90" text-anchor="middle" font-family="Impact, sans-serif" font-size="32" letter-spacing="4" fill="#f472b6">DETAIL PUTKA</text>
+
+  <!-- Glossy Epoxy Detailing Floor & Drainage Grate -->
+  <rect x="0" y="235" width="960" height="125" fill="url(#boothFloor)" />
+  <line x1="0" y1="235" x2="960" y2="235" stroke="#020617" stroke-width="4" />
+  <!-- Yellow Hazard Floor Stripes -->
+  <rect x="260" y="255" width="440" height="72" rx="4" fill="#1e293b" stroke="#facc15" stroke-width="3" stroke-dasharray="14 8" />
+
+  <!-- Left Paint Rack & Spray Booth Shelving -->
+  <g transform="translate(36, 95)">
+    <rect x="0" y="0" width="136" height="150" rx="6" fill="#1e293b" stroke="#020617" stroke-width="3.5" />
+    <line x1="6" y1="48" x2="130" y2="48" stroke="#64748b" stroke-width="4" />
+    <line x1="6" y1="98" x2="130" y2="98" stroke="#64748b" stroke-width="4" />
+    <!-- Row 1: Spray Paint Cans -->
+    <rect x="14" y="14" width="18" height="32" rx="3" fill="#ef4444" stroke="#020617" stroke-width="2.2" />
+    <rect x="38" y="14" width="18" height="32" rx="3" fill="#3b82f6" stroke="#020617" stroke-width="2.2" />
+    <rect x="62" y="14" width="18" height="32" rx="3" fill="#22c55e" stroke="#020617" stroke-width="2.2" />
+    <rect x="86" y="14" width="18" height="32" rx="3" fill="#eab308" stroke="#020617" stroke-width="2.2" />
+    <rect x="110" y="14" width="16" height="32" rx="3" fill="#a855f7" stroke="#020617" stroke-width="2.2" />
+    <!-- Row 2: Paint Tins & Polish Bottles -->
+    <rect x="16" y="60" width="28" height="36" rx="3" fill="#cbd5e1" stroke="#020617" stroke-width="2.2" />
+    <rect x="52" y="60" width="28" height="36" rx="3" fill="#f97316" stroke="#020617" stroke-width="2.2" />
+    <rect x="88" y="60" width="28" height="36" rx="3" fill="#06b6d4" stroke="#020617" stroke-width="2.2" />
+    <!-- Row 3: Window Tint & Vinyl Wrap Rolls -->
+    <rect x="14" y="112" width="108" height="12" rx="4" fill="#020617" stroke="#38bdf8" stroke-width="2" />
+    <rect x="14" y="130" width="108" height="12" rx="4" fill="#18181b" stroke="#facc15" stroke-width="2" />
+  </g>
+
+  <!-- Right Tool Cart & Spray Gun Stand -->
+  <g transform="translate(785, 138)">
+    <rect x="0" y="0" width="124" height="114" rx="6" fill="#dc2626" stroke="#020617" stroke-width="3.5" />
+    <rect x="10" y="14" width="104" height="22" rx="3" fill="#991b1b" stroke="#020617" stroke-width="2" />
+    <rect x="10" y="44" width="104" height="22" rx="3" fill="#991b1b" stroke="#020617" stroke-width="2" />
+    <rect x="10" y="74" width="104" height="26" rx="3" fill="#991b1b" stroke="#020617" stroke-width="2" />
+    <!-- Spray gun resting on top -->
+    <rect x="26" y="-22" width="18" height="22" rx="4" fill="#e2e8f0" stroke="#020617" stroke-width="2.5" />
+    <path d="M 32 -4 L 78 -4 L 78 4 L 46 4 L 40 16 L 30 16 Z" fill="#94a3b8" stroke="#020617" stroke-width="2.5" />
+    <circle cx="20" cy="122" r="9" fill="#0f172a" />
+    <circle cx="104" cy="122" r="9" fill="#0f172a" />
+  </g>
+
+  <!-- Centerpiece Tuned Sports Coupe on Detailing Floor -->
+  <g transform="translate(270, 165)">
+    <!-- Soft floor reflection shadow -->
+    <ellipse cx="210" cy="128" rx="205" ry="18" fill="#020617" opacity="0.7" />
+    <!-- Glowing headlight beam -->
+    <polygon points="392,76 540,46 540,116 392,94" fill="url(#headlightCone)" />
+    <!-- Car Body -->
+    <path d="M 30 92 L 42 62 L 128 54 L 185 20 L 302 20 L 352 54 L 404 68 L 410 96 L 392 108 L 28 108 Z" fill="url(#carPaint)" stroke="#020617" stroke-width="4.5" stroke-linejoin="round" />
+    <!-- Racing Stripe Accent -->
+    <path d="M 48 86 L 394 86 L 398 95 L 44 95 Z" fill="#facc15" opacity="0.92" />
+    <!-- Dark Tinted Windows -->
+    <path d="M 142 54 L 190 27 L 294 27 L 334 54 Z" fill="#090d16" stroke="#020617" stroke-width="3.5" />
+    <path d="M 192 31 L 235 31 L 222 50 L 160 50 Z" fill="#38bdf8" opacity="0.18" />
+    <!-- Headlight & Taillight -->
+    <rect x="386" y="72" width="18" height="12" rx="3" fill="#fef08a" stroke="#020617" stroke-width="2.5" />
+    <rect x="30" y="68" width="14" height="16" rx="2" fill="#ef4444" stroke="#020617" stroke-width="2.5" />
+    <!-- Rear Wing -->
+    <path d="M 38 62 L 26 42 L 62 42 L 58 58 Z" fill="#0f172a" stroke="#020617" stroke-width="3" />
+    <!-- Glossy Paint Sparkles -->
+    <g fill="#ffffff">
+      <polygon points="215,62 218,70 226,73 218,76 215,84 212,76 204,73 212,70" />
+      <polygon points="340,66 342,71 347,73 342,75 340,80 338,75 333,73 338,71" />
+    </g>
+    <!-- Alloy Wheels -->
+    <g>
+      <circle cx="105" cy="108" r="28" fill="#0f172a" stroke="#020617" stroke-width="4" />
+      <circle cx="105" cy="108" r="18" fill="#cbd5e1" stroke="#020617" stroke-width="2.5" />
+      <circle cx="105" cy="108" r="6" fill="#f43f5e" />
+      <circle cx="325" cy="108" r="28" fill="#0f172a" stroke="#020617" stroke-width="4" />
+      <circle cx="325" cy="108" r="18" fill="#cbd5e1" stroke="#020617" stroke-width="2.5" />
+      <circle cx="325" cy="108" r="6" fill="#f43f5e" />
+    </g>
+  </g>
+</svg>

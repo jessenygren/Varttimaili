@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react';
 import { Building2, Car, Check, ChevronLeft, ChevronRight, Filter, RotateCcw, Search } from 'lucide-react';
 import { CAR_MODELS, PAINT_COLORS } from '../../data/cars';
 import { getGarageTier } from '../../data/world';
+import { getStockModelRating } from '../../engine/carRating';
 import { useGameStore } from '../../store/useGameStore';
-import { CarCountry, CarDecade, Drivetrain, EngineType } from '../../types';
+import { CarCountry, CarDecade, DealershipId, Drivetrain, EngineType } from '../../types';
+import { CarClassBadge } from '../CarClassBadge';
 import { CarSideArt } from '../art/CarSideArt';
 import { LocationShell } from './LocationShell';
 
@@ -57,13 +59,50 @@ type SortMode = 'price_asc' | 'price_desc' | 'hp_desc' | 'year_asc' | 'year_desc
 
 const PAGE_SIZE = 24;
 
-export function LauneDealershipScreen() {
+const DEALERSHIP_CONFIG: Record<
+  DealershipId,
+  {
+    title: string;
+    subtitle: string;
+    accentColor: string;
+    sceneImage: string;
+    bannerNote: string;
+  }
+> = {
+  mukkula: {
+    title: 'Mukkulan Jobbari',
+    subtitle: 'Käytettyjä autoja suoraan pihalta — projektit, klassikot ja edulliset aihiot!',
+    accentColor: '#d97706',
+    sceneImage: '/scenes/mukkula_jobbari.jpg',
+    bannerNote:
+      'Pihalla säilytettyjä käytettyjä autoja! Osassa näkyy ruostetta ja kulumaa — voit maalata ruosteet pois ja korjata tekniikan Sopenkorven tallissa.',
+  },
+  laune: {
+    title: 'Launeen Autokauppa',
+    subtitle: 'Uudet ja melko uudet (2018–2024) perusautot, sähköautot ja merkkien Premium-mallit.',
+    accentColor: '#f97316',
+    sceneImage: '/scenes/laune.jpg',
+    bannerNote:
+      'Vain uusia ja melko uusia (2018–2024) perus- ja premium-autoja! Vanhat klassikot ja projektiautot löytyvät Mukkulan Jobbarilta ja erikoisautot Ahtialasta.',
+  },
+  ahtiala: {
+    title: 'Ahtialan High-End & Racing',
+    subtitle: 'Superautot, hyperautot, tehtaan Racing-versiot sekä kilpa-dragsterit!',
+    accentColor: '#a855f7',
+    sceneImage: '/scenes/ahtiala_highend.jpg',
+    bannerNote:
+      'Lahden kovin erikoisliike: Koenigsegg, Ferrari F40, GT3/DTM Racing -versiot sekä Pro Mod & Top Fuel -dragsterit.',
+  },
+};
+
+export function LauneDealershipScreen({ dealershipId = 'laune' }: { dealershipId?: DealershipId }) {
   const money = useGameStore((s) => s.money);
   const cars = useGameStore((s) => s.cars);
   const garageTier = useGameStore((s) => s.garageTier);
   const buyCar = useGameStore((s) => s.buyCar);
   const setLocation = useGameStore((s) => s.setLocation);
 
+  const dealer = DEALERSHIP_CONFIG[dealershipId];
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [tierFilter, setTierFilter] = useState<number>(0);
   const [countryFilter, setCountryFilter] = useState<CarCountry | 'all'>('all');
@@ -77,7 +116,10 @@ export function LauneDealershipScreen() {
   const currentGarage = getGarageTier(garageTier);
   const garageFull = cars.length >= currentGarage.capacity;
 
-  const dealerCars = useMemo(() => CAR_MODELS.filter((c) => !c.importOnly), []);
+  const dealerCars = useMemo(
+    () => CAR_MODELS.filter((c) => !c.importOnly && c.dealership === dealershipId),
+    [dealershipId]
+  );
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -126,11 +168,14 @@ export function LauneDealershipScreen() {
 
   return (
     <LocationShell
-      title="Launeen Autokauppa"
-      subtitle={`${CAR_MODELS.length} autoa 10 maasta ja 8 vuosikymmeneltä — mukana myös sähköautot!`}
-      accentColor="#f97316"
-      sceneImage="/scenes/laune_autokauppa.svg"
+      title={dealer.title}
+      subtitle={`${dealerCars.length} ajoneuvoa — ${dealer.subtitle}`}
+      accentColor={dealer.accentColor}
+      sceneImage={dealer.sceneImage}
     >
+      {/* Dealership flavor banner */}
+      <div className="comic-panel px-4 py-2.5 text-xs text-slate-200">{dealer.bannerNote}</div>
+
       {/* Garage Capacity Banner */}
       <div className="comic-panel flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
         <div className="flex items-center gap-2">
@@ -350,14 +395,28 @@ export function LauneDealershipScreen() {
           <div className="grid gap-3 md:grid-cols-2">
             {pageCars.map((model) => {
               const canAfford = money >= model.price;
-              const previewColor = selectedColor || model.defaultColor;
+              const previewColor = dealershipId === 'mukkula' ? model.defaultColor : selectedColor || model.defaultColor;
+              const rating = getStockModelRating(model);
               return (
                 <div key={model.id} className="comic-card flex flex-col justify-between p-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-block rounded-md border-2 border-slate-950 bg-orange-400 px-2 py-0.5 text-[10px] font-black uppercase text-slate-950">
-                        Taso {model.tier}
-                      </span>
+                      <CarClassBadge carClass={rating.carClass} pi={rating.pi} size="xs" />
+                      {model.isNew ? (
+                        <span
+                          className={`inline-block rounded-md border-2 border-slate-950 px-2 py-0.5 text-[10px] font-black uppercase ${
+                            model.isRacingEdition
+                              ? 'bg-purple-400 text-slate-950'
+                              : 'bg-emerald-400 text-slate-950'
+                          }`}
+                        >
+                          {model.isRacingEdition ? '🏁 UUSI • RACING' : '✨ UUSI'}
+                        </span>
+                      ) : (
+                        <span className="inline-block rounded-md border-2 border-slate-950 bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase text-slate-950">
+                          🔑 KÄYTETTY
+                        </span>
+                      )}
                       <span className="inline-block rounded-md border-2 border-slate-950 bg-slate-800 px-2 py-0.5 text-[10px] font-black text-slate-200">
                         {COUNTRY_FLAGS[model.country]} {model.country} • {model.decade}-luku
                       </span>
@@ -371,8 +430,30 @@ export function LauneDealershipScreen() {
                     </h2>
 
                     <div className="my-2.5 flex items-center justify-center rounded-xl border-2 border-slate-950 bg-gradient-to-b from-slate-800/90 to-slate-950 py-2.5">
-                      <CarSideArt modelId={model.id} color={previewColor} className="h-20 w-48" />
+                      <CarSideArt
+                        modelId={model.id}
+                        color={previewColor}
+                        rustLevel={model.rustLevel ?? 0}
+                        className="h-20 w-48"
+                      />
                     </div>
+
+                    {!model.isNew && (
+                      <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-300">
+                        <span className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5">
+                          Mittarissa: <strong>{(model.usedMileageKm ?? 150000).toLocaleString('fi-FI')} km</strong>
+                        </span>
+                        <span
+                          className={`rounded border px-1.5 py-0.5 font-bold ${
+                            (model.usedConditionPct ?? 85) < 65
+                              ? 'border-orange-500/50 bg-orange-950/60 text-orange-300'
+                              : 'border-slate-700 bg-slate-900 text-emerald-300'
+                          }`}
+                        >
+                          Kunto: {model.usedConditionPct ?? 85} %
+                        </span>
+                      </div>
+                    )}
 
                     <p className="text-xs text-slate-300">{model.description}</p>
 

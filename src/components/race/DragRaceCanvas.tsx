@@ -23,7 +23,7 @@ interface Particle {
   alpha: number;
   life: number;
   maxLife: number;
-  kind: 'smoke' | 'burnout_smoke' | 'flame' | 'spark' | 'dark_smoke';
+  kind: 'smoke' | 'burnout_smoke' | 'flame' | 'spark' | 'dark_smoke' | 'voimasavu';
 }
 
 interface SkidMarkSegment {
@@ -111,14 +111,16 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
     perfectShiftCount: 0,
   });
 
-  // Start & clean up procedural Web Audio engine
+  // Start & clean up procedural Web Audio engine + launch crowd ambience
   useEffect(() => {
     audioEngine.setMuted(muted);
-    audioEngine.startEngine(activeModel.engineType, specs.exhaustDiameterInches);
+    audioEngine.startEngine(specs.effectiveEngineType, specs.exhaustDiameterInches, specs.isDiesel);
+    audioEngine.startCrowdAmbience();
     return () => {
       audioEngine.stopEngine();
+      audioEngine.stopCrowdAmbience();
     };
-  }, [activeModel.engineType, specs.exhaustDiameterInches, muted]);
+  }, [specs.effectiveEngineType, specs.exhaustDiameterInches, specs.isDiesel, muted]);
 
   // Desktop keyboard controls
   useEffect(() => {
@@ -238,6 +240,12 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         nosActive: state.playerNosActive,
         failed: state.playerFailure !== 'none',
       });
+
+      // Update launch crowd cheering — swells on green-light launch and fades smoothly as cars pull away!
+      audioEngine.updateCrowdDistance(
+        state.playerPosM,
+        state.phase === 'racing' && state.playerPosM < 35
+      );
 
       // Check race completion dispatch
       if (state.phase === 'finished' && state.finishHoldTimer <= 0 && !finishedDispatchedRef.current) {
@@ -442,33 +450,72 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           const ty = worldToY(worldM);
           if (ty < -80 || ty > h + 80) continue;
 
-          // Airfield hangar on right side at 120m and 290m
+          // Airfield hangar on right side at 126m and 294m (detailed corrugated roof + tarmac apron)
           if (i === 9 || i === 21) {
+            // Tarmac apron leading to hangar
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(trackRight + 6, ty - 42, 88, 84);
+            // Hangar shadow
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+            ctx.fillRect(trackRight + 22, ty - 31, 74, 72);
+            // Hangar corrugated roof
             ctx.fillStyle = '#334155';
-            ctx.fillRect(trackRight + 18, ty - 34, 72, 68);
-            ctx.fillStyle = '#475569';
-            ctx.fillRect(trackRight + 22, ty - 30, 64, 18);
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = 'bold 9px monospace';
-            ctx.fillText('HANGAR', trackRight + 32, ty + 6);
+            ctx.fillRect(trackRight + 18, ty - 34, 74, 68);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.5;
+            for (let rx = trackRight + 24; rx < trackRight + 88; rx += 7) {
+              ctx.beginPath();
+              ctx.moveTo(rx, ty - 34);
+              ctx.lineTo(rx, ty + 34);
+              ctx.stroke();
+            }
+            // Roof ridge beam & skylight
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(trackRight + 53, ty - 34, 4, 68);
+            ctx.fillStyle = '#38bdf8';
+            ctx.globalAlpha = 0.35;
+            ctx.fillRect(trackRight + 26, ty - 26, 20, 12);
+            ctx.fillRect(trackRight + 64, ty - 26, 20, 12);
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(trackRight + 18, ty - 34, 74, 68);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 8px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(i === 9 ? 'EFLA HANGAR 1' : 'EFLA HANGAR 2', trackRight + 55, ty + 16);
           } else {
-            // Pine trees on left and right shoulders
-            const offsetL = ((i * 37) % 24) + 22;
-            const offsetR = ((i * 53) % 24) + 22;
-            const rL = 13 + (Math.abs(i * 17) % 8);
-            const rR = 13 + (Math.abs(i * 23) % 8);
+            // Multi-layered 3-tone Finnish pine trees on left and right shoulders
+            const offsetL = ((i * 37) % 24) + 24;
+            const offsetR = ((i * 53) % 24) + 24;
+            const rL = 14 + (Math.abs(i * 17) % 8);
+            const rR = 14 + (Math.abs(i * 23) % 8);
 
-            ctx.fillStyle = '#0c1f15';
-            ctx.beginPath();
-            ctx.arc(trackLeft - offsetL + 4, ty + 4, rL, 0, Math.PI * 2);
-            ctx.arc(trackRight + offsetR + 4, ty + 4, rR, 0, Math.PI * 2);
-            ctx.fill();
+            const drawPine = (tx: number, tyPos: number, rad: number) => {
+              // Ground cast shadow
+              ctx.fillStyle = 'rgba(4, 12, 8, 0.58)';
+              ctx.beginPath();
+              ctx.arc(tx + 5, tyPos + 5, rad * 1.04, 0, Math.PI * 2);
+              ctx.fill();
+              // Dark outer spruce needles
+              ctx.fillStyle = weather === 'cool_evening' ? '#0f291c' : '#143322';
+              ctx.beginPath();
+              ctx.arc(tx, tyPos, rad, 0, Math.PI * 2);
+              ctx.fill();
+              // Mid canopy layer
+              ctx.fillStyle = weather === 'cool_evening' ? '#19402b' : '#1e5235';
+              ctx.beginPath();
+              ctx.arc(tx - rad * 0.12, tyPos - rad * 0.12, rad * 0.72, 0, Math.PI * 2);
+              ctx.fill();
+              // Sunlit top crown highlight
+              ctx.fillStyle = weather === 'cool_evening' ? '#24593c' : '#2d7049';
+              ctx.beginPath();
+              ctx.arc(tx - rad * 0.22, tyPos - rad * 0.22, rad * 0.36, 0, Math.PI * 2);
+              ctx.fill();
+            };
 
-            ctx.fillStyle = weather === 'cool_evening' ? '#143322' : '#1b432c';
-            ctx.beginPath();
-            ctx.arc(trackLeft - offsetL, ty, rL, 0, Math.PI * 2);
-            ctx.arc(trackRight + offsetR, ty, rR, 0, Math.PI * 2);
-            ctx.fill();
+            drawPine(trackLeft - offsetL, ty, rL);
+            drawPine(trackRight + offsetR, ty, rR);
           }
         }
 
@@ -574,18 +621,45 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         }
       }
 
-      // Road / Runway asphalt
-      ctx.fillStyle = isStreetRace
-        ? '#171c28'
-        : weather === 'windy_damp'
-          ? '#1c222e'
-          : '#242a36';
+      // Road / Runway asphalt with realistic lateral tonal gradient
+      const asphaltGrad = ctx.createLinearGradient(trackLeft, 0, trackRight, 0);
+      if (isStreetRace) {
+        asphaltGrad.addColorStop(0, '#141925');
+        asphaltGrad.addColorStop(0.5, '#1d2434');
+        asphaltGrad.addColorStop(1, '#141925');
+      } else if (weather === 'windy_damp') {
+        asphaltGrad.addColorStop(0, '#181e29');
+        asphaltGrad.addColorStop(0.5, '#252e3f');
+        asphaltGrad.addColorStop(1, '#181e29');
+      } else {
+        asphaltGrad.addColorStop(0, '#1f2531');
+        asphaltGrad.addColorStop(0.5, '#2b3242');
+        asphaltGrad.addColorStop(1, '#1f2531');
+      }
+      ctx.fillStyle = asphaltGrad;
       ctx.fillRect(trackLeft, -10, trackW, h + 20);
 
-      // Curb / Shoulder concrete edges
+      // Scrolling concrete runway expansion joints & subtle asphalt texture every 16m
+      ctx.strokeStyle = 'rgba(2, 6, 23, 0.28)';
+      ctx.lineWidth = 1.5;
+      const firstJoint = Math.floor((camPosM - 20) / 16);
+      const lastJoint = Math.ceil((camPosM + 85) / 16);
+      for (let j = firstJoint; j <= lastJoint; j++) {
+        const jy = worldToY(j * 16);
+        if (jy < -10 || jy > h + 10) continue;
+        ctx.beginPath();
+        ctx.moveTo(trackLeft, jy);
+        ctx.lineTo(trackRight, jy);
+        ctx.stroke();
+      }
+
+      // Curb / Shoulder concrete edges with crisp painted white edge lines
       ctx.fillStyle = isStreetRace ? '#64748b' : '#475569';
       ctx.fillRect(trackLeft - 6, -10, 6, h + 20);
       ctx.fillRect(trackRight, -10, 6, h + 20);
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.45)';
+      ctx.fillRect(trackLeft + 3, -10, 2, h + 20);
+      ctx.fillRect(trackRight - 5, -10, 2, h + 20);
 
       if (isStreetRace) {
         // Zebra Crosswalks (Suojatiet) at city intersections
@@ -599,12 +673,51 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           }
         }
       } else {
-        // Rubbered-in launch grooves (0m to 80m) on airfield
-        const grooveStartY = worldToY(85);
+        // Rubbered-in VHT launch grooves (0m to 105m) on Vesivehmaa airfield
+        const grooveStartY = worldToY(105);
         const grooveEndY = worldToY(-8);
-        ctx.fillStyle = 'rgba(10, 12, 18, 0.42)';
+        const vhtGrad = ctx.createLinearGradient(0, grooveEndY, 0, grooveStartY);
+        vhtGrad.addColorStop(0, 'rgba(6, 9, 15, 0.52)');
+        vhtGrad.addColorStop(0.75, 'rgba(10, 14, 22, 0.34)');
+        vhtGrad.addColorStop(1, 'rgba(10, 14, 22, 0)');
+        ctx.fillStyle = vhtGrad;
         ctx.fillRect(centerX - trackW * 0.34, grooveStartY, trackW * 0.2, grooveEndY - grooveStartY);
         ctx.fillRect(centerX + trackW * 0.14, grooveStartY, trackW * 0.2, grooveEndY - grooveStartY);
+
+        // Painted runway lane numbers ('1' and '2') behind the start line
+        const laneNumY = worldToY(-4.5);
+        if (laneNumY > -40 && laneNumY < h + 40) {
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.24)';
+          ctx.font = '900 28px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('1', centerX - trackW * 0.24, laneNumY);
+          ctx.fillText('2', centerX + trackW * 0.24, laneNumY);
+        }
+
+        // Trackside sponsor boards along Vesivehmaa strip (KUJALA TUNING, MÖYSÄN ESSO, BTi)
+        const sponsorBoards = [
+          { m: 75, text: 'KUJALA TUNING', bg: '#f59e0b', fg: '#020617' },
+          { m: 155, text: 'MÖYSÄN ESSO', bg: '#dc2626', fg: '#f8fafc' },
+          { m: 260, text: 'BTi MAGAZINE', bg: '#0284c7', fg: '#f8fafc' },
+          { m: 345, text: 'VESIVEHMAA 402M', bg: '#10b981', fg: '#020617' },
+        ];
+        for (const sb of sponsorBoards) {
+          const sy = worldToY(sb.m);
+          if (sy < -30 || sy > h + 30) continue;
+          ctx.save();
+          ctx.translate(trackLeft - 14, sy);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillStyle = sb.bg;
+          ctx.fillRect(-34, -6, 68, 12);
+          ctx.strokeStyle = '#020617';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(-34, -6, 68, 12);
+          ctx.fillStyle = sb.fg;
+          ctx.font = 'bold 7.5px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(sb.text, 0, 2.5);
+          ctx.restore();
+        }
       }
 
       // Dashed center lane divider
@@ -725,6 +838,29 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         ctx.stroke();
       }
 
+      // Diesel "Voimasavu" (thick pitch-black soot plume rolling out of the tailpipe!)
+      if (
+        specs.voimasavuLevel > 0.1 &&
+        controlsRef.current.throttle &&
+        (state.phase === 'racing' || state.phase === 'burnout') &&
+        state.playerFailure === 'none'
+      ) {
+        const puffCount = Math.max(1, Math.round(1 + specs.voimasavuLevel * 3));
+        for (let i = 0; i < puffCount; i++) {
+          particlesRef.current.push({
+            x: playerLaneX + 9 + (Math.random() - 0.5) * 6,
+            y: playerScreenY + 34 + (Math.random() - 0.5) * 4,
+            vx: (Math.random() - 0.5) * (24 + specs.voimasavuLevel * 28),
+            vy: 60 + state.playerVelMs * 1.4 + Math.random() * 55,
+            size: 8 + specs.voimasavuLevel * 12 + Math.random() * 6,
+            alpha: Math.min(0.92, 0.45 + specs.voimasavuLevel * 0.48),
+            life: 0,
+            maxLife: 0.55 + specs.voimasavuLevel * 0.45,
+            kind: 'voimasavu',
+          });
+        }
+      }
+
       // Spawn thick billowing burnout smoke & launch wheelspin smoke
       if (state.playerWheelspin > 0.08) {
         if (state.phase === 'burnout') {
@@ -826,6 +962,15 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fill();
+        } else if (p.kind === 'voimasavu') {
+          const grad = ctx.createRadialGradient(p.x, p.y, p.size * 0.15, p.x, p.y, p.size);
+          grad.addColorStop(0, `rgba(5, 7, 11, ${p.alpha * t})`);
+          grad.addColorStop(0.55, `rgba(17, 24, 39, ${p.alpha * t * 0.78})`);
+          grad.addColorStop(1, 'rgba(30, 41, 59, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
         } else if (p.kind === 'dark_smoke') {
           ctx.fillStyle = `rgba(30, 41, 59, ${p.alpha * t})`;
           ctx.beginPath();
@@ -876,7 +1021,7 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         );
       }
 
-      // Draw Player Car (model-accurate top-down art)
+      // Draw Player Car (model-accurate top-down art + Detail Putka cosmetics!)
       drawTopDownCarModel(
         ctx,
         playerLaneX,
@@ -885,7 +1030,12 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         activeCar.modelId,
         activeModel.bodyStyle,
         state.playerFlameTimer > 0,
-        state.playerNosActive
+        state.playerNosActive,
+        {
+          windowTint: activeCar.windowTint,
+          headlightType: activeCar.headlightType,
+          liveryWrap: activeCar.liveryWrap,
+        }
       );
 
       // Night Street Race: Overhead Street Lamps (Katulamput) & Traffic Lights (Liikennevalot)
@@ -1037,6 +1187,53 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         ctx.arc(treeX + 10, treeY + 34, 8, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowBlur = 0;
+      }
+
+      // Overhead Finish Line Steel Timing Gantry (402m) on Vesivehmaa
+      if (!isStreetRace) {
+        const finY = worldToY(QUARTER_MILE_M);
+        if (finY > -40 && finY < h + 40) {
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+          ctx.fillRect(trackLeft - 14, finY + 6, trackW + 28, 10);
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(trackLeft - 14, finY - 7, trackW + 28, 12);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(trackLeft - 14, finY - 7, trackW + 28, 12);
+          ctx.fillStyle = '#10b981';
+          ctx.font = 'bold 8px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('VESIVEHMAA 402M FINISH', centerX, finY + 1.5);
+        }
+      }
+
+      // High-speed motion streaks & subtle tunnel-vision vignette above 170 km/h (or during NOS!)
+      const currentSpeedKmh = state.playerVelMs * 3.6;
+      if (state.phase === 'racing' && (currentSpeedKmh > 170 || state.playerNosActive)) {
+        const intensity = Math.min(1, Math.max(state.playerNosActive ? 0.55 : 0, (currentSpeedKmh - 170) / 160));
+        ctx.save();
+        ctx.strokeStyle = state.playerNosActive
+          ? `rgba(56, 189, 248, ${0.26 * intensity})`
+          : `rgba(248, 250, 252, ${0.18 * intensity})`;
+        ctx.lineWidth = 1.6;
+        const streakCount = Math.floor(8 + intensity * 14);
+        for (let s = 0; s < streakCount; s++) {
+          const sx = ((s * 97 + Math.floor(now * 0.4)) % w);
+          // Keep streaks near edges so cars stay crystal clear
+          if (sx > trackLeft + 24 && sx < trackRight - 24) continue;
+          const sy = ((s * 173 + now * (0.9 + intensity * 1.4)) % (h + 80)) - 40;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx, sy + 28 + intensity * 46);
+          ctx.stroke();
+        }
+        // Subtle cinematic edge vignette
+        const vig = ctx.createRadialGradient(w / 2, h / 2, w * 0.34, w / 2, h / 2, w * 0.78);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, state.playerNosActive ? `rgba(14, 165, 233, ${0.16 * intensity})` : `rgba(2, 6, 23, ${0.28 * intensity})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
       }
 
       // Weather atmospheric overlay

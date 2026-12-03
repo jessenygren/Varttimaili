@@ -282,7 +282,186 @@ const RAW_200_CARS: RawCarTuple[] = [
   ['de_sport_quattro', "Audi Sport Quattro S1 ('85)", 1985, 'Saksa', 4, 56000, 'i5', 'AWD', 330, 390, 1290, 1.32, 7600, 5, 'coupe', '#dc2626', 'Lyhytakselivälinen B-ryhmän katu-Quattro suoraan Ingolstadtista!', 'turbo_race', false, true],
   ['de_m3_csl', "BMW M3 CSL E46 ('03)", 2003, 'Saksa', 3, 39000, 'i6', 'RWD', 375, 380, 1385, 1.18, 8200, 6, 'coupe', '#64748b', 'Hiilikuitukatto, imuilmakotelo ja 110 kg kevyempi kuin vakio M3!', 'na', false, true],
   ['de_porsche_959', "Porsche 959 Biturbo ('87)", 1987, 'Saksa', 4, 74000, 'boxer', 'AWD', 450, 500, 1450, 1.36, 7600, 6, 'supercar', '#e2e8f0', '80-luvun teknologian ihme — tuplaturbo-bokseri ja neliveto!', 'turbo_race', false, true],
+
+  // ===================== AHTIALAN HIGH-END & RACING -ERIKOISMALLIT =====================
+  ['bmw_e46_m3_gtr_race', "BMW M3 GTR E46 Racing ('01)", 2001, 'Saksa', 4, 340000, 'v8', 'RWD', 460, 480, 1120, 1.36, 8400, 6, 'coupe', '#e2e8f0', 'Alkuperäinen ALMS-rataversio 4.0L V8-moottorilla ja hiilikuitukorilla!', 'na', false, false],
+  ['porsche_911_gt3_cup', "Porsche 911 GT3 Cup Racing ('08)", 2008, 'Saksa', 4, 245000, 'boxer', 'RWD', 465, 445, 1150, 1.38, 8500, 6, 'supercar', '#f8fafc', 'Tehtaan kilpa-911 suorakytkentälaatikolla ja rata-aerodynamiikalla!', 'na', false, false],
+  ['ferrari_f40_lm', "Ferrari F40 LM Racing ('92)", 1992, 'Italia', 4, 4500000, 'v8', 'RWD', 720, 706, 1050, 1.46, 8200, 5, 'supercar', '#dc2626', 'Michelotton rakentama 720 hv Le Mans -kilpaversio legendaarisesta F40:stä!', 'turbo_race', false, false],
+  ['nissan_r34_gt500', "Nissan Skyline GT-R JGTC Racing ('00)", 2000, 'Japani', 4, 290000, 'i6', 'RWD', 510, 560, 1100, 1.40, 8600, 6, 'jdm_coupe', '#dc2626', 'Japanin GT500-sarjan hiilikuituinen kilpa-Skyline!', 'turbo_race', false, false],
+  ['chevy_camaro_prostock', "Chevrolet Camaro Pro Stock ('05)", 2005, 'USA', 4, 175000, 'v8', 'RWD', 1350, 1180, 1065, 1.44, 9600, 5, 'promod', '#2563eb', 'Vapaastihengittävä 500 cid NHRA Pro Stock -kiihdytysauto!', 'itb_throttle', false, false],
+  ['ford_mustang_funny_car', "Ford Mustang Nitro Dragster ('04)", 2004, 'USA', 4, 340000, 'topfuel', 'RWD', 2650, 3050, 1040, 1.68, 8500, 3, 'promod', '#f59e0b', 'Nitrometaanilla huutava putkirunkoinen Mustang-kiihdytyspeto!', 'blower_pro', true, false],
+
+  // ===================== DIESEL-KLASSIKOT & SUPERTURBO-AIHIOT =====================
+  ['mercedes_w124_300td', "Mercedes-Benz W124 300TD Diesel ('94)", 1994, 'Saksa', 1, 4900, 'i6', 'RWD', 136, 210, 1540, 0.85, 5200, 5, 'wagon', '#1e293b', 'Legendaarinen OM606-diesel! Mynä-pumpulla ja Holsetilla hirveä voimasavu-ohjus!'],
+  ['volvo_740_d24tic', "Volvo 740 D24TIC Diesel ('89)", 1989, 'Ruotsi', 1, 3600, 'i6', 'RWD', 122, 235, 1390, 0.85, 4900, 5, 'boxy_sedan', '#0d9488', 'Kuusisylinterinen turbotiisseli-Volvo — puskee kunnon mustaa voimasavua!', 'turbo_street'],
+  ['vw_golf_mk4_tdi', "VW Golf Mk4 1.9 TDI PD150 ('02)", 2002, 'Saksa', 2, 5400, 'i4', 'FWD', 150, 320, 1295, 0.90, 4800, 6, 'hatchback', '#e2e8f0', 'Pumppusuutin-TDI! Ohjelmalla ja isommalla ahtimella häijy voimasavukone.', 'turbo_street'],
+  ['bmw_e46_330d', "BMW E46 330d M57 ('03)", 2003, 'Saksa', 2, 11800, 'i6', 'RWD', 204, 410, 1590, 0.96, 4900, 6, 'boxy_sedan', '#1e293b', 'M57-suorakutonen diesel — järjetön alavääntö ja kestää kovia tehoja!', 'turbo_street'],
+  ['audi_a4_30tdi', "Audi A4 B7 3.0 TDI Quattro ('06)", 2006, 'Saksa', 2, 14900, 'v6', 'AWD', 233, 450, 1690, 1.16, 4800, 6, 'wagon', '#2563eb', 'Nelivetoinen V6-turbodiesel — lähtee viivalta mustan savupilven saattelemana!', 'turbo_street'],
+  ['dodge_ram_cummins', "Dodge Ram 2500 Cummins 5.9 TD ('98)", 1998, 'USA', 3, 28500, 'i6', 'RWD', 235, 625, 2480, 0.92, 3600, 5, 'pickup', '#dc2626', '12-venttiilinen Cummins-kuorma-autodiesel! Vääntää asfaltin rullalle ja savuttaa!', 'turbo_street'],
+
+  // ===================== LAUNEEN AUTOKAUPAN UUDET & MELKO UUDET PERUS- JA PREMIUM-AUTOT (2018–2024) =====================
+  ['skoda_octavia_tdi', "Škoda Octavia Combi 2.0 TDI ('19)", 2019, 'Saksa', 2, 19900, 'i4', 'FWD', 150, 340, 1420, 0.94, 4800, 6, 'wagon', '#e2e8f0', 'Suomen suosituin perhefarmari — luotettava ja taloudellinen 2.0 TDI.', 'turbo_street'],
+  ['vw_passat_20tdi', "VW Passat Variant 2.0 TDI ('20)", 2020, 'Saksa', 2, 24900, 'i4', 'FWD', 190, 400, 1560, 0.96, 4800, 6, 'wagon', '#1e293b', 'Siisti ja tilava maantiekiitäjä — vakaa peli Nelostielle!', 'turbo_street'],
+  ['volvo_v60_d4', "Volvo V60 D4 Diesel ('19)", 2019, 'Ruotsi', 2, 25900, 'i4', 'FWD', 190, 400, 1680, 0.96, 4800, 6, 'wagon', '#2563eb', 'Moderni ruotsalainen perhefarmari hyvällä väännöllä.', 'turbo_street'],
+  ['toyota_corolla_2022', "Toyota Corolla 2.0 Hybrid ('22)", 2022, 'Japani', 2, 26900, 'i4', 'FWD', 184, 202, 1390, 0.95, 6200, 6, 'hatchback', '#e2e8f0', 'Varma, siisti ja pirteä nykyaikainen Corolla-viistoperä!'],
+  ['ford_focus_st_21', "Ford Focus ST 2.3 EcoBoost ('21)", 2021, 'Saksa', 2, 34900, 'i4', 'FWD', 280, 420, 1508, 1.04, 6500, 6, 'hatchback', '#ea580c', 'Moderni sporttinen perhe-hatchback 2.3-litraisella turbolla!', 'turbo_street'],
+  ['audi_a4_b9_tdi', "Audi A4 Avant 40 TDI Quattro ('21)", 2021, 'Saksa', 2, 36500, 'i4', 'AWD', 204, 400, 1650, 1.18, 4800, 6, 'wagon', '#1e293b', 'Nykyaikainen neliveto-Audi tyylikkäällä farmarikorilla.', 'turbo_street'],
+  ['skoda_octavia_rs', "Škoda Octavia RS 2.0 TSI ('22)", 2022, 'Saksa', 2, 36800, 'i4', 'FWD', 245, 370, 1520, 1.02, 6600, 6, 'wagon', '#15803d', 'Pirteä RS-Octavia — arkena tilava, viikonloppuna ripeä!', 'turbo_street'],
+  ['vw_golf_mk8_gti', "VW Golf Mk8 GTI ('23)", 2023, 'Saksa', 2, 42500, 'i4', 'FWD', 245, 370, 1463, 1.04, 6600, 6, 'hatchback', '#dc2626', 'Uuden sukupolven Golf GTI suoraan Launeen esittelyhallista!', 'turbo_street'],
+  ['bmw_g20_330d', "BMW 330d G20 xDrive ('21)", 2021, 'Saksa', 3, 44900, 'i6', 'AWD', 286, 650, 1745, 1.24, 5000, 6, 'boxy_sedan', '#1e293b', '650 Nm vääntävä moderni neliveto-diesel BMW — kova lähtijä!', 'turbo_street'],
+  ['mercedes_w206_c220d', "Mercedes-Benz C 220d ('22)", 2022, 'Saksa', 2, 45900, 'i4', 'RWD', 200, 440, 1755, 1.00, 4800, 6, 'boxy_sedan', '#e2e8f0', 'Uuden korimallin C-Mersu tyylikkäällä takavedolla.', 'turbo_street'],
+  ['bmw_g20_330i', "BMW 330i G20 M-Sport ('22)", 2022, 'Saksa', 3, 46500, 'i4', 'RWD', 258, 400, 1545, 1.06, 6800, 6, 'boxy_sedan', '#2563eb', 'Tuore M-Sport 3-sarjalainen — täydellinen saksalainen premium-sedan.', 'turbo_street'],
+  ['toyota_yaris_gr', "Toyota GR Yaris ('23)", 2023, 'Japani', 3, 48900, 'i4', 'AWD', 261, 360, 1280, 1.26, 7000, 6, 'hatchback', '#dc2626', 'Kevyt ja nelivetoinen moderni taskuraketti suoraan liikkeestä!', 'turbo_street'],
+  ['volvo_v60_t6', "Volvo V60 T6 Recharge AWD ('23)", 2023, 'Ruotsi', 3, 52900, 'i4', 'AWD', 350, 659, 2060, 1.24, 6500, 6, 'wagon', '#1e293b', 'Ruotsalainen 350 hv neliveto-premiumfarmari!', 'turbo_street'],
+  ['kia_ev6_gt', "Kia EV6 GT AWD ('24)", 2024, 'Etelä-Korea', 3, 64900, 'electric', 'AWD', 585, 740, 2185, 1.32, 12000, 1, 'hatchback', '#1e293b', '585 hv uusi sähköinen perhesportti nelivedolla!'],
 ];
+
+const DIESEL_CAR_IDS = new Set([
+  'mercedes_w123_300td',
+  'toyota_hiace_sleeper',
+  'mercedes_w124_300td',
+  'volvo_740_d24tic',
+  'vw_golf_mk4_tdi',
+  'bmw_e46_330d',
+  'audi_a4_30tdi',
+  'dodge_ram_cummins',
+  'skoda_octavia_tdi',
+  'vw_passat_20tdi',
+  'volvo_v60_d4',
+  'audi_a4_b9_tdi',
+  'bmw_g20_330d',
+  'mercedes_w206_c220d',
+]);
+
+/** Realistic real-world European/Finnish market price overrides (€) */
+const REALISTIC_PRICE_OVERRIDES: Record<string, number> = {
+  // Hypercars, Exotics & Collector Icons
+  ferrari_f40_lm: 4500000,
+  ferrari_f40: 1950000,
+  de_porsche_959: 1450000,
+  koenigsegg_ccx: 1350000,
+  jdm_nismo_400r: 980000,
+  shelby_cobra_427: 680000,
+  lamborghini_countach: 620000,
+  porsche_911_rs73: 495000,
+  de_sport_quattro: 460000,
+  top_fuel_dragster: 450000,
+  lancia_037: 420000,
+  ford_gt_05: 395000,
+  ford_mustang_funny_car: 340000,
+  bmw_e46_m3_gtr_race: 340000,
+  funny_car_nitro: 320000,
+  peugeot_205_t16: 310000,
+  jdm_nsx_r_na2: 295000,
+  nissan_r34_gt500: 290000,
+  de_190e_evo2: 275000,
+  usa_superbird_70: 265000,
+  usa_boss_429: 260000,
+  porsche_911_gt3_cup: 245000,
+  jdm_impreza_22b: 245000,
+  usa_copo_camaro: 235000,
+  promod_dragster: 210000,
+  ferrari_testarossa: 195000,
+  porsche_taycan_turbos: 195000,
+  porsche_911_turbo: 175000,
+  chevy_camaro_prostock: 175000,
+  dodge_viper_acr: 155000,
+  usa_challenger_demon: 148000,
+  skyline_gtr_r34: 145000,
+  porsche_997_turbo: 138000,
+  lamborghini_gallardo: 138000,
+  chevy_corvette_zr1: 135000,
+  audi_r8_v10: 128000,
+  de_m3_csl: 125000,
+  tesla_models_plaid: 119000,
+  renault_5_turbo: 118000,
+  zeekr_001_fr: 118000,
+  polestar_1: 115000,
+  ferrari_308_gtb: 105000,
+  dodge_challenger_hellcat: 98000,
+  nissan_gtr_r35: 98000,
+  honda_nsx_na1: 95000,
+  opel_lotus_omega: 95000,
+  dodge_viper_gts: 92000,
+  ford_gt500_13: 89000,
+  chevy_corvette_z06: 88000,
+  bmw_e30_m3: 85000,
+  aston_vantage_v8: 84000,
+  toyota_supra_mk4: 82000,
+  chevy_camaro_zl1: 82000,
+  jdm_rx7_spirit_r: 82000,
+  lancia_delta_hf: 79000,
+  tvr_sagaris: 78000,
+  hyundai_ioniq5_n: 76000,
+  lotus_esprit_v8: 75000,
+  xiaomi_su7_max: 72000,
+  tesla_models_p100d: 68000,
+  audi_rs2_avant: 68000,
+  mercedes_c63_amg: 66000,
+  plymouth_cuda_70: 68000,
+  dodge_charger_69: 65000,
+  chevy_chevelle_70: 64000,
+  skyline_gtr_r33: 62000,
+  tvr_cerbera_45: 62000,
+  bmw_m3_e92: 59000,
+  mercedes_500e: 58000,
+  byd_han_ev: 58000,
+  polestar_2_perf: 57000,
+  byd_seal_awd: 56000,
+  tesla_model3_perf: 55000,
+  bmw_e60_m5: 54000,
+  audi_rs4_b7: 54000,
+  skyline_gtr_r32: 52000,
+  cadillac_cts_v: 52000,
+  mercedes_e55_amg: 49000,
+  bmw_e46_m3: 48000,
+  audi_ur_quattro: 48000,
+  ford_escort_cosworth: 48000,
+  ford_sierra_cosworth: 46000,
+  mazda_rx7_fd: 46000,
+  mg4_xpower: 43000,
+  bmw_e39_m5: 42000,
+  renault_clio_v6: 42000,
+  subaru_impreza_sti: 38000,
+  mitsubishi_evo9: 39000,
+  mitsubishi_evo6: 37000,
+  bmw_e36_m3: 34000,
+  honda_s2000: 32000,
+  bmw_e34_m5: 34000,
+  bmw_e28_m5: 36000,
+  toyota_ae86: 29500,
+};
+
+const RACING_EDITION_IDS = new Set([
+  'bmw_e46_m3_gtr_race',
+  'porsche_911_gt3_cup',
+  'ferrari_f40_lm',
+  'nissan_r34_gt500',
+  'chevy_camaro_prostock',
+  'ford_mustang_funny_car',
+  'top_fuel_dragster',
+  'funny_car_nitro',
+  'promod_dragster',
+  'dodge_viper_acr',
+  'de_190e_evo2',
+  'de_m3_csl',
+  'de_sport_quattro',
+  'jdm_nsx_r_na2',
+  'jdm_nismo_400r',
+  'jdm_impreza_22b',
+  'usa_challenger_demon',
+  'usa_copo_camaro',
+  'usa_superbird_70',
+]);
+
+function hashId(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
 
 function toDecade(year: number): CarDecade {
   const d = Math.floor(year / 10) * 10;
@@ -298,7 +477,7 @@ export const ALL_200_CARS: CarModel[] = RAW_200_CARS.map(
     year,
     country,
     tier,
-    price,
+    rawPrice,
     engineType,
     drivetrain,
     baseHp,
@@ -313,31 +492,100 @@ export const ALL_200_CARS: CarModel[] = RAW_200_CARS.map(
     defaultInduction,
     requiresNitro,
     importOnly,
-  ]) => ({
-    id,
-    name,
-    year,
-    decade: toDecade(year),
-    country,
-    tier,
-    price,
-    engineType,
-    drivetrain,
-    baseHp,
-    baseTorqueNm,
-    baseWeightKg,
-    baseGrip,
-    redlineRpm,
-    idleRpm: engineType === 'topfuel' ? 1600 : engineType === 'v8' ? 750 : 900,
-    gears,
-    defaultColor,
-    fuelCapacity: bodyStyle === 'van' || bodyStyle === 'pickup' ? 75 : tier >= 3 ? 68 : 48,
-    bodyStyle,
-    lengthPx: bodyStyle === 'topfuel' ? 118 : bodyStyle === 'promod' ? 98 : bodyStyle === 'muscle' || bodyStyle === 'pickup' ? 90 : 78,
-    widthPx: bodyStyle === 'muscle' || bodyStyle === 'van' ? 37 : 34,
-    description,
-    defaultInduction,
-    requiresNitro,
-    importOnly,
-  })
+  ]) => {
+    const price = REALISTIC_PRICE_OVERRIDES[id] ?? rawPrice;
+    const isRacingEdition = RACING_EDITION_IDS.has(id);
+    const isDragster = bodyStyle === 'topfuel' || bodyStyle === 'promod';
+
+    // Strict Dealership Classification:
+    // 1. Ahtiala High-End & Racing: Dragsters, Racing Editions, Supercars, Hypercars & High-End Collector Icons
+    // 2. Launeen Autokauppa: ONLY new & fairly new everyday / brand-premium cars (year >= 2018, no classics or exotics!)
+    // 3. Mukkulan Jobbari: All older used cars, classics, projects & enthusiast cars (year < 2018)
+    const isHighEndSpecial =
+      isDragster ||
+      isRacingEdition ||
+      bodyStyle === 'supercar' ||
+      id === 'porsche_taycan_turbos' ||
+      id === 'zeekr_001_fr' ||
+      id === 'polestar_1' ||
+      id === 'tesla_models_plaid' ||
+      (tier === 4 && year < 2018) ||
+      (year < 2018 && price >= 45000);
+
+    let dealership: CarModel['dealership'] = 'mukkula';
+    if (isHighEndSpecial) {
+      dealership = 'ahtiala';
+    } else if (year >= 2018) {
+      dealership = 'laune';
+    } else {
+      dealership = 'mukkula';
+    }
+
+    // New vs Used classification:
+    // - Launeen Autokauppa: 2022+ models are UUSI; 2018-2021 models are low-mileage KÄYTETTY (no rust)
+    // - Ahtiala: Racing/Dragster builds & 2022+ models are UUSI; collector exotics are KÄYTETTY (mint showroom condition)
+    // - Mukkulan Jobbari: ALWAYS KÄYTETTY (with realistic mileage, condition & visible rust on rougher older cars!)
+    const isNew =
+      dealership === 'mukkula'
+        ? false
+        : year >= 2022 || isDragster || isRacingEdition;
+
+    const h = hashId(id);
+    const usedConditionPct = isNew
+      ? 100
+      : dealership === 'mukkula'
+        ? 46 + (h % 42) // 46%..87% backyard used condition
+        : dealership === 'laune'
+          ? 90 + (h % 9) // 90%..98% recent trade-in condition
+          : 86 + (h % 13); // 86%..98% showroom inspected collector condition
+
+    const usedMileageKm = isNew
+      ? 0
+      : dealership === 'mukkula'
+        ? (135 + (h % 245)) * 1000 // 135 000 - 380 000 km
+        : dealership === 'laune'
+          ? (18 + (h % 58)) * 1000 // 18 000 - 76 000 km (fairly new!)
+          : (15 + (h % 85)) * 1000; // 15 000 - 100 000 km
+
+    // Visible rust on Mukkula used cars when condition < 74% (older / rougher cars show more rust!)
+    const rustLevel =
+      dealership === 'mukkula' && usedConditionPct < 74
+        ? Number(Math.min(0.92, (76 - usedConditionPct) / 36).toFixed(2))
+        : 0;
+
+    return {
+      id,
+      name,
+      year,
+      decade: toDecade(year),
+      country,
+      tier,
+      price,
+      engineType,
+      drivetrain,
+      baseHp,
+      baseTorqueNm,
+      baseWeightKg,
+      baseGrip,
+      redlineRpm,
+      idleRpm: engineType === 'topfuel' ? 1600 : engineType === 'v8' ? 750 : 900,
+      gears,
+      defaultColor,
+      fuelCapacity: bodyStyle === 'van' || bodyStyle === 'pickup' ? 75 : tier >= 3 ? 68 : 48,
+      bodyStyle,
+      lengthPx: bodyStyle === 'topfuel' ? 118 : bodyStyle === 'promod' ? 98 : bodyStyle === 'muscle' || bodyStyle === 'pickup' ? 90 : 78,
+      widthPx: bodyStyle === 'muscle' || bodyStyle === 'van' ? 37 : 34,
+      description,
+      defaultInduction,
+      requiresNitro,
+      isDiesel: DIESEL_CAR_IDS.has(id),
+      importOnly,
+      dealership,
+      isNew,
+      isRacingEdition,
+      usedConditionPct,
+      usedMileageKm,
+      rustLevel,
+    };
+  }
 );

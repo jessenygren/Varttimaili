@@ -1,17 +1,39 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Award, Flame, Trophy, Wrench } from 'lucide-react';
 import { getCarModel } from '../../data/cars';
+import {
+  evaluateLeaderboardRecordAlerts,
+  submitCarToSharedLeaderboard,
+} from '../../data/leaderboard';
 import { useGameStore } from '../../store/useGameStore';
 
 export function TimeSlipModal() {
   const result = useGameStore((s) => s.lastRaceResult);
   const cars = useGameStore((s) => s.cars);
   const activeCarId = useGameStore((s) => s.activeCarId);
+  const leaderboardOptIn = useGameStore((s) => s.leaderboardOptIn);
+  const playerNickname = useGameStore((s) => s.playerNickname);
+  const playerAvatar = useGameStore((s) => s.playerAvatar);
+  const playerAvatarBg = useGameStore((s) => s.playerAvatarBg);
   const dismissRaceResult = useGameStore((s) => s.dismissRaceResult);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
   const isEv = activeCar ? getCarModel(activeCar.modelId).engineType === 'electric' : false;
+
+  const leaderboardAlerts = useMemo(() => {
+    if (!result || !leaderboardOptIn || !activeCar) return [];
+    return evaluateLeaderboardRecordAlerts({
+      leaderboardOptIn,
+      car: activeCar,
+      playerNickname,
+      playerAvatar,
+      playerAvatarBg,
+      newEt: result.newRecord ? result.playerQuarterEt : null,
+      newTopSpeedKmh: result.playerTrapKmh > 0 ? result.playerTrapKmh : null,
+      wonRace: result.playerWon,
+    });
+  }, [result, leaderboardOptIn, activeCar, playerNickname, playerAvatar, playerAvatarBg]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -22,6 +44,18 @@ export function TimeSlipModal() {
       dialog.close();
     }
   }, [result]);
+
+  // Securely push updated car record to shared leaderboard file if opted in
+  useEffect(() => {
+    if (result && leaderboardOptIn && activeCar && playerNickname.trim()) {
+      void submitCarToSharedLeaderboard(
+        activeCar,
+        playerNickname,
+        playerAvatar,
+        playerAvatarBg
+      );
+    }
+  }, [result, leaderboardOptIn, activeCar, playerNickname, playerAvatar, playerAvatarBg]);
 
   if (!result) return null;
 
@@ -70,6 +104,21 @@ export function TimeSlipModal() {
             </span>
           )}
         </div>
+
+        {/* Leaderboard New Record Banner (shown when opted in & new Top 10 record achieved) */}
+        {leaderboardAlerts.length > 0 && (
+          <div className="mt-3 rounded-xl border-2 border-amber-400 bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-amber-500/20 px-3.5 py-2.5 text-xs">
+            <div className="flex items-center gap-1.5 font-black uppercase tracking-wider text-amber-300">
+              <Trophy className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+              <span>🏆 UUSI LEADERBOARD-ENNÄTYS!</span>
+            </div>
+            <ul className="mt-1 space-y-0.5 font-mono text-[11px] font-bold text-amber-100">
+              {leaderboardAlerts.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* Breakdown notice */}
         {result.mechanicalFailure !== 'none' && (

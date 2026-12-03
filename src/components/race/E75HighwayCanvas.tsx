@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Coffee,
   CornerUpRight,
   Flag,
   Flame,
@@ -17,6 +18,10 @@ import {
 } from 'lucide-react';
 import { getCarModel } from '../../data/cars';
 import {
+  evaluateLeaderboardRecordAlerts,
+  submitCarToSharedLeaderboard,
+} from '../../data/leaderboard';
+import {
   E75City,
   E75Direction,
   E75_DISTANCE_SCALE,
@@ -27,9 +32,11 @@ import {
 import { WEATHER_DATA } from '../../data/world';
 import { audioEngine } from '../../engine/audioEngine';
 import { drawTopDownCarModel } from '../../engine/carCanvasRenderer';
-import { computeCarSpecs } from '../../engine/carSpecs';
+import { computeCarSpecs, evaluateTorqueCurveAtRpm, getHiddenKnockoffRisk } from '../../engine/carSpecs';
 import { buildGearRatios } from '../../engine/dragPhysics';
 import { useGameStore } from '../../store/useGameStore';
+import { GrillikahvilaModal } from '../locations/GrillikahvilaModal';
+import { TopStatusBar } from '../TopStatusBar';
 
 interface TrafficCar {
   id: number;
@@ -132,8 +139,26 @@ export function E75HighwayCanvas() {
   const [direction, setDirection] = useState<E75Direction | null>(null);
   const [runKey, setRunKey] = useState(0);
   const [summary, setSummary] = useState<E75Stats | null>(null);
+  const [atGrillikahvila, setAtGrillikahvila] = useState(false);
   const [throttlePressed, setThrottlePressed] = useState(false);
   const [nosPressed, setNosPressed] = useState(false);
+
+  const pausedForCafeRef = useRef(false);
+  pausedForCafeRef.current = atGrillikahvila;
+
+  // Pause engine audio cleanly when stepping inside Nelostien Grillikahvila
+  useEffect(() => {
+    if (!direction || summary || !activeModel || !specs) return;
+    if (atGrillikahvila) {
+      controlsRef.current.throttle = false;
+      controlsRef.current.nos = false;
+      setThrottlePressed(false);
+      setNosPressed(false);
+      audioEngine.stopEngine();
+    } else {
+      audioEngine.startEngine(specs.effectiveEngineType, specs.exhaustDiameterInches, specs.isDiesel);
+    }
+  }, [atGrillikahvila, direction, summary, activeModel, specs]);
 
   const controlsRef = useRef({
     throttle: false,
@@ -256,6 +281,18 @@ export function E75HighwayCanvas() {
       nosRemainingPct: Math.round(s.nosRemaining),
       isNewBest: topKmh > prevBest && topKmh > 0,
     });
+
+    // Securely sync updated car top speed to shared leaderboard if opted in
+    const st = useGameStore.getState();
+    if (st.leaderboardOptIn && st.playerNickname.trim()) {
+      const updatedCar = st.cars.find((c) => c.instanceId === activeCar.instanceId) ?? activeCar;
+      void submitCarToSharedLeaderboard(
+        { ...updatedCar, bestTopSpeedKmh: Math.max(updatedCar.bestTopSpeedKmh ?? 0, topKmh) },
+        st.playerNickname,
+        st.playerAvatar,
+        st.playerAvatarBg
+      );
+    }
   };
 
   // On-the-fly refuel / recharge right on the motorway!
@@ -279,7 +316,7 @@ export function E75HighwayCanvas() {
       return;
     }
     audioEngine.setMuted(muted);
-    audioEngine.startEngine(activeModel.engineType, specs.exhaustDiameterInches);
+    audioEngine.startEngine(specs.effectiveEngineType, specs.exhaustDiameterInches, specs.isDiesel);
     return () => {
       audioEngine.stopEngine();
     };
@@ -289,6 +326,7 @@ export function E75HighwayCanvas() {
   useEffect(() => {
     if (!direction || summary) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (pausedForCafeRef.current) return;
       if (e.repeat) return;
       audioEngine.unlock();
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
@@ -415,6 +453,73 @@ export function E75HighwayCanvas() {
         s.accelStartClock = s.clock;
       }
 
+      // Wrong fuel in tank blows up the engine right on the motorway!
+      if (specs.wrongFuel && inp.throttle && s.accelStartClock !== null && s.clock - s.accelStartClock > 1.1) {
+        audioEngine.playFailureBang();
+        useGameStore.setState((st) => ({
+          cars: st.cars.map((c) =>
+            c.instanceId === activeCar.instanceId
+              ? { ...c, condition: { ...c.condition, engine: 0 } }
+              : c
+          ),
+          toastMessage: specs.isDiesel
+            ? '💥 MOOTTORI LEIKKASI KIINNI! Tankkasit bensaa diesel-autoon!'
+            : '💥 MOOTTORI LEIKKASI KIINNI! Tankkasit dieseliä bensa-autoon!',
+        }));
+        useGameStore.getState().unlockAchievements(['wrong_fuel_oops']);
+        finishRun(false);
+        return;
+      }
+
+      // Small realistic random mechanical breakdown chance during sustained high-speed E75 pulls
+      // (dramatically higher if cheap unbranded AladdinBaba.auto knockoff parts are installed!)
+      if (inp.throttle && s.velMs > 38 && s.clock > 4) {
+        const knockoff = getHiddenKnockoffRisk(activeCar);
+        const minCond = Math.min(
+          activeCar.condition.engine,
+          activeCar.condition.gearbox,
+          activeCar.condition.tires
+        );
+        const wearScale = Math.max(0.4, (115 - minCond) / 45);
+        const speedScale = Math.min(2.5, s.velMs / 50);
+        const knockoffRate = knockoff.totalRisk * 0.028 * speedScale;
+        // ~0.18% per second at 180 km/h on a healthy car; much higher if worn or running knockoff parts
+        if (Math.random() < (0.0014 * wearScale * speedScale + knockoffRate) * dt) {
+          const engW = 0.45 + knockoff.engineRisk * 2.5;
+          const gbW = 0.35 + knockoff.gearboxRisk * 2.5;
+          const tireW = 0.2 + knockoff.tireRisk * 2.5;
+          const roll = Math.random() * (engW + gbW + tireW);
+          const brokenPart: 'engine' | 'gearbox' | 'tires' =
+            roll < engW ? 'engine' : roll < engW + gbW ? 'gearbox' : 'tires';
+          const faultMsg =
+            brokenPart === 'engine'
+              ? isEv
+                ? '⚡ INVERTTERI YLIKUUMENI MOTARILLA! Auto rullasi pientareelle — korjaa Kujalassa!'
+                : '💥 KANSIPAHVI PALOI / VESIPUMPPU PETTI MOTARILLA! Höyryä konepellin alta — hinuri vei auton Kujalaan!'
+              : brokenPart === 'gearbox'
+                ? '💥 VETOAKSELI / VAIHDELAATIKKO HAJOSI KESKEN OHITUKSEN! Korjaa Kujalan korjaamolla!'
+                : '💥 TAKARENGAS RÄJÄHTI MOTARILLA! Pääsit nilkuttaen pientareelle — uudet kumit Kujalasta!';
+          audioEngine.playFailureBang();
+          useGameStore.setState((st) => ({
+            cars: st.cars.map((c) =>
+              c.instanceId === activeCar.instanceId
+                ? {
+                    ...c,
+                    condition: {
+                      ...c.condition,
+                      [brokenPart]: brokenPart === 'tires' ? 5 : 8,
+                    },
+                  }
+                : c
+            ),
+            toastMessage: faultMsg,
+          }));
+          useGameStore.getState().unlockAchievements(['breakdown_survivor']);
+          finishRun(false);
+          return;
+        }
+      }
+
       if (s.shiftCooldown > 0) {
         s.shiftCooldown = Math.max(0, s.shiftCooldown - dt);
       }
@@ -479,13 +584,7 @@ export function E75HighwayCanvas() {
         s.rpm += (coastRpm - s.rpm) * Math.min(1, dt * 8);
       }
 
-      const rpmFrac = Math.max(
-        0,
-        Math.min(1.1, (s.rpm - specs.idleRpm) / Math.max(1000, specs.redlineRpm - specs.idleRpm))
-      );
-      const peakT = specs.hasTurbo ? 0.72 : 0.62;
-      const curveShape = Math.exp(-Math.pow(rpmFrac - peakT, 2) / 0.28);
-      const torqueCurve = 0.55 + 0.45 * curveShape;
+      const torqueCurve = evaluateTorqueCurveAtRpm(s.rpm, specs);
       const onLimiter = s.rpm >= specs.redlineRpm * 1.005;
       const limiterMult = onLimiter ? 0.08 : 1.0;
       const boostFactor = specs.hasTurbo ? 0.72 + s.boost * 0.34 : 1.0;
@@ -628,44 +727,148 @@ export function E75HighwayCanvas() {
       const highwayCenterX = w * 0.46;
       const laneWidth = Math.min(82, Math.max(58, w * 0.14));
 
-      ctx.fillStyle = '#1f3d23';
+      ctx.fillStyle = '#152e1b';
       ctx.fillRect(0, 0, w, h);
 
-      // Scrolling Finnish forest trees
-      const treeSpacingM = 18;
+      // Gravel shoulder verge strips along both edges of E75
+      const roadLeft = highwayCenterX - laneWidth - 18;
+      const roadWidth = laneWidth * 2 + 36;
+      ctx.fillStyle = '#29352c';
+      ctx.fillRect(roadLeft - 24, 0, roadWidth + 48, h);
+
+      // Scrolling multi-layered 3-tone Finnish pine forest
+      const treeSpacingM = 16;
       const firstTreeM = Math.floor((s.posM - 40) / treeSpacingM) * treeSpacingM;
-      for (let m = firstTreeM; m < s.posM + 100; m += treeSpacingM) {
+      for (let m = firstTreeM; m < s.posM + 105; m += treeSpacingM) {
         const sy = playerScreenY - (m - s.posM) * pxPerMeter;
         if (sy < -60 || sy > h + 60) continue;
         const seed = Math.abs(Math.sin(m * 12.9898) * 43758.5453) % 1;
-        const leftTreeX = highwayCenterX - laneWidth * 1.9 - seed * 70;
-        const rightTreeX = highwayCenterX + laneWidth * 2.55 + (1 - seed) * 75;
+        const leftTreeX = highwayCenterX - laneWidth * 1.95 - seed * 70;
+        const rightTreeX = highwayCenterX + laneWidth * 2.6 + (1 - seed) * 75;
 
-        ctx.fillStyle = '#14532d';
-        ctx.beginPath();
-        ctx.arc(leftTreeX, sy, 22 + seed * 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#166534';
-        ctx.beginPath();
-        ctx.arc(leftTreeX - 4, sy - 4, 14 + seed * 6, 0, Math.PI * 2);
-        ctx.fill();
+        const drawHighwayPine = (tx: number, ty: number, r: number) => {
+          ctx.fillStyle = 'rgba(4, 12, 8, 0.52)';
+          ctx.beginPath();
+          ctx.arc(tx + 5, ty + 5, r * 1.05, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#113a21';
+          ctx.beginPath();
+          ctx.arc(tx, ty, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#16532e';
+          ctx.beginPath();
+          ctx.arc(tx - r * 0.14, ty - r * 0.14, r * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#227442';
+          ctx.beginPath();
+          ctx.arc(tx - r * 0.25, ty - r * 0.25, r * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+        };
 
-        ctx.fillStyle = '#14532d';
-        ctx.beginPath();
-        ctx.arc(rightTreeX, sy + 10, 20 + (1 - seed) * 12, 0, Math.PI * 2);
-        ctx.fill();
+        drawHighwayPine(leftTreeX, sy, 22 + seed * 10);
+        drawHighwayPine(rightTreeX, sy + 10, 20 + (1 - seed) * 12);
       }
 
-      const roadLeft = highwayCenterX - laneWidth - 18;
-      const roadWidth = laneWidth * 2 + 36;
-      ctx.fillStyle = '#334155';
+      // Graded motorway asphalt with subtle tire-track wear grooves
+      const hwyGrad = ctx.createLinearGradient(roadLeft, 0, roadLeft + roadWidth, 0);
+      hwyGrad.addColorStop(0, '#263141');
+      hwyGrad.addColorStop(0.25, '#334155');
+      hwyGrad.addColorStop(0.5, '#2b3749');
+      hwyGrad.addColorStop(0.75, '#334155');
+      hwyGrad.addColorStop(1, '#263141');
+      ctx.fillStyle = hwyGrad;
       ctx.fillRect(roadLeft, 0, roadWidth, h);
 
-      // Left median guardrail
+      // Subtle worn tire grooves in both lanes
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+      ctx.fillRect(highwayCenterX - laneWidth * 0.65, 0, laneWidth * 0.32, h);
+      ctx.fillRect(highwayCenterX + laneWidth * 0.33, 0, laneWidth * 0.32, h);
+
+      // Left median steel guardrail + reflective posts every 25m
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(roadLeft - 8, 0, 5, h);
       ctx.fillStyle = '#cbd5e1';
       ctx.fillRect(roadLeft - 7, 0, 2, h);
+      const firstPostM = Math.floor((s.posM - 30) / 25) * 25;
+      for (let pm = firstPostM; pm < s.posM + 95; pm += 25) {
+        const py = playerScreenY - (pm - s.posM) * pxPerMeter;
+        if (py < -20 || py > h + 20) continue;
+        // Yellow reflector on left median guardrail & white reflector post on right shoulder
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(roadLeft - 7, py - 2, 3, 5);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(roadLeft + roadWidth + 5, py - 2, 3, 6);
+      }
+
+      // Right-side Nelostien Grillikahvila rest stop (Northbound E75 at km 22)
+      if (direction === 'north') {
+        const cafePosM = (22 / E75_DISTANCE_SCALE) * 1000;
+        const cafeY = playerScreenY - (cafePosM - s.posM) * pxPerMeter;
+        // Rest-area approach sign 95m before the café
+        const signY = playerScreenY - (cafePosM - 95 - s.posM) * pxPerMeter;
+        if (signY > -50 && signY < h + 50) {
+          const sx = roadLeft + roadWidth + 14;
+          ctx.save();
+          ctx.fillStyle = '#1d4ed8';
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(sx, signY - 14, 54, 28, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('☕ P', sx + 27, signY + 4);
+          ctx.restore();
+        }
+        // Rest-stop asphalt turn-off + Grillikahvila building with warm indoor windows
+        if (cafeY > -260 && cafeY < h + 260) {
+          const bayX = roadLeft + roadWidth;
+          ctx.save();
+          // Asphalt parking apron
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.moveTo(bayX, cafeY - 140);
+          ctx.lineTo(bayX + 115, cafeY - 95);
+          ctx.lineTo(bayX + 115, cafeY + 95);
+          ctx.lineTo(bayX, cafeY + 140);
+          ctx.closePath();
+          ctx.fill();
+          // Parking stall lines
+          ctx.strokeStyle = 'rgba(248,250,252,0.55)';
+          ctx.lineWidth = 1.5;
+          for (let py = -45; py <= 45; py += 30) {
+            ctx.beginPath();
+            ctx.moveTo(bayX + 14, cafeY + py);
+            ctx.lineTo(bayX + 46, cafeY + py);
+            ctx.stroke();
+          }
+          // Grillikahvila building roof & warm lit indoor seating glow
+          ctx.fillStyle = '#7c2d12';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(bayX + 52, cafeY - 62, 58, 124, 5);
+          ctx.fill();
+          ctx.stroke();
+          // Warm interior window glow facing the parking lot
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(bayX + 49, cafeY - 46, 5, 92);
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+          ctx.fillRect(bayX + 34, cafeY - 46, 15, 92);
+          // Roof sign text
+          ctx.save();
+          ctx.translate(bayX + 82, cafeY);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillStyle = '#fef3c7';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('GRILLIKAHVILA', 0, 4);
+          ctx.restore();
+          ctx.restore();
+        }
+      }
 
       // Right-side Liittymäramppi
       const rampEndY = playerScreenY - (RAMP_LENGTH_M - s.posM) * pxPerMeter;
@@ -802,6 +1005,24 @@ export function E75HighwayCanvas() {
       const steerTilt = Math.max(-0.14, Math.min(0.14, (desiredX - s.laneX) * 0.16));
       ctx.rotate(steerTilt);
 
+      // Diesel "Voimasavu" rolling coal trail behind the car on E75!
+      if (specs.voimasavuLevel > 0.1 && controlsRef.current.throttle && s.fuelLeft > 0) {
+        const plumeCount = Math.round(4 + specs.voimasavuLevel * 6);
+        for (let p = 0; p < plumeCount; p++) {
+          const t = p / plumeCount;
+          const px = 9 + Math.sin(s.clock * 22 + p * 1.7) * (3 + t * 14);
+          const py = 34 + t * (55 + specs.voimasavuLevel * 75);
+          const rad = 7 + t * (14 + specs.voimasavuLevel * 14);
+          const grad = ctx.createRadialGradient(px, py, rad * 0.15, px, py, rad);
+          grad.addColorStop(0, `rgba(6, 8, 12, ${(1 - t) * (0.52 + specs.voimasavuLevel * 0.38)})`);
+          grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(px, py, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
       drawTopDownCarModel(
         ctx,
         0,
@@ -810,7 +1031,12 @@ export function E75HighwayCanvas() {
         activeCar.modelId,
         activeModel.bodyStyle,
         false,
-        s.nosActive
+        s.nosActive,
+        {
+          windowTint: activeCar.windowTint,
+          headlightType: activeCar.headlightType,
+          liveryWrap: activeCar.liveryWrap,
+        }
       );
       ctx.restore();
 
@@ -836,6 +1062,14 @@ export function E75HighwayCanvas() {
     const loop = (now: number) => {
       const frameDt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
+
+      if (pausedForCafeRef.current) {
+        const rect = canvas.getBoundingClientRect();
+        renderScene(rect.width, rect.height);
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
+
       accumulator += frameDt;
 
       while (accumulator >= fixedDt) {
@@ -906,97 +1140,120 @@ export function E75HighwayCanvas() {
     };
   }, [activeCar, activeModel, specs, isEv, direction, summary, runKey, activeCourierCity]);
 
-  // Direction picker screen before entering the on-ramp
+  // Direction picker screen before entering the on-ramp (with TopStatusBar + Comic E75 Banner!)
   if (!direction) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-[#0b1322] via-[#101c2e] to-[#090d16] p-4">
-        <div className="comic-card w-full max-w-lg bg-[#141c2c] p-5">
-          <div className="inline-flex items-center gap-1.5 rounded-md border-2 border-slate-950 bg-emerald-500 px-2.5 py-0.5 text-xs font-black text-slate-950">
-            <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
-            NELOSTIE E75 • LAHTI
-          </div>
-          <h1 className="mt-2 font-comic text-3xl tracking-wide text-white">
-            VALITSE AJOSUUNTA MOTARILLA
-          </h1>
-          <p className="mt-1 text-xs text-slate-300">
-            Testaa <strong>{activeModel.name}</strong> ({specs.hp} hv) huippunopeuksia tai aja
-            Esson kuriirikeikka perille asti. Voit poistua rampista milloin tahansa ja tankata
-            tarvittaessa lennosta!
-          </p>
-
-          {activeCourierCity && (
-            <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-amber-400/70 bg-amber-950/50 p-3 text-xs text-amber-100">
-              <Package className="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
-              <div>
-                <div className="font-black text-amber-300">
-                  Aktiivinen kuriirikeikka: {activeCourierCity.name} ({activeCourierCity.distanceKm}{' '}
-                  km)
-                </div>
-                <div>
-                  Suunta:{' '}
-                  <strong>
-                    {activeCourierCity.direction === 'north' ? '↑ Pohjoiseen' : '↓ Etelään'}
-                  </strong>{' '}
-                  • Palkkio:{' '}
-                  <strong className="text-emerald-400">
-                    +{activeCourierCity.rewardEur.toLocaleString('fi-FI')} €
-                  </strong>
-                </div>
+      <div className="flex min-h-dvh flex-col bg-[#0b0f17] text-slate-100">
+        <TopStatusBar />
+        <div className="flex flex-1 flex-col items-center justify-center bg-gradient-to-b from-[#0b1322] via-[#101c2e] to-[#090d16] p-4">
+          <div className="comic-card w-full max-w-2xl overflow-hidden bg-[#141c2c]">
+            {/* Comic Banner Graphic for Nelostie E75 */}
+            <div className="relative h-44 w-full overflow-hidden border-b-2 border-slate-950 bg-slate-900 sm:h-56">
+              <img
+                src="/scenes/motari_e75.jpg"
+                alt="Nelostie E75 Motari"
+                className="h-full w-full object-cover object-center"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141c2c] via-transparent to-transparent" />
+              <button
+                type="button"
+                onClick={() => setLocation('map')}
+                className="comic-btn absolute left-3 top-3 flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-2 text-sm font-black text-slate-950 hover:bg-amber-300"
+              >
+                <ArrowLeft className="h-4 w-4 stroke-[3]" aria-hidden="true" />
+                <span>Takaisin kartalle</span>
+              </button>
+              <div className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-md border-2 border-slate-950 bg-emerald-500 px-2.5 py-0.5 text-xs font-black text-slate-950 shadow-[2px_2px_0_#020617]">
+                <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+                NELOSTIE E75 • LAHTI
               </div>
             </div>
-          )}
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => setDirection('north')}
-              className={`comic-btn flex flex-col items-start gap-1 rounded-2xl p-4 text-left transition ${
-                activeCourierCity?.direction === 'north'
-                  ? 'bg-amber-400 text-slate-950 ring-2 ring-white'
-                  : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
-              }`}
-            >
-              <div className="flex items-center gap-1.5 font-comic text-2xl tracking-wide">
-                <ArrowUp className="h-5 w-5" aria-hidden="true" />
-                <span>POHJOISEEN</span>
-              </div>
-              <div className="text-[11px] font-black opacity-90">
-                Heinola → Jyväskylä → Oulu → Rovaniemi
-              </div>
-              <div className="mt-1 font-mono text-[11px] font-bold opacity-80">
-                Päätepiste: Rovaniemi (730 km)
-              </div>
-            </button>
+            <div className="p-5">
+              <h1 className="font-comic text-3xl tracking-wide text-white">
+                VALITSE AJOSUUNTA MOTARILLA
+              </h1>
+              <p className="mt-1 text-xs text-slate-300">
+                Testaa <strong>{activeModel.name}</strong> ({specs.hp} hv) huippunopeuksia tai aja
+                Esson kuriirikeikka perille asti. Voit poistua rampista milloin tahansa ja tankata
+                tarvittaessa lennosta!
+              </p>
 
-            <button
-              type="button"
-              onClick={() => setDirection('south')}
-              className={`comic-btn flex flex-col items-start gap-1 rounded-2xl p-4 text-left transition ${
-                activeCourierCity?.direction === 'south'
-                  ? 'bg-amber-400 text-slate-950 ring-2 ring-white'
-                  : 'bg-sky-400 text-slate-950 hover:bg-sky-300'
-              }`}
-            >
-              <div className="flex items-center gap-1.5 font-comic text-2xl tracking-wide">
-                <ArrowDown className="h-5 w-5" aria-hidden="true" />
-                <span>ETELÄÄN</span>
+              {activeCourierCity && (
+                <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-amber-400/70 bg-amber-950/50 p-3 text-xs text-amber-100">
+                  <Package className="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+                  <div>
+                    <div className="font-black text-amber-300">
+                      Aktiivinen kuriirikeikka: {activeCourierCity.name} (
+                      {activeCourierCity.distanceKm} km)
+                    </div>
+                    <div>
+                      Suunta:{' '}
+                      <strong>
+                        {activeCourierCity.direction === 'north' ? '↑ Pohjoiseen' : '↓ Etelään'}
+                      </strong>{' '}
+                      • Palkkio:{' '}
+                      <strong className="text-emerald-400">
+                        +{activeCourierCity.rewardEur.toLocaleString('fi-FI')} €
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setDirection('north')}
+                  className={`comic-btn flex flex-col items-start gap-1 rounded-2xl p-4 text-left transition ${
+                    activeCourierCity?.direction === 'north'
+                      ? 'bg-amber-400 text-slate-950 ring-2 ring-white'
+                      : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 font-comic text-2xl tracking-wide">
+                    <ArrowUp className="h-5 w-5" aria-hidden="true" />
+                    <span>POHJOISEEN</span>
+                  </div>
+                  <div className="text-[11px] font-black opacity-90">
+                    Grillikahvila (22 km) → Heinola → Jyväskylä → Oulu → Rovaniemi
+                  </div>
+                  <div className="mt-1 font-mono text-[11px] font-bold opacity-80">
+                    Päätepiste: Rovaniemi (730 km) • ☕ Kahvila & Hedelmäpeli
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setDirection('south')}
+                  className={`comic-btn flex flex-col items-start gap-1 rounded-2xl p-4 text-left transition ${
+                    activeCourierCity?.direction === 'south'
+                      ? 'bg-amber-400 text-slate-950 ring-2 ring-white'
+                      : 'bg-sky-400 text-slate-950 hover:bg-sky-300'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 font-comic text-2xl tracking-wide">
+                    <ArrowDown className="h-5 w-5" aria-hidden="true" />
+                    <span>ETELÄÄN</span>
+                  </div>
+                  <div className="text-[11px] font-black opacity-90">
+                    Järvenpää → Kerava → Vantaa → Helsinki
+                  </div>
+                  <div className="mt-1 font-mono text-[11px] font-bold opacity-80">
+                    Päätepiste: Helsinki (105 km)
+                  </div>
+                </button>
               </div>
-              <div className="text-[11px] font-black opacity-90">
-                Järvenpää → Kerava → Vantaa → Helsinki
-              </div>
-              <div className="mt-1 font-mono text-[11px] font-bold opacity-80">
-                Päätepiste: Helsinki (105 km)
-              </div>
-            </button>
+
+              <button
+                type="button"
+                onClick={() => setLocation('map')}
+                className="mt-4 w-full rounded-xl border border-slate-700 bg-slate-900 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white"
+              >
+                ← Palaa Lahden kartalle
+              </button>
+            </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setLocation('map')}
-            className="mt-4 w-full rounded-xl border border-slate-700 bg-slate-900 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white"
-          >
-            ← Palaa Lahden kartalle
-          </button>
         </div>
       </div>
     );
@@ -1031,7 +1288,23 @@ export function E75HighwayCanvas() {
               </span>
             </div>
 
-            <div className="pointer-events-auto flex items-center gap-2">
+            <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+              {direction === 'north' && (
+                <button
+                  type="button"
+                  onClick={() => setAtGrillikahvila(true)}
+                  title="Pysähdy Nelostien Grillikahvilaan (kahvi, lihapiirakka, lehti, juorut & hedelmäpeli)"
+                  className={`comic-btn flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-black transition ${
+                    hud.distanceKm >= 16 && hud.distanceKm <= 27
+                      ? 'animate-pulse bg-amber-400 text-slate-950 ring-2 ring-white'
+                      : 'bg-amber-500/90 text-slate-950 hover:bg-amber-400'
+                  }`}
+                >
+                  <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Grillikahvila</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleRefuelOnTheFly}
@@ -1344,6 +1617,34 @@ export function E75HighwayCanvas() {
               )}
             </div>
 
+            {summary.isNewBest && (() => {
+              const st = useGameStore.getState();
+              const latestCar =
+                st.cars.find((c) => c.instanceId === activeCar.instanceId) ?? activeCar;
+              const lbAlerts = evaluateLeaderboardRecordAlerts({
+                leaderboardOptIn: st.leaderboardOptIn,
+                car: latestCar,
+                playerNickname: st.playerNickname,
+                playerAvatar: st.playerAvatar,
+                playerAvatarBg: st.playerAvatarBg,
+                newTopSpeedKmh: summary.topSpeedKmh,
+              });
+              if (lbAlerts.length === 0) return null;
+              return (
+                <div className="mt-3 rounded-xl border-2 border-amber-400 bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-amber-500/20 px-3.5 py-2.5 text-xs">
+                  <div className="flex items-center gap-1.5 font-black uppercase tracking-wider text-amber-300">
+                    <Trophy className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                    <span>🏆 UUSI LEADERBOARD-ENNÄTYS!</span>
+                  </div>
+                  <ul className="mt-1 space-y-0.5 font-mono text-[11px] font-bold text-amber-100">
+                    {lbAlerts.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
+
             {summary.deliveredCourierCity && (
               <div className="mt-3 flex items-center justify-between rounded-xl border-2 border-emerald-400 bg-emerald-950/60 p-3 text-xs">
                 <div className="flex items-center gap-2 font-black text-emerald-200">
@@ -1458,6 +1759,8 @@ export function E75HighwayCanvas() {
                     nosRemainingPct: summary.nosRemainingPct,
                     refuelSpent: summary.refuelSpent,
                     deliveredCourierCityId: summary.deliveredCourierCity?.id ?? null,
+                    reachedEndOfRoad: summary.reachedEndOfRoad,
+                    direction: summary.direction,
                   })
                 }
                 className="comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-amber-300"
@@ -1467,6 +1770,13 @@ export function E75HighwayCanvas() {
             </div>
           </div>
         </div>
+      )}
+      {/* Nelostien Grillikahvila Rest Stop Overlay (mid-drive pause) */}
+      {atGrillikahvila && !summary && (
+        <GrillikahvilaModal
+          roadKm={hud.distanceKm}
+          onClose={() => setAtGrillikahvila(false)}
+        />
       )}
     </div>
   );
