@@ -160,9 +160,18 @@ export function SopenkorpiGarageScreen() {
     return computeCarSpecs(simulatedCar);
   };
 
-  const renderConditionBar = (label: string, value: number) => {
-    const color =
-      value >= 70 ? 'bg-emerald-400' : value >= 35 ? 'bg-amber-400' : 'bg-red-500';
+  const renderConditionBar = (label: string, value: number, isRisk = false) => {
+    const color = isRisk
+      ? value >= 65
+        ? 'bg-red-500'
+        : value >= 40
+          ? 'bg-amber-400'
+          : 'bg-emerald-400'
+      : value >= 70
+        ? 'bg-emerald-400'
+        : value >= 35
+          ? 'bg-amber-400'
+          : 'bg-red-500';
     return (
       <div>
         <div className="mb-1 flex justify-between text-xs font-bold">
@@ -1076,8 +1085,8 @@ export function SopenkorpiGarageScreen() {
                         </div>
 
                         <div className="mt-4 space-y-3">
-                          {renderConditionBar('Moottorin rasitus (Riski)', specs.engineStressRisk)}
-                          {renderConditionBar('Vaihdelaatikon rasitus (Riski)', specs.gearboxStressRisk)}
+                          {renderConditionBar('Moottorin rasitus (Riski)', specs.engineStressRisk, true)}
+                          {renderConditionBar('Vaihdelaatikon rasitus (Riski)', specs.gearboxStressRisk, true)}
                         </div>
                       </div>
 

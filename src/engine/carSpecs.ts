@@ -155,6 +155,21 @@ export function computeCarSpecs(car: OwnedCar, weather?: WeatherInfo): ComputedC
   }
 
   // Stress / Failure risk calculations (0 - 100)
+  // Strong swapped iron/billet engines carry inherent structural strength
+  const swapReliabilityMap: Record<string, number> = {
+    swap_tdi_pd: 12,
+    swap_b230ft: 14,
+    swap_k20a: 10,
+    swap_om606: 18,
+    swap_m50b25t: 12,
+    swap_2jzgte: 20,
+    swap_ls3: 16,
+    swap_cummins59: 24,
+    swap_hellcat: 22,
+    swap_promod_hemi: 32,
+  };
+  const swapRelBonus = swap ? (swapReliabilityMap[swap.id] ?? 10) : 0;
+
   let engineStressRisk = 8;
   if (hasForcedInduction) {
     const safeBoost = induction.maxSafeBoost ?? 1.0;
@@ -164,18 +179,34 @@ export function computeCarSpecs(car: OwnedCar, weather?: WeatherInfo): ComputedC
   if (car.fuelGrade === 'NITRO' && !model.requiresNitro) {
     engineStressRisk += 28;
   }
-  engineStressRisk -= engineReliability;
+  engineStressRisk -= engineReliability + swapRelBonus;
   engineStressRisk -= fuelInfo.knockResistance;
   // Worn engine increases risk
   engineStressRisk += Math.max(0, (70 - car.condition.engine) * 0.65);
   engineStressRisk = Math.round(Math.max(2, Math.min(99, engineStressRisk)));
 
-  // Gearbox stress risk
-  const torqueRatio = torque / Math.max(120, model.baseTorqueNm);
-  let gearboxStressRisk = Math.max(0, (torqueRatio - 1.0) * 42);
-  gearboxStressRisk += (hp / 220) * 8;
-  gearboxStressRisk -= gearbox.reliabilityBonus ?? 0;
-  gearboxStressRisk += Math.max(0, (70 - car.condition.gearbox) * 0.75);
+  // Gearbox stress risk — based on REAL torque capacity (Nm), not stock car's tiny baseTorqueNm!
+  const stockGearboxCap = Math.max(220, model.baseTorqueNm * 1.28);
+  const ratedTorqueNm = gearbox.maxTorqueNm
+    ? Math.max(gearbox.maxTorqueNm, stockGearboxCap)
+    : stockGearboxCap;
+  const loadRatio = torque / Math.max(150, ratedTorqueNm);
+
+  let gearboxStressRisk: number;
+  if (isEv) {
+    gearboxStressRisk = 4;
+  } else if (loadRatio <= 0.7) {
+    // Comfortably under rated torque capacity (2%..12%)
+    gearboxStressRisk = 2 + loadRatio * 14;
+  } else if (loadRatio <= 1.0) {
+    // Working between 70% and 100% of rated capacity (12%..36% — safe to race!)
+    gearboxStressRisk = 12 + ((loadRatio - 0.7) / 0.3) * 24;
+  } else {
+    // Overloaded beyond gearbox rating — ramps steeply into red danger zone!
+    gearboxStressRisk = 36 + (loadRatio - 1.0) * 95;
+  }
+  // Worn gearbox adds risk (e.g. 0% broken gearbox adds +45% risk until repaired)
+  gearboxStressRisk += Math.max(0, (70 - car.condition.gearbox) * 0.65);
   gearboxStressRisk = Math.round(Math.max(2, Math.min(99, gearboxStressRisk)));
 
   // Determine authentic engine powerband character (low-end torque monster vs high-revving screamer)
