@@ -1,0 +1,764 @@
+import { WeatherType } from '../types';
+import { WEATHER_DATA } from './world';
+
+export type SlotSymbolId =
+  | 'star'
+  | 'bell'
+  | 'melon'
+  | 'grape'
+  | 'orange'
+  | 'lemon'
+  | 'cherry';
+
+export interface SlotSymbolInfo {
+  id: SlotSymbolId;
+  emoji: string;
+  name: string;
+  accent: string;
+  bg: string;
+}
+
+export const SLOT_SYMBOLS: Record<SlotSymbolId, SlotSymbolInfo> = {
+  star: {
+    id: 'star',
+    emoji: '⭐',
+    name: 'Tähti',
+    accent: '#facc15',
+    bg: 'from-amber-500/30 to-yellow-600/20',
+  },
+  bell: {
+    id: 'bell',
+    emoji: '🔔',
+    name: 'Kello',
+    accent: '#fbbf24',
+    bg: 'from-yellow-500/25 to-orange-500/15',
+  },
+  melon: {
+    id: 'melon',
+    emoji: '🍉',
+    name: 'Vesimeloni',
+    accent: '#4ade80',
+    bg: 'from-emerald-500/25 to-green-600/15',
+  },
+  grape: {
+    id: 'grape',
+    emoji: '🍇',
+    name: 'Rypäle',
+    accent: '#c084fc',
+    bg: 'from-purple-500/25 to-fuchsia-600/15',
+  },
+  orange: {
+    id: 'orange',
+    emoji: '🍊',
+    name: 'Appelsiini',
+    accent: '#fb923c',
+    bg: 'from-orange-500/25 to-amber-600/15',
+  },
+  lemon: {
+    id: 'lemon',
+    emoji: '🍋',
+    name: 'Sitruuna',
+    accent: '#fde047',
+    bg: 'from-yellow-400/25 to-lime-500/15',
+  },
+  cherry: {
+    id: 'cherry',
+    emoji: '🍒',
+    name: 'Kirsikka',
+    accent: '#f87171',
+    bg: 'from-rose-500/25 to-red-600/15',
+  },
+};
+
+/**
+ * Exact 20-stop reel strip (20^3 = 8,000 equally likely 3-reel outcomes).
+ * Symbol counts per reel:
+ *   star:   2  (3x = 100x -> 8*100 = 800, 2x = 10x -> 216*10 = 2,160)
+ *   bell:   2  (3x =  30x -> 8*30  = 240)
+ *   melon:  2  (3x =  15x -> 8*15  = 120)
+ *   grape:  3  (3x =  10x -> 27*10 = 270)
+ *   orange: 3  (3x =   6x -> 27*6  = 162)
+ *   lemon:  2  (3x =   5x -> 8*5   =  40)
+ *   cherry: 6  (3x =   4x -> 216*4 = 864, 2x = 2x -> 1,512*2 = 3,024)
+ *
+ * Notice 2x star and 2x cherry are strictly mutually exclusive on a 3-reel machine.
+ * Total payout across all 8,000 outcomes = 7,680.
+ * Exact theoretical RTP = 7,680 / 8,000 = 0.960000 (96.00%).
+ * Overall hit frequency = 2,030 / 8,000 = 25.375%.
+ */
+export const SLOT_REEL_STRIP: SlotSymbolId[] = [
+  'cherry',
+  'orange',
+  'star',
+  'cherry',
+  'grape',
+  'lemon',
+  'cherry',
+  'bell',
+  'orange',
+  'melon',
+  'cherry',
+  'grape',
+  'star',
+  'cherry',
+  'lemon',
+  'bell',
+  'orange',
+  'cherry',
+  'melon',
+  'grape',
+];
+
+export const SLOT_THEORETICAL_RTP = 96.0;
+
+export interface SlotSpinOutcome {
+  reels: [SlotSymbolId, SlotSymbolId, SlotSymbolId];
+  multiplier: number;
+  payout: number;
+  label: string;
+  isWin: boolean;
+  isBigWin: boolean;
+  isJackpot: boolean;
+}
+
+export function evaluateSlotSpin(
+  r1: SlotSymbolId,
+  r2: SlotSymbolId,
+  r3: SlotSymbolId,
+  bet: number
+): SlotSpinOutcome {
+  const reels: [SlotSymbolId, SlotSymbolId, SlotSymbolId] = [r1, r2, r3];
+
+  if (r1 === r2 && r2 === r3) {
+    const table: Record<SlotSymbolId, { mult: number; label: string }> = {
+      star: { mult: 100, label: '🌟 PÄÄVOITTO! 3× TÄHTI (100×)' },
+      bell: { mult: 30, label: '🔔 ISO VOITTO! 3× KELLO (30×)' },
+      melon: { mult: 15, label: '🍉 3× VESIMELONI (15×)' },
+      grape: { mult: 10, label: '🍇 3× RYPÄLE (10×)' },
+      orange: { mult: 6, label: '🍊 3× APPELSIINI (6×)' },
+      lemon: { mult: 5, label: '🍋 3× SITRUUNA (5×)' },
+      cherry: { mult: 4, label: '🍒 3× KIRSIKKA (4×)' },
+    };
+    const hit = table[r1];
+    return {
+      reels,
+      multiplier: hit.mult,
+      payout: bet * hit.mult,
+      label: hit.label,
+      isWin: true,
+      isBigWin: hit.mult >= 15,
+      isJackpot: r1 === 'star',
+    };
+  }
+
+  const starCount = reels.filter((s) => s === 'star').length;
+  if (starCount === 2) {
+    return {
+      reels,
+      multiplier: 10,
+      payout: bet * 10,
+      label: '⭐ 2× TÄHTI (10×)',
+      isWin: true,
+      isBigWin: false,
+      isJackpot: false,
+    };
+  }
+
+  const cherryCount = reels.filter((s) => s === 'cherry').length;
+  if (cherryCount === 2) {
+    return {
+      reels,
+      multiplier: 2,
+      payout: bet * 2,
+      label: '🍒 2× KIRSIKKA (2×)',
+      isWin: true,
+      isBigWin: false,
+      isJackpot: false,
+    };
+  }
+
+  return {
+    reels,
+    multiplier: 0,
+    payout: 0,
+    label: 'Ei voittoa — kokeile uudelleen!',
+    isWin: false,
+    isBigWin: false,
+    isJackpot: false,
+  };
+}
+
+export function spinSlotReels(bet: number): SlotSpinOutcome {
+  const pick = (): SlotSymbolId =>
+    SLOT_REEL_STRIP[Math.floor(Math.random() * SLOT_REEL_STRIP.length)];
+  return evaluateSlotSpin(pick(), pick(), pick(), bet);
+}
+
+export interface SlotPaytableRow {
+  combo: string;
+  name: string;
+  multiplier: number;
+  highlight?: boolean;
+}
+
+export const SLOT_PAYTABLE_ROWS: SlotPaytableRow[] = [
+  { combo: '⭐ ⭐ ⭐', name: 'PÄÄVOITTO', multiplier: 100, highlight: true },
+  { combo: '🔔 🔔 🔔', name: '3× Kello', multiplier: 30 },
+  { combo: '🍉 🍉 🍉', name: '3× Meloni', multiplier: 15 },
+  { combo: '🍇 🍇 🍇', name: '3× Rypäle', multiplier: 10 },
+  { combo: '⭐ ⭐ —', name: '2× Tähti', multiplier: 10 },
+  { combo: '🍊 🍊 🍊', name: '3× Appelsiini', multiplier: 6 },
+  { combo: '🍋 🍋 🍋', name: '3× Sitruuna', multiplier: 5 },
+  { combo: '🍒 🍒 🍒', name: '3× Kirsikka', multiplier: 4 },
+  { combo: '🍒 🍒 —', name: '2× Kirsikka', multiplier: 2 },
+];
+
+export const GRILLIKAHVILA_GOSSIP: Array<{ speaker: string; text: string }> = [
+  {
+    speaker: 'Rekkakuski Pena',
+    text: '”Kuulin äsken LA-puhelimesta että Heinolan jälkeen on tie ihan kuiva ja tyhjä. Jos sulla on ahdin kunnossa, nyt kulkee!”',
+  },
+  {
+    speaker: 'Kahvilan myyjä Sirpa',
+    text: '”Täällä kävi aamulla yks Kujalan asentaja. Sanoi että Verkkoauton romuissa on välillä ihan ruostepommeja, mutta Detail Putkassa ne saa maalattua uudenveroisiksi.”',
+  },
+  {
+    speaker: 'Mersu-Jari (W124)',
+    text: '”Jos laitat dieseliin Mynän 7mm pumpun ja Holsetin, niin koko Nelostie peittyy mustaan voimasavuun! Muista vaan ettet tankkaa bensaa väärään tankkiin...”',
+  },
+  {
+    speaker: 'Paikallinen pappa',
+    text: '”Kato tarkkaan Netin rompetoria! Jotkut ukot myy siellä ’vanhaa pakoputkea’ tai ’laatikon osaa’ satasella, vaikka se on oikeasti tonnin kisaosa.”',
+  },
+  {
+    speaker: 'Vesivehmaan lipunmyyjä',
+    text: '”Lauantain kisoissa kannattaa pitää Kuskin Fokus korkealla — kunnon lihapiirakka ja kahvi ennen vetoja tekee ihmeitä reaktioajalle.”',
+  },
+  {
+    speaker: 'Saab-kerhon Make',
+    text: '”Ahtialan High-End -halliin tuotiin kuulemma F40 LM ja Pro Stock -Camaro. Hinta on miljoonia, mutta onpahan tavoitetta!”',
+  },
+  {
+    speaker: 'Pelikone-Tepi',
+    text: '”Tää meidän nurkan hedelmäpeli on reilu laite — palautusprosentti on tasan 96 % ja kolmella tähdellä tippuu 100× panos suoraan käteen!”',
+  },
+  {
+    speaker: 'Kuriirikuski Hessu',
+    text: '”Möysän Esson ilmoitustaululta saa hyviä kuriirikeikkoja pohjoiseen. Rovaniemen VIP-keikasta maksetaan 5 000 euroa, mutta varaa koko päivä ja tankkaa matkalla!”',
+  },
+  {
+    speaker: 'Sopenkorven hitsari',
+    text: '”Kujalan moottoriswappihyllylle tuli 2JZ-GTE ja LS3 V8. Jos vanhan auton kori on kevyt, niin swappi tekee siitä ihan järjettömän ohjuksen.”',
+  },
+  {
+    speaker: 'Heinolan huoltamomies',
+    text: '”Älä aja loppuun kuluneella koneella täyskaasulla motarilla — kansipahvi tai vetoakseli voi pamahtaa kesken ohituksen!”',
+  },
+  {
+    speaker: 'Detail Putkan maalari',
+    text: '”Nyt saa vanteet, lasien tummennukset, kusivalot ja kisaraidat samalla käynnillä! Tummalla maalillakin ääriviivat piirtyy terävästi.”',
+  },
+  {
+    speaker: 'Sopenkorven Pena',
+    text: '”Yks kaveri tilas netin halpakaupasta 590 eurolla ’1000 hepan’ turbon... Vetoja kyllä lähti, mutta kolmannella vedolla lensi siivet pakoputkesta pihalle!”',
+  },
+  {
+    speaker: 'Launeen katsastusmies',
+    text: '”Kujalan korjaamolla on nyt ruuhkaa — jos ajat koneen täysin loppuun, auto saattaa joutua olemaan nosturilla jopa pari viikkoa!”',
+  },
+  {
+    speaker: 'SokeriPokeri-Pirkko',
+    text: '”SokeriPokerissa kannattaa lukita jo yksikin Jokeri — viitosilla pamahtaa 50-kertainen voitto ja sitten vielä tuplaus päälle!”',
+  },
+  {
+    speaker: 'Vesivehmaan ajanottaja',
+    text: '”Muista katsoa yläpalkista oman divisioonan luokkarajoitus! Jos auto karkaa liian kovaan luokkaan, voit aina riisua osia tallissa ilmaiseksi.”',
+  },
+];
+
+export interface NappisEntry {
+  text: string;
+  author: string;
+}
+
+export interface MotorsportNewsItem {
+  title: string;
+  body: string;
+}
+
+export interface DailyNewspaper {
+  dateLabel: string;
+  edition: string;
+  mainHeadline: string;
+  mainLead: string;
+  mainBody: string;
+  photoUrl: string;
+  photoCaption: string;
+  streetRaceAlert: string | null;
+  localEventTitle: string;
+  localEventText: string;
+  motorsportNews: MotorsportNewsItem[];
+  randomNews: Array<{ title: string; body: string }>;
+  nappisEntries: NappisEntry[];
+  trafficNote: string;
+  pitRumor: string;
+  classifiedAd: string;
+}
+
+const NEWSPAPER_STORIES: Array<{
+  headline: string;
+  lead: string;
+  body: string;
+  photoUrl: string;
+  photoCaption: string;
+}> = [
+  {
+    headline: 'VESIVEHMAAN KIITORADALLA ENNÄTYSMÄÄRÄ KATSOJIA',
+    lead: 'Päijät-Hämeen kiihdytysajokausi käy kuumana — paikalliset autotallit kilpavarustelevat.',
+    body: 'Vesivehmaan lentokentän 402 metrin kiihdytyssuora keräsi jälleen satoja vauhtihulluja. Varikolla huhutaan useista uusista ahdinasennuksista ja moottoriswapeista, joita on rakennettu öisin Sopenkorven halleissa.',
+    photoUrl: '/scenes/vesivehmaa.jpg',
+    photoCaption: 'Vesivehmaan lähtöviivalla kumi paloi koko viikonlopun. Kuva: PHS arkisto.',
+  },
+  {
+    headline: 'ALEKSANTERINKADUN YÖKATUKISAT HERÄTTIVÄT KESKUSTAN ASUKKAAT',
+    lead: 'Asukkaat raportoivat kovasta pakoputken paukkeesta ja turbon vihellyksestä puolenyön jälkeen.',
+    body: 'Lahden keskustan yöllisissä laittomissa kiihdytyskisoissa nähtiin tällä viikolla ennätystehokasta kalustoa. Järjestäjien mukaan katukisoissa ei tunneta divisioonien tehorajoituksia — viivalle ajetaan sillä mikä tallista löytyy.',
+    photoUrl: '/scenes/motari_e75.jpg',
+    photoCaption: 'Yöllisten katukisojen osallistujia nähtiin poistumassa Nelostien suuntaan.',
+  },
+  {
+    headline: 'MUKKULAN JOBBARISSA VANHOJEN KLASSIKOIDEN KYSYNTÄ RÄJÄHTI',
+    lead: '80- ja 90-luvun takavetoiset taskuraketit sekä diesel-Mersut viedään käsistä.',
+    body: 'Autokauppiaat kertovat, että erityisesti siistikuntoiset Starletit, Ladat, Saab 99 Turbot ja W124-dieselit kiinnostavat nyt nuoria virittäjiä. Halvimmissa yksilöissä on kuitenkin varauduttava ruostekorjauksiin.',
+    photoUrl: '/scenes/mukkula_jobbari.jpg',
+    photoCaption: 'Mukkulan häkkikaupassa piha täyttyi jälleen harvinaisista klassikoista.',
+  },
+  {
+    headline: 'KUJALAN VIRITYSPAJA LAAJENTAA MOOTTORISWAP-VALIKOIMAA',
+    lead: 'Uusia vaihtomoottoreita ja kisavaihteistoja saapunut suoraan varastoon.',
+    body: 'Kujalan pajalta muistutetaan, että viritysosien yhteensopivuus ja auton perushuolto ovat avainasemassa: väärän polttoaineen tankkaaminen tai huoltamaton laatikko katkaisee matkan nopeasti.',
+    photoUrl: '/scenes/kujala.jpg',
+    photoCaption: 'Kujalan varastohyllyillä riittää ahtimia ja kisalaatikoita joka budjettiin.',
+  },
+  {
+    headline: 'LAUNEEN AUTOKAUPASSA UUSIEN PERUSAUTOJEN SESONKIKAMPANJA',
+    lead: 'Modernit farmarit, GTI-Golf ja täyssähköinen Kia EV6 GT vetävät yleisöä halliin.',
+    body: 'Uudet ja lähes uudet käyttöautot kiinnostavat myös harrastajia, jotka hakevat luotettavaa ja nopeaa arkiautoa moottoritien kuriirikeikoille.',
+    photoUrl: '/scenes/laune.jpg',
+    photoCaption: 'Launeen esittelyhallissa kiiltävät uudet ja lähes uudet perusautot.',
+  },
+  {
+    headline: 'NELOSTIEN GRILLIKAHVILA VALITTIIN PÄIJÄT-HÄMEEN PARHAAKSI PYSÄHDYSPAIKAKSI',
+    lead: 'Tuore suodatinkahvi, höyryävä lihapiirakka sekä Ruplapotti ja SokeriPokeri houkuttelevat kuskeja.',
+    body: 'Vuosikymmeniä Nelostien varressa palvellut Grillikahvila tarjoaa lämpimän sisätilan kaikille pohjoiseen suuntaaville kuskeille. Myyjän mukaan lihapiirakka kahdella nakilla on edelleen ylivoimainen ykkönen.',
+    photoUrl: '/scenes/grillikahvila.jpg',
+    photoCaption: 'Nelostien Grillikahvilan pihassa viihtyvät niin rekkakuskit kuin klassikkoautotkin.',
+  },
+  {
+    headline: 'AHTIALAN HIGH-END -HALLIIN HARVINAISIA KISA-AUTOJA',
+    lead: 'Miljoonaluokan superautot ja kiihdytysdragsterit ihastuttavat Lahdessa.',
+    body: 'Ahtialan erikoisliikkeen näyteikkunaan on rullattu muun muassa ratakäyttöön rakennettuja GT-autoja ja aitoja kiihdytyskilpureita. Liikkeen mukaan vakavasti otettavat ostajat löytyvät 1. divisioonan ja Top Fuel SM:n kärjestä.',
+    photoUrl: '/scenes/ahtiala_highend.jpg',
+    photoCaption: 'Ahtialan erikoisliikkeessä nähdään kalustoa, joka ei mahdu alempien divarien tehorajoihin.',
+  },
+  {
+    headline: 'MÖYSÄN ESSON ILMOITUSTAULULLA ENNÄTYSMÄÄRÄ KURIIRIKEIKKOJA',
+    lead: 'Nopeille kuskeille tarjolla pikatoimituksia Helsinkiin ja pohjoiseen aina Rovaniemelle asti.',
+    body: 'Möysän Esson kahviossa käy kova kuhina aamusta iltaan. Kuriirikeikat Nelostietä pitkin vaativat koko ajopäivän, mutta hyvin pidetyllä autolla ja ripeällä kaasujalalla niistä kertyy mukava kassa auton virittämiseen.',
+    photoUrl: '/scenes/moysa.jpg',
+    photoCaption: 'Möysän Essolla tankataan 98E5:tä, Dieseliä ja Kisabensaa kiihtyvällä tahdilla.',
+  },
+  {
+    headline: 'DETAIL PUTKA AVASI OVET LAHDEN LÄNSIPUOLELLE',
+    lead: 'Uusi maalauskoppi tarjoaa teippaukset, lasien tummennukset, tuning-vanteet ja ajovalopäivitykset.',
+    body: 'Autoharrastajien pitkään kaipaama erikoismaalaamo on vihdoin auki! Detail Putkassa autoa voi maalata sävysäätimillä juuri omaan makuun ja alle saa esimerkiksi klassiset BBS Mesh- tai Fuchs-vanteet.',
+    photoUrl: '/scenes/detail_putka.jpg',
+    photoCaption: 'Detail Putkan maalauskopissa ei säästellä lakkaa eikä teippiä.',
+  },
+  {
+    headline: 'HALPAOSAT NETISTÄ JAKAVAT MIELIPITEITÄ VARIKOLLA',
+    lead: 'Uusi verkkokauppa AladdinBaba.auto houkuttelee hurjilla alennuksilla — asentajat varoittelevat.',
+    body: 'Päijät-Hämeen autotalleihin virtaa nyt kiihtyvällä tahdilla halpoja brändittömiä turboja ja kisalaatikoita suoraan ulkomailta. Osa kuskeista vannoo hinnan nimeen, kun taas Kujalan korjaamolla on nähty yllättävän paljon räjähtäneitä ahtimia.',
+    photoUrl: '/scenes/kujala.jpg',
+    photoCaption: 'Ulkomailta tilatut paketit täyttävät Lahden postin hyllyt.',
+  },
+  {
+    headline: 'KILPIÄISTEN TERASSILLA KÄYTIIN KIIVAS VÄITTELY V8 VS. TURBO',
+    lead: 'Makkaranpaiston lomassa miteltiin siitä, korvaako ahtopaine koskaan kuutiotuumia.',
+    body: 'Perjantai-illan saunaillassa Kilpiäisten rannassa saatiin aikaan perinteinen kiista jenkkikasien ja japanilaisten turbokoneiden paremmuudesta. Ratkaisu luvattiin hakea tuttuun tapaan Vesivehmaan varttimaililta.',
+    photoUrl: '/scenes/kilpiainen.jpg',
+    photoCaption: 'Kilpiäisten saunan lauteilla syntyvät kovimmat haasteet.',
+  },
+  {
+    headline: 'NELOSTIEN KAMERATOLPAT VÄLÄHTELIVÄT ENNÄTYSTAHTIA',
+    lead: 'Poliisi muistuttaa nopeusrajoituksista Heinolan ja Jyväskylän välisellä tieosuudella.',
+    body: 'Liikkuvan poliisin mukaan erityisesti ilta-aikaan moottoritiellä on havaittu poikkeuksellisen rivakoita ohituksia. Viranomaiset kehottavat siirtämään huippunopeuskokeilut suljetulle lentokentälle.',
+    photoUrl: '/scenes/motari_e75.jpg',
+    photoCaption: 'Nelostiellä mitattiin jälleen kovia nopeuksia selkeässä kesäillassa.',
+  },
+  {
+    headline: 'SALPAUSSELÄN SYYS-CRUISING KUTSUU KAIKKI HARRASTEAJONEUVOT',
+    lead: 'Tapahtumaan odotetaan yli 400 ajoneuvoa aina neuvostoklassikoista moderneihin sähkötykkeihin.',
+    body: 'Lahden satamasta starttaava letka-ajo kerää yhteen koko maakunnan autokulttuurin. Järjestäjien mukaan tapahtuma on perheystävällinen, eikä keskustan liikenneympyröissä saa polttaa kumia.',
+    photoUrl: '/scenes/laune.jpg',
+    photoCaption: 'Satamassa nähdään harvinaisia entisöityjä klassikoita.',
+  },
+  {
+    headline: 'VANHOJEN DIESELEIDEN VOIMASAVUBUUMI NÄKYY KATUKUVASSA',
+    lead: 'Mekaaniset syöttöpumput ja isot ahtimet tekevät paluun Päijät-Hämeen teille.',
+    body: 'Harrastajien mukaan vanha kestävä esikammiodiesel tarjoaa edullisen tavan päästä käsiksi valtavaan alavääntöön. Katsastuskonttoreilla tosin toivotaan maltillista syötön ruuvaamista ennen päästömittausta.',
+    photoUrl: '/scenes/mukkula_jobbari.jpg',
+    photoCaption: 'Musta savupilvi on monen diesel-rakentajan tavaramerkki.',
+  },
+];
+
+const MOTORSPORT_NEWS: MotorsportNewsItem[] = [
+  {
+    title: 'Vesivehmaan 5. divisioonassa tiukka pistetaistelu',
+    body: 'Alempien luokkien E-luokan tehorajoitus (max 180 hv) on tehnyt lähdöistä äärimmäisen tasaisia. Ratkaisevat sadasosat haetaan nyt reaktioajasta ja renkaiden lämmittelystä.',
+  },
+  {
+    title: 'Pro Mod -luokan uusi rataennätys häämöttää',
+    body: 'Vesivehmaan kiitoradan pito on parantunut kesän aikana huomattavasti, ja 1. divisioonan kärkikuskit tavoittelevat jo alle 7 sekunnin alituksia.',
+  },
+  {
+    title: 'Top Fuel SM -sarjan nitrometaanitykit saapuvat Päijät-Hämeeseen',
+    body: 'Yli 400 km/h loppunopeuksiin yltävät dragsterit täristävät ikkunoita kilometrien päähän. Varikolla suositellaan kuulosuojaimia kaikille katsojille.',
+  },
+  {
+    title: 'Yökatukisoissa rikottiin jälleen epävirallinen katuautoennätys',
+    body: 'Aleksanterinkadun pimeällä suoralla nähtiin hurja nelivetoturbo, joka katosi horisonttiin pelkät liekit putkesta lyöden.',
+  },
+  {
+    title: 'Sopenkorven tallien moottoriswappibuumi näkyy tuloslistoilla',
+    body: 'Kevyeen 80-luvun koriin istutettu 2JZ- tai LS3-tekniikka on osoittautunut myrkylliseksi yhdistelmäksi 3. ja 2. divisioonan lähdöissä.',
+  },
+  {
+    title: 'Wankel-moottoreiden ulvonta valloitti Vesivehmaan yleisön',
+    body: 'Korkealle kiertävät kiertomäntäkoneet vaativat kuskilta tarkkaa vaihtamista aivan punarajalla, mutta äänimaailma kerää raikuvat aplodit katsomosta.',
+  },
+  {
+    title: 'Sliksien rengaspaineet ratkaisivat viikonlopun finaalilähdön',
+    body: 'Oikea 15–17 PSI:n rengaspaine ja kunnollinen burnout ennen lähtövaloja pudottivat 60 jalan ajasta lähes kaksi kymmenystä.',
+  },
+  {
+    title: 'Kujalan korjaamolla kiireinen kisaviikonlopun jälkeinen maanantai',
+    body: 'Useampi kovaan ahtopaineeseen luottanut kuski toi autonsa trailerilla pajaan. Isommat konerikot voivat vaatia jopa kahden viikon remontin.',
+  },
+  {
+    title: 'Sähköautot haastavat polttomoottorit lyhyellä matkalla',
+    body: 'Välitön maksimivääntö heti nollakierroksilta tekee sähköautoista vaarallisia vastustajia erityisesti ensimmäisen 200 metrin osuudella.',
+  },
+  {
+    title: 'Ilokaasun käyttö yleistynyt 4. ja 3. divisioonassa',
+    body: 'Möysän Esson NOS-täyttöasemalla raportoidaan vilkkaasta kysynnästä. Oikein ajoitettu nappi 2. ja 3. vaihteella voi kääntää tiukan lähdön voitoksi.',
+  },
+  {
+    title: 'Amerikkalaiset V8-muskelit hallitsevat alaväännöllään',
+    body: 'Remmiahdetut kasit eivät kaipaa korkeita kierroksia — kumi puree asfalttiin heti vihreän valon syttyessä.',
+  },
+  {
+    title: 'Vesivehmaan yleisökatsomo laajenee suuren suosion vuoksi',
+    body: 'Lähtöalueen kannustus on noussut uudelle tasolle, ja järjestäjät lupaavat entistä suuremmat palkintopotit ylempien divisioonien finaaleihin.',
+  },
+  {
+    title: 'Päijät-Hämeen mestaruussarjassa jaossa himoitut pokaalit',
+    body: 'Kauden päättyessä kärkikolmikko palkitaan bonuksin, ja sarjavoittaja nousee suoraan kovempaan divisioonaan haastamaan maan nopeimpia.',
+  },
+  {
+    title: 'Sivuvakaus ja perävälitys ratkaisevat loppunopeuden',
+    body: 'Liian tiheä perävälitys saa koneen hakkaamaan rajoittajaan ennen maaliviivaa, kun taas oikea välitys maksimoi maaliloppunopeuden.',
+  },
+  {
+    title: 'Sivupanokset kuumentavat tunteita Vesivehmaan varikolla',
+    body: 'Virallisten sarjalähtöjen ohella varikolla lyödään vetoa suorasta rahasta. Haastajilla ei ole tehorajoja, joten vastustajan kalusto kannattaa arvioida tarkkaan.',
+  },
+  {
+    title: 'Kansallinen kiihdytysliitto kiittelee Lahden kisakulttuuria',
+    body: 'Vesivehmaan lentokentän tapahtumat ovat nousseet Suomen aktiivisimpien varttimailikisojen joukkoon ennätyksellisellä osallistujamäärällä.',
+  },
+];
+
+const RANDOM_LOCAL_NEWS: Array<{ title: string; body: string }> = [
+  {
+    title: 'Röyhkeä lokki vei lihapiirakan Lahden torilla',
+    body: 'Keskustan torikahvilassa asioinut mies menetti puolet lihapiirakastaan suoraan kädestä. Torikauppiaat suosittelevat pitämään sinappituubin valmiina.',
+  },
+  {
+    title: 'Hollolassa järjestetään perinteinen rompetori ja traktoriparaati',
+    body: 'Viikonlopun tapahtumaan odotetaan satoja vanhojen koneiden ystäviä. Kahvipannu porisee aamuseitsemästä alkaen.',
+  },
+  {
+    title: 'Vesijärvestä nousi 11,4 kilon jättihauki',
+    body: 'Enonsaaren kupeesta uistellut kalastaja kertoo kalan taistelleen vastaan ”melkein yhtä kovaa kuin vanha lukkoperä-Volvo liukkaalla”.',
+  },
+  {
+    title: 'Salpausselän mäkimontussa kaikuivat taas testiajot',
+    body: 'Kaupungin mukaan alueen äänitasot pysyivät sallituissa rajoissa, vaikka muutama paikallinen arveli ukkosen jyrisevän kirkkaalta taivaalta.',
+  },
+  {
+    title: 'Sopenkorven teollisuusalueella ennätysmäärä hitsauskipinöitä',
+    body: 'Sähköyhtiö ihmetteli perjantai-illan kulutuspiikkiä, kunnes selvisi, että lähes joka tallissa hitsattiin pakoputkia viikonlopun kisoja varten.',
+  },
+  {
+    title: 'Lahden Sataman kesä-cruising kerää kiitosta turisteilta',
+    body: 'Kiiltävät kromipuskurit ja 80-luvun klassikot täyttävät satama-alueen aina aurinkoisina iltapäivinä.',
+  },
+  {
+    title: 'Nastolassa katosi postilaatikko — löytyi 200 metrin päästä ojasta',
+    body: 'Paikallinen poliisi tutkii tapausta. Silminnäkijän mukaan ”joku luisutteli illalla soratiellä ja perä lähti vähän liikaa irti”.',
+  },
+  {
+    title: 'Möysän uimarannalla mitattiin kesän lämpimin pintavesi',
+    body: 'Uimavalvojat muistuttavat, että moottoriöljyn hajuisia uimareita pyydetään käymään suihkussa ennen järveen pulahtamista.',
+  },
+  {
+    title: 'Liipolan lähikaupassa loppui sinappi kesken perjantain',
+    body: 'Kauppias kertoo makkarakaupan käyneen niin kuumana, että uusi lava sinappia jouduttiin tilaamaan pikana Hollolasta.',
+  },
+  {
+    title: 'Orimattilassa järjestettiin vuoden hiljaisin puutarhakilpailu',
+    body: 'Kilpailun voitti 74-vuotias eläkeläinen, jonka pihassa kasvoi harvinainen jättikurpitsa — ja nurkassa kiiltävä vuoden 1978 Saab 99.',
+  },
+  {
+    title: 'Lahden rautatieasemalla junat kulkivat poikkeuksellisen täsmällisesti',
+    body: 'Matkustajat hieraisivat silmiään aamulla, kun Helsinkiin lähtevä lähijuna lähti raiteelta sekunnilleen aikataulussa.',
+  },
+  {
+    title: 'Asikkalan kanavalla ennätysmäärä veneilijöitä',
+    body: 'Vääksyn kanavan kahvilassa myytiin viikonlopun aikana yli 1 400 korvapuustia ja satoja litroja pannukahvia.',
+  },
+  {
+    title: 'Ahtialan kirjastoon toivotaan lisää autokirjallisuutta',
+    body: 'Lainatuimpien teosten kärjessä keikkuvat edelleen 1980-luvun korjausoppaat ja kotimaiset virityskäsikirjat.',
+  },
+  {
+    title: 'Kärkölässä nähtiin hirvi ihmettelemässä kiiltävää urheiluautoa',
+    body: 'Autoilija pysähtyi ajoissa ja otti tilanteesta kuvan. ”Se katsoi konepeltiä hetken ja käveli rauhallisesti takaisin metsään.”',
+  },
+  {
+    title: 'Heinolan Tähtihovissa testattiin uusi megamunkki',
+    body: 'Nelostien matkaajille suunnattu jättimunkki painaa lähes puoli kiloa ja vaatii kylkeensä vähintään kaksi mukillista kahvia.',
+  },
+  {
+    title: 'Launeen perhepuistossa järjestettiin lasten polkuautokisat',
+    body: 'Nuoret kuljettajat näyttivät mallia reilusta kilpailuhengestä — tosin pari isää nähtiin rasvaamassa polkuautojen laakereita varikolla.',
+  },
+  {
+    title: 'Mukkulan kartanon puistossa kuvattiin retrohenkistä musiikkivideota',
+    body: 'Kuvausryhmä etsi taustalle aitoja 80-luvun autoja, ja paikalle saapui hetkessä parikymmentä paikallista harrastajaa.',
+  },
+  {
+    title: 'Renkomäen huoltoasemalla katosi 10mm hylsyjen koko hylly',
+    body: 'Myymäläpäällikkö epäilee, että paikalliset kotimekaanikot ovat täydentäneet kevään aikana kadonneita työkaluvarastojaan.',
+  },
+  {
+    title: 'Salpakankaan teollisuusalueella avattiin uusi itsepalvelupesula',
+    body: 'Kuumavesipesurit käyvät kuumina erityisesti perjantai-iltaisin ennen keskustan cruising-kierrosta.',
+  },
+  {
+    title: 'Päijät-Hämeen sääennuste lupaa vaihtelevaa kesäsäätä',
+    body: 'Meteorologien mukaan viileät illat tarjoavat parhaan hapenoton sekä lenkkeilijöille että ahdetuille moottoreille.',
+  },
+  {
+    title: 'Lahden toriparkissa löydettiin harvinainen 1990-luvun pysäköintikiekko',
+    body: 'Sininen pahvikiekko palautettiin omistajalleen, joka kertoi sen olleen mukana jo kolmessa eri autossa.',
+  },
+  {
+    title: 'Villähteellä juhlittiin kyläyhdistyksen 50-vuotispäiviä',
+    body: 'Tarjolla oli hernekeittoa, lettuja ja paikallisen orkesterin tanssimusiikkia iltamyöhään asti.',
+  },
+];
+
+const NAPPISPALSTA_COMPLAINTS: NappisEntry[] = [
+  {
+    text: 'Kyllä ennen nuorisolla oli edes hiljaiset pakoputket! Nykyään ei kuule edes Emmerdalea kun joku pörisee ikkunan alta.',
+    author: 'Kiukkuinen mummo Liipolasta',
+  },
+  {
+    text: 'Miksi Lahden torilla munkki ja kahvi maksaa jo melkein viisi euroa?! Ennen sai markalla koko pussin! Hävetkää!',
+    author: 'Eläkeläisvaari Saksalasta',
+  },
+  {
+    text: 'Kuka kaahasi taas yöllä Aleksanterinkadulla?! En saanut nukuttua ennen kuin tarkistin kelloa 03:14 ja laitoin verhot kiinni!',
+    author: 'Valvova naapuri keskustasta',
+  },
+  {
+    text: 'Koirankakat pois Mukkulan lenkkipolulta HETI! Ja pyöräilijät voisivat soittaa kelloa ennen kuin suhahtavat ohi!',
+    author: 'Kyllästynyt kävelijä',
+  },
+  {
+    text: 'Kyllä on nykyajan autot rumia ja kaikki samanvärisiä harmaita! Miksei enää tehdä kunnon sinappinkeltaisia Ladoja?',
+    author: 'Pertti 78 v, Hollola',
+  },
+  {
+    text: 'Kaupan parkkipaikalla taas joku pysäköi kahden ruudun päälle! Kyllä minun nuoruudessani osattiin ajaa suoraan viivojen väliin!',
+    author: 'Tarkka silmä Launeelta',
+  },
+  {
+    text: 'Miksi ilmatieteenlaitos lupasi aurinkoa ja nyt tuli kolme pisaraa vettä?! Pitääkö tässä aina kantaa sateenvarjoa mukana?!',
+    author: 'Sääprofeetta Ahtialasta',
+  },
+  {
+    text: 'Nelostien Grillikahvilan hedelmäpeli vei minulta 2 euroa! Onneksi sentään lihapiirakka oli lämmin ja sinappia riitti.',
+    author: 'Pelikone-Reino, Heinola',
+  },
+  {
+    text: 'Naapurin poika rasvaa taas autoaan pihalla sunnuntai-aamuna kello kymmenen! Eikö pyhäpäivää enää kunnioiteta?!',
+    author: 'Rauhaa rakastava rouva',
+  },
+  {
+    text: 'Bensan hinta on taas noussut kahdella sentillä! Kohta pitää myydä vanha Corolla ja ostaa potkukelkka!',
+    author: 'Säästäväinen vaari Nastolasta',
+  },
+  {
+    text: 'Miksi kaupan maitohylly on taas siirretty toiseen päätyyn?! Juuri kun opin sen paikan kymmenessä vuodessa!',
+    author: 'Eksynyt asiakas Paavolasta',
+  },
+  {
+    text: 'Kuka jättää ostoskärryt keskelle parkkiruutua?! Ei ole iso vaiva työntää sitä 15 metriä katokseen!',
+    author: 'Järjestyksen ystävä',
+  },
+  {
+    text: 'Taas kuului Vesivehmaalta päin kauhea jyrinä lauantaina! Kahvikuppi tärisi keittiön pöydällä kahden kilometrin päässä!',
+    author: 'Hiljaisuutta kaipaava, Asikkala',
+  },
+  {
+    text: 'Miksei bussikuski enää moikkaa kun nousee kyytiin? Ennen tunnettiin kaikki nimeltä ja juteltiin säästä!',
+    author: 'Vanha linja-automatkustaja',
+  },
+  {
+    text: 'Naapurin nurmikko on ainakin 12 senttiä pitkä! Kohta sieltä hyppää karhu tai vähintään kyykäärme minun mansikkamaalleni!',
+    author: 'Viivottimella mittaava, Kärpänen',
+  },
+  {
+    text: 'Joku ajoi mustalla dieselillä ohi ja koko pyykkinarullinen valkoisia lakanoita muuttui harmaiksi! Maksakaa pesuaineet!',
+    author: 'Pyykkäri Möysästä',
+  },
+  {
+    text: 'Miksi televisiossa tulee pelkkiä uusintoja ja mainoksia?! Ennen näytettiin kunnon uutiset ja sen jälkeen iltasatu!',
+    author: 'Kaukosäädin kuumana, Jalkaranta',
+  },
+  {
+    text: 'Posti tuli tänään vasta kello 14.10! Ennen lehti kolahti luukusta ennen kukonlaulua!',
+    author: 'Aamuvirkku 81 v',
+  },
+  {
+    text: 'Kuka ajelee keltaisilla ”kusivaloilla” keskellä kirkasta päivää?! Luulin jo että sumu laskeutui keskelle heinäkuuta!',
+    author: 'Ihmettelevä autoilija',
+  },
+  {
+    text: 'Torin kalakojulla oli ahvenet loppu jo yhdentoista jälkeen! Eikö nykyään kukaan herää aikaisin kalalle?!',
+    author: 'Kalakeiton ystävä',
+  },
+  {
+    text: 'Nuoriso istuu vaan puhelimet kädessä bussipysäkillä eikä huomaa kun bussi ajaa ohi! Minun aikanani heilutettiin kättä!',
+    author: 'Kokenut kulkija Renkomäestä',
+  },
+  {
+    text: 'Miksei Lahden keskustassa saa enää pysäköidä ilmaiseksi oven eteen?! Kohta en lähde ollenkaan kaupungille!',
+    author: 'Autoileva eläkeläinen',
+  },
+  {
+    text: 'Kilpiäisten rannassa soi basso niin kovaa että sorsatkin muuttivat toiselle puolelle järveä!',
+    author: 'Lintuharrastaja',
+  },
+  {
+    text: 'Kuka ostaa netistä kiinalaisia halpaosia ja sitten ihmettelee kun savu nousee konepellin alta Nelostiellä?! Köyhällä ei ole varaa ostaa halpaa!',
+    author: 'Vanhan liiton asentaja, Orimattila',
+  },
+  {
+    text: 'Miksi kahvilassa kysytään aina ”otatko kauramaidolla”? Musta suodatinkahvi ja sokeripala, ei siitä tarvitse tehdä tiedettä!',
+    author: 'Perinteinen kahvinjuoja',
+  },
+  {
+    text: 'Taloyhtiön pyykkituvassa joku oli jättänyt nukkasihdin puhdistamatta! Laitoin asiasta jo kolme keltaista lappua oveen!',
+    author: 'Tarkka isännöitsijän apulainen',
+  },
+  {
+    text: 'Kyllä ne nykyajan sähköautot on vaarallisia kun ne hiipii selän taakse äänettömästi! Laittakaa niihin edes räpätin pinnoihin!',
+    author: 'Säikähtänyt jalankulkija',
+  },
+  {
+    text: 'Sopenkorven hallilta kuului rälläkän ääni vielä kello 21.05! Minulla on herätys kello viisi bingoon!',
+    author: 'Unirytmi pilalla',
+  },
+];
+
+const CLASSIFIED_ADS = [
+  'MYYDÄÄN: Vanha peltipakosarja ladon perältä, en tiedä mihin käy. Hae pois Hollolasta!',
+  'OSTETAAN: Ehjä 5-vaihteinen laatikko takaveto-Toyotaan. Maksu käteisellä Möysän Essolla.',
+  'VAIHDETAAN: Kaksi sarjaa käytettyjä kesäkumeja hyvään lihapiirakkaan ja kahviin.',
+  'PALVELUT: Detail Putka maalaa, teippaa, tummentaa lasit ja vaihtaa vanteet samana päivänä!',
+  'ETSITÄÄN: Nopeaa kuriiria Nelostien pohjoisreitille. Kysy lisätietoja Möysän Esson ilmoitustaululta.',
+  'MYYDÄÄN: Kotitekoinen ahtopainemittari, näyttää aina vähintään 1,5 bar. Hinta 15 €.',
+  'OSTETAAN: Kaikki kadonneet 10 mm hylsyt Päijät-Hämeen alueelta. Maksan hyvän hinnan!',
+  'MYYDÄÄN: Lähes uusi Wunderbaum (Mänty), tuoksuu vielä ainakin juhannukseen. 2 €.',
+  'ANNETAAN: Kolme vanhaa peltivannetta ja puoli purkkia ruosteenestoainetta. Nouto Mukkulasta.',
+  'PALVELUT: Kujalan Virityspaja — moottoriswapit, koneistukset ja kolarikorjaukset ammattitaidolla.',
+  'OSTETAAN: Leimallinen talvipulkka max 800 €. Takaveto plussaa, ei haittaa jos vähän pörisee!',
+  'MYYDÄÄN: Iso kasa 90-luvun BTi-autolehtiä vuosilta 1994–1999. Keräilijälle!',
+];
+
+export function getDailyNewspaper(
+  day: number,
+  weather: WeatherType,
+  playerName: string,
+  divisionName: string,
+  options?: {
+    hasStreetRaceTonight?: boolean;
+    nextEventTitle?: string;
+    nextEventDesc?: string;
+    nextEventDaysUntil?: number;
+  }
+): DailyNewspaper {
+  const story = NEWSPAPER_STORIES[(day - 1) % NEWSPAPER_STORIES.length];
+  const ad = CLASSIFIED_ADS[(day - 1) % CLASSIFIED_ADS.length];
+  const weatherInfo = WEATHER_DATA[weather];
+  const rumor = GRILLIKAHVILA_GOSSIP[(day * 3) % GRILLIKAHVILA_GOSSIP.length];
+
+  // Pick 2 distinct motorsport racing news items for the day
+  const m1 = MOTORSPORT_NEWS[(day * 2) % MOTORSPORT_NEWS.length];
+  const m2 = MOTORSPORT_NEWS[(day * 2 + 5) % MOTORSPORT_NEWS.length];
+
+  // Pick 2 distinct random local news items for the day
+  const n1 = RANDOM_LOCAL_NEWS[(day * 2) % RANDOM_LOCAL_NEWS.length];
+  const n2 = RANDOM_LOCAL_NEWS[(day * 2 + 7) % RANDOM_LOCAL_NEWS.length];
+
+  // Pick 4 distinct hilarious Näppispalsta complaints for the day
+  const nappisEntries: NappisEntry[] = [
+    NAPPISPALSTA_COMPLAINTS[(day * 3) % NAPPISPALSTA_COMPLAINTS.length],
+    NAPPISPALSTA_COMPLAINTS[(day * 3 + 5) % NAPPISPALSTA_COMPLAINTS.length],
+    NAPPISPALSTA_COMPLAINTS[(day * 3 + 11) % NAPPISPALSTA_COMPLAINTS.length],
+    NAPPISPALSTA_COMPLAINTS[(day * 3 + 17) % NAPPISPALSTA_COMPLAINTS.length],
+  ];
+
+  const daysUntil = options?.nextEventDaysUntil ?? 0;
+  const eventTiming =
+    daysUntil === 0 ? 'TÄNÄÄN!' : daysUntil === 1 ? 'Huomenna' : `${daysUntil} päivän päästä`;
+
+  return {
+    dateLabel: `Päivä ${day} • Päijät-Häme`,
+    edition: `N:o ${100 + day} • Irtonumero ilmainen kahvilan asiakkaille`,
+    mainHeadline: story.headline,
+    mainLead: story.lead,
+    mainBody: story.body,
+    photoUrl: story.photoUrl,
+    photoCaption: story.photoCaption,
+    streetRaceAlert: options?.hasStreetRaceTonight
+      ? '⚡ PIKAUUTINEN: Keskustassa huhutaan tänä yönä laittomista katukisoista! Kaikki autot ja teholuokat sallittu.'
+      : null,
+    localEventTitle: options?.nextEventTitle
+      ? `${options.nextEventTitle} (${eventTiming})`
+      : 'Lahden seudun harrastekokoontuminen',
+    localEventText:
+      options?.nextEventDesc ??
+      'Paikalliset autoharrastajat kokoontuvat iltaisin Vesijärven satamaan ja Möysän Essolle.',
+    motorsportNews: [m1, m2],
+    randomNews: [n1, n2],
+    nappisEntries,
+    trafficNote: `Sää Nelostiellä: ${weatherInfo.label} (${weatherInfo.tempC} °C). ${weatherInfo.shortDesc}`,
+    pitRumor: `Varikkopoiminta (${divisionName}): ${playerName} on nähty ahkerasti Lahden alueella — ${rumor.text}`,
+    classifiedAd: ad,
+  };
+}
