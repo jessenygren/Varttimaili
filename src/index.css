@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --target-size: 40px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  background-color: #141824;
+  background-image: radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.08), transparent 40%),
+    radial-gradient(circle at 80% 100%, rgba(56, 189, 248, 0.08), transparent 45%);
+  color: #f8fafc;
+  font-family: "Rubik", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-comic {
+  font-family: "Bangers", "Rubik", Impact, sans-serif;
+  letter-spacing: 0.05em;
+}
+
+/* Chunky comic-arcade card & button helpers */
+.comic-card {
+  background-color: #1c2333;
+  border: 2.5px solid #020617;
+  box-shadow: 4px 4px 0px #020617;
+  border-radius: 1rem;
+}
+
+.comic-panel {
+  background-color: #181f2e;
+  border: 2.5px solid #020617;
+  box-shadow: 3px 3px 0px #020617;
+  border-radius: 0.9rem;
+}
+
+.comic-btn {
+  border: 2.5px solid #020617;
+  box-shadow: 3px 3px 0px #020617;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+
+.comic-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #020617;
+}
+
+.comic-btn:disabled {
+  box-shadow: none;
+}
+
+.hazard-strip {
+  background: repeating-linear-gradient(
+    -45deg,
+    #f59e0b,
+    #f59e0b 10px,
+    #0f172a 10px,
+    #0f172a 20px
+  );
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Native modal dialog scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-height: calc(100dvh - 2rem);
+  max-width: calc(100vw - 1.5rem);
+  background: transparent;
+  padding: 0;
+  border: none;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgba(5, 8, 15, 0.8);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.safe-top {
+  padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* Chunky comic range sliders */
+input[type="range"].telemetry-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  border-radius: 9999px;
+  background: #0f172a;
+  border: 2px solid #020617;
+  outline: none;
+  touch-action: manipulation;
+}
+
+input[type="range"].telemetry-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #fbbf24;
+  border: 3px solid #020617;
+  box-shadow: 2px 2px 0px #020617;
+  cursor: pointer;
+}
+
+input[type="range"].telemetry-slider::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #fbbf24;
+  border: 3px solid #020617;
+  box-shadow: 2px 2px 0px #020617;
+  cursor: pointer;
+}
+
+/* Subtle pulsing beacon animation for map */
+@keyframes mapPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.map-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapPulse 2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+/* Comic UI Juice & Action Burst Animations */
+@keyframes fxComicPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.42) rotate(-8deg);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.1) rotate(2deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(0.98) rotate(-1deg);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08) translateY(-18px);
+  }
+}
+
+@keyframes fxSunriseFlash {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fxParticleBurst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, -60px)) scale(1.25);
+  }
+}
+
+@keyframes fxSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fx-comic-pop {
+  animation: fxComicPop 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fx-sunrise-bg {
+  animation: fxSunriseFlash 1.75s ease-out forwards;
+}
+
+.fx-particle {
+  animation: fxParticleBurst 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.fx-spin-slow {
+  animation: fxSpinSlow 14s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-comic-pop,
+  .fx-sunrise-bg,
+  .fx-particle,
+  .fx-spin-slow {
+    animation-duration: 0.2s !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 9999px;
+}

@@ -1,0 +1,455 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="Esikonkadun terassi - luhtitalon pikkupihan terassi, kaasugrilli ja ystävät grillaamassa">
+  <defs>
+    <!-- Warm Finnish summer evening sky -->
+    <linearGradient id="eveningSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b6ea5"/>
+      <stop offset="42%" stop-color="#7fa8c9"/>
+      <stop offset="78%" stop-color="#f6b97a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+
+    <!-- Pebble-dash concrete facade (luhtitalo) -->
+    <linearGradient id="concreteWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a78683"/>
+      <stop offset="100%" stop-color="#8b6b68"/>
+    </linearGradient>
+    <linearGradient id="concreteShadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7e5f5c"/>
+      <stop offset="100%" stop-color="#654b49"/>
+    </linearGradient>
+    <pattern id="pebbleDash" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="3" r="0.9" fill="#5e4341" opacity="0.45"/>
+      <circle cx="7" cy="2" r="0.8" fill="#d8c3c1" opacity="0.45"/>
+      <circle cx="10" cy="7" r="0.9" fill="#4f3735" opacity="0.4"/>
+      <circle cx="4" cy="9" r="0.85" fill="#e5d4d2" opacity="0.4"/>
+      <circle cx="8" cy="11" r="0.7" fill="#5e4341" opacity="0.35"/>
+    </pattern>
+
+    <!-- Roof gradient -->
+    <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+
+    <!-- Wooden deck terrace -->
+    <linearGradient id="deckGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b47b49"/>
+      <stop offset="100%" stop-color="#7c4d28"/>
+    </linearGradient>
+
+    <!-- Lawn -->
+    <linearGradient id="lawnGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4d8b31"/>
+      <stop offset="100%" stop-color="#2f5e1e"/>
+    </linearGradient>
+
+    <!-- Warm interior window glow -->
+    <linearGradient id="windowGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.55"/>
+    </linearGradient>
+
+    <!-- Stainless steel gas grill -->
+    <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="35%" stop-color="#f8fafc"/>
+      <stop offset="70%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+
+    <!-- Warm string light glow -->
+    <radialGradient id="bulbGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#fbbf24" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Grill ember glow -->
+    <radialGradient id="grillGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#f97316" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- SKY -->
+  <rect width="960" height="400" fill="url(#eveningSky)"/>
+
+  <!-- Evening sun glow & soft summer clouds -->
+  <circle cx="820" cy="72" r="54" fill="#fef08a" opacity="0.28"/>
+  <g fill="#fff7ed" opacity="0.72">
+    <ellipse cx="145" cy="54" rx="76" ry="18"/>
+    <ellipse cx="188" cy="48" rx="46" ry="14"/>
+    <ellipse cx="735" cy="64" rx="92" ry="22"/>
+    <ellipse cx="785" cy="52" rx="56" ry="18"/>
+  </g>
+
+  <!-- Background Finnish birch trees (koivut) behind luhtitalo -->
+  <g stroke="#0f172a" stroke-width="2.2">
+    <!-- Left birches -->
+    <circle cx="65" cy="115" r="58" fill="#2d6a32"/>
+    <circle cx="115" cy="90" r="46" fill="#3a7d3e"/>
+    <circle cx="35" cy="155" r="48" fill="#245728"/>
+    <!-- Mid-back birches -->
+    <circle cx="290" cy="75" r="44" fill="#357239"/>
+    <circle cx="340" cy="62" r="50" fill="#418a45"/>
+    <circle cx="385" cy="80" r="42" fill="#2e6833"/>
+    <!-- Right tall birches -->
+    <circle cx="875" cy="95" r="66" fill="#2b6430"/>
+    <circle cx="920" cy="58" r="58" fill="#397e3e"/>
+    <circle cx="935" cy="145" r="62" fill="#235227"/>
+    <circle cx="845" cy="145" r="42" fill="#327036"/>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 2-STORY FINNISH LUHTITALO (Esikonkatu reference likeness) -->
+  <!-- ========================================================= -->
+  <g id="luhtitalo">
+    <!-- Main concrete building body -->
+    <rect x="112" y="96" width="710" height="198" fill="url(#concreteWall)" stroke="#0f172a" stroke-width="3"/>
+    <rect x="112" y="96" width="710" height="198" fill="url(#pebbleDash)"/>
+
+    <!-- Right-side end wall depth (subtle perspective) -->
+    <polygon points="822,96 864,114 864,294 822,294" fill="url(#concreteShadow)" stroke="#0f172a" stroke-width="3"/>
+    <polygon points="822,96 864,114 864,294 822,294" fill="url(#pebbleDash)"/>
+    <!-- White concrete panel seam on side wall -->
+    <line x1="822" y1="196" x2="864" y2="206" stroke="#f1f5f9" stroke-width="3"/>
+    <circle cx="846" cy="218" r="4.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+
+    <!-- Corrugated dark grey pitched roof + eaves -->
+    <polygon points="94,98 114,76 832,70 874,114 860,118 824,94 110,104" fill="url(#roofGrad)" stroke="#0f172a" stroke-width="3"/>
+    <!-- Roof corrugation ribs -->
+    <g stroke="#1e293b" stroke-width="1.5" opacity="0.6">
+      <line x1="150" y1="76" x2="140" y2="100"/>
+      <line x1="200" y1="75" x2="190" y2="100"/>
+      <line x1="250" y1="75" x2="240" y2="99"/>
+      <line x1="300" y1="74" x2="290" y2="99"/>
+      <line x1="350" y1="74" x2="340" y2="98"/>
+      <line x1="400" y1="73" x2="390" y2="98"/>
+      <line x1="450" y1="73" x2="440" y2="97"/>
+      <line x1="500" y1="72" x2="490" y2="97"/>
+      <line x1="550" y1="72" x2="540" y2="96"/>
+      <line x1="600" y1="71" x2="590" y2="96"/>
+      <line x1="650" y1="71" x2="640" y2="95"/>
+      <line x1="700" y1="70" x2="690" y2="95"/>
+      <line x1="750" y1="70" x2="740" y2="94"/>
+      <line x1="800" y1="70" x2="792" y2="94"/>
+    </g>
+    <!-- Two small silver metal roof vents (like in the photo!) -->
+    <g stroke="#0f172a" stroke-width="2">
+      <rect x="470" y="54" width="7" height="20" fill="#cbd5e1"/>
+      <ellipse cx="473.5" cy="54" rx="5" ry="2.2" fill="#94a3b8"/>
+      <rect x="486" y="53" width="7" height="21" fill="#cbd5e1"/>
+      <ellipse cx="489.5" cy="53" rx="5" ry="2.2" fill="#94a3b8"/>
+    </g>
+
+    <!-- White vertical concrete structural dividers between bays -->
+    <g fill="#f1f5f9" stroke="#0f172a" stroke-width="2.5">
+      <rect x="112" y="98" width="14" height="196"/>
+      <rect x="382" y="96" width="18" height="198"/>
+      <rect x="644" y="94" width="20" height="200"/>
+      <rect x="814" y="94" width="10" height="200"/>
+    </g>
+
+    <!-- UPPER FLOOR (2. kerros) -->
+    <!-- Left bay recessed balcony shadow -->
+    <rect x="126" y="102" width="256" height="92" fill="#7c5d5a" opacity="0.55"/>
+    <!-- Left bay 2nd floor window -->
+    <rect x="236" y="114" width="84" height="48" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+    <rect x="242" y="120" width="72" height="36" fill="#1e293b"/>
+    <rect x="242" y="120" width="72" height="36" fill="url(#windowGlow)" opacity="0.45"/>
+    <!-- Left bay balcony concrete panel -->
+    <rect x="126" y="156" width="256" height="44" fill="#f8fafc" stroke="#0f172a" stroke-width="2.4"/>
+    <rect x="132" y="162" width="244" height="32" fill="url(#concreteWall)"/>
+    <rect x="132" y="162" width="244" height="32" fill="url(#pebbleDash)"/>
+
+    <!-- Center bay recessed balcony (main unit above our terrace) -->
+    <rect x="400" y="100" width="244" height="94" fill="#755653" opacity="0.52"/>
+    <!-- Center bay 2nd floor window & balcony door -->
+    <rect x="476" y="112" width="86" height="48" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+    <rect x="482" y="118" width="74" height="36" fill="#1e293b"/>
+    <rect x="482" y="118" width="74" height="36" fill="url(#windowGlow)" opacity="0.7"/>
+    <!-- Hanging flower pot (amppeli) just like the photo! -->
+    <line x1="518" y1="100" x2="518" y2="128" stroke="#0f172a" stroke-width="1.5"/>
+    <path d="M509,128 Q518,142 527,128 Z" fill="#92400e" stroke="#0f172a" stroke-width="1.5"/>
+    <circle cx="513" cy="126" r="5" fill="#22c55e"/>
+    <circle cx="523" cy="126" r="5" fill="#16a34a"/>
+    <circle cx="518" cy="123" r="4" fill="#f43f5e"/>
+    <circle cx="512" cy="129" r="3" fill="#fb7185"/>
+    <circle cx="524" cy="129" r="3" fill="#f472b6"/>
+
+    <rect x="594" y="112" width="44" height="48" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+    <rect x="600" y="118" width="32" height="36" fill="#1e293b"/>
+    <rect x="600" y="118" width="32" height="36" fill="url(#windowGlow)" opacity="0.5"/>
+
+    <!-- Center bay balcony concrete railing -->
+    <rect x="400" y="154" width="244" height="46" fill="#f8fafc" stroke="#0f172a" stroke-width="2.4"/>
+    <rect x="406" y="160" width="232" height="34" fill="url(#concreteWall)"/>
+    <rect x="406" y="160" width="232" height="34" fill="url(#pebbleDash)"/>
+
+    <!-- Right bay 2nd floor large window with blinds -->
+    <rect x="678" y="112" width="114" height="68" fill="#f8fafc" stroke="#0f172a" stroke-width="2.4"/>
+    <rect x="684" y="118" width="102" height="56" fill="#292524"/>
+    <!-- Venetian blind lines -->
+    <g stroke="#78716c" stroke-width="1.5" opacity="0.7">
+      <line x1="686" y1="126" x2="784" y2="126"/>
+      <line x1="686" y1="134" x2="784" y2="134"/>
+      <line x1="686" y1="142" x2="784" y2="142"/>
+      <line x1="686" y1="150" x2="784" y2="150"/>
+      <line x1="686" y1="158" x2="784" y2="158"/>
+      <line x1="686" y1="166" x2="784" y2="166"/>
+    </g>
+    <!-- Horizontal white panel seam on right wing -->
+    <rect x="664" y="194" width="150" height="7" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.8"/>
+
+    <!-- GROUND FLOOR (1. kerros) — Our Esikonkatu Terrace Apartment -->
+    <!-- Warm cozy shadow under balcony overhang -->
+    <rect x="400" y="200" width="244" height="16" fill="#0f172a" opacity="0.35"/>
+
+    <!-- Ground-floor windows & terrace door glowing warmly -->
+    <rect x="430" y="216" width="94" height="58" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+    <rect x="436" y="222" width="82" height="46" fill="url(#windowGlow)"/>
+    <!-- Terrace door (openable glass door) -->
+    <rect x="562" y="214" width="54" height="80" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+    <rect x="568" y="220" width="42" height="54" fill="url(#windowGlow)"/>
+    <circle cx="574" cy="256" r="2.5" fill="#0f172a"/>
+
+    <!-- Right wing ground floor window -->
+    <rect x="678" y="216" width="114" height="58" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+    <rect x="684" y="222" width="102" height="46" fill="#1e293b"/>
+    <rect x="684" y="222" width="102" height="46" fill="url(#windowGlow)" opacity="0.35"/>
+
+    <!-- Dark wooden slatted privacy fence (puusäleaita) on the right side like the photo! -->
+    <g id="privacyFence" stroke="#0f172a" stroke-width="2">
+      <rect x="748" y="216" width="8" height="88" fill="#29201b"/>
+      <rect x="816" y="222" width="8" height="86" fill="#29201b"/>
+      <polygon points="756,222 816,228 816,238 756,232" fill="#3b2d26"/>
+      <polygon points="756,238 816,244 816,254 756,248" fill="#3b2d26"/>
+      <polygon points="756,254 816,260 816,270 756,264" fill="#3b2d26"/>
+      <polygon points="756,270 816,276 816,286 756,280" fill="#3b2d26"/>
+      <polygon points="756,286 816,292 816,302 756,296" fill="#3b2d26"/>
+    </g>
+
+    <!-- Warm string lights (valosarja) hanging under the 2nd floor balcony -->
+    <path d="M402,202 Q462,220 522,204 Q582,220 644,202" fill="none" stroke="#1e293b" stroke-width="2"/>
+    <g>
+      <circle cx="426" cy="209" r="14" fill="url(#bulbGlow)"/>
+      <circle cx="426" cy="209" r="3.5" fill="#fef08a" stroke="#0f172a" stroke-width="1"/>
+      <circle cx="462" cy="212" r="14" fill="url(#bulbGlow)"/>
+      <circle cx="462" cy="212" r="3.5" fill="#fef08a" stroke="#0f172a" stroke-width="1"/>
+      <circle cx="498" cy="208" r="14" fill="url(#bulbGlow)"/>
+      <circle cx="498" cy="208" r="3.5" fill="#fef08a" stroke="#0f172a" stroke-width="1"/>
+      <circle cx="546" cy="209" r="14" fill="url(#bulbGlow)"/>
+      <circle cx="546" cy="209" r="3.5" fill="#fef08a" stroke="#0f172a" stroke-width="1"/>
+      <circle cx="584" cy="212" r="14" fill="url(#bulbGlow)"/>
+      <circle cx="584" cy="212" r="3.5" fill="#fef08a" stroke="#0f172a" stroke-width="1"/>
+      <circle cx="620" cy="208" r="14" fill="url(#bulbGlow)"/>
+      <circle cx="620" cy="208" r="3.5" fill="#fef08a" stroke="#0f172a" stroke-width="1"/>
+    </g>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- BACKYARD LAWN & WOODEN TERRACE (Pikkupihan terassi)       -->
+  <!-- ========================================================= -->
+  <rect x="0" y="294" width="960" height="106" fill="url(#lawnGrad)" stroke="#0f172a" stroke-width="2.5"/>
+
+  <!-- Wooden terrace deck planks extending from ground-floor unit -->
+  <polygon points="295,294 768,294 826,396 226,396" fill="url(#deckGrad)" stroke="#0f172a" stroke-width="3"/>
+  <!-- Plank perspective seams -->
+  <g stroke="#5c3518" stroke-width="1.6" opacity="0.65">
+    <line x1="283" y1="312" x2="778" y2="312"/>
+    <line x1="271" y1="330" x2="788" y2="330"/>
+    <line x1="259" y1="348" x2="798" y2="348"/>
+    <line x1="246" y1="368" x2="810" y2="368"/>
+    <line x1="234" y1="386" x2="820" y2="386"/>
+  </g>
+
+  <!-- Lush green backyard hedges/bushes framing left & right (like the photo!) -->
+  <g id="bushesLeft" stroke="#0f172a" stroke-width="2.5">
+    <circle cx="38" cy="290" r="68" fill="#2d6a2d"/>
+    <circle cx="112" cy="280" r="72" fill="#3a8034"/>
+    <circle cx="186" cy="296" r="64" fill="#46963d"/>
+    <circle cx="242" cy="316" r="46" fill="#32732d"/>
+    <circle cx="80" cy="340" r="62" fill="#265c26"/>
+    <circle cx="164" cy="356" r="56" fill="#2f6e2b"/>
+    <!-- Bright sunlight leaf highlights -->
+    <circle cx="106" cy="252" r="22" fill="#65a30d" stroke="none" opacity="0.65"/>
+    <circle cx="180" cy="272" r="20" fill="#84cc16" stroke="none" opacity="0.55"/>
+  </g>
+
+  <g id="bushesRight" stroke="#0f172a" stroke-width="2.5">
+    <circle cx="892" cy="290" r="64" fill="#2e6b2e"/>
+    <circle cx="945" cy="320" r="58" fill="#255925"/>
+    <circle cx="848" cy="336" r="42" fill="#3b8235"/>
+    <circle cx="912" cy="366" r="54" fill="#2f6e2b"/>
+    <circle cx="886" cy="268" r="18" fill="#65a30d" stroke="none" opacity="0.6"/>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- FRIENDS HANGING OUT & GRILLING ON THE TERRACE             -->
+  <!-- ========================================================= -->
+
+  <!-- FRIEND 1: Standing by the left side chatting (denim jacket, cap) -->
+  <g id="friendLeft" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round">
+    <!-- Legs -->
+    <rect x="330" y="302" width="14" height="44" rx="5" fill="#1e293b"/>
+    <rect x="348" y="302" width="14" height="44" rx="5" fill="#1e293b"/>
+    <!-- Sneakers -->
+    <ellipse cx="337" cy="348" rx="10" ry="5" fill="#f8fafc"/>
+    <ellipse cx="356" cy="348" rx="10" ry="5" fill="#f8fafc"/>
+    <!-- Torso (flannel/hoodie) -->
+    <rect x="324" y="256" width="44" height="50" rx="11" fill="#2563eb"/>
+    <rect x="338" y="258" width="16" height="46" fill="#f8fafc"/>
+    <!-- Arm holding cold drink -->
+    <path d="M366,268 L384,282 L378,292 L360,280 Z" fill="#2563eb"/>
+    <rect x="379" y="271" width="9" height="16" rx="2" fill="#fbbf24"/>
+    <!-- Head -->
+    <circle cx="346" cy="238" r="16" fill="#f6c7a4"/>
+    <!-- Smile & eyes -->
+    <circle cx="351" cy="236" r="1.8" fill="#0f172a" stroke="none"/>
+    <path d="M346,244 Q352,248 357,243" fill="none" stroke="#0f172a" stroke-width="2"/>
+    <!-- Red baseball cap backwards -->
+    <path d="M330,235 Q346,216 362,235 Z" fill="#ef4444"/>
+    <rect x="321" y="232" width="14" height="5" rx="2" fill="#dc2626"/>
+  </g>
+
+  <!-- FRIEND 2: Grill Master standing right behind the gas grill -->
+  <g id="grillMaster" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round">
+    <!-- Legs -->
+    <rect x="424" y="306" width="14" height="42" rx="5" fill="#334155"/>
+    <rect x="442" y="306" width="14" height="42" rx="5" fill="#334155"/>
+    <!-- Torso (black graphic tee + apron) -->
+    <rect x="418" y="258" width="44" height="52" rx="10" fill="#1e293b"/>
+    <rect x="425" y="272" width="30" height="38" rx="4" fill="#f59e0b"/>
+    <!-- Head -->
+    <circle cx="440" cy="240" r="16" fill="#f4bfa0"/>
+    <!-- Sunglasses & big grin -->
+    <rect x="429" y="235" width="10" height="6" rx="2" fill="#0f172a"/>
+    <rect x="441" y="235" width="10" height="6" rx="2" fill="#0f172a"/>
+    <path d="M434,246 Q440,252 447,246" fill="#ffffff" stroke="#0f172a" stroke-width="1.8"/>
+    <!-- Messy brown hair -->
+    <path d="M424,237 Q428,220 442,222 Q456,222 457,237 Q448,230 434,232 Z" fill="#78350f"/>
+    <!-- Right arm holding grill tongs -->
+    <path d="M458,268 L480,290 L472,298 L452,280 Z" fill="#f4bfa0"/>
+    <path d="M476,294 L494,306 M478,290 L496,300" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- STAINLESS STEEL GAS GRILL (Kaasugrilli) -->
+  <g id="gasGrill" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round">
+    <!-- Rising comic grill smoke wisps -->
+    <g fill="#f8fafc" stroke="none" opacity="0.65">
+      <circle cx="496" cy="272" r="10"/>
+      <circle cx="508" cy="256" r="13"/>
+      <circle cx="495" cy="238" r="15"/>
+      <circle cx="514" cy="220" r="12"/>
+    </g>
+
+    <!-- Grill body cabinet & wheels -->
+    <rect x="466" y="314" width="66" height="44" rx="4" fill="url(#steelGrad)"/>
+    <line x1="499" y1="316" x2="499" y2="356" stroke="#475569" stroke-width="2"/>
+    <!-- Control knobs -->
+    <circle cx="480" cy="323" r="3.5" fill="#1e293b"/>
+    <circle cx="493" cy="323" r="3.5" fill="#1e293b"/>
+    <circle cx="506" cy="323" r="3.5" fill="#1e293b"/>
+    <circle cx="519" cy="323" r="3.5" fill="#ef4444"/>
+    <!-- Side shelves -->
+    <rect x="444" y="312" width="22" height="8" rx="2" fill="#cbd5e1"/>
+    <rect x="532" y="312" width="22" height="8" rx="2" fill="#cbd5e1"/>
+    <!-- Mustard & Ketchup on side shelf -->
+    <rect x="537" y="299" width="6" height="13" rx="2" fill="#facc15"/>
+    <rect x="545" y="301" width="6" height="11" rx="2" fill="#ef4444"/>
+    <!-- Wheels -->
+    <circle cx="476" cy="361" r="7" fill="#1e293b"/>
+    <circle cx="522" cy="361" r="7" fill="#1e293b"/>
+    <circle cx="476" cy="361" r="2.5" fill="#cbd5e1"/>
+    <circle cx="522" cy="361" r="2.5" fill="#cbd5e1"/>
+
+    <!-- Open grill hood (kansi auki) -->
+    <path d="M466,304 L472,280 Q499,274 526,280 L532,304 Z" fill="url(#steelGrad)"/>
+    <rect x="488" y="286" width="22" height="4" rx="2" fill="#1e293b"/>
+
+    <!-- Glowing grill grates + sizzling sausages (grillimakkarat!) -->
+    <rect x="466" y="302" width="66" height="12" rx="3" fill="#1e293b"/>
+    <ellipse cx="499" cy="308" rx="28" ry="8" fill="url(#grillGlow)" stroke="none"/>
+    <!-- Sausages -->
+    <rect x="474" y="304" width="16" height="6" rx="3" fill="#b45309" stroke-width="1.5"/>
+    <rect x="492" y="303" width="16" height="6" rx="3" fill="#c2410c" stroke-width="1.5"/>
+    <rect x="510" y="304" width="16" height="6" rx="3" fill="#b45309" stroke-width="1.5"/>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- PATIO FURNITURE (Pihakalusteet) & 3 FRIENDS AROUND TABLE  -->
+  <!-- ========================================================= -->
+
+  <!-- FRIEND 3: Seated behind patio table (green hoodie, blonde hair) -->
+  <g id="friendCenter" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round">
+    <rect x="614" y="268" width="40" height="46" rx="10" fill="#10b981"/>
+    <!-- Head -->
+    <circle cx="634" cy="250" r="15" fill="#fde0c5"/>
+    <!-- Blonde hair -->
+    <path d="M618,252 Q617,232 634,232 Q651,232 650,254 Q644,242 634,242 Q624,242 618,252 Z" fill="#facc15"/>
+    <!-- Eyes & smile -->
+    <circle cx="629" cy="250" r="1.7" fill="#0f172a" stroke="none"/>
+    <circle cx="639" cy="250" r="1.7" fill="#0f172a" stroke="none"/>
+    <path d="M629,257 Q634,261 639,257" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <!-- Raised arm clinking drink -->
+    <path d="M652,276 L670,264 L676,272 L656,288 Z" fill="#10b981"/>
+    <rect x="669" y="253" width="9" height="15" rx="2" fill="#38bdf8"/>
+  </g>
+
+  <!-- FRIEND 4: Seated on left side of patio table (purple tee) -->
+  <g id="friendTableLeft" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round">
+    <!-- Patio chair back -->
+    <rect x="556" y="286" width="12" height="58" rx="4" fill="#475569"/>
+    <rect x="564" y="324" width="34" height="10" rx="3" fill="#475569"/>
+    <line x1="564" y1="334" x2="558" y2="364" stroke="#1e293b" stroke-width="3.5"/>
+    <line x1="590" y1="334" x2="594" y2="364" stroke="#1e293b" stroke-width="3.5"/>
+    <!-- Person -->
+    <rect x="568" y="276" width="34" height="46" rx="9" fill="#8b5cf6"/>
+    <circle cx="586" cy="258" r="15" fill="#f5c6a5"/>
+    <path d="M571,256 Q576,240 594,242 Q602,248 599,258 Q588,249 571,256 Z" fill="#3f2b1d"/>
+    <circle cx="591" cy="257" r="1.7" fill="#0f172a" stroke="none"/>
+    <path d="M586,264 Q591,268 596,263" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+  </g>
+
+  <!-- FRIEND 5: Seated on right side of patio table (coral/red sweater, cheering) -->
+  <g id="friendTableRight" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round">
+    <!-- Patio chair -->
+    <rect x="734" y="286" width="12" height="58" rx="4" fill="#475569"/>
+    <rect x="704" y="324" width="34" height="10" rx="3" fill="#475569"/>
+    <line x1="738" y1="334" x2="744" y2="364" stroke="#1e293b" stroke-width="3.5"/>
+    <line x1="712" y1="334" x2="708" y2="364" stroke="#1e293b" stroke-width="3.5"/>
+    <!-- Person -->
+    <rect x="700" y="274" width="34" height="48" rx="9" fill="#f43f5e"/>
+    <circle cx="716" cy="256" r="15" fill="#f7cbb0"/>
+    <!-- Dark ponytail hair -->
+    <path d="M702,256 Q702,238 718,238 Q732,240 731,256 Z" fill="#1e293b"/>
+    <circle cx="733" cy="252" r="7" fill="#1e293b"/>
+    <circle cx="711" cy="255" r="1.7" fill="#0f172a" stroke="none"/>
+    <path d="M706,262 Q711,266 716,262" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+    <!-- Arm clinking with center friend -->
+    <path d="M702,280 L682,266 L678,274 L698,290 Z" fill="#f43f5e"/>
+    <rect x="677" y="253" width="9" height="15" rx="2" fill="#fbbf24"/>
+  </g>
+
+  <!-- PATIO TABLE (Pihapöytä) with food & drinks -->
+  <g id="patioTable" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round">
+    <!-- Table legs -->
+    <line x1="604" y1="316" x2="598" y2="368" stroke="#334155" stroke-width="5"/>
+    <line x1="704" y1="316" x2="710" y2="368" stroke="#334155" stroke-width="5"/>
+    <line x1="618" y1="316" x2="616" y2="358" stroke="#1e293b" stroke-width="4"/>
+    <line x1="690" y1="316" x2="692" y2="358" stroke="#1e293b" stroke-width="4"/>
+    <!-- Wooden slatted tabletop -->
+    <polygon points="586,302 722,302 732,318 576,318" fill="#d97706"/>
+    <rect x="576" y="316" width="156" height="8" rx="2" fill="#92400e"/>
+    <!-- Plates, salad bowl & cold drinks on table -->
+    <ellipse cx="614" cy="307" rx="14" ry="4.5" fill="#f8fafc" stroke-width="1.6"/>
+    <ellipse cx="654" cy="306" rx="16" ry="5.5" fill="#fef08a" stroke-width="1.6"/>
+    <ellipse cx="694" cy="307" rx="14" ry="4.5" fill="#f8fafc" stroke-width="1.6"/>
+    <!-- Cold cans / bottles -->
+    <rect x="631" y="294" width="7" height="13" rx="1.5" fill="#38bdf8" stroke-width="1.5"/>
+    <rect x="674" y="294" width="7" height="13" rx="1.5" fill="#facc15" stroke-width="1.5"/>
+    <rect x="706" y="295" width="7" height="12" rx="1.5" fill="#22c55e" stroke-width="1.5"/>
+  </g>
+
+</svg>

@@ -1,0 +1,352 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="Launeen Autokauppa - iso kaksikerroksinen automyymälä ja myynnissä olevia autoja pihassa">
+  <defs>
+    <!-- Crisp Finnish daytime sky -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="55%" stop-color="#bae6fd"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+
+    <!-- Showroom glass with interior warmth -->
+    <linearGradient id="showroomGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="45%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="glassReflect" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.22"/>
+    </linearGradient>
+
+    <!-- Horizontal corrugated silver-grey metal cladding -->
+    <pattern id="corrugatedMetal" width="10" height="6" patternUnits="userSpaceOnUse">
+      <rect width="10" height="6" fill="#94a3b8"/>
+      <line x1="0" y1="1.5" x2="10" y2="1.5" stroke="#cbd5e1" stroke-width="1.5"/>
+      <line x1="0" y1="4.5" x2="10" y2="4.5" stroke="#64748b" stroke-width="1.5"/>
+    </pattern>
+
+    <!-- Asphalt forecourt -->
+    <linearGradient id="asphaltGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+
+    <!-- Showroom warm spotlight glow -->
+    <radialGradient id="spotGlow" cx="50%" cy="20%" r="70%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- SKY -->
+  <rect width="960" height="400" fill="url(#skyGrad)"/>
+
+  <!-- Soft daytime clouds -->
+  <g fill="#ffffff" opacity="0.78">
+    <ellipse cx="140" cy="48" rx="88" ry="20"/>
+    <ellipse cx="195" cy="40" rx="54" ry="16"/>
+    <ellipse cx="520" cy="36" rx="115" ry="22"/>
+    <ellipse cx="590" cy="44" rx="68" ry="15"/>
+    <ellipse cx="835" cy="52" rx="95" ry="22"/>
+  </g>
+
+  <!-- Distant Lahti pine & spruce forest horizon -->
+  <path d="M0,136 L24,116 L45,130 L68,108 L92,126 L120,112 L148,128 L185,118 L230,126 L280,115 L340,124 L420,116 L510,122 L595,108 L655,118 L720,114 L800,122 L875,110 L915,120 L945,106 L960,116 L960,165 L0,165 Z" fill="#2f5233" stroke="#0f172a" stroke-width="1.6"/>
+
+  <!-- Distant commercial neighbor building on far right -->
+  <g stroke="#0f172a" stroke-width="1.8">
+    <polygon points="866,136 950,136 950,166 866,166" fill="#cbd5e1"/>
+    <rect x="904" y="142" width="38" height="16" fill="#ef4444"/>
+    <rect x="874" y="144" width="22" height="10" fill="#facc15"/>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- ASPHALT DEALERSHIP LOT & PARKING BAYS                     -->
+  <!-- ========================================================= -->
+  <polygon points="0,165 960,165 960,400 0,400" fill="url(#asphaltGrad)"/>
+
+  <!-- Crisp white & yellow angled parking lines (left & front lot) -->
+  <g stroke="#e2e8f0" stroke-width="2" opacity="0.72">
+    <line x1="110" y1="322" x2="292" y2="244"/>
+    <line x1="168" y1="336" x2="342" y2="256"/>
+    <line x1="226" y1="350" x2="394" y2="268"/>
+    <line x1="286" y1="364" x2="446" y2="280"/>
+    <line x1="348" y1="378" x2="500" y2="292"/>
+    <line x1="412" y1="392" x2="554" y2="306"/>
+    <!-- Boundary line -->
+    <line x1="106" y1="322" x2="430" y2="396"/>
+  </g>
+  <!-- Yellow striped no-parking / walk zone lines -->
+  <g stroke="#facc15" stroke-width="2.2" opacity="0.8">
+    <line x1="560" y1="342" x2="824" y2="342"/>
+    <line x1="560" y1="342" x2="646" y2="294"/>
+    <line x1="600" y1="342" x2="672" y2="300"/>
+    <line x1="646" y1="342" x2="710" y2="304"/>
+    <!-- Right side angled bays -->
+    <line x1="762" y1="320" x2="880" y2="320"/>
+    <line x1="795" y1="286" x2="902" y2="286"/>
+    <line x1="825" y1="256" x2="922" y2="256"/>
+    <line x1="850" y1="230" x2="938" y2="230"/>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- BIG 2-STORY LAUNE CAR DEALERSHIP BUILDING (ISO AUTOMYYMÄLÄ)-->
+  <!-- ========================================================= -->
+  <g id="dealershipBuilding">
+    <!-- Far-left service wing (Huolto) -->
+    <polygon points="22,148 164,142 164,198 22,190" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.2"/>
+    <polygon points="18,146 166,140 166,148 18,154" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+    <!-- Service bay doors -->
+    <rect x="44" y="162" width="26" height="28" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+    <rect x="82" y="162" width="26" height="28" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+    <!-- Service canopy -->
+    <polygon points="104,174 176,168 176,178 104,182" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+
+    <!-- LEFT TALL GLASS STAIRWELL TOWER (just like the photo!) -->
+    <polygon points="170,126 248,128 248,246 170,228" fill="url(#showroomGlass)" stroke="#0f172a" stroke-width="2.5"/>
+    <polygon points="248,128 314,126 314,234 248,246" fill="#273649" stroke="#0f172a" stroke-width="2.5"/>
+    <!-- Glass stairwell interior glow & stairs -->
+    <polygon points="174,132 244,134 244,240 174,224" fill="url(#glassReflect)"/>
+    <polyline points="186,216 234,192 186,172 234,148" fill="none" stroke="#94a3b8" stroke-width="3" opacity="0.65"/>
+    <!-- Dark steel window mullions on tower -->
+    <g stroke="#0f172a" stroke-width="2">
+      <line x1="196" y1="127" x2="196" y2="234"/>
+      <line x1="222" y1="127" x2="222" y2="240"/>
+      <line x1="170" y1="166" x2="248" y2="170"/>
+      <line x1="170" y1="202" x2="248" y2="210"/>
+      <line x1="270" y1="127" x2="270" y2="242"/>
+      <line x1="292" y1="127" x2="292" y2="238"/>
+      <line x1="248" y1="170" x2="314" y2="164"/>
+      <line x1="248" y1="210" x2="314" y2="202"/>
+    </g>
+    <!-- Dark charcoal pillar separating tower from main showroom -->
+    <polygon points="314,124 338,124 338,236 314,234" fill="#334155" stroke="#0f172a" stroke-width="2.4"/>
+
+    <!-- =================================================== -->
+    <!-- MAIN 2-STORY SHOWROOM — FRONT-LEFT FACADE           -->
+    <!-- =================================================== -->
+    <!-- Roof parapet fascia -->
+    <polygon points="338,118 656,120 656,138 338,132" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+
+    <!-- 2ND FLOOR PANORAMIC GLASS SHOWROOM (packed with cars!) -->
+    <polygon points="338,132 656,138 656,198 338,176" fill="url(#showroomGlass)" stroke="#0f172a" stroke-width="2.5"/>
+    <polygon points="338,132 656,138 656,198 338,176" fill="url(#spotGlow)"/>
+
+    <!-- Showroom cars visible inside the 2nd floor! -->
+    <g stroke="#0f172a" stroke-width="1.4">
+      <!-- Car inside 1 (red) -->
+      <path d="M352,172 L357,162 L378,162 L386,173 Z" fill="#ef4444"/>
+      <circle cx="359" cy="173" r="3.5" fill="#0f172a"/>
+      <circle cx="380" cy="174" r="3.5" fill="#0f172a"/>
+      <!-- Car inside 2 (white) -->
+      <path d="M396,175 L402,164 L426,164 L434,176 Z" fill="#f8fafc"/>
+      <circle cx="404" cy="176" r="3.6" fill="#0f172a"/>
+      <circle cx="427" cy="177" r="3.6" fill="#0f172a"/>
+      <!-- Car inside 3 (sky blue) -->
+      <path d="M446,178 L453,166 L479,167 L488,180 Z" fill="#38bdf8"/>
+      <circle cx="455" cy="180" r="3.8" fill="#0f172a"/>
+      <circle cx="480" cy="181" r="3.8" fill="#0f172a"/>
+      <!-- Car inside 4 (amber/gold) -->
+      <path d="M500,182 L508,169 L536,170 L546,184 Z" fill="#f59e0b"/>
+      <circle cx="510" cy="184" r="4" fill="#0f172a"/>
+      <circle cx="537" cy="185" r="4" fill="#0f172a"/>
+      <!-- Car inside 5 (emerald green) -->
+      <path d="M562,186 L571,171 L604,172 L616,189 Z" fill="#10b981"/>
+      <circle cx="573" cy="189" r="4.3" fill="#0f172a"/>
+      <circle cx="606" cy="190" r="4.3" fill="#0f172a"/>
+    </g>
+    <!-- Glass reflection sheen & vertical window mullions -->
+    <polygon points="338,132 656,138 656,198 338,176" fill="url(#glassReflect)"/>
+    <g stroke="#0f172a" stroke-width="2">
+      <line x1="382" y1="133" x2="382" y2="179"/>
+      <line x1="428" y1="134" x2="428" y2="182"/>
+      <line x1="476" y1="135" x2="476" y2="185"/>
+      <line x1="528" y1="136" x2="528" y2="189"/>
+      <line x1="584" y1="137" x2="584" y2="193"/>
+      <line x1="636" y1="138" x2="636" y2="197"/>
+    </g>
+
+    <!-- HORIZONTAL CORRUGATED SILVER-GREY BAND between floors -->
+    <polygon points="338,176 588,194 588,236 338,208" fill="url(#corrugatedMetal)" stroke="#0f172a" stroke-width="2.4"/>
+
+    <!-- 1ST FLOOR SHOWROOM WINDOWS (with cars inside!) -->
+    <polygon points="338,208 588,236 588,278 338,236" fill="url(#showroomGlass)" stroke="#0f172a" stroke-width="2.4"/>
+    <polygon points="338,208 588,236 588,278 338,236" fill="url(#spotGlow)" opacity="0.8"/>
+    <!-- 1st floor showroom cars -->
+    <g stroke="#0f172a" stroke-width="1.4">
+      <path d="M368,236 L375,224 L402,226 L410,242 Z" fill="#e2e8f0"/>
+      <path d="M440,248 L448,234 L482,238 L492,256 Z" fill="#facc15"/>
+      <path d="M512,260 L522,244 L560,248 L570,270 Z" fill="#94a3b8"/>
+    </g>
+    <g stroke="#0f172a" stroke-width="2">
+      <line x1="396" y1="215" x2="396" y2="246"/>
+      <line x1="458" y1="222" x2="458" y2="256"/>
+      <line x1="522" y1="229" x2="522" y2="267"/>
+    </g>
+
+    <!-- =================================================== -->
+    <!-- MAIN 2-STORY SHOWROOM — RIGHT SIDE FACADE           -->
+    <!-- =================================================== -->
+    <!-- Roof parapet right side -->
+    <polygon points="656,120 874,114 874,128 656,138" fill="#1e293b" stroke="#0f172a" stroke-width="2.4"/>
+    <!-- 2nd floor right glass facade -->
+    <polygon points="656,138 874,128 874,166 656,198" fill="url(#showroomGlass)" stroke="#0f172a" stroke-width="2.4"/>
+    <polygon points="656,138 874,128 874,166 656,198" fill="url(#glassReflect)"/>
+    <!-- Mullions right side -->
+    <g stroke="#0f172a" stroke-width="1.8">
+      <line x1="704" y1="136" x2="704" y2="191"/>
+      <line x1="750" y1="134" x2="750" y2="184"/>
+      <line x1="794" y1="132" x2="794" y2="178"/>
+      <line x1="836" y1="130" x2="836" y2="172"/>
+    </g>
+    <!-- Right side middle white/grey cladding + emerald dealership accent stripe -->
+    <polygon points="656,198 874,166 874,196 656,244" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.4"/>
+    <polygon points="656,214 780,192 780,200 656,223" fill="#22c55e" stroke="#0f172a" stroke-width="1.5"/>
+    <!-- Right side 1st floor entrance & showroom glass -->
+    <polygon points="656,244 874,196 874,224 656,294" fill="#1e293b" stroke="#0f172a" stroke-width="2.4"/>
+    <!-- Entrance glass doors -->
+    <polygon points="698,242 752,229 752,263 698,280" fill="#fef08a" opacity="0.45" stroke="#0f172a" stroke-width="2"/>
+    <line x1="725" y1="236" x2="725" y2="271" stroke="#0f172a" stroke-width="2"/>
+
+    <!-- BOLD WHITE CORNER PORTAL PYLON ("LAUNEEN AUTOTALO") -->
+    <polygon points="586,194 656,198 656,294 586,282" fill="#f8fafc" stroke="#0f172a" stroke-width="2.8"/>
+    <polygon points="656,198 672,195 672,290 656,294" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.2"/>
+    <!-- Accent bar & Emblem on white corner portal -->
+    <polygon points="592,202 650,205 650,213 592,210" fill="#f97316"/>
+    <circle cx="621" cy="236" r="15" fill="#0f172a" stroke="#f97316" stroke-width="2.5"/>
+    <text x="621" y="241" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="900" fill="#fbbf24">LA</text>
+    <text x="621" y="264" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="900" fill="#0f172a" letter-spacing="0.4">LAUNEEN</text>
+    <text x="621" y="274" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="900" fill="#ea580c" letter-spacing="0.3">AUTOKAUPPA</text>
+
+    <!-- Colorful dealership bunting / pennant flags along the lot! -->
+    <path d="M168,144 Q252,162 336,134" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+    <g stroke="#0f172a" stroke-width="1.2">
+      <polygon points="186,147 196,149 190,160" fill="#ef4444"/>
+      <polygon points="212,151 222,152 216,163" fill="#facc15"/>
+      <polygon points="238,153 248,153 243,164" fill="#38bdf8"/>
+      <polygon points="264,151 274,149 270,161" fill="#22c55e"/>
+      <polygon points="290,146 300,144 296,156" fill="#f97316"/>
+      <polygon points="314,140 324,138 320,150" fill="#ef4444"/>
+    </g>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- CARS FOR SALE PARKED OUTSIDE IN THE YARD (Pihassa myynnissä)-->
+  <!-- ========================================================= -->
+
+  <!-- Car A (Far right back): Blue sporty sedan -->
+  <g transform="translate(866, 212) scale(0.58)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round">
+    <ellipse cx="48" cy="36" rx="46" ry="9" fill="#1e293b" opacity="0.45" stroke="none"/>
+    <path d="M6,26 L18,12 L58,10 L82,20 L92,26 L92,35 L6,35 Z" fill="#3b82f6"/>
+    <path d="M22,14 L54,13 L68,21 L18,22 Z" fill="#bae6fd"/>
+    <circle cx="24" cy="35" r="8" fill="#1e293b"/>
+    <circle cx="74" cy="35" r="8" fill="#1e293b"/>
+    <circle cx="24" cy="35" r="3.5" fill="#cbd5e1"/>
+    <circle cx="74" cy="35" r="3.5" fill="#cbd5e1"/>
+    <!-- Yellow price tag on windshield -->
+    <rect x="46" y="4" width="22" height="10" rx="2" fill="#facc15" stroke-width="2"/>
+  </g>
+
+  <!-- Car B (Right row 2): Bright Red Hatchback -->
+  <g transform="translate(840, 232) scale(0.66)" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="round">
+    <ellipse cx="50" cy="37" rx="48" ry="10" fill="#1e293b" opacity="0.45" stroke="none"/>
+    <path d="M6,26 L16,10 L58,9 L82,20 L94,25 L94,35 L6,35 Z" fill="#ef4444"/>
+    <path d="M20,13 L54,12 L70,21 L16,22 Z" fill="#bae6fd"/>
+    <circle cx="24" cy="35" r="8.5" fill="#1e293b"/>
+    <circle cx="76" cy="35" r="8.5" fill="#1e293b"/>
+    <circle cx="24" cy="35" r="3.8" fill="#cbd5e1"/>
+    <circle cx="76" cy="35" r="3.8" fill="#cbd5e1"/>
+    <rect x="46" y="3" width="22" height="10" rx="2" fill="#facc15" stroke-width="2"/>
+  </g>
+
+  <!-- Car C (Right row 3): Crisp White SUV -->
+  <g transform="translate(804, 254) scale(0.75)" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round">
+    <ellipse cx="52" cy="40" rx="50" ry="10" fill="#1e293b" opacity="0.45" stroke="none"/>
+    <path d="M6,26 L16,8 L64,7 L84,20 L98,25 L98,38 L6,38 Z" fill="#f8fafc"/>
+    <path d="M20,12 L60,11 L74,21 L16,22 Z" fill="#38bdf8" opacity="0.85"/>
+    <circle cx="26" cy="38" r="9.5" fill="#1e293b"/>
+    <circle cx="80" cy="38" r="9.5" fill="#1e293b"/>
+    <circle cx="26" cy="38" r="4.2" fill="#cbd5e1"/>
+    <circle cx="80" cy="38" r="4.2" fill="#cbd5e1"/>
+    <rect x="48" y="2" width="24" height="10" rx="2" fill="#facc15" stroke-width="2"/>
+  </g>
+
+  <!-- Car D (Front-right hero 1): Metallic Silver Sport Sedan -->
+  <g transform="translate(756, 282) scale(0.86)" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round">
+    <ellipse cx="56" cy="40" rx="54" ry="11" fill="#1e293b" opacity="0.5" stroke="none"/>
+    <path d="M6,28 L22,12 L64,11 L88,22 L106,27 L106,38 L6,38 Z" fill="#cbd5e1"/>
+    <path d="M26,15 L60,14 L76,23 L22,24 Z" fill="#0f172a"/>
+    <path d="M28,16 L58,15 L70,22 L25,23 Z" fill="#7dd3fc" opacity="0.65" stroke="none"/>
+    <rect x="96" y="28" width="9" height="4.5" rx="1.5" fill="#fef08a"/>
+    <circle cx="27" cy="38" r="9.5" fill="#1e293b"/>
+    <circle cx="86" cy="38" r="9.5" fill="#1e293b"/>
+    <circle cx="27" cy="38" r="4.5" fill="#e2e8f0"/>
+    <circle cx="86" cy="38" r="4.5" fill="#e2e8f0"/>
+    <!-- Price sign -->
+    <rect x="52" y="4" width="26" height="11" rx="2" fill="#facc15" stroke-width="2"/>
+    <text x="65" y="12.5" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="900" fill="#0f172a" stroke="none">€€€</text>
+  </g>
+
+  <!-- Car E (Front-right hero 2): Bright Red Sport Wagon (exact echo of the photo's front red car!) -->
+  <g transform="translate(684, 312) scale(0.98)" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round">
+    <ellipse cx="60" cy="42" rx="58" ry="12" fill="#0f172a" opacity="0.5" stroke="none"/>
+    <path d="M8,28 L18,12 L66,11 L92,22 L114,27 L114,40 L8,40 Z" fill="#dc2626"/>
+    <!-- Highlight stripe along side -->
+    <path d="M12,29 L110,30 L108,34 L12,33 Z" fill="#ef4444" stroke="none"/>
+    <!-- Windows -->
+    <path d="M22,15 L63,14 L80,23 L18,24 Z" fill="#0f172a"/>
+    <path d="M25,16 L60,15 L74,22 L21,23 Z" fill="#bae6fd" opacity="0.58" stroke="none"/>
+    <!-- Headlight & grille -->
+    <rect x="103" y="29" width="10" height="5" rx="2" fill="#fef08a"/>
+    <!-- Alloy wheels -->
+    <circle cx="30" cy="40" r="10.5" fill="#1e293b"/>
+    <circle cx="92" cy="40" r="10.5" fill="#1e293b"/>
+    <circle cx="30" cy="40" r="5" fill="#e2e8f0"/>
+    <circle cx="92" cy="40" r="5" fill="#e2e8f0"/>
+    <!-- Windshield price tag -->
+    <rect x="52" y="3" width="32" height="12" rx="2.5" fill="#facc15" stroke-width="2"/>
+    <text x="68" y="12" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="900" fill="#0f172a" stroke="none">MYYNTI</text>
+  </g>
+
+  <!-- Car F (Front-center-left display car): Yellow Turbo Coupe for sale! -->
+  <g transform="translate(464, 294) scale(0.92)" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round">
+    <ellipse cx="58" cy="40" rx="54" ry="11" fill="#0f172a" opacity="0.45" stroke="none"/>
+    <!-- Rear spoiler -->
+    <path d="M10,24 L6,15 L18,16 L17,24 Z" fill="#0f172a"/>
+    <path d="M8,28 L26,13 L66,12 L90,22 L110,27 L110,38 L8,38 Z" fill="#facc15"/>
+    <path d="M29,16 L63,15 L78,23 L24,24 Z" fill="#1e293b"/>
+    <path d="M32,17 L60,16 L72,22 L28,23 Z" fill="#bae6fd" opacity="0.55" stroke="none"/>
+    <rect x="100" y="28" width="9" height="4.5" rx="1.5" fill="#ffffff"/>
+    <circle cx="29" cy="38" r="10" fill="#1e293b"/>
+    <circle cx="88" cy="38" r="10" fill="#1e293b"/>
+    <circle cx="29" cy="38" r="4.8" fill="#cbd5e1"/>
+    <circle cx="88" cy="38" r="4.8" fill="#cbd5e1"/>
+    <rect x="52" y="3" width="32" height="12" rx="2.5" fill="#ef4444" stroke-width="2"/>
+    <text x="68" y="12" text-anchor="middle" font-family="sans-serif" font-size="7.5" font-weight="900" fill="#ffffff" stroke="none">TURBO!</text>
+  </g>
+
+  <!-- Car G (Parked near left service entrance): Dark blue coupe -->
+  <g transform="translate(104, 210) scale(0.62)" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="round">
+    <ellipse cx="48" cy="36" rx="44" ry="9" fill="#1e293b" opacity="0.45" stroke="none"/>
+    <path d="M6,26 L20,12 L58,11 L80,21 L92,26 L92,35 L6,35 Z" fill="#1d4ed8"/>
+    <path d="M24,15 L55,14 L68,22 L20,22 Z" fill="#93c5fd"/>
+    <circle cx="24" cy="35" r="8" fill="#1e293b"/>
+    <circle cx="74" cy="35" r="8" fill="#1e293b"/>
+  </g>
+
+  <!-- Street lamp post in front lot (like in the photo!) -->
+  <g stroke="#0f172a" stroke-width="2">
+    <line x1="278" y1="266" x2="278" y2="386" stroke="#94a3b8" stroke-width="4.5"/>
+    <line x1="278" y1="266" x2="278" y2="386" stroke="#0f172a" stroke-width="1.4"/>
+    <circle cx="278" cy="262" r="8" fill="#f8fafc"/>
+  </g>
+
+  <!-- Bottom-left green grass corner & shrubs (exact framing from photo!) -->
+  <polygon points="0,318 242,400 0,400" fill="#4d7c0f" stroke="#0f172a" stroke-width="2.4"/>
+  <g stroke="#0f172a" stroke-width="2.2">
+    <circle cx="38" cy="368" r="34" fill="#65a30d"/>
+    <circle cx="96" cy="382" r="28" fill="#4d7c0f"/>
+    <circle cx="152" cy="396" r="26" fill="#3f6212"/>
+  </g>
+</svg>

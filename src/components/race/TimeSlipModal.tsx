@@ -1,0 +1,185 @@
+import { useEffect, useRef } from 'react';
+import { Award, Flame, Trophy, Wrench } from 'lucide-react';
+import { getCarModel } from '../../data/cars';
+import { useGameStore } from '../../store/useGameStore';
+
+export function TimeSlipModal() {
+  const result = useGameStore((s) => s.lastRaceResult);
+  const cars = useGameStore((s) => s.cars);
+  const activeCarId = useGameStore((s) => s.activeCarId);
+  const dismissRaceResult = useGameStore((s) => s.dismissRaceResult);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
+  const isEv = activeCar ? getCarModel(activeCar.modelId).engineType === 'electric' : false;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (result && !dialog.open) {
+      dialog.showModal();
+    } else if (!result && dialog.open) {
+      dialog.close();
+    }
+  }, [result]);
+
+  if (!result) return null;
+
+  const headline = result.falseStart
+    ? 'VARASLÄHTÖ (DQ)'
+    : result.mechanicalFailure === 'engine'
+      ? 'KONERIKKO!'
+      : result.mechanicalFailure === 'gearbox'
+        ? 'VAIHDELAATIKKO LEVISI!'
+        : result.playerWon
+          ? 'VOITTO VESIVEHMAALLA!'
+          : 'TAPPIO VIIVALLA';
+
+  const headerColor = result.playerWon
+    ? 'text-emerald-400'
+    : result.falseStart || result.mechanicalFailure !== 'none'
+      ? 'text-red-400'
+      : 'text-amber-400';
+
+  const fmt = (val: number | null) => (val && val > 0 ? `${val.toFixed(3)} s` : '—');
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="timeslip-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        dismissRaceResult();
+      }}
+      className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl"
+    >
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+              Vesivehmaan lentokenttä • Aikakortti
+            </div>
+            <h1 id="timeslip-title" className={`mt-0.5 text-xl font-black ${headerColor}`}>
+              {headline}
+            </h1>
+          </div>
+          {result.newRecord && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2.5 py-1 text-[11px] font-black text-amber-300">
+              <Award className="h-3.5 w-3.5" aria-hidden="true" />
+              UUSI ENNÄTYS!
+            </span>
+          )}
+        </div>
+
+        {/* Breakdown notice */}
+        {result.mechanicalFailure !== 'none' && (
+          <div className="mt-3 rounded-xl border-2 border-red-500/60 bg-red-950/70 px-3 py-2 text-xs font-bold text-red-200">
+            🔧 {result.mechanicalFailure === 'engine' ? 'Moottori' : 'Vaihdelaatikko'} hajosi
+            täysin (0 %)! Auto on ajokelvoton — korjaa se Kujala Tuning Shopissa ennen seuraavaa
+            lähtöä.
+          </div>
+        )}
+
+        {/* Comparison Table */}
+        <div className="mt-4 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 font-mono text-xs">
+          <div className="grid grid-cols-3 border-b border-slate-800 bg-slate-900 px-3 py-2 text-[11px] font-bold uppercase text-slate-400">
+            <span>Mittaus</span>
+            <span className="text-right text-amber-400">Sinä</span>
+            <span className="truncate text-right text-sky-400">{result.opponentName}</span>
+          </div>
+          <div className="divide-y divide-slate-800/70">
+            <div className="grid grid-cols-3 px-3 py-2">
+              <span className="text-slate-400">Reaktio (RT)</span>
+              <span className="text-right font-bold text-white">
+                {result.falseStart ? 'PUNAINEN' : fmt(result.playerRt)}
+              </span>
+              <span className="text-right text-slate-300">{fmt(result.opponentRt)}</span>
+            </div>
+            <div className="grid grid-cols-3 px-3 py-2">
+              <span className="text-slate-400">60 ft (18 m)</span>
+              <span className="text-right font-bold text-white">{fmt(result.player60ft)}</span>
+              <span className="text-right text-slate-300">{fmt(result.opponent60ft)}</span>
+            </div>
+            <div className="grid grid-cols-3 px-3 py-2">
+              <span className="text-slate-400">1/8 maili</span>
+              <span className="text-right font-bold text-white">{fmt(result.playerEighthEt)}</span>
+              <span className="text-right text-slate-300">{fmt(result.opponentEighthEt)}</span>
+            </div>
+            <div className="grid grid-cols-3 bg-slate-900/60 px-3 py-2.5 text-sm">
+              <span className="font-bold text-slate-200">1/4 maili (ET)</span>
+              <span className="text-right font-black text-amber-400">
+                {result.playerQuarterEt !== null ? `${result.playerQuarterEt.toFixed(3)} s` : 'DNF'}
+              </span>
+              <span className="text-right font-bold text-sky-300">
+                {result.opponentQuarterEt.toFixed(3)} s
+              </span>
+            </div>
+            <div className="grid grid-cols-3 px-3 py-2">
+              <span className="text-slate-400">Loppunopeus</span>
+              <span className="text-right font-bold text-white">
+                {result.playerTrapKmh > 0 ? `${result.playerTrapKmh} km/h` : '—'}
+              </span>
+              <span className="text-right text-slate-300">{result.opponentTrapKmh} km/h</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Payouts & Wear */}
+        <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5">
+            <div className="flex items-center gap-1 text-emerald-300">
+              <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+              Palkintoraha
+            </div>
+            <div className="mt-0.5 font-mono text-base font-black text-emerald-400">
+              +{result.prizeMoney.toLocaleString('fi-FI')} €
+            </div>
+            {result.sponsorMoney > 0 && (
+              <div className="font-mono text-[11px] text-emerald-300">
+                Sponsori: +{result.sponsorMoney.toLocaleString('fi-FI')} €
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5">
+            <div className="flex items-center gap-1 text-slate-400">
+              <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+              Kulutus & Kunto
+            </div>
+            <div className="mt-0.5 font-mono text-[11px] text-slate-300">
+              {isEv
+                ? `Kulutus: -${result.fuelUsed} kWh`
+                : `Polttoaine: -${result.fuelUsed} L`}
+              {!isEv && result.nosUsed > 0 ? ` • NOS -${result.nosUsed}%` : ''}
+            </div>
+            <div className="font-mono text-[11px] text-slate-400">
+              {isEv ? 'Sähkömoottori' : 'Kone'} -
+              {result.mechanicalFailure === 'engine' ? 100 : result.engineWear}% •{' '}
+              {isEv ? 'Invertteri' : 'Laatikko'} -
+              {result.mechanicalFailure === 'gearbox' ? 100 : result.gearboxWear}%
+            </div>
+          </div>
+        </div>
+
+        {result.mechanicalFailure !== 'none' && (
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">
+            <Flame className="h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
+            <span>
+              Vaurioitunut osa kannattaa käydä korjaamassa Kujalan korjaamolla ennen seuraavaa
+              vetoa!
+            </span>
+          </div>
+        )}
+
+        <button
+          type="button"
+          autoFocus
+          onClick={() => dismissRaceResult()}
+          className="mt-5 min-h-[48px] w-full rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-black text-slate-950 transition hover:bg-amber-400 active:scale-[0.98]"
+        >
+          Jatka
+        </button>
+      </div>
+    </dialog>
+  );
+}

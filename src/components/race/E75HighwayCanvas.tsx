@@ -1,0 +1,1473 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  CornerUpRight,
+  Flag,
+  Flame,
+  Fuel,
+  Gauge,
+  MapPin,
+  Package,
+  RotateCcw,
+  Trophy,
+  Zap,
+} from 'lucide-react';
+import { getCarModel } from '../../data/cars';
+import {
+  E75City,
+  E75Direction,
+  E75_DISTANCE_SCALE,
+  getCitiesForDirection,
+  getCityById,
+  getEndDistanceKm,
+} from '../../data/e75Route';
+import { WEATHER_DATA } from '../../data/world';
+import { audioEngine } from '../../engine/audioEngine';
+import { drawTopDownCarModel } from '../../engine/carCanvasRenderer';
+import { computeCarSpecs } from '../../engine/carSpecs';
+import { buildGearRatios } from '../../engine/dragPhysics';
+import { useGameStore } from '../../store/useGameStore';
+
+interface TrafficCar {
+  id: number;
+  posM: number;
+  velMs: number;
+  color: string;
+  bodyStyle: 'boxy_sedan' | 'hatchback' | 'wagon' | 'van' | 'coupe';
+  lengthPx: number;
+  widthPx: number;
+  overtaken: boolean;
+}
+
+interface E75Stats {
+  direction: E75Direction;
+  topSpeedKmh: number;
+  time0to100: number | null;
+  time100to200: number | null;
+  time0to200: number | null;
+  time0to300: number | null;
+  distanceKm: number;
+  durationSec: number;
+  overtakenCount: number;
+  passedCities: string[];
+  nextCityName: string | null;
+  nextCityRemainingKm: number;
+  reachedEndOfRoad: boolean;
+  deliveredCourierCity: E75City | null;
+  fuelLeft: number;
+  fuelUsed: number;
+  refuelSpent: number;
+  nosRemainingPct: number;
+  isNewBest: boolean;
+}
+
+interface HudState {
+  phase: 'ramp' | 'highway';
+  lane: 'ramp' | 'right' | 'left';
+  speedKmh: number;
+  topSpeedKmh: number;
+  rpm: number;
+  redline: number;
+  optimalShiftRpm: number;
+  gear: number;
+  maxGears: number;
+  boost: number;
+  nosPct: number;
+  nosActive: boolean;
+  distanceKm: number;
+  nextCityName: string | null;
+  nextCityRemainingKm: number;
+  overtakenCount: number;
+  time0to100: number | null;
+  time100to200: number | null;
+  blockedAhead: boolean;
+  fuelLeft: number;
+  fuelCapacity: number;
+  bannerText: string | null;
+  courierDelivered: boolean;
+}
+
+const RAMP_LENGTH_M = 230;
+const TRAFFIC_COLORS = [
+  '#cbd5e1',
+  '#94a3b8',
+  '#3b82f6',
+  '#ef4444',
+  '#f8fafc',
+  '#22c55e',
+  '#475569',
+  '#eab308',
+];
+const TRAFFIC_STYLES: Array<TrafficCar['bodyStyle']> = [
+  'boxy_sedan',
+  'hatchback',
+  'wagon',
+  'van',
+  'coupe',
+];
+
+export function E75HighwayCanvas() {
+  const cars = useGameStore((s) => s.cars);
+  const activeCarId = useGameStore((s) => s.activeCarId);
+  const money = useGameStore((s) => s.money);
+  const weather = useGameStore((s) => s.weather);
+  const muted = useGameStore((s) => s.muted);
+  const activeCourierCityId = useGameStore((s) => s.activeCourierCityId);
+  const recordE75Run = useGameStore((s) => s.recordE75Run);
+  const setLocation = useGameStore((s) => s.setLocation);
+
+  const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
+  const activeModel = activeCar ? getCarModel(activeCar.modelId) : null;
+  const weatherInfo = WEATHER_DATA[weather];
+  const specs = useMemo(
+    () => (activeCar ? computeCarSpecs(activeCar, weatherInfo) : null),
+    [activeCar, weatherInfo]
+  );
+  const activeCourierCity = activeCourierCityId ? getCityById(activeCourierCityId) ?? null : null;
+
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [direction, setDirection] = useState<E75Direction | null>(null);
+  const [runKey, setRunKey] = useState(0);
+  const [summary, setSummary] = useState<E75Stats | null>(null);
+  const [throttlePressed, setThrottlePressed] = useState(false);
+  const [nosPressed, setNosPressed] = useState(false);
+
+  const controlsRef = useRef({
+    throttle: false,
+    nos: false,
+    shiftUpQueued: false,
+    shiftDownQueued: false,
+    targetLane: 'right' as 'right' | 'left',
+  });
+
+  const simRef = useRef({
+    posM: 0,
+    velMs: 0,
+    rpm: specs?.idleRpm ?? 900,
+    gear: 1,
+    boost: 0,
+    shiftCooldown: 0,
+    nosRemaining: activeCar?.nosBottles ?? 0,
+    nosActive: false,
+    fuelLeft: activeCar?.fuel ?? 20,
+    fuelUsed: 0,
+    refuelSpent: 0,
+    laneX: 1.85,
+    phase: 'ramp' as 'ramp' | 'highway',
+    clock: 0,
+    accelStartClock: null as number | null,
+    reached100Clock: null as number | null,
+    time0to100: null as number | null,
+    time100to200: null as number | null,
+    time0to200: null as number | null,
+    time0to300: null as number | null,
+    topSpeedKmh: 0,
+    overtakenCount: 0,
+    blockedAhead: false,
+    traffic: [] as TrafficCar[],
+    nextTrafficId: 1,
+    passedCityIds: [] as string[],
+    bannerText: null as string | null,
+    bannerTimer: 0,
+    deliveredCourierCity: null as E75City | null,
+    ended: false,
+  });
+
+  const [hud, setHud] = useState<HudState>({
+    phase: 'ramp',
+    lane: 'ramp',
+    speedKmh: 0,
+    topSpeedKmh: 0,
+    rpm: specs?.idleRpm ?? 900,
+    redline: specs?.redlineRpm ?? 6500,
+    optimalShiftRpm: specs?.optimalShiftRpm ?? 6000,
+    gear: 1,
+    maxGears: specs?.gears ?? 5,
+    boost: 0,
+    nosPct: activeCar?.nosBottles ?? 0,
+    nosActive: false,
+    distanceKm: 0,
+    nextCityName: null,
+    nextCityRemainingKm: 0,
+    overtakenCount: 0,
+    time0to100: null,
+    time100to200: null,
+    blockedAhead: false,
+    fuelLeft: activeCar?.fuel ?? 20,
+    fuelCapacity: activeModel?.fuelCapacity ?? 50,
+    bannerText: null,
+    courierDelivered: false,
+  });
+
+  if (!activeCar || !activeModel || !specs) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#0b0f17] p-6 text-center text-white">
+        <p className="text-lg font-bold">Valitse ensin toimiva auto tallista!</p>
+        <button
+          type="button"
+          onClick={() => setLocation('map')}
+          className="comic-btn mt-4 rounded-xl bg-amber-400 px-5 py-2.5 font-black text-slate-950"
+        >
+          Palaa kartalle
+        </button>
+      </div>
+    );
+  }
+
+  const isEv = activeModel.engineType === 'electric';
+  const refuelUnitCost = isEv ? 25 : 40;
+
+  // Build summary snapshot helper
+  const finishRun = (reachedEndOfRoad: boolean) => {
+    if (!direction) return;
+    const s = simRef.current;
+    s.ended = true;
+    const cities = getCitiesForDirection(direction);
+    const roadKm = Math.min(
+      getEndDistanceKm(direction),
+      Number(((s.posM / 1000) * E75_DISTANCE_SCALE).toFixed(1))
+    );
+    const nextCity = cities.find((c) => c.distanceKm > roadKm) ?? null;
+    const passedNames = cities.filter((c) => s.passedCityIds.includes(c.id)).map((c) => c.name);
+    const topKmh = Math.round(s.topSpeedKmh);
+    const prevBest = activeCar.bestTopSpeedKmh ?? 0;
+
+    setSummary({
+      direction,
+      topSpeedKmh: topKmh,
+      time0to100: s.time0to100,
+      time100to200: s.time100to200,
+      time0to200: s.time0to200,
+      time0to300: s.time0to300,
+      distanceKm: roadKm,
+      durationSec: Number(s.clock.toFixed(1)),
+      overtakenCount: s.overtakenCount,
+      passedCities: passedNames,
+      nextCityName: nextCity ? nextCity.name : null,
+      nextCityRemainingKm: nextCity ? Number(Math.max(0, nextCity.distanceKm - roadKm).toFixed(1)) : 0,
+      reachedEndOfRoad,
+      deliveredCourierCity: s.deliveredCourierCity,
+      fuelLeft: s.fuelLeft,
+      fuelUsed: Number(s.fuelUsed.toFixed(2)),
+      refuelSpent: s.refuelSpent,
+      nosRemainingPct: Math.round(s.nosRemaining),
+      isNewBest: topKmh > prevBest && topKmh > 0,
+    });
+  };
+
+  // On-the-fly refuel / recharge right on the motorway!
+  const handleRefuelOnTheFly = () => {
+    const s = simRef.current;
+    const availableMoney = Math.max(0, money - s.refuelSpent);
+    const charge = availableMoney >= refuelUnitCost ? refuelUnitCost : 0;
+    s.fuelLeft = activeModel.fuelCapacity;
+    s.refuelSpent += charge;
+    s.bannerText = isEv
+      ? `⚡ PIKALADATTU LENNOSTA! Akku 100 %${charge > 0 ? ` (-${charge} €)` : ' (Hätälataus 0 €)'}`
+      : `⛽ TANKATTU LENNOSTA! Tankki täynnä${charge > 0 ? ` (-${charge} €)` : ' (Hätätankkaus 0 €)'}`;
+    s.bannerTimer = 2.6;
+    audioEngine.playFuelPumpSfx();
+  };
+
+  // Engine sound lifecycle
+  useEffect(() => {
+    if (!direction || summary) {
+      audioEngine.stopEngine();
+      return;
+    }
+    audioEngine.setMuted(muted);
+    audioEngine.startEngine(activeModel.engineType, specs.exhaustDiameterInches);
+    return () => {
+      audioEngine.stopEngine();
+    };
+  }, [activeModel.engineType, specs.exhaustDiameterInches, muted, direction, summary, runKey]);
+
+  // Keyboard controls
+  useEffect(() => {
+    if (!direction || summary) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      audioEngine.unlock();
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        controlsRef.current.throttle = true;
+        setThrottlePressed(true);
+      } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') {
+        e.preventDefault();
+        controlsRef.current.shiftUpQueued = true;
+      } else if (e.code === 'KeyQ' || e.code === 'KeyS' || e.code === 'ArrowDown') {
+        e.preventDefault();
+        controlsRef.current.shiftDownQueued = true;
+      } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        e.preventDefault();
+        controlsRef.current.targetLane = 'left';
+      } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        e.preventDefault();
+        controlsRef.current.targetLane = 'right';
+      } else if (e.code === 'KeyN') {
+        e.preventDefault();
+        controlsRef.current.nos = true;
+        setNosPressed(true);
+      }
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        controlsRef.current.throttle = false;
+        setThrottlePressed(false);
+      } else if (e.code === 'KeyN') {
+        controlsRef.current.nos = false;
+        setNosPressed(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, [direction, summary]);
+
+  // Main physics + E75 motorway render loop
+  useEffect(() => {
+    if (!direction || summary) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const cities = getCitiesForDirection(direction);
+    const endDistKm = getEndDistanceKm(direction);
+
+    controlsRef.current = {
+      throttle: false,
+      nos: false,
+      shiftUpQueued: false,
+      shiftDownQueued: false,
+      targetLane: 'right',
+    };
+    simRef.current = {
+      posM: 0,
+      velMs: 0,
+      rpm: specs.idleRpm,
+      gear: 1,
+      boost: 0,
+      shiftCooldown: 0,
+      nosRemaining: activeCar.nosBottles,
+      nosActive: false,
+      fuelLeft: activeCar.fuel,
+      fuelUsed: 0,
+      refuelSpent: 0,
+      laneX: 1.85,
+      phase: 'ramp',
+      clock: 0,
+      accelStartClock: null,
+      reached100Clock: null,
+      time0to100: null,
+      time100to200: null,
+      time0to200: null,
+      time0to300: null,
+      topSpeedKmh: 0,
+      overtakenCount: 0,
+      blockedAhead: false,
+      traffic: [],
+      nextTrafficId: 1,
+      passedCityIds: [],
+      bannerText: null,
+      bannerTimer: 0,
+      deliveredCourierCity: null,
+      ended: false,
+    };
+
+    const handleResize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+
+    const rawRatios = buildGearRatios(specs.gears, activeCar.tuning.finalDrive * 0.82);
+    const wheelRadiusM = 0.335;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let accumulator = 0;
+    const fixedDt = 1 / 120;
+    let hudTick = 0;
+
+    const stepPhysics = (dt: number) => {
+      const s = simRef.current;
+      if (s.ended) return;
+      const inp = controlsRef.current;
+      s.clock += dt;
+
+      if (s.bannerTimer > 0) {
+        s.bannerTimer = Math.max(0, s.bannerTimer - dt);
+        if (s.bannerTimer === 0) s.bannerText = null;
+      }
+
+      if (s.accelStartClock === null && inp.throttle) {
+        s.accelStartClock = s.clock;
+      }
+
+      if (s.shiftCooldown > 0) {
+        s.shiftCooldown = Math.max(0, s.shiftCooldown - dt);
+      }
+
+      if (inp.shiftUpQueued && s.gear < specs.gears && s.shiftCooldown <= 0) {
+        s.gear += 1;
+        s.shiftCooldown = 0.12;
+        audioEngine.playShiftClunk(specs.hasTurbo);
+        if (specs.hasTurbo) s.boost = Math.max(0.35, s.boost * 0.72);
+      } else if (inp.shiftDownQueued && s.gear > 1 && s.shiftCooldown <= 0) {
+        s.gear -= 1;
+        s.shiftCooldown = 0.12;
+        audioEngine.playShiftClunk(specs.hasTurbo);
+      }
+      inp.shiftUpQueued = false;
+      inp.shiftDownQueued = false;
+
+      if (specs.hasNos && inp.nos && inp.throttle && s.nosRemaining > 0 && s.fuelLeft > 0) {
+        s.nosActive = true;
+        s.nosRemaining = Math.max(0, s.nosRemaining - dt * 16);
+      } else {
+        s.nosActive = false;
+      }
+
+      if (s.phase === 'ramp') {
+        const rampProgress = Math.min(1, s.posM / RAMP_LENGTH_M);
+        const smooth = rampProgress * rampProgress * (3 - 2 * rampProgress);
+        s.laneX = 1.85 - smooth * 1.35;
+        if (s.posM >= RAMP_LENGTH_M) {
+          s.phase = 'highway';
+          s.laneX = 0.5;
+        }
+      } else {
+        const desiredX = inp.targetLane === 'left' ? -0.5 : 0.5;
+        const diff = desiredX - s.laneX;
+        const steerSpeed = 2.8;
+        if (Math.abs(diff) < steerSpeed * dt) {
+          s.laneX = desiredX;
+        } else {
+          s.laneX += Math.sign(diff) * steerSpeed * dt;
+        }
+      }
+
+      const gearRatio = rawRatios[s.gear - 1];
+      const wheelRpm = (s.velMs / (2 * Math.PI * wheelRadiusM)) * 60 * gearRatio;
+
+      if (inp.throttle && s.shiftCooldown <= 0 && s.fuelLeft > 0) {
+        if (specs.hasTurbo) {
+          s.boost = Math.min(1, s.boost + dt * 1.45);
+        }
+        const targetRpm = Math.max(specs.idleRpm + 700, wheelRpm);
+        s.rpm = Math.min(
+          specs.redlineRpm * 1.015,
+          s.rpm + (targetRpm - s.rpm) * Math.min(1, dt * 12)
+        );
+        if (s.velMs < 4) {
+          s.rpm = Math.max(s.rpm, specs.idleRpm + 1400);
+        }
+      } else {
+        s.boost = Math.max(0, s.boost - dt * 2.2);
+        const coastRpm = Math.max(specs.idleRpm, wheelRpm);
+        s.rpm += (coastRpm - s.rpm) * Math.min(1, dt * 8);
+      }
+
+      const rpmFrac = Math.max(
+        0,
+        Math.min(1.1, (s.rpm - specs.idleRpm) / Math.max(1000, specs.redlineRpm - specs.idleRpm))
+      );
+      const peakT = specs.hasTurbo ? 0.72 : 0.62;
+      const curveShape = Math.exp(-Math.pow(rpmFrac - peakT, 2) / 0.28);
+      const torqueCurve = 0.55 + 0.45 * curveShape;
+      const onLimiter = s.rpm >= specs.redlineRpm * 1.005;
+      const limiterMult = onLimiter ? 0.08 : 1.0;
+      const boostFactor = specs.hasTurbo ? 0.72 + s.boost * 0.34 : 1.0;
+      const nosMult = s.nosActive ? 1 + specs.nosHpBonus / Math.max(80, specs.hp) : 1.0;
+
+      let driveForceN = 0;
+      if (inp.throttle && s.shiftCooldown <= 0 && s.fuelLeft > 0) {
+        const effectiveTorque = specs.torqueNm * torqueCurve * boostFactor * nosMult * limiterMult;
+        const powerAssist = 1 + Math.max(0, (specs.hp / Math.max(100, specs.torqueNm) - 0.6) * 0.5);
+        driveForceN = (effectiveTorque * gearRatio * 0.88 * powerAssist) / wheelRadiusM;
+
+        const maxTractionN = specs.grip * specs.weightKg * 9.81 * 1.18;
+        driveForceN = Math.min(driveForceN, maxTractionN);
+
+        const burnRate = isEv
+          ? (specs.hp / 320) * 0.2 * dt
+          : (specs.hp / 260) * 0.16 * (s.nosActive ? 1.25 : 1) * dt;
+        s.fuelLeft = Math.max(0, s.fuelLeft - burnRate);
+        s.fuelUsed += burnRate;
+      }
+
+      const cdA = 0.66;
+      const dragForceN = 0.5 * 1.225 * cdA * s.velMs * s.velMs;
+      const rollingResistN = s.velMs > 0.2 ? specs.weightKg * 9.81 * 0.014 : 0;
+
+      const netAccel = (driveForceN - dragForceN - rollingResistN) / specs.weightKg;
+      s.velMs = Math.max(0, s.velMs + netAccel * dt);
+
+      // Traffic cars — STRICTLY ONLY IN THE RIGHT LANE, ONLY spawn once player is on the left overtaking lane!
+      const trafficSpeedMs = 120 / 3.6;
+      const minGapM = 50;
+      const inLeftLane = s.phase === 'highway' && s.laneX <= -0.15;
+
+      const hasRoomAt = (posM: number) =>
+        s.traffic.every((tc) => Math.abs(tc.posM - posM) >= minGapM);
+
+      const spawnTrafficAt = (posM: number) => {
+        const style = TRAFFIC_STYLES[Math.floor(Math.random() * TRAFFIC_STYLES.length)];
+        const color = TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)];
+        s.traffic.push({
+          id: s.nextTrafficId++,
+          posM,
+          velMs: trafficSpeedMs,
+          color,
+          bodyStyle: style,
+          lengthPx: style === 'van' ? 70 : 60,
+          widthPx: style === 'van' ? 30 : 27,
+          overtaken: false,
+        });
+      };
+
+      if (inLeftLane) {
+        const aheadWindowStart = s.posM + 66;
+        const aheadWindowEnd = s.posM + 260;
+        let cursor = aheadWindowStart;
+        while (cursor < aheadWindowEnd && s.traffic.length < 8) {
+          if (hasRoomAt(cursor)) {
+            spawnTrafficAt(cursor);
+            cursor += minGapM + 14 + Math.random() * 26;
+          } else {
+            cursor += 20;
+          }
+        }
+      }
+
+      s.blockedAhead = false;
+      const inRightLane = s.phase === 'highway' && s.laneX > 0.05;
+
+      for (const tc of s.traffic) {
+        tc.posM += tc.velMs * dt;
+        const gapM = tc.posM - s.posM;
+        if (inRightLane && gapM > 0 && gapM < 26) {
+          s.blockedAhead = true;
+          if (gapM < 11 && s.velMs > tc.velMs) {
+            s.velMs = Math.max(tc.velMs, s.velMs - 18 * dt);
+          }
+        }
+        if (!tc.overtaken && inLeftLane && s.posM > tc.posM + 4) {
+          tc.overtaken = true;
+          s.overtakenCount += 1;
+        }
+      }
+
+      s.traffic = s.traffic.filter((tc) => tc.posM > s.posM - 75 && tc.posM < s.posM + 290);
+
+      s.posM += s.velMs * dt;
+
+      // Speed & acceleration telemetry
+      const speedKmh = s.velMs * 3.6;
+      if (speedKmh > s.topSpeedKmh) {
+        s.topSpeedKmh = speedKmh;
+      }
+      if (s.accelStartClock !== null) {
+        const elapsed = s.clock - s.accelStartClock;
+        if (s.time0to100 === null && speedKmh >= 100) {
+          s.time0to100 = Number(elapsed.toFixed(2));
+          s.reached100Clock = s.clock;
+        }
+        if (s.time0to200 === null && speedKmh >= 200) {
+          s.time0to200 = Number(elapsed.toFixed(2));
+          if (s.reached100Clock !== null) {
+            s.time100to200 = Number((s.clock - s.reached100Clock).toFixed(2));
+          }
+        }
+        if (s.time0to300 === null && speedKmh >= 300) {
+          s.time0to300 = Number(elapsed.toFixed(2));
+        }
+      }
+
+      // Check city milestones along Valtatie 4 / E75!
+      const roadKm = (s.posM / 1000) * E75_DISTANCE_SCALE;
+      for (const city of cities) {
+        if (roadKm >= city.distanceKm && !s.passedCityIds.includes(city.id)) {
+          s.passedCityIds.push(city.id);
+
+          // Check if this city completes the player's active courier gig!
+          if (activeCourierCity && activeCourierCity.id === city.id && !s.deliveredCourierCity) {
+            s.deliveredCourierCity = city;
+            s.bannerText = `📦 KURIIRIKEIKKA TOIMITETTU: ${city.name.toUpperCase()} (+${city.rewardEur.toLocaleString('fi-FI')} €)!`;
+            s.bannerTimer = 4.2;
+            audioEngine.playCashRegisterSfx();
+          } else {
+            s.bannerText = `📍 SAAPUMINEN: ${city.name.toUpperCase()} (${city.distanceKm} km)!`;
+            s.bannerTimer = 3.2;
+            audioEngine.playTreeBeep('green');
+          }
+        }
+      }
+
+      // Reached the end of Valtatie 4 (Helsinki South or Rovaniemi North)!
+      if (roadKm >= endDistKm) {
+        finishRun(true);
+      }
+    };
+
+    const renderScene = (w: number, h: number) => {
+      const s = simRef.current;
+      const pxPerMeter = 12;
+      const playerScreenY = h * 0.72;
+      const highwayCenterX = w * 0.46;
+      const laneWidth = Math.min(82, Math.max(58, w * 0.14));
+
+      ctx.fillStyle = '#1f3d23';
+      ctx.fillRect(0, 0, w, h);
+
+      // Scrolling Finnish forest trees
+      const treeSpacingM = 18;
+      const firstTreeM = Math.floor((s.posM - 40) / treeSpacingM) * treeSpacingM;
+      for (let m = firstTreeM; m < s.posM + 100; m += treeSpacingM) {
+        const sy = playerScreenY - (m - s.posM) * pxPerMeter;
+        if (sy < -60 || sy > h + 60) continue;
+        const seed = Math.abs(Math.sin(m * 12.9898) * 43758.5453) % 1;
+        const leftTreeX = highwayCenterX - laneWidth * 1.9 - seed * 70;
+        const rightTreeX = highwayCenterX + laneWidth * 2.55 + (1 - seed) * 75;
+
+        ctx.fillStyle = '#14532d';
+        ctx.beginPath();
+        ctx.arc(leftTreeX, sy, 22 + seed * 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#166534';
+        ctx.beginPath();
+        ctx.arc(leftTreeX - 4, sy - 4, 14 + seed * 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#14532d';
+        ctx.beginPath();
+        ctx.arc(rightTreeX, sy + 10, 20 + (1 - seed) * 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const roadLeft = highwayCenterX - laneWidth - 18;
+      const roadWidth = laneWidth * 2 + 36;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(roadLeft, 0, roadWidth, h);
+
+      // Left median guardrail
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(roadLeft - 8, 0, 5, h);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(roadLeft - 7, 0, 2, h);
+
+      // Right-side Liittymäramppi
+      const rampEndY = playerScreenY - (RAMP_LENGTH_M - s.posM) * pxPerMeter;
+      const rampStartY = playerScreenY - (-40 - s.posM) * pxPerMeter;
+      if (rampEndY < h + 80 && rampStartY > -80) {
+        ctx.save();
+        ctx.fillStyle = '#3b485b';
+        ctx.beginPath();
+        const rampOuterOffset = laneWidth * 2.35;
+        ctx.moveTo(highwayCenterX + laneWidth + 14, rampEndY - 30);
+        ctx.lineTo(highwayCenterX + laneWidth + 14, rampStartY);
+        ctx.lineTo(highwayCenterX + rampOuterOffset + 26, rampStartY);
+        ctx.lineTo(highwayCenterX + rampOuterOffset + 26, rampEndY + 140);
+        ctx.quadraticCurveTo(
+          highwayCenterX + laneWidth * 1.8,
+          rampEndY + 20,
+          highwayCenterX + laneWidth + 14,
+          rampEndY - 30
+        );
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.7)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(highwayCenterX + laneWidth + 14, rampEndY + 25);
+        ctx.lineTo(highwayCenterX + laneWidth + 14, rampStartY);
+        ctx.stroke();
+
+        // Overhead green E75 gantry sign matching chosen direction!
+        const signY = playerScreenY - (RAMP_LENGTH_M * 0.55 - s.posM) * pxPerMeter;
+        if (signY > -60 && signY < h + 60) {
+          ctx.fillStyle = '#15803d';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          const signW = 210;
+          const signH = 38;
+          ctx.fillRect(highwayCenterX - signW / 2 + 24, signY - signH / 2, signW, signH);
+          ctx.strokeRect(highwayCenterX - signW / 2 + 24, signY - signH / 2, signW, signH);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 14px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            direction === 'north' ? 'E75  HEINOLA / JYVÄSKYLÄ ↑' : 'E75  HELSINKI ↑  120',
+            highwayCenterX + 24,
+            signY + 5
+          );
+        }
+        ctx.restore();
+      }
+
+      // Outer white edge lines
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(roadLeft + 10, 0);
+      ctx.lineTo(roadLeft + 10, h);
+      ctx.moveTo(roadLeft + roadWidth - 10, 0);
+      ctx.lineTo(roadLeft + roadWidth - 10, h);
+      ctx.stroke();
+
+      // Dashed white lane divider
+      ctx.save();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([28, 32]);
+      ctx.lineDashOffset = -(s.posM * pxPerMeter) % 60;
+      ctx.beginPath();
+      ctx.moveTo(highwayCenterX, 0);
+      ctx.lineTo(highwayCenterX, h);
+      ctx.stroke();
+      ctx.restore();
+
+      // Periodic overhead highway city gantry signs every 500m of canvas travel!
+      const roadKm = (s.posM / 1000) * E75_DISTANCE_SCALE;
+      const nextCity = cities.find((c) => c.distanceKm > roadKm);
+      const firstGantryM = Math.floor(s.posM / 500) * 500;
+      for (let m = firstGantryM; m < s.posM + 100; m += 500) {
+        if (m < RAMP_LENGTH_M + 200) continue;
+        const gy = playerScreenY - (m - s.posM) * pxPerMeter;
+        if (gy < -50 || gy > h + 50 || !nextCity) continue;
+        const remKm = Math.max(0, nextCity.distanceKm - (m / 1000) * E75_DISTANCE_SCALE);
+        ctx.save();
+        ctx.fillStyle = '#15803d';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        const sw = 200;
+        const sh = 32;
+        ctx.fillRect(highwayCenterX - sw / 2, gy - sh / 2, sw, sh);
+        ctx.strokeRect(highwayCenterX - sw / 2, gy - sh / 2, sw, sh);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`E75  ${nextCity.name.toUpperCase()}  ${Math.ceil(remKm)} km`, highwayCenterX, gy + 4);
+        ctx.restore();
+      }
+
+      // Draw Right-Lane Traffic Cars
+      const rightLaneCenterX = highwayCenterX + laneWidth * 0.5;
+      for (const tc of s.traffic) {
+        const ty = playerScreenY - (tc.posM - s.posM) * pxPerMeter;
+        if (ty < -90 || ty > h + 90) continue;
+        ctx.save();
+        ctx.translate(rightLaneCenterX, ty);
+        const cw = tc.widthPx;
+        const cl = tc.lengthPx;
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+        ctx.fillRect(-cw / 2 + 4, -cl / 2 + 4, cw, cl);
+
+        ctx.fillStyle = tc.color;
+        ctx.strokeStyle = '#020617';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-cw / 2, -cl / 2, cw, cl, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-cw / 2 + 4, -cl / 2 + 12, cw - 8, 13);
+        ctx.fillRect(-cw / 2 + 4, cl / 2 - 17, cw - 8, 9);
+
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-cw / 2 + 2, cl / 2 - 3, 7, 3);
+        ctx.fillRect(cw / 2 - 9, cl / 2 - 3, 7, 3);
+        ctx.restore();
+      }
+
+      // Draw Player Car
+      const playerX = highwayCenterX + s.laneX * laneWidth;
+      ctx.save();
+      ctx.translate(playerX, playerScreenY);
+      const desiredX =
+        s.phase === 'ramp' ? 0.5 : controlsRef.current.targetLane === 'left' ? -0.5 : 0.5;
+      const steerTilt = Math.max(-0.14, Math.min(0.14, (desiredX - s.laneX) * 0.16));
+      ctx.rotate(steerTilt);
+
+      drawTopDownCarModel(
+        ctx,
+        0,
+        0,
+        activeCar.color,
+        activeCar.modelId,
+        activeModel.bodyStyle,
+        false,
+        s.nosActive
+      );
+      ctx.restore();
+
+      // Speed streaks above 180 km/h
+      const speedKmh = s.velMs * 3.6;
+      if (speedKmh > 180) {
+        const intensity = Math.min(1, (speedKmh - 180) / 140);
+        ctx.save();
+        ctx.strokeStyle = `rgba(226, 232, 240, ${0.12 + intensity * 0.22})`;
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 12; i++) {
+          const sx = (i * 97 + s.clock * 120) % w;
+          const sy = (i * 131 + s.posM * 18) % h;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx, sy + 28 + intensity * 45);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    };
+
+    const loop = (now: number) => {
+      const frameDt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      accumulator += frameDt;
+
+      while (accumulator >= fixedDt) {
+        stepPhysics(fixedDt);
+        accumulator -= fixedDt;
+      }
+
+      const s = simRef.current;
+      audioEngine.updateEngine({
+        rpm: s.rpm,
+        redline: specs.redlineRpm,
+        throttle: controlsRef.current.throttle && s.fuelLeft > 0,
+        boostLevel: s.boost,
+        hasTurbo: specs.hasTurbo,
+        hasSupercharger: specs.hasSupercharger,
+        wheelspin: 0,
+        nosActive: s.nosActive,
+        failed: false,
+      });
+
+      const rect = canvas.getBoundingClientRect();
+      renderScene(rect.width, rect.height);
+
+      hudTick += frameDt;
+      if (hudTick >= 0.04) {
+        hudTick = 0;
+        const roadKm = Math.min(
+          endDistKm,
+          Number(((s.posM / 1000) * E75_DISTANCE_SCALE).toFixed(1))
+        );
+        const nextCity = cities.find((c) => c.distanceKm > roadKm) ?? null;
+        setHud({
+          phase: s.phase,
+          lane: s.phase === 'ramp' ? 'ramp' : s.laneX < 0 ? 'left' : 'right',
+          speedKmh: Math.round(s.velMs * 3.6),
+          topSpeedKmh: Math.round(s.topSpeedKmh),
+          rpm: s.rpm,
+          redline: specs.redlineRpm,
+          optimalShiftRpm: specs.optimalShiftRpm,
+          gear: s.gear,
+          maxGears: specs.gears,
+          boost: s.boost,
+          nosPct: Math.round(s.nosRemaining),
+          nosActive: s.nosActive,
+          distanceKm: roadKm,
+          nextCityName: nextCity ? nextCity.name : null,
+          nextCityRemainingKm: nextCity
+            ? Number(Math.max(0, nextCity.distanceKm - roadKm).toFixed(1))
+            : 0,
+          overtakenCount: s.overtakenCount,
+          time0to100: s.time0to100,
+          time100to200: s.time100to200,
+          blockedAhead: s.blockedAhead,
+          fuelLeft: s.fuelLeft,
+          fuelCapacity: activeModel.fuelCapacity,
+          bannerText: s.bannerText,
+          courierDelivered: s.deliveredCourierCity !== null,
+        });
+      }
+
+      rafId = requestAnimationFrame(loop);
+    };
+
+    rafId = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [activeCar, activeModel, specs, isEv, direction, summary, runKey, activeCourierCity]);
+
+  // Direction picker screen before entering the on-ramp
+  if (!direction) {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-[#0b1322] via-[#101c2e] to-[#090d16] p-4">
+        <div className="comic-card w-full max-w-lg bg-[#141c2c] p-5">
+          <div className="inline-flex items-center gap-1.5 rounded-md border-2 border-slate-950 bg-emerald-500 px-2.5 py-0.5 text-xs font-black text-slate-950">
+            <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+            NELOSTIE E75 • LAHTI
+          </div>
+          <h1 className="mt-2 font-comic text-3xl tracking-wide text-white">
+            VALITSE AJOSUUNTA MOTARILLA
+          </h1>
+          <p className="mt-1 text-xs text-slate-300">
+            Testaa <strong>{activeModel.name}</strong> ({specs.hp} hv) huippunopeuksia tai aja
+            Esson kuriirikeikka perille asti. Voit poistua rampista milloin tahansa ja tankata
+            tarvittaessa lennosta!
+          </p>
+
+          {activeCourierCity && (
+            <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-amber-400/70 bg-amber-950/50 p-3 text-xs text-amber-100">
+              <Package className="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+              <div>
+                <div className="font-black text-amber-300">
+                  Aktiivinen kuriirikeikka: {activeCourierCity.name} ({activeCourierCity.distanceKm}{' '}
+                  km)
+                </div>
+                <div>
+                  Suunta:{' '}
+                  <strong>
+                    {activeCourierCity.direction === 'north' ? '↑ Pohjoiseen' : '↓ Etelään'}
+                  </strong>{' '}
+                  • Palkkio:{' '}
+                  <strong className="text-emerald-400">
+                    +{activeCourierCity.rewardEur.toLocaleString('fi-FI')} €
+                  </strong>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setDirection('north')}
+              className={`comic-btn flex flex-col items-start gap-1 rounded-2xl p-4 text-left transition ${
+                activeCourierCity?.direction === 'north'
+                  ? 'bg-amber-400 text-slate-950 ring-2 ring-white'
+                  : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 font-comic text-2xl tracking-wide">
+                <ArrowUp className="h-5 w-5" aria-hidden="true" />
+                <span>POHJOISEEN</span>
+              </div>
+              <div className="text-[11px] font-black opacity-90">
+                Heinola → Jyväskylä → Oulu → Rovaniemi
+              </div>
+              <div className="mt-1 font-mono text-[11px] font-bold opacity-80">
+                Päätepiste: Rovaniemi (730 km)
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDirection('south')}
+              className={`comic-btn flex flex-col items-start gap-1 rounded-2xl p-4 text-left transition ${
+                activeCourierCity?.direction === 'south'
+                  ? 'bg-amber-400 text-slate-950 ring-2 ring-white'
+                  : 'bg-sky-400 text-slate-950 hover:bg-sky-300'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 font-comic text-2xl tracking-wide">
+                <ArrowDown className="h-5 w-5" aria-hidden="true" />
+                <span>ETELÄÄN</span>
+              </div>
+              <div className="text-[11px] font-black opacity-90">
+                Järvenpää → Kerava → Vantaa → Helsinki
+              </div>
+              <div className="mt-1 font-mono text-[11px] font-bold opacity-80">
+                Päätepiste: Helsinki (105 km)
+              </div>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setLocation('map')}
+            className="mt-4 w-full rounded-xl border border-slate-700 bg-slate-900 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white"
+          >
+            ← Palaa Lahden kartalle
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const rpmPct = Math.min(100, Math.round((hud.rpm / Math.max(1000, hud.redline)) * 100));
+  const shiftLightOn = hud.gear < hud.maxGears && hud.rpm >= hud.optimalShiftRpm * 0.94;
+  const fuelPct = Math.round((hud.fuelLeft / Math.max(1, hud.fuelCapacity)) * 100);
+  const lowFuel = fuelPct <= 25;
+
+  return (
+    <div className="relative h-dvh w-full overflow-hidden bg-[#0b131e] select-none touch-none">
+      <canvas ref={canvasRef} className="block h-full w-full" />
+
+      {/* Top HUD Bar + On-the-Fly Refuel + "Poistu seuraavasta rampista" */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 p-2.5 safe-top">
+        <div className="mx-auto max-w-2xl space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-950 bg-emerald-600 px-2.5 py-1.5 text-xs font-black text-white shadow-[2px_2px_0_#020617]">
+              {direction === 'north' ? (
+                <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>
+                E75 {direction === 'north' ? 'POHJOINEN' : 'ETELÄ'} •{' '}
+                {hud.phase === 'ramp'
+                  ? 'RAMPPI'
+                  : hud.lane === 'left'
+                    ? 'OHITUSKAISTA'
+                    : 'OIKEA'}
+              </span>
+            </div>
+
+            <div className="pointer-events-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleRefuelOnTheFly}
+                title={
+                  isEv
+                    ? `Pikalataa akku lennosta (${refuelUnitCost} €)`
+                    : `Tankkaa täyteen lennosta (${refuelUnitCost} €)`
+                }
+                className={`comic-btn flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-black transition ${
+                  lowFuel
+                    ? 'animate-pulse bg-red-500 text-white hover:bg-red-400'
+                    : 'bg-slate-800 text-emerald-300 hover:bg-slate-700'
+                }`}
+              >
+                {isEv ? (
+                  <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Fuel className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>
+                  {fuelPct}% • {isEv ? 'Lataa' : 'Tankkaa'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => finishRun(false)}
+                className="comic-btn flex min-h-[38px] items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-amber-300"
+              >
+                <CornerUpRight className="h-4 w-4" aria-hidden="true" />
+                <span>Poistu seuraavasta rampista</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-700/80 bg-slate-950/85 p-2.5 backdrop-blur-md">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl border font-mono text-2xl font-black ${
+                    shiftLightOn
+                      ? 'border-red-400 bg-red-500 text-white shadow-[0_0_16px_#ef4444]'
+                      : 'border-slate-700 bg-slate-900 text-amber-400'
+                  }`}
+                >
+                  {hud.gear}
+                </div>
+                <div>
+                  <div className="font-mono text-2xl font-black leading-none text-white">
+                    {hud.speedKmh}{' '}
+                    <span className="text-xs font-semibold text-slate-400">km/h</span>
+                  </div>
+                  <div className="mt-0.5 font-mono text-[11px] text-slate-400">
+                    Huippu: <strong className="text-amber-300">{hud.topSpeedKmh} km/h</strong> •{' '}
+                    Ohitettu: <strong className="text-emerald-400">{hud.overtakenCount}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                <div className="rounded-lg bg-slate-900 px-2 py-1 text-right">
+                  <div className="text-slate-400">AJETTU</div>
+                  <div className="font-bold text-white">{hud.distanceKm.toFixed(1)} km</div>
+                </div>
+                {hud.nextCityName && (
+                  <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/60 px-2 py-1 text-right">
+                    <div className="text-[10px] font-bold text-emerald-300">
+                      {hud.nextCityName.toUpperCase()}
+                    </div>
+                    <div className="font-black text-white">
+                      {hud.nextCityRemainingKm.toFixed(1)} km
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Active Courier Progress Strip */}
+            {activeCourierCity && activeCourierCity.direction === direction && (
+              <div className="mt-1.5 flex items-center justify-between rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-200">
+                <span className="flex items-center gap-1">
+                  <Package className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                  Kuriiri → {activeCourierCity.name} (
+                  {activeCourierCity.rewardEur.toLocaleString('fi-FI')} €)
+                </span>
+                <span className="font-mono font-black text-emerald-300">
+                  {hud.courierDelivered
+                    ? '✅ TOIMITETTU!'
+                    : `${Math.max(0, activeCourierCity.distanceKm - hud.distanceKm).toFixed(1)} km jäljellä`}
+                </span>
+              </div>
+            )}
+
+            {/* RPM Bar */}
+            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div
+                className={`h-full transition-[width] duration-75 ${
+                  rpmPct >= 93 ? 'bg-red-500' : rpmPct >= 75 ? 'bg-amber-400' : 'bg-emerald-400'
+                }`}
+                style={{ width: `${rpmPct}%` }}
+              />
+            </div>
+
+            {/* Arrival / Refuel / Lane prompt */}
+            {hud.bannerText ? (
+              <div className="mt-1.5 text-center text-xs font-black text-emerald-300">
+                {hud.bannerText}
+              </div>
+            ) : hud.fuelLeft <= 0.1 ? (
+              <div className="mt-1.5 animate-pulse text-center text-xs font-black text-red-400">
+                ⚠️ {isEv ? 'AKKU TYHJÄ! Paina ylhäältä Lataa!' : 'POLTTOAINE LOPPUI! Paina ylhäältä Tankkaa!'}
+              </div>
+            ) : hud.phase === 'ramp' ? (
+              <div className="mt-1.5 text-center text-[11px] font-black text-emerald-300">
+                🛣️ Kiihdytä liittymärampilta moottoritielle!
+              </div>
+            ) : hud.lane === 'right' ? (
+              <div
+                className={`mt-1.5 text-center text-[11px] font-black ${
+                  hud.blockedAhead ? 'animate-pulse text-red-400' : 'text-amber-300'
+                }`}
+              >
+                {hud.blockedAhead
+                  ? '⚠️ Hitaampi auto edessä — vaihda vasemmalle ohituskaistalle!'
+                  : '⬅️ Vaihda vasemmalle ohituskaistalle ohittaaksesi ja ajaaksesi huiput!'}
+              </div>
+            ) : (
+              <div className="mt-1.5 text-center text-[11px] font-black text-sky-300">
+                🚀 Vapaa ohituskaista — anna palaa!
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Cockpit Controls */}
+      {!summary && (
+        <div className="absolute inset-x-0 bottom-0 z-20 p-3 safe-bottom">
+          <div className="mx-auto flex max-w-2xl items-end justify-between gap-2">
+            <div className="flex flex-col gap-2">
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={hud.phase === 'ramp'}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    controlsRef.current.targetLane = 'left';
+                  }}
+                  className={`flex h-12 items-center justify-center gap-1 rounded-2xl border-2 px-3 text-xs font-black transition touch-none select-none ${
+                    hud.phase === 'ramp'
+                      ? 'border-slate-800 bg-slate-900/50 text-slate-600'
+                      : hud.lane === 'left'
+                        ? 'border-sky-300 bg-sky-500 text-slate-950 shadow-[0_0_16px_rgba(56,189,248,0.6)]'
+                        : 'animate-pulse border-amber-400 bg-amber-400/20 text-amber-200'
+                  }`}
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>OHITUSKAISTA</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={hud.phase === 'ramp'}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    controlsRef.current.targetLane = 'right';
+                  }}
+                  className={`flex h-12 items-center justify-center gap-1 rounded-2xl border-2 px-3 text-xs font-black transition touch-none select-none ${
+                    hud.phase === 'ramp'
+                      ? 'border-slate-800 bg-slate-900/50 text-slate-600'
+                      : hud.lane === 'right'
+                        ? 'border-slate-300 bg-slate-200 text-slate-950'
+                        : 'border-slate-600 bg-slate-900/85 text-slate-300'
+                  }`}
+                >
+                  <span>OIKEA</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="flex gap-2">
+                {specs.hasNos && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => {
+                      e.preventDefault();
+                      audioEngine.unlock();
+                      controlsRef.current.nos = true;
+                      setNosPressed(true);
+                    }}
+                    onPointerUp={() => {
+                      controlsRef.current.nos = false;
+                      setNosPressed(false);
+                    }}
+                    onPointerLeave={() => {
+                      controlsRef.current.nos = false;
+                      setNosPressed(false);
+                    }}
+                    className={`flex h-14 w-16 items-center justify-center gap-1 rounded-2xl border-2 text-xs font-black touch-none select-none ${
+                      nosPressed
+                        ? 'border-sky-300 bg-sky-500 text-slate-950'
+                        : 'border-sky-500/70 bg-sky-950/85 text-sky-300'
+                    }`}
+                  >
+                    <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                    NOS
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    controlsRef.current.shiftDownQueued = true;
+                  }}
+                  className="flex h-14 w-16 items-center justify-center rounded-2xl border-2 border-slate-600 bg-slate-900/90 text-xs font-black text-slate-200 active:scale-95 touch-none select-none"
+                >
+                  VAIHDE -
+                </button>
+                <button
+                  type="button"
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    controlsRef.current.shiftUpQueued = true;
+                  }}
+                  className={`flex h-14 flex-1 items-center justify-center rounded-2xl border-2 px-4 text-sm font-black transition active:scale-95 touch-none select-none ${
+                    shiftLightOn
+                      ? 'border-red-300 bg-red-600 text-white shadow-[0_0_20px_rgba(239,68,68,0.8)]'
+                      : 'border-amber-500/80 bg-amber-500/20 text-amber-300 backdrop-blur-sm'
+                  }`}
+                >
+                  VAIHDE +
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                audioEngine.unlock();
+                controlsRef.current.throttle = true;
+                setThrottlePressed(true);
+              }}
+              onPointerUp={() => {
+                controlsRef.current.throttle = false;
+                setThrottlePressed(false);
+              }}
+              onPointerLeave={() => {
+                controlsRef.current.throttle = false;
+                setThrottlePressed(false);
+              }}
+              onPointerCancel={() => {
+                controlsRef.current.throttle = false;
+                setThrottlePressed(false);
+              }}
+              className={`flex h-28 w-28 flex-col items-center justify-center rounded-2xl border-2 font-black tracking-widest transition touch-none select-none sm:h-32 sm:w-36 ${
+                throttlePressed
+                  ? 'scale-95 border-emerald-300 bg-emerald-500 text-slate-950 shadow-[0_0_28px_rgba(16,185,129,0.75)]'
+                  : 'border-emerald-500/80 bg-emerald-950/80 text-emerald-300 backdrop-blur-sm'
+              }`}
+            >
+              <span className="text-lg sm:text-xl">KAASU</span>
+              <span className="mt-1 text-[10px] font-semibold opacity-75">PIDÄ POHJASSA</span>
+            </button>
+          </div>
+
+          <div className="mt-1.5 hidden text-center text-[11px] text-slate-400 sm:block">
+            Näppäimistö: <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Space / W / ↑</kbd>{' '}
+            Kaasu • <kbd className="rounded bg-slate-800 px-1.5 py-0.5">A / ←</kbd> Ohituskaista •{' '}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">D / →</kbd> Oikea kaista •{' '}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Shift / E</kbd> Vaihde + •{' '}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Q / S</kbd> Vaihde - •{' '}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">N</kbd> NOS
+          </div>
+        </div>
+      )}
+
+      {/* E75 Exit Ramp / End-of-Road Stats Summary Card */}
+      {summary && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Nelostie E75 ajon statistiikka"
+        >
+          <div className="comic-card max-h-[92vh] w-full max-w-md overflow-y-auto bg-[#131a28] p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="inline-flex items-center gap-1 rounded-md border border-slate-950 bg-emerald-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
+                  {summary.reachedEndOfRoad ? (
+                    <>
+                      <Flag className="h-3 w-3" aria-hidden="true" />
+                      Nelostie ajettu loppuun!
+                    </>
+                  ) : (
+                    `E75 ${summary.direction === 'north' ? 'Pohjoinen' : 'Etelä'} • Rampista ulos`
+                  )}
+                </div>
+                <h2 className="mt-1 font-comic text-3xl tracking-wide text-white">
+                  MOTARIAJON STATSIT
+                </h2>
+                <p className="text-xs font-bold text-slate-400">
+                  {activeModel.name} ({specs.hp} hv)
+                </p>
+              </div>
+              {summary.isNewBest && (
+                <span className="inline-flex items-center gap-1 rounded-lg border-2 border-slate-950 bg-amber-400 px-2.5 py-1 text-[11px] font-black text-slate-950">
+                  <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                  ENNÄTYS!
+                </span>
+              )}
+            </div>
+
+            {summary.deliveredCourierCity && (
+              <div className="mt-3 flex items-center justify-between rounded-xl border-2 border-emerald-400 bg-emerald-950/60 p-3 text-xs">
+                <div className="flex items-center gap-2 font-black text-emerald-200">
+                  <Package className="h-5 w-5 text-emerald-400" aria-hidden="true" />
+                  <span>Kuriirikeikka: {summary.deliveredCourierCity.name}</span>
+                </div>
+                <span className="font-mono text-base font-black text-amber-300">
+                  +{summary.deliveredCourierCity.rewardEur.toLocaleString('fi-FI')} €
+                </span>
+              </div>
+            )}
+
+            <div className="mt-3 rounded-2xl border-2 border-slate-950 bg-gradient-to-br from-slate-900 to-slate-950 p-4 text-center">
+              <div className="text-xs font-black uppercase tracking-widest text-slate-400">
+                Huippunopeus
+              </div>
+              <div className="mt-1 font-mono text-5xl font-black text-amber-400">
+                {summary.topSpeedKmh}{' '}
+                <span className="text-xl font-bold text-amber-200">km/h</span>
+              </div>
+            </div>
+
+            {/* Distance + Next City Card */}
+            <div className="mt-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-xs">
+              <div className="flex items-center justify-between font-bold">
+                <span className="text-slate-400">Ajettu matka:</span>
+                <span className="font-mono text-white">{summary.distanceKm.toFixed(1)} km</span>
+              </div>
+              <div className="mt-1 flex items-center justify-between font-bold">
+                <span className="flex items-center gap-1 text-slate-400">
+                  <MapPin className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                  Seuraava kaupunki:
+                </span>
+                <span className="font-mono text-emerald-300">
+                  {summary.reachedEndOfRoad
+                    ? summary.direction === 'north'
+                      ? '🏁 Rovaniemi saavutettu!'
+                      : '🏁 Helsinki saavutettu!'
+                    : summary.nextCityName
+                      ? `${summary.nextCityName} (${summary.nextCityRemainingKm.toFixed(1)} km)`
+                      : '—'}
+                </span>
+              </div>
+              {summary.passedCities.length > 0 && (
+                <div className="mt-1.5 text-[11px] text-slate-300">
+                  <span className="font-bold text-slate-400">Ohitetut kaupungit:</span>{' '}
+                  {summary.passedCities.join(' → ')}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="comic-panel p-2.5">
+                <div className="text-[10px] font-bold uppercase text-slate-400">0–100 km/h</div>
+                <div className="font-mono text-lg font-black text-sky-300">
+                  {summary.time0to100 !== null ? `${summary.time0to100} s` : '—'}
+                </div>
+              </div>
+              <div className="comic-panel p-2.5">
+                <div className="text-[10px] font-bold uppercase text-slate-400">100–200 km/h</div>
+                <div className="font-mono text-lg font-black text-amber-300">
+                  {summary.time100to200 !== null ? `${summary.time100to200} s` : '—'}
+                </div>
+              </div>
+              <div className="comic-panel p-2.5">
+                <div className="text-[10px] font-bold uppercase text-slate-400">0–200 km/h</div>
+                <div className="font-mono text-lg font-black text-white">
+                  {summary.time0to200 !== null ? `${summary.time0to200} s` : '—'}
+                </div>
+              </div>
+              <div className="comic-panel p-2.5">
+                <div className="text-[10px] font-bold uppercase text-slate-400">
+                  {summary.time0to300 !== null ? '0–300 km/h' : 'Ohitetut autot'}
+                </div>
+                <div className="font-mono text-lg font-black text-emerald-400">
+                  {summary.time0to300 !== null
+                    ? `${summary.time0to300} s`
+                    : `${summary.overtakenCount} kpl`}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 font-mono text-xs text-slate-300">
+              <span>Ohitettu: {summary.overtakenCount}</span>
+              <span>
+                Kulutus: {summary.fuelUsed.toFixed(1)} {isEv ? 'kWh' : 'L'}
+              </span>
+              {summary.refuelSpent > 0 && (
+                <span className="text-amber-300">Tankkaukset: -{summary.refuelSpent} €</span>
+              )}
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSummary(null);
+                  setDirection(null);
+                  setRunKey((k) => k + 1);
+                }}
+                className="comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2 text-xs font-black text-white hover:bg-slate-700"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Uusi veto</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  recordE75Run({
+                    topSpeedKmh: summary.topSpeedKmh,
+                    fuelLeft: summary.fuelLeft,
+                    nosRemainingPct: summary.nosRemainingPct,
+                    refuelSpent: summary.refuelSpent,
+                    deliveredCourierCityId: summary.deliveredCourierCity?.id ?? null,
+                  })
+                }
+                className="comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-amber-300"
+              >
+                <span>Palaa kartalle →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

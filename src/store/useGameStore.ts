@@ -1,0 +1,2674 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist, StateStorage } from 'zustand/middleware';
+import { getCarModel } from '../data/cars';
+import { getEventForDay, TIME_OF_DAY_ORDER } from '../data/calendar';
+import { getCityById } from '../data/e75Route';
+import { DIVISIONS } from '../data/divisions';
+import { generateRivalsForDivision, generateSingleRival } from '../data/rivalGenerator';
+import {
+  EXHAUST_PARTS,
+  FUEL_GRADES,
+  GEARBOX_PARTS,
+  INDUCTION_PARTS,
+  MACHINING_OPTIONS,
+  NOS_PARTS,
+  TIRE_PARTS,
+  WEIGHT_PARTS,
+} from '../data/parts';
+import {
+  generateMarketplaceListings,
+  generateRotiListings,
+  generateVerkkoautoListings,
+} from '../data/internet';
+import { GARAGE_TIERS, getGarageTier, KILPIAINEN_RUMORS, rollWeather, SPONSORS } from '../data/world';
+import { createOwnedCarFromModel } from '../engine/carSpecs';
+import { audioEngine } from '../engine/audioEngine';
+import { triggerUiFx } from '../engine/uiFx';
+import {
+  ActiveSponsor,
+  AiRival,
+  AvatarArchetype,
+  CarParts,
+  CarTuning,
+  FuelGrade,
+  GarageTierId,
+  LocationId,
+  MachiningId,
+  OwnedCar,
+  PendingDelivery,
+  PlayerSaleListing,
+  RaceSetupPayload,
+  RaceTelemetryResult,
+  SideBetChallenge,
+  TimeOfDay,
+  UsedCarListing,
+  UsedPartListing,
+  WeatherType,
+} from '../types';
+
+export const SEASON_LENGTH_DAYS = 21;
+
+export function getCarBrokenReason(car: OwnedCar | null | undefined): string | null {
+  if (!car) return null;
+  const isEv = getCarModel(car.modelId).engineType === 'electric';
+  if (car.condition.engine < 15) {
+    return isEv
+      ? 'Sähkömoottori / akusto on rikki — huolla se Kujalassa ennen ajoa.'
+      : 'Konerikko! Moottori on rikki — korjaa se Kujalassa ennen ajoa.';
+  }
+  if (car.condition.gearbox < 15) {
+    return isEv
+      ? 'Invertteri / voimansiirto on rikki — huolla se Kujalassa ennen ajoa.'
+      : 'Vaihdelaatikko on rikki! Korjaa laatikko Kujalassa ennen ajoa.';
+  }
+  if (car.condition.tires < 15) {
+    return 'Renkaat puhki / loppu! Korjaa tai vaihda renkaat Kujalassa ennen ajoa.';
+  }
+  return null;
+}
+
+export interface OwnedPartItem {
+  id: string;
+  category: keyof CarParts;
+  partId: string;
+  boughtFrom?: string;
+}
+
+export interface SmsAlert {
+  sender: string;
+  text: string;
+  day: number;
+}
+
+export interface MorningPopupData {
+  day: number;
+  weather: WeatherType;
+  summaryLines: string[];
+}
+
+export interface SeasonSummaryModal {
+  seasonNumber: number;
+  divisionName: string;
+  finalRank: number;
+  outcome: 'promoted' | 'stayed' | 'relegated' | 'champion';
+  bonusMoney: number;
+  newDivisionName: string;
+  endedByDeadline?: boolean;
+  missedRaces?: number;
+}
+
+interface GameState {
+  // Core career state
+  money: number;
+  day: number;
+  timeOfDay: TimeOfDay;
+  mustSleep: boolean;
+  season: number;
+  seasonEndDay: number;
+  divisionIndex: number; // 0..5
+  raceInSeason: number; // 0..(racesPerSeason-1)
+  playerPoints: number;
+  playerSeasonWins: number;
+  trophies: number;
+  fiilis: number; // 0..100
+  saunaBuffActive: boolean;
+  drivingBanAlcohol: boolean; // "Ajo-esto (Otit olutta)"
+  weather: WeatherType;
+  lastMagazineWeek: number; // 0 = never read, 1 = week 1 (days 1-7), 2 = week 2 (days 8-14)...
+  magazineCoupon: 'none' | 'kujala_25' | 'free_fuel';
+  lastMagazineRewardText: string | null;
+
+  // Player character profile
+  playerName: string;
+  playerAvatar: AvatarArchetype;
+  playerAvatarBg: string;
+  hasCreatedCharacter: boolean;
+  titleScreenVisible: boolean;
+  profileOpen: boolean;
+
+  // Navigation & UI
+  currentLocation: LocationId;
+  garageTab: 'parts' | 'specs' | 'tuning' | 'dyno' | 'real_estate';
+  calendarOpen: boolean;
+  guideOpen: boolean;
+  hasSeenGuide: boolean;
+  lastCruisingDay: number;
+  lastCoffeeDay: number;
+  lastCourierWeek: number;
+  streetRaceDay: number; // equals day when tonight has an illegal street race (1/7 morning roll)
+  streetRacesLeftToday: number; // 0..3 races allowed on a street race night
+  pendingSmsAlert: SmsAlert | null;
+  morningPopup: MorningPopupData | null;
+  activeRace: RaceSetupPayload | null;
+  lastRaceResult: RaceTelemetryResult | null;
+  seasonSummary: SeasonSummaryModal | null;
+  muted: boolean;
+  lastRumor: string | null;
+  activeSideBet: SideBetChallenge | null;
+  activeCourierCityId: string | null;
+  toastMessage: string | null;
+
+  // Cars, Parts Inventory, Garage Tier & Sponsors
+  cars: OwnedCar[];
+  ownedParts: OwnedPartItem[];
+  activeCarId: string | null;
+  garageTier: GarageTierId;
+  activeSponsor: ActiveSponsor | null;
+  rivals: AiRival[];
+
+  // Online Marketplaces, Deliveries & Player Sales (Netti)
+  marketplaceListings: UsedPartListing[];
+  rotiListings: UsedPartListing[];
+  verkkoautoListings: UsedCarListing[];
+  pendingDeliveries: PendingDelivery[];
+  playerListings: PlayerSaleListing[];
+
+  // Actions
+  setPlayerProfile: (name: string, avatar: AvatarArchetype, avatarBg: string) => void;
+  dismissTitleScreen: () => void;
+  setProfileOpen: (open: boolean) => void;
+  setLocation: (loc: LocationId) => void;
+  setGarageTab: (tab: 'parts' | 'specs' | 'tuning' | 'dyno' | 'real_estate') => void;
+  setCalendarOpen: (open: boolean) => void;
+  setGuideOpen: (open: boolean) => void;
+  toggleMute: () => void;
+  showToast: (msg: string) => void;
+  clearToast: () => void;
+
+  // Dealership & Garage
+  buyCar: (modelId: string, color?: string) => boolean;
+  sellCar: (instanceId: string) => boolean;
+  selectCar: (instanceId: string) => void;
+  paintCar: (instanceId: string, color: string) => boolean;
+  updateTuning: (instanceId: string, tuning: Partial<CarTuning>) => void;
+  upgradeGarage: (tierId: GarageTierId) => boolean;
+
+  // Parts, Machining & Repair (Kujala & Garage Workbench)
+  buyPart: <K extends keyof CarParts>(category: K, partId: CarParts[K]) => boolean;
+  installOwnedPart: <K extends keyof CarParts>(
+    instanceId: string,
+    category: K,
+    partId: CarParts[K]
+  ) => boolean;
+  buyMachining: (machiningId: MachiningId) => boolean;
+  repairComponent: (component: 'engine' | 'gearbox' | 'tires') => boolean;
+
+  // Möysän Esso
+  refuelCar: (grade: FuelGrade, liters: number) => boolean;
+  refillNos: () => boolean;
+  signSponsor: (contractId: string) => boolean;
+  doSideShiftWork: () => void; // Soft-lock protection +250 € & +1 day
+
+  // Kilpiäisten terassi & Liipolan Kämppä
+  useSauna: () => void;
+  grillWithCrew: () => void;
+  grabColdBeer: () => void;
+  sleepNextDay: () => void;
+  eatAtHome: (meal: 'coffee' | 'pizza' | 'steak') => void;
+  readCarMagazine: () => void;
+
+  // Racing at Vesivehmaa & Map Events
+  startSeasonRace: () => boolean;
+  startTestRun: () => boolean;
+  startSideBetRace: () => boolean;
+  startStreetRace: (stake: number) => boolean;
+  claimHarborCruising: () => boolean;
+  dismissSmsAlert: () => void;
+  dismissMorningPopup: () => void;
+  completeRace: (result: RaceTelemetryResult) => void;
+  acceptCourierJob: (cityId: string) => void;
+  cancelCourierJob: () => void;
+  recordE75Run: (payload: {
+    topSpeedKmh: number;
+    fuelLeft: number;
+    nosRemainingPct: number;
+    refuelSpent: number;
+    deliveredCourierCityId: string | null;
+  }) => void;
+  dismissRaceResult: () => void;
+  dismissSeasonSummary: () => void;
+
+  // Netti: Naamakirja Marketplace, roti.fi, Foreign Webshops, verkkoauto.com
+  buyUsedListing: (source: 'naamakirja' | 'roti', listingId: string) => boolean;
+  orderForeignPart: (
+    shopName: string,
+    itemName: string,
+    partCategory: keyof CarParts,
+    partId: string,
+    price: number,
+    shippingDays: number
+  ) => boolean;
+  orderForeignCar: (
+    shopName: string,
+    modelId: string,
+    nativeTitle: string,
+    shippingDays: number
+  ) => boolean;
+  buyVerkkoautoCar: (listingId: string) => boolean;
+  sellPartDirect: (instanceId: string, partCategory: keyof CarParts) => boolean;
+  listCarForSale: (
+    instanceId: string,
+    platform: 'verkkoauto' | 'naamakirja' | 'roti',
+    askingPrice: number
+  ) => boolean;
+  listPartForSale: (
+    instanceId: string,
+    partCategory: keyof CarParts,
+    platform: 'naamakirja' | 'roti',
+    askingPrice: number
+  ) => boolean;
+  cancelPlayerListing: (listingId: string) => void;
+
+  // Career reset
+  resetCareer: () => void;
+}
+
+function getPartPriceAndName(category: keyof CarParts, partId: string): { price: number; name: string } {
+  const catalogMap = {
+    induction: INDUCTION_PARTS,
+    exhaust: EXHAUST_PARTS,
+    gearbox: GEARBOX_PARTS,
+    tires: TIRE_PARTS,
+    weight: WEIGHT_PARTS,
+    nos: NOS_PARTS,
+  };
+  const found = catalogMap[category].find((p) => p.id === partId);
+  return { price: found?.price ?? 0, name: found?.name ?? partId };
+}
+
+function getStockPartId(category: keyof CarParts): string {
+  if (category === 'induction') return 'na';
+  if (category === 'exhaust') return 'pipe_20';
+  if (category === 'gearbox') return 'stock';
+  if (category === 'tires') return 'street';
+  if (category === 'weight') return 'stock';
+  return 'none';
+}
+
+export function estimateCarMarketValue(car: OwnedCar): number {
+  const model = getCarModel(car.modelId);
+  let partsVal = 0;
+  (Object.keys(car.parts) as Array<keyof CarParts>).forEach((cat) => {
+    partsVal += getPartPriceAndName(cat, car.parts[cat]).price * 0.55;
+  });
+  const condFactor =
+    0.72 + ((car.condition.engine + car.condition.gearbox + car.condition.tires) / 300) * 0.28;
+  return Math.round((model.price * 0.85 + partsVal) * condFactor);
+}
+
+function processPlayerSales(
+  listings: PlayerSaleListing[]
+): { remaining: PlayerSaleListing[]; earned: number; soldTitles: string[] } {
+  if (listings.length === 0) return { remaining: [], earned: 0, soldTitles: [] };
+  const remaining: PlayerSaleListing[] = [];
+  let earned = 0;
+  const soldTitles: string[] = [];
+
+  const unrealComments = [
+    'Pena kysyi: "Lähdetkö puoleen hintaan tänään käteisellä?"',
+    'Ei yhtään yhteydenottoa — hintapyynti on aivan liian kova!',
+    'Joku tarjosi vaihdossa rikkinäistä ruohonleikkuria ja 50 €...',
+    'Ostaja nauroi hinnalle ja lähti Launeen Autokauppaan.',
+  ];
+  const waitingComments = [
+    '3 katsojaa tallensi ilmoituksen suosikkeihin.',
+    'Kysely: "Onko vielä vapaana?" (ei vastannut enää).',
+    'Tosiostaja harkitsee — ehkä huomenna tärppää!',
+  ];
+
+  for (const item of listings) {
+    const ratio = item.askingPrice / Math.max(50, item.marketValue);
+    let chance = 0;
+    if (ratio <= 0.85) chance = 0.9;
+    else if (ratio <= 1.05) chance = 0.55;
+    else if (ratio <= 1.25) chance = 0.22;
+    else if (ratio <= 1.45) chance = 0.06;
+    else chance = 0; // Unrealistic price NEVER sells!
+
+    if (Math.random() < chance) {
+      earned += item.askingPrice;
+      soldTitles.push(`${item.title} (+${item.askingPrice.toLocaleString('fi-FI')} €)`);
+    } else {
+      const comment =
+        ratio > 1.35
+          ? unrealComments[Math.floor(Math.random() * unrealComments.length)]
+          : waitingComments[Math.floor(Math.random() * waitingComments.length)];
+      remaining.push({
+        ...item,
+        daysListed: item.daysListed + 1,
+        lastBuyerComment: comment,
+      });
+    }
+  }
+  return { remaining, earned, soldTitles };
+}
+
+function applyArrivedDeliveries(
+  cars: OwnedCar[],
+  deliveries: PendingDelivery[],
+  newDay: number,
+  ownedParts: OwnedPartItem[] = []
+): {
+  cars: OwnedCar[];
+  ownedParts: OwnedPartItem[];
+  remaining: PendingDelivery[];
+  arrivedNames: string[];
+} {
+  const arrived = deliveries.filter((d) => d.arrivesOnDay <= newDay);
+  const remaining = deliveries.filter((d) => d.arrivesOnDay > newDay);
+  if (arrived.length === 0) {
+    return { cars, ownedParts, remaining, arrivedNames: [] };
+  }
+  const nextCars = [...cars];
+  const nextOwnedParts = [...ownedParts];
+  const arrivedNames: string[] = [];
+
+  for (const pkg of arrived) {
+    arrivedNames.push(pkg.itemName);
+    if (pkg.kind === 'car' && pkg.carModelId) {
+      const imported = createOwnedCarFromModel(pkg.carModelId, pkg.carColor);
+      nextCars.push(imported);
+    } else if (pkg.kind === 'part' && pkg.partCategory && pkg.partId) {
+      nextOwnedParts.push({
+        id: `part_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        category: pkg.partCategory,
+        partId: pkg.partId,
+        boughtFrom: pkg.shopName,
+      });
+    }
+  }
+  return { cars: nextCars, ownedParts: nextOwnedParts, remaining, arrivedNames };
+}
+
+function initRivalsForDivision(divIndex: number): AiRival[] {
+  return generateRivalsForDivision(divIndex);
+}
+
+function generateSideBet(divisionIndex: number): SideBetChallenge {
+  const div = DIVISIONS[Math.max(0, Math.min(DIVISIONS.length - 1, divisionIndex))];
+  const baseRival = generateSingleRival(divisionIndex, 2, 5, true, new Set());
+  const stake = Math.round((div.winPrize * (0.65 + Math.random() * 0.5)) / 50) * 50;
+  const taunts = [
+    '"Väitätkö että toi vehje kulkee? Nähdään Vesivehmaan suoralla!"',
+    '"Makkara maistuu paremmalta voittajan rahoilla — uskaltaako lähteä viivalle?"',
+    '"Kuulin että Sopenkorvessa on ruuvattu. Katsotaan kestääkö laatikko!"',
+  ];
+  return {
+    id: `bet_${Date.now()}`,
+    rivalName: baseRival.name,
+    avatar: baseRival.avatar,
+    avatarBg: baseRival.avatarBg,
+    carName: baseRival.carName,
+    carModelId: baseRival.carModelId,
+    color: baseRival.color,
+    bodyStyle: baseRival.bodyStyle,
+    engineType: baseRival.engineType,
+    stake,
+    targetEt: Number((baseRival.targetEt + (Math.random() * 0.4 - 0.15)).toFixed(2)),
+    targetTrapKmh: baseRival.targetTrapKmh,
+    taunt: taunts[Math.floor(Math.random() * taunts.length)],
+  };
+}
+
+function rollMorningStreetRace(nextDay: number): {
+  streetRaceDay: number;
+  streetRacesLeftToday: number;
+  pendingSmsAlert: SmsAlert | null;
+} {
+  // ~1/7 chance each morning for an underground night street race in Lahti Center
+  if (Math.random() < 1 / 7) {
+    const senders = ['Tuntematon numero', 'Keskustan Yöryhmä', 'Pena (SMS)', 'Aleksanterinkadun Piiri'];
+    const texts = [
+      'Moro! Tänään illalla ja yöllä ajetaan Lahden keskustassa! 3 lähtöä, omat panokset konepellille. Älä puhu kytille — nähdään illalla!',
+      'Pssst! Yökatukisat tänään Aleksanterinkadun suoralla kun hämärtyy! Käteistä mukaan, saat ajaa max 3 vetoa. Tuu paikalle!',
+      'Tänään palaa kumi keskustassa! Ilta- ja yöaikaan 3 laitonta 402 m lähtöä kovilla panoksilla. Kytät on muualla!',
+    ];
+    return {
+      streetRaceDay: nextDay,
+      streetRacesLeftToday: 3,
+      pendingSmsAlert: {
+        sender: senders[Math.floor(Math.random() * senders.length)],
+        text: texts[Math.floor(Math.random() * texts.length)],
+        day: nextDay,
+      },
+    };
+  }
+  return {
+    streetRaceDay: 0,
+    streetRacesLeftToday: 0,
+    pendingSmsAlert: null,
+  };
+}
+
+function advanceTimeSlot(
+  day: number,
+  current: TimeOfDay,
+  steps = 1
+): { day: number; timeOfDay: TimeOfDay; dayChanged: boolean; allNighter: boolean } {
+  const idx = TIME_OF_DAY_ORDER.indexOf(current);
+  const total = idx + steps;
+  const dayDelta = Math.floor(total / TIME_OF_DAY_ORDER.length);
+  const nextSlot = TIME_OF_DAY_ORDER[total % TIME_OF_DAY_ORDER.length];
+  return {
+    day: day + dayDelta,
+    timeOfDay: nextSlot,
+    dayChanged: dayDelta > 0,
+    allNighter: dayDelta > 0,
+  };
+}
+
+function buildAllNighterPopup(nextDay: number, nextWeather: WeatherType, extraLines: string[] = []): MorningPopupData {
+  return {
+    day: nextDay,
+    weather: nextWeather,
+    summaryLines: [
+      '⚠️ Et nukkunut yöllä ja tunnet olosi väsyneeksi!',
+      'Fokus tippui 0 %:iin — reaktioaika (+0,12 s) ja vaihtoajat (+45 %) kärsivät!',
+      ...extraLines,
+    ],
+  };
+}
+
+function resolveSeasonDeadline(
+  state: {
+    season: number;
+    seasonEndDay: number;
+    divisionIndex: number;
+    raceInSeason: number;
+    playerPoints: number;
+    playerSeasonWins: number;
+    trophies: number;
+    rivals: AiRival[];
+  },
+  nextDay: number
+): {
+  triggered: boolean;
+  season: number;
+  seasonEndDay: number;
+  divisionIndex: number;
+  raceInSeason: number;
+  playerPoints: number;
+  playerSeasonWins: number;
+  trophies: number;
+  rivals: AiRival[];
+  bonusMoney: number;
+  seasonSummary: SeasonSummaryModal | null;
+} {
+  const endDay = state.seasonEndDay || nextDay + SEASON_LENGTH_DAYS - 1;
+  if (nextDay <= endDay) {
+    return {
+      triggered: false,
+      season: state.season,
+      seasonEndDay: endDay,
+      divisionIndex: state.divisionIndex,
+      raceInSeason: state.raceInSeason,
+      playerPoints: state.playerPoints,
+      playerSeasonWins: state.playerSeasonWins,
+      trophies: state.trophies,
+      rivals: state.rivals,
+      bonusMoney: 0,
+      seasonSummary: null,
+    };
+  }
+
+  const div = DIVISIONS[state.divisionIndex] ?? DIVISIONS[0];
+  const missedRaces = Math.max(0, div.racesPerSeason - state.raceInSeason);
+
+  // Simulate AI rivals for any remaining unplayed rounds (player gets 0 pts for missed races)
+  const finalRivals = state.rivals.map((r) => {
+    let pts = r.points;
+    let wins = r.wins;
+    for (let i = 0; i < missedRaces; i++) {
+      const wonHeat = Math.random() < 0.5;
+      pts += wonHeat ? 10 : 3;
+      wins += wonHeat ? 1 : 0;
+    }
+    return { ...r, points: pts, wins };
+  });
+
+  const standings = [
+    { id: 'player', points: state.playerPoints, wins: state.playerSeasonWins },
+    ...finalRivals.map((r) => ({ id: r.id, points: r.points, wins: r.wins })),
+  ].sort((a, b) => b.points - a.points || b.wins - a.wins);
+  const rank = standings.findIndex((s) => s.id === 'player') + 1;
+
+  let outcome: SeasonSummaryModal['outcome'] = 'stayed';
+  let nextDivisionIndex = state.divisionIndex;
+  let nextTrophies = state.trophies;
+  let bonusMoney = 0;
+
+  if (rank <= 2) {
+    if (state.divisionIndex === DIVISIONS.length - 1) {
+      outcome = 'champion';
+      nextTrophies += 1;
+      bonusMoney = div.seasonBonus1st;
+    } else {
+      outcome = 'promoted';
+      nextDivisionIndex = Math.min(DIVISIONS.length - 1, state.divisionIndex + 1);
+      if (rank === 1) nextTrophies += 1;
+      bonusMoney = rank === 1 ? div.seasonBonus1st : Math.round(div.seasonBonus1st * 0.5);
+    }
+  } else if (rank >= standings.length - 1 && state.divisionIndex > 0) {
+    outcome = 'relegated';
+    nextDivisionIndex = Math.max(0, state.divisionIndex - 1);
+  }
+
+  return {
+    triggered: true,
+    season: state.season + 1,
+    seasonEndDay: nextDay + SEASON_LENGTH_DAYS - 1,
+    divisionIndex: nextDivisionIndex,
+    raceInSeason: 0,
+    playerPoints: 0,
+    playerSeasonWins: 0,
+    trophies: nextTrophies,
+    rivals: initRivalsForDivision(nextDivisionIndex),
+    bonusMoney,
+    seasonSummary: {
+      seasonNumber: state.season,
+      divisionName: div.name,
+      finalRank: rank,
+      outcome,
+      bonusMoney,
+      newDivisionName: DIVISIONS[nextDivisionIndex].name,
+      endedByDeadline: true,
+      missedRaces,
+    },
+  };
+}
+
+function createInitialState() {
+  return {
+    money: 3500,
+    day: 1,
+    timeOfDay: 'morning' as TimeOfDay,
+    mustSleep: false,
+    season: 1,
+    seasonEndDay: SEASON_LENGTH_DAYS,
+    divisionIndex: 0,
+    raceInSeason: 0,
+    playerPoints: 0,
+    playerSeasonWins: 0,
+    trophies: 0,
+    fiilis: 82,
+    saunaBuffActive: false,
+    drivingBanAlcohol: false,
+    weather: 'sunny' as WeatherType,
+    lastMagazineWeek: 0,
+    magazineCoupon: 'none' as 'none' | 'kujala_25' | 'free_fuel',
+    lastMagazineRewardText: null as string | null,
+    playerName: 'Kuski',
+    playerAvatar: 'lippalakki_takapiiska' as AvatarArchetype,
+    playerAvatarBg: '#f59e0b',
+    hasCreatedCharacter: false,
+    titleScreenVisible: true,
+    profileOpen: false,
+    currentLocation: 'map' as LocationId,
+    garageTab: 'specs' as 'parts' | 'specs' | 'tuning' | 'dyno' | 'real_estate',
+    calendarOpen: false,
+    guideOpen: true,
+    hasSeenGuide: false,
+    lastCruisingDay: 0,
+    lastCoffeeDay: 0,
+    lastCourierWeek: 0,
+    streetRaceDay: 0,
+    streetRacesLeftToday: 0,
+    pendingSmsAlert: null as SmsAlert | null,
+    morningPopup: null as MorningPopupData | null,
+    activeRace: null as RaceSetupPayload | null,
+    lastRaceResult: null as RaceTelemetryResult | null,
+    seasonSummary: null as SeasonSummaryModal | null,
+    muted: false,
+    lastRumor: null as string | null,
+    activeSideBet: null as SideBetChallenge | null,
+    activeCourierCityId: null as string | null,
+    toastMessage: null as string | null,
+    cars: [] as OwnedCar[],
+    ownedParts: [] as OwnedPartItem[],
+    activeCarId: null as string | null,
+    garageTier: 'sopenkorpi' as GarageTierId,
+    activeSponsor: null as ActiveSponsor | null,
+    rivals: initRivalsForDivision(0),
+    marketplaceListings: generateMarketplaceListings(1),
+    rotiListings: generateRotiListings(1),
+    verkkoautoListings: generateVerkkoautoListings(1),
+    pendingDeliveries: [] as PendingDelivery[],
+    playerListings: [] as PlayerSaleListing[],
+  };
+}
+
+export const useGameStore = create<GameState>()(
+  persist(
+    (set, get) => ({
+      ...createInitialState(),
+
+      setPlayerProfile: (name, avatar, avatarBg) => {
+        const cleanName = name.trim() || 'Kuski';
+        triggerUiFx({
+          kind: 'cruising',
+          title: 'KUSKI VALMIS!',
+          subtitle: `Tervetuloa Lahteen, ${cleanName}!`,
+        });
+        set({
+          playerName: cleanName,
+          playerAvatar: avatar,
+          playerAvatarBg: avatarBg,
+          hasCreatedCharacter: true,
+          profileOpen: false,
+          toastMessage: `Kuskiprofiili tallennettu: ${cleanName}!`,
+        });
+      },
+      dismissTitleScreen: () => set({ titleScreenVisible: false, profileOpen: true }),
+
+      setProfileOpen: (open) => set({ profileOpen: open }),
+      setLocation: (loc) => set({ currentLocation: loc }),
+      setGarageTab: (tab) => set({ garageTab: tab }),
+      setCalendarOpen: (open) => set({ calendarOpen: open }),
+      setGuideOpen: (open) =>
+        set((s) => ({
+          guideOpen: open,
+          hasSeenGuide: open ? s.hasSeenGuide : true,
+        })),
+
+      toggleMute: () => set((s) => ({ muted: !s.muted })),
+
+      showToast: (msg) => set({ toastMessage: msg }),
+      clearToast: () => set({ toastMessage: null }),
+
+      buyCar: (modelId, color) => {
+        const model = getCarModel(modelId);
+        const state = get();
+        const garage = getGarageTier(state.garageTier);
+        if (state.cars.length >= garage.capacity) {
+          set({
+            toastMessage: `Tallisi (${garage.name}) on täynnä (${state.cars.length}/${garage.capacity})! Osta isompi talli (Saksala, Salpakangas, Jokimaa) tai myy auto.`,
+          });
+          return false;
+        }
+        if (state.money < model.price) {
+          set({ toastMessage: 'Rahat eivät riitä tähän autoon!' });
+          return false;
+        }
+        const newCar = createOwnedCarFromModel(modelId, color);
+        triggerUiFx({ kind: 'cash', title: 'KAUPAT TULI!', subtitle: model.name });
+        set({
+          money: state.money - model.price,
+          cars: [...state.cars, newCar],
+          activeCarId: newCar.instanceId,
+          toastMessage: `Ostit auton: ${model.name}! Auto on nyt tallissasi (${garage.name}).`,
+        });
+        return true;
+      },
+
+      sellCar: (instanceId) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === instanceId);
+        if (!car) return false;
+        const model = getCarModel(car.modelId);
+        const sellValue = Math.round(model.price * 0.6);
+        const remaining = state.cars.filter((c) => c.instanceId !== instanceId);
+        triggerUiFx({
+          kind: 'cash',
+          title: 'MYYTY!',
+          subtitle: `+${sellValue.toLocaleString('fi-FI')} €`,
+        });
+        set({
+          money: state.money + sellValue,
+          cars: remaining,
+          activeCarId:
+            state.activeCarId === instanceId
+              ? remaining[0]?.instanceId ?? null
+              : state.activeCarId,
+          toastMessage: `Myit auton (${model.name}) hintaan ${sellValue.toLocaleString('fi-FI')} €.`,
+        });
+        return true;
+      },
+
+      selectCar: (instanceId) => {
+        set({ activeCarId: instanceId });
+      },
+
+      paintCar: (instanceId, color) => {
+        const state = get();
+        const cost = 250;
+        if (state.money < cost) {
+          set({ toastMessage: 'Maalaus maksaa 250 € — rahat eivät riitä.' });
+          return false;
+        }
+        const adv = advanceTimeSlot(state.day, state.timeOfDay, 1);
+        const updatedCars = state.cars.map((c) =>
+          c.instanceId === instanceId ? { ...c, color } : c
+        );
+        const delivery = adv.dayChanged
+          ? applyArrivedDeliveries(updatedCars, state.pendingDeliveries, adv.day, state.ownedParts)
+          : {
+              cars: updatedCars,
+              ownedParts: state.ownedParts,
+              remaining: state.pendingDeliveries,
+              arrivedNames: [],
+            };
+        const sales = adv.dayChanged
+          ? processPlayerSales(state.playerListings)
+          : { remaining: state.playerListings, earned: 0, soldTitles: [] };
+        triggerUiFx({
+          kind: 'paint',
+          title: 'PSSSSHH!',
+          subtitle: 'Uusi kiiltävä maalipinta!',
+          accentColor: color,
+        });
+        set({
+          money: state.money - cost + sales.earned,
+          day: adv.day,
+          timeOfDay: adv.timeOfDay,
+          weather: adv.dayChanged ? rollWeather() : state.weather,
+          drivingBanAlcohol: adv.dayChanged ? false : state.drivingBanAlcohol,
+          cars: delivery.cars,
+          ownedParts: delivery.ownedParts,
+          pendingDeliveries: delivery.remaining,
+          playerListings: sales.remaining,
+          marketplaceListings: adv.dayChanged
+            ? generateMarketplaceListings(adv.day)
+            : state.marketplaceListings,
+          rotiListings: adv.dayChanged ? generateRotiListings(adv.day) : state.rotiListings,
+          verkkoautoListings: adv.dayChanged
+            ? generateVerkkoautoListings(adv.day)
+            : state.verkkoautoListings,
+          toastMessage: `Uusi maalipinta kiiltää! (⏱ Kello siirtyi eteenpäin)`,
+        });
+        return true;
+      },
+
+      updateTuning: (instanceId, tuning) => {
+        set((s) => ({
+          cars: s.cars.map((c) =>
+            c.instanceId === instanceId ? { ...c, tuning: { ...c.tuning, ...tuning } } : c
+          ),
+        }));
+      },
+
+      upgradeGarage: (tierId) => {
+        const state = get();
+        const current = getGarageTier(state.garageTier);
+        const target = GARAGE_TIERS.find((g) => g.id === tierId);
+        if (!target) return false;
+        if (target.capacity <= current.capacity) {
+          set({ toastMessage: 'Sinulla on jo vähintään yhtä iso talli!' });
+          return false;
+        }
+        if (state.money < target.price) {
+          set({
+            toastMessage: `Rahat eivät riitä! ${target.name} maksaa ${target.price.toLocaleString('fi-FI')} €.`,
+          });
+          return false;
+        }
+        triggerUiFx({
+          kind: 'cash',
+          title: 'UUSI TALLI!',
+          subtitle: `${target.name} (${target.capacity} autoa)`,
+        });
+        set({
+          money: state.money - target.price,
+          garageTier: target.id,
+          toastMessage: `Onnea uuteen talliin! Muutit tiloihin: ${target.name} (${target.capacity} autopaikkaa)!`,
+        });
+        return true;
+      },
+
+      buyPart: (category, partId) => {
+        const state = get();
+        const catalogMap = {
+          induction: INDUCTION_PARTS,
+          exhaust: EXHAUST_PARTS,
+          gearbox: GEARBOX_PARTS,
+          tires: TIRE_PARTS,
+          weight: WEIGHT_PARTS,
+          nos: NOS_PARTS,
+        };
+        const part = catalogMap[category].find((p) => p.id === partId);
+        if (!part) return false;
+        if (part.price <= 0) {
+          set({ toastMessage: 'Vakio-osat löytyvät aina valmiiksi omasta tallistasi!' });
+          return false;
+        }
+        const ev = getEventForDay(state.day);
+        const hasMagCoupon = state.magazineCoupon === 'kujala_25';
+        const discountMult =
+          (ev?.type === 'kujala_sale' ? 0.8 : 1.0) * (hasMagCoupon ? 0.75 : 1.0);
+        const finalPrice = Math.round(part.price * discountMult);
+        if (state.money < finalPrice) {
+          set({ toastMessage: 'Rahat eivät riitä tähän osaan!' });
+          return false;
+        }
+
+        const newItem: OwnedPartItem = {
+          id: `part_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          category,
+          partId: String(partId),
+          boughtFrom: 'Kujala Tuning Shop',
+        };
+        triggerUiFx({
+          kind: 'cash',
+          title: 'OSA VARASTOON!',
+          subtitle: `${part.name} • Asenna omassa tallissa!`,
+        });
+        set({
+          money: state.money - finalPrice,
+          magazineCoupon: hasMagCoupon ? 'none' : state.magazineCoupon,
+          ownedParts: [...state.ownedParts, newItem],
+          toastMessage: `Ostettu osavarastoon: ${part.name} (-${finalPrice} €)! Asenna osa omassa tallissa.${
+            hasMagCoupon ? ' (Lehden -25 % kuponki käytetty!)' : ''
+          }`,
+        });
+        return true;
+      },
+
+      installOwnedPart: (instanceId, category, partId) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === instanceId);
+        if (!car) return false;
+        if (car.parts[category] === partId) return false;
+
+        const isEv = getCarModel(car.modelId).engineType === 'electric';
+        const stockId = getStockPartId(category);
+        if (
+          isEv &&
+          partId !== stockId &&
+          (category === 'induction' ||
+            category === 'exhaust' ||
+            category === 'gearbox' ||
+            category === 'nos')
+        ) {
+          set({
+            toastMessage:
+              'Sähköautoon ei voi asentaa polttomoottorin osia (turbo, putkisto, kytkin, NOS)! Viritä renkailla ja kevennyksellä.',
+          });
+          return false;
+        }
+
+        const isInstallingStock = partId === stockId;
+        const invIdx = isInstallingStock
+          ? -1
+          : state.ownedParts.findIndex(
+              (p) => p.category === category && p.partId === String(partId)
+            );
+        if (!isInstallingStock && invIdx === -1) {
+          set({ toastMessage: 'Tätä osaa ei ole osavarastossasi! Osta se ensin Kujalasta tai netistä.' });
+          return false;
+        }
+
+        // Remove installed part from inventory and return previous aftermarket part back to inventory
+        const nextOwnedParts = [...state.ownedParts];
+        if (!isInstallingStock && invIdx >= 0) {
+          nextOwnedParts.splice(invIdx, 1);
+        }
+        const prevPartId = car.parts[category];
+        if (prevPartId !== stockId) {
+          nextOwnedParts.push({
+            id: `part_ret_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            category,
+            partId: String(prevPartId),
+            boughtFrom: 'Purettu omasta autosta',
+          });
+        }
+
+        const updatedParts: CarParts = { ...car.parts, [category]: partId };
+        const updatedTuning = { ...car.tuning };
+        if (category === 'induction') {
+          if (partId === 'na' || partId === 'cold_air_intake' || partId === 'itb_throttle') {
+            updatedTuning.boostBar = 0;
+          } else if (updatedTuning.boostBar < 0.6) {
+            updatedTuning.boostBar = 0.85;
+          }
+        }
+        const updatedNos = category === 'nos' && partId !== 'none' ? 100 : car.nosBottles;
+        const adv = advanceTimeSlot(state.day, state.timeOfDay, 1);
+        const nextCarsBase = state.cars.map((c) =>
+          c.instanceId === car.instanceId
+            ? {
+                ...c,
+                parts: updatedParts,
+                tuning: updatedTuning,
+                nosBottles: updatedNos,
+                condition:
+                  category === 'tires'
+                    ? { ...c.condition, tires: 100 }
+                    : category === 'gearbox'
+                      ? { ...c.condition, gearbox: 100 }
+                      : c.condition,
+              }
+            : c
+        );
+        const delivery = adv.dayChanged
+          ? applyArrivedDeliveries(nextCarsBase, state.pendingDeliveries, adv.day, nextOwnedParts)
+          : {
+              cars: nextCarsBase,
+              ownedParts: nextOwnedParts,
+              remaining: state.pendingDeliveries,
+              arrivedNames: [],
+            };
+        const sales = adv.dayChanged
+          ? processPlayerSales(state.playerListings)
+          : { remaining: state.playerListings, earned: 0, soldTitles: [] };
+        const partInfo = getPartPriceAndName(category, String(partId));
+
+        triggerUiFx({
+          kind: 'wrench',
+          title: isInstallingStock ? 'PALAUTETTU VAKIOKSI!' : 'ZRRRT! ASENNETTU!',
+          subtitle: partInfo.name,
+        });
+        set({
+          money: state.money + sales.earned,
+          day: adv.day,
+          timeOfDay: adv.timeOfDay,
+          weather: adv.dayChanged ? rollWeather() : state.weather,
+          drivingBanAlcohol: adv.dayChanged ? false : state.drivingBanAlcohol,
+          cars: delivery.cars,
+          ownedParts: delivery.ownedParts,
+          pendingDeliveries: delivery.remaining,
+          playerListings: sales.remaining,
+          marketplaceListings: adv.dayChanged
+            ? generateMarketplaceListings(adv.day)
+            : state.marketplaceListings,
+          rotiListings: adv.dayChanged ? generateRotiListings(adv.day) : state.rotiListings,
+          verkkoautoListings: adv.dayChanged
+            ? generateVerkkoautoListings(adv.day)
+            : state.verkkoautoListings,
+          toastMessage: `Asennettu tallissa: ${partInfo.name}! (⏱ +1 jakso)${
+            prevPartId !== stockId ? ' Vanha osa palautettu osavarastoon.' : ''
+          }`,
+        });
+        return true;
+      },
+
+      buyMachining: (machiningId) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) return false;
+        if (getCarModel(car.modelId).engineType === 'electric' && machiningId !== 'ecu_standalone') {
+          set({
+            toastMessage:
+              'Sähköautossa ei ole mäntiä, nokka-akselia tai sylinterikantta! Sähköautolle sopii ECU-ohjelmointi.',
+          });
+          return false;
+        }
+        if (car.machining.includes(machiningId)) return false;
+        const opt = MACHINING_OPTIONS.find((m) => m.id === machiningId);
+        if (!opt) return false;
+        const ev = getEventForDay(state.day);
+        const hasMagCoupon = state.magazineCoupon === 'kujala_25';
+        const discountMult =
+          (ev?.type === 'kujala_sale' ? 0.8 : 1.0) * (hasMagCoupon ? 0.75 : 1.0);
+        const finalPrice = Math.round(opt.price * discountMult);
+        if (state.money < finalPrice) {
+          set({ toastMessage: 'Rahat eivät riitä koneistukseen!' });
+          return false;
+        }
+        const adv = advanceTimeSlot(state.day, state.timeOfDay, 1);
+        const nextCarsBase = state.cars.map((c) =>
+          c.instanceId === car.instanceId
+            ? {
+                ...c,
+                machining: [...c.machining, machiningId],
+                condition: { ...c.condition, engine: Math.min(100, c.condition.engine + 15) },
+              }
+            : c
+        );
+        const delivery = adv.dayChanged
+          ? applyArrivedDeliveries(nextCarsBase, state.pendingDeliveries, adv.day, state.ownedParts)
+          : {
+              cars: nextCarsBase,
+              ownedParts: state.ownedParts,
+              remaining: state.pendingDeliveries,
+              arrivedNames: [],
+            };
+        const sales = adv.dayChanged
+          ? processPlayerSales(state.playerListings)
+          : { remaining: state.playerListings, earned: 0, soldTitles: [] };
+        triggerUiFx({ kind: 'wrench', title: 'KONEISTETTU!', subtitle: opt.name });
+        set({
+          money: state.money - finalPrice + sales.earned,
+          day: adv.day,
+          timeOfDay: adv.timeOfDay,
+          weather: adv.dayChanged ? rollWeather() : state.weather,
+          drivingBanAlcohol: adv.dayChanged ? false : state.drivingBanAlcohol,
+          magazineCoupon: hasMagCoupon ? 'none' : state.magazineCoupon,
+          cars: delivery.cars,
+          ownedParts: delivery.ownedParts,
+          pendingDeliveries: delivery.remaining,
+          playerListings: sales.remaining,
+          marketplaceListings: adv.dayChanged
+            ? generateMarketplaceListings(adv.day)
+            : state.marketplaceListings,
+          rotiListings: adv.dayChanged ? generateRotiListings(adv.day) : state.rotiListings,
+          verkkoautoListings: adv.dayChanged
+            ? generateVerkkoautoListings(adv.day)
+            : state.verkkoautoListings,
+          toastMessage: `Koneistamo valmis: ${opt.name} (-${finalPrice} €)! ⏱ Kello siirtyi eteenpäin.`,
+        });
+        return true;
+      },
+
+      repairComponent: (component) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) return false;
+        const current = car.condition[component];
+        if (current >= 100) return false;
+        const model = getCarModel(car.modelId);
+        const missing = 100 - current;
+        const baseRate = component === 'engine' ? 7 : component === 'gearbox' ? 6 : 4;
+        const tierMult = 0.7 + model.tier * 0.45;
+        const cost = Math.max(80, Math.round(missing * baseRate * tierMult));
+        if (state.money < cost) {
+          set({ toastMessage: `Korjaus maksaa ${cost} € — käy tarvittaessa Essolla iltavuorossa!` });
+          return false;
+        }
+        const labels = {
+          engine: 'Moottori',
+          gearbox: 'Vaihdelaatikko',
+          tires: 'Renkaat',
+        };
+        const adv = advanceTimeSlot(state.day, state.timeOfDay, 1);
+        const nextCarsBase = state.cars.map((c) =>
+          c.instanceId === car.instanceId
+            ? { ...c, condition: { ...c.condition, [component]: 100 } }
+            : c
+        );
+        const delivery = adv.dayChanged
+          ? applyArrivedDeliveries(nextCarsBase, state.pendingDeliveries, adv.day, state.ownedParts)
+          : {
+              cars: nextCarsBase,
+              ownedParts: state.ownedParts,
+              remaining: state.pendingDeliveries,
+              arrivedNames: [],
+            };
+        const sales = adv.dayChanged
+          ? processPlayerSales(state.playerListings)
+          : { remaining: state.playerListings, earned: 0, soldTitles: [] };
+        triggerUiFx({ kind: 'wrench', title: 'HUOLLETTU!', subtitle: `${labels[component]} 100 %` });
+        set({
+          money: state.money - cost + sales.earned,
+          day: adv.day,
+          timeOfDay: adv.timeOfDay,
+          weather: adv.dayChanged ? rollWeather() : state.weather,
+          drivingBanAlcohol: adv.dayChanged ? false : state.drivingBanAlcohol,
+          cars: delivery.cars,
+          ownedParts: delivery.ownedParts,
+          pendingDeliveries: delivery.remaining,
+          playerListings: sales.remaining,
+          marketplaceListings: adv.dayChanged
+            ? generateMarketplaceListings(adv.day)
+            : state.marketplaceListings,
+          rotiListings: adv.dayChanged ? generateRotiListings(adv.day) : state.rotiListings,
+          verkkoautoListings: adv.dayChanged
+            ? generateVerkkoautoListings(adv.day)
+            : state.verkkoautoListings,
+          toastMessage: `${labels[component]} huollettu 100 % kuntoon (-${cost} €). ⏱ Kello siirtyi eteenpäin.`,
+        });
+        return true;
+      },
+
+      refuelCar: (grade, liters) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) return false;
+        const model = getCarModel(car.modelId);
+        const isEv = model.engineType === 'electric';
+
+        if (isEv) {
+          const actualKwh = Math.min(model.fuelCapacity - car.fuel, liters);
+          if (actualKwh <= 0.1) {
+            set({ toastMessage: 'Akku on jo täynnä (100 %)!' });
+            return false;
+          }
+          const ev = getEventForDay(state.day);
+          const hasFreeFuel = state.magazineCoupon === 'free_fuel';
+          const discount = ev?.type === 'esso_cheap_fuel' ? 0.65 : 1.0;
+          const cost = hasFreeFuel ? 0 : Math.max(2, Math.round(actualKwh * 0.35 * discount));
+          if (state.money < cost) {
+            set({ toastMessage: 'Rahat eivät riitä pikalataukseen!' });
+            return false;
+          }
+          const newCharge = Math.min(model.fuelCapacity, car.fuel + actualKwh);
+          const adv = advanceTimeSlot(state.day, state.timeOfDay, 1);
+          const nextCarsBase = state.cars.map((c) =>
+            c.instanceId === car.instanceId
+              ? { ...c, fuel: Number(newCharge.toFixed(1)) }
+              : c
+          );
+          const delivery = adv.dayChanged
+            ? applyArrivedDeliveries(nextCarsBase, state.pendingDeliveries, adv.day, state.ownedParts)
+            : {
+                cars: nextCarsBase,
+                ownedParts: state.ownedParts,
+                remaining: state.pendingDeliveries,
+                arrivedNames: [],
+              };
+          const sales = adv.dayChanged
+            ? processPlayerSales(state.playerListings)
+            : { remaining: state.playerListings, earned: 0, soldTitles: [] };
+          const dl = adv.dayChanged
+            ? resolveSeasonDeadline(state, adv.day)
+            : {
+                triggered: false,
+                season: state.season,
+                seasonEndDay: state.seasonEndDay,
+                divisionIndex: state.divisionIndex,
+                raceInSeason: state.raceInSeason,
+                playerPoints: state.playerPoints,
+                playerSeasonWins: state.playerSeasonWins,
+                trophies: state.trophies,
+                rivals: state.rivals,
+                bonusMoney: 0,
+                seasonSummary: null,
+              };
+          triggerUiFx({
+            kind: 'fuel',
+            title: '⚡ LADATTU!',
+            subtitle: `+${Math.round(actualKwh)} kWh • ⏱ +1 jakso`,
+          });
+          set({
+            money: state.money - cost + sales.earned + dl.bonusMoney,
+            day: adv.day,
+            timeOfDay: adv.timeOfDay,
+            weather: adv.dayChanged ? rollWeather() : state.weather,
+            drivingBanAlcohol: adv.dayChanged ? false : state.drivingBanAlcohol,
+            magazineCoupon: hasFreeFuel ? 'none' : state.magazineCoupon,
+            season: dl.season,
+            seasonEndDay: dl.seasonEndDay,
+            divisionIndex: dl.divisionIndex,
+            raceInSeason: dl.raceInSeason,
+            playerPoints: dl.playerPoints,
+            playerSeasonWins: dl.playerSeasonWins,
+            trophies: dl.trophies,
+            rivals: dl.rivals,
+            seasonSummary: dl.seasonSummary ?? state.seasonSummary,
+            cars: delivery.cars,
+            ownedParts: delivery.ownedParts,
+            pendingDeliveries: delivery.remaining,
+            playerListings: sales.remaining,
+            marketplaceListings: adv.dayChanged
+              ? generateMarketplaceListings(adv.day)
+              : state.marketplaceListings,
+            rotiListings: adv.dayChanged ? generateRotiListings(adv.day) : state.rotiListings,
+            verkkoautoListings: adv.dayChanged
+              ? generateVerkkoautoListings(adv.day)
+              : state.verkkoautoListings,
+            toastMessage: hasFreeFuel
+              ? `Pikaladattu +${Math.round(actualKwh)} kWh ILMAISEKSI lehden kupongilla! (⏱ +1 jakso)`
+              : `Pikaladattu +${Math.round(actualKwh)} kWh (akku ${Math.round((newCharge / model.fuelCapacity) * 100)} %) — ${cost} € (⏱ +1 jakso).`,
+          });
+          return true;
+        }
+
+        const switchingGrade = car.fuelGrade !== grade;
+        const actualLiters = switchingGrade
+          ? Math.min(model.fuelCapacity, liters)
+          : Math.min(model.fuelCapacity - car.fuel, liters);
+        if (actualLiters <= 0.1 && !switchingGrade) {
+          set({ toastMessage: 'Tankki on jo täynnä!' });
+          return false;
+        }
+        const ev = getEventForDay(state.day);
+        const hasFreeFuel = state.magazineCoupon === 'free_fuel';
+        const fuelDiscount = ev?.type === 'esso_cheap_fuel' ? 0.65 : 1.0;
+        const cost = hasFreeFuel
+          ? 0
+          : Math.max(
+              5,
+              Math.round(actualLiters * FUEL_GRADES[grade].pricePerLiter * fuelDiscount)
+            );
+        if (state.money < cost) {
+          set({ toastMessage: 'Rahat eivät riitä tankkaukseen!' });
+          return false;
+        }
+        const newFuel = switchingGrade
+          ? Math.min(model.fuelCapacity, actualLiters)
+          : Math.min(model.fuelCapacity, car.fuel + actualLiters);
+        triggerUiFx({
+          kind: 'fuel',
+          title: 'TANKATTU!',
+          subtitle: `${Math.round(actualLiters)} L • ${FUEL_GRADES[grade].name}`,
+        });
+        set({
+          money: state.money - cost,
+          magazineCoupon: hasFreeFuel ? 'none' : state.magazineCoupon,
+          cars: state.cars.map((c) =>
+            c.instanceId === car.instanceId
+              ? { ...c, fuel: Number(newFuel.toFixed(1)), fuelGrade: grade }
+              : c
+          ),
+          toastMessage: hasFreeFuel
+            ? `Tankattu ${Math.round(actualLiters)} L (${FUEL_GRADES[grade].name}) ILMAISEKSI lehden kupongilla!`
+            : `Tankattu ${Math.round(actualLiters)} L (${FUEL_GRADES[grade].name}) — ${cost} €.`,
+        });
+        return true;
+      },
+
+      refillNos: () => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) return false;
+        if (getCarModel(car.modelId).engineType === 'electric') {
+          set({ toastMessage: 'Sähköautossa ei voi käyttää ilokaasua (NOS)!' });
+          return false;
+        }
+        if (car.parts.nos === 'none') {
+          set({ toastMessage: 'Autossa ei ole ilokaasujärjestelmää (osta Kujalasta).' });
+          return false;
+        }
+        if (car.nosBottles >= 100) {
+          set({ toastMessage: 'Ilokaasupullo on jo täysi!' });
+          return false;
+        }
+        const ev = getEventForDay(state.day);
+        const cost = ev?.type === 'esso_cheap_fuel' ? 115 : 180;
+        if (state.money < cost) {
+          set({ toastMessage: `NOS-täyttö maksaa ${cost} €!` });
+          return false;
+        }
+        triggerUiFx({ kind: 'fuel', title: 'NOS TÄYNNÄ!', subtitle: '100 % ilokaasua!' });
+        set({
+          money: state.money - cost,
+          cars: state.cars.map((c) =>
+            c.instanceId === car.instanceId ? { ...c, nosBottles: 100 } : c
+          ),
+          toastMessage: `Ilokaasupullo täytetty 100 % (-${cost} €)!`,
+        });
+        return true;
+      },
+
+      signSponsor: (contractId) => {
+        const state = get();
+        const contract = SPONSORS.find((s) => s.id === contractId);
+        if (!contract) return false;
+        if (state.divisionIndex < contract.minDivisionIndex) {
+          set({ toastMessage: 'Divisioonasi ei vielä riitä tälle sponsorille.' });
+          return false;
+        }
+        set({
+          activeSponsor: {
+            contractId: contract.id,
+            racesRemaining: contract.durationRaces,
+          },
+          toastMessage: `Sponsorisopimus allekirjoitettu: ${contract.name}!`,
+        });
+        return true;
+      },
+
+      doSideShiftWork: () => {
+        audioEngine.playRoosterCrow();
+        set((s) => {
+          const nextDay = s.day + 1;
+          const nextWeather = rollWeather();
+          const delivery = applyArrivedDeliveries(s.cars, s.pendingDeliveries, nextDay, s.ownedParts);
+          const sales = processPlayerSales(s.playerListings);
+          const dl = resolveSeasonDeadline(s, nextDay);
+          const streetRoll = rollMorningStreetRace(nextDay);
+          const nextEv = getEventForDay(nextDay);
+          const pkgMsg =
+            delivery.arrivedNames.length > 0
+              ? ` Tuonti saapui: ${delivery.arrivedNames.join(', ')}!`
+              : '';
+          const saleMsg =
+            sales.soldTitles.length > 0 ? ` MYYTY: ${sales.soldTitles.join(', ')}!` : '';
+          const daysLeft = dl.seasonEndDay - nextDay;
+          const div = DIVISIONS[dl.divisionIndex] ?? DIVISIONS[0];
+          const warnMsg =
+            !dl.triggered && daysLeft <= 3 && dl.raceInSeason < div.racesPerSeason
+              ? ` ⚠️ Kausi päättyy ${daysLeft === 0 ? 'TÄNÄÄN' : `${daysLeft} pv päästä`}!`
+              : '';
+          const summaryLines: string[] = ['Iltavuoro Möysän Essolla valmis: +250 € palkkaa!'];
+          if (nextEv) summaryLines.push(`TÄNÄÄN TAPAHTUMA: ${nextEv.title}!`);
+          if (delivery.arrivedNames.length > 0) {
+            summaryLines.push(`Saapuneet paketit: ${delivery.arrivedNames.join(', ')}`);
+          }
+          if (sales.soldTitles.length > 0) {
+            summaryLines.push(`Myydyt ilmoitukset: ${sales.soldTitles.join(', ')}`);
+          }
+          if (warnMsg) summaryLines.push(warnMsg.trim());
+          return {
+            money: s.money + 250 + sales.earned + dl.bonusMoney,
+            day: nextDay,
+            timeOfDay: 'morning',
+            weather: nextWeather,
+            drivingBanAlcohol: false,
+            fiilis: Math.max(30, s.fiilis - 8),
+            streetRaceDay: streetRoll.streetRaceDay,
+            streetRacesLeftToday: streetRoll.streetRacesLeftToday,
+            pendingSmsAlert: streetRoll.pendingSmsAlert,
+            morningPopup: {
+              day: nextDay,
+              weather: nextWeather,
+              summaryLines,
+            },
+            season: dl.season,
+            seasonEndDay: dl.seasonEndDay,
+            divisionIndex: dl.divisionIndex,
+            raceInSeason: dl.raceInSeason,
+            playerPoints: dl.playerPoints,
+            playerSeasonWins: dl.playerSeasonWins,
+            trophies: dl.trophies,
+            rivals: dl.rivals,
+            seasonSummary: dl.seasonSummary ?? s.seasonSummary,
+            cars: delivery.cars,
+            ownedParts: delivery.ownedParts,
+            activeCarId: s.activeCarId ?? delivery.cars[0]?.instanceId ?? null,
+            pendingDeliveries: delivery.remaining,
+            playerListings: sales.remaining,
+            marketplaceListings: generateMarketplaceListings(nextDay),
+            rotiListings: generateRotiListings(nextDay),
+            verkkoautoListings: generateVerkkoautoListings(nextDay),
+            toastMessage: `Iltavuoro Essolla (+250 €).${warnMsg}${saleMsg}${pkgMsg}`,
+          };
+        });
+      },
+
+      useSauna: () => {
+        triggerUiFx({
+          kind: 'sauna',
+          title: 'TSIHHH! LÖYLYÄ!',
+          subtitle: 'Fokus palautettu 100 %!',
+        });
+        set((s) => {
+          const t = advanceTimeSlot(s.day, s.timeOfDay, 1);
+          const nextWeather = t.dayChanged ? rollWeather() : s.weather;
+          return {
+            day: t.day,
+            timeOfDay: t.timeOfDay,
+            weather: nextWeather,
+            fiilis: t.allNighter ? 0 : 100,
+            saunaBuffActive: false,
+            morningPopup: t.allNighter ? buildAllNighterPopup(t.day, nextWeather) : s.morningPopup,
+            toastMessage: t.allNighter
+              ? '⚠️ Saunoit läpi yön nukkumatta! Fokus tippui 0 %:iin!'
+              : 'Kovat löylyt Kilpiäisten saunassa! Fokus 100 %.',
+          };
+        });
+      },
+
+      grillWithCrew: () => {
+        const state = get();
+        const ev = getEventForDay(state.day);
+        const rumor = KILPIAINEN_RUMORS[Math.floor(Math.random() * KILPIAINEN_RUMORS.length)];
+        const guaranteed = ev?.type === 'laune_cruising' || ev?.type === 'kilpiainen_fest';
+        const unlockBet = !state.activeSideBet && (guaranteed || Math.random() < 0.55);
+        const newBet = unlockBet ? generateSideBet(state.divisionIndex) : state.activeSideBet;
+        const t = advanceTimeSlot(state.day, state.timeOfDay, 1);
+        const nextWeather = t.dayChanged ? rollWeather() : state.weather;
+        triggerUiFx({
+          kind: 'eat',
+          title: 'NOM NOM!',
+          subtitle: unlockBet ? 'Makkaraa & kova haaste!' : 'Grilli kuumana (+14 % Fokus)',
+        });
+        set({
+          day: t.day,
+          timeOfDay: t.timeOfDay,
+          weather: nextWeather,
+          fiilis: t.allNighter
+            ? 0
+            : ev?.type === 'kilpiainen_fest'
+              ? 100
+              : Math.min(100, state.fiilis + 14),
+          morningPopup: t.allNighter ? buildAllNighterPopup(t.day, nextWeather) : state.morningPopup,
+          lastRumor: rumor,
+          activeSideBet: newBet,
+          toastMessage: t.allNighter
+            ? '⚠️ Grillasit läpi yön nukkumatta! Fokus tippui 0 %:iin!'
+            : unlockBet
+              ? 'Makkara paistui ja kaveriporukasta heitettiin haaste Vesivehmaalle!'
+              : 'Grilli kuumana ja hyvät jutut porukalla (+14 % Fokus).',
+        });
+      },
+
+      grabColdBeer: () => {
+        triggerUiFx({
+          kind: 'drink_beer',
+          title: 'KIPPIS!',
+          subtitle: 'Kylmä huurteinen terassilla (+22 % Fokus)',
+        });
+        set((s) => {
+          const t = advanceTimeSlot(s.day, s.timeOfDay, 1);
+          const nextWeather = t.dayChanged ? rollWeather() : s.weather;
+          return {
+            day: t.day,
+            timeOfDay: t.timeOfDay,
+            weather: nextWeather,
+            fiilis: t.allNighter ? 0 : Math.min(100, s.fiilis + 22),
+            drivingBanAlcohol: true,
+            morningPopup: t.allNighter ? buildAllNighterPopup(t.day, nextWeather) : s.morningPopup,
+            toastMessage: t.allNighter
+              ? '⚠️ Valvoit aamuun asti oluella! Fokus tippui 0 %:iin ja ajo-esto päällä!'
+              : 'Kylmä huurteinen Kilpiäisten terassilla maistuu! Ajo-esto päällä — nuku yö yli Liipolassa tai Kilpiäisissä.',
+          };
+        });
+      },
+
+      sleepNextDay: () => {
+        audioEngine.playRoosterCrow();
+        set((s) => {
+          const nextDay = s.day + 1;
+          const nextWeather = rollWeather();
+          const delivery = applyArrivedDeliveries(s.cars, s.pendingDeliveries, nextDay, s.ownedParts);
+          const sales = processPlayerSales(s.playerListings);
+          const dl = resolveSeasonDeadline(s, nextDay);
+          const streetRoll = rollMorningStreetRace(nextDay);
+          const pkgMsg =
+            delivery.arrivedNames.length > 0
+              ? ` Tuonti saapui: ${delivery.arrivedNames.join(', ')}!`
+              : '';
+          const saleMsg =
+            sales.soldTitles.length > 0 ? ` MYYTY: ${sales.soldTitles.join(', ')}!` : '';
+          const nextEv = getEventForDay(nextDay);
+          const evMsg = nextEv ? ` TÄNÄÄN: ${nextEv.title}!` : '';
+          const daysLeft = dl.seasonEndDay - nextDay;
+          const div = DIVISIONS[dl.divisionIndex] ?? DIVISIONS[0];
+          const warnMsg =
+            !dl.triggered && daysLeft <= 3 && dl.raceInSeason < div.racesPerSeason
+              ? ` ⚠️ Kausi päättyy ${daysLeft === 0 ? 'TÄNÄÄN' : `${daysLeft} pv päästä`}!`
+              : '';
+          const summaryLines: string[] = [];
+          if (s.drivingBanAlcohol) {
+            summaryLines.push('Hyvät unet takana — ajo-esto on nyt poissa!');
+          }
+          if (nextEv) summaryLines.push(`TÄNÄÄN TAPAHTUMA: ${nextEv.title}!`);
+          if (delivery.arrivedNames.length > 0) {
+            summaryLines.push(`Postipaketti saapui: ${delivery.arrivedNames.join(', ')}`);
+          }
+          if (sales.soldTitles.length > 0) {
+            summaryLines.push(`Myydyt ilmoitukset: ${sales.soldTitles.join(', ')}`);
+          }
+          if (warnMsg) summaryLines.push(warnMsg.trim());
+          if (summaryLines.length === 0) {
+            summaryLines.push('Uusi päivä Lahdessa — kahvit tulille ja tallille!');
+          }
+          const nextFokus = s.fiilis >= 85 ? s.fiilis : Math.min(85, s.fiilis + 15);
+          return {
+            money: s.money + sales.earned + dl.bonusMoney,
+            day: nextDay,
+            timeOfDay: 'morning',
+            mustSleep: false,
+            weather: nextWeather,
+            drivingBanAlcohol: false,
+            fiilis: nextFokus,
+            streetRaceDay: streetRoll.streetRaceDay,
+            streetRacesLeftToday: streetRoll.streetRacesLeftToday,
+            pendingSmsAlert: streetRoll.pendingSmsAlert,
+            morningPopup: {
+              day: nextDay,
+              weather: nextWeather,
+              summaryLines,
+            },
+            season: dl.season,
+            seasonEndDay: dl.seasonEndDay,
+            divisionIndex: dl.divisionIndex,
+            raceInSeason: dl.raceInSeason,
+            playerPoints: dl.playerPoints,
+            playerSeasonWins: dl.playerSeasonWins,
+            trophies: dl.trophies,
+            rivals: dl.rivals,
+            seasonSummary: dl.seasonSummary ?? s.seasonSummary,
+            cars: delivery.cars,
+            ownedParts: delivery.ownedParts,
+            activeCarId: s.activeCarId ?? delivery.cars[0]?.instanceId ?? null,
+            pendingDeliveries: delivery.remaining,
+            playerListings: sales.remaining,
+            marketplaceListings: generateMarketplaceListings(nextDay),
+            rotiListings: generateRotiListings(nextDay),
+            verkkoautoListings: generateVerkkoautoListings(nextDay),
+            toastMessage: `Hyvää huomenta! Uusi aamu.${warnMsg}${evMsg}${saleMsg}${pkgMsg}`,
+          };
+        });
+      },
+
+      eatAtHome: (meal) => {
+        const state = get();
+        if (meal === 'coffee') {
+          if (state.lastCoffeeDay >= state.day) {
+            set({
+              toastMessage: 'Olet jo juonut päivän Talli Mokkasi (1 kuppi / päivä)! Huomenna taas.',
+            });
+            return;
+          }
+          triggerUiFx({
+            kind: 'drink_coffee',
+            title: 'SLURP!',
+            subtitle: 'Talli Mokkaa Liipolassa (+12 % Fokus)',
+          });
+          set({
+            fiilis: Math.min(100, state.fiilis + 12),
+            lastCoffeeDay: state.day,
+            toastMessage: 'Kupillinen Talli Mokkaa Liipolan keittiössä (+12 % Fokus)!',
+          });
+          return;
+        }
+        if (meal === 'pizza') {
+          if (state.money < 15) {
+            set({ toastMessage: 'Mikropizza maksaa 15 €!' });
+            return;
+          }
+          triggerUiFx({
+            kind: 'eat',
+            title: 'NOM NOM!',
+            subtitle: 'Mikropizza & makaronilaatikko (+28 % Fokus)',
+          });
+          const t = advanceTimeSlot(state.day, state.timeOfDay, 1);
+          const nextWeather = t.dayChanged ? rollWeather() : state.weather;
+          set({
+            money: state.money - 15,
+            day: t.day,
+            timeOfDay: t.timeOfDay,
+            weather: nextWeather,
+            fiilis: t.allNighter ? 0 : Math.min(100, state.fiilis + 28),
+            morningPopup: t.allNighter ? buildAllNighterPopup(t.day, nextWeather) : state.morningPopup,
+            toastMessage: t.allNighter
+              ? '⚠️ Valvoit läpi yön! Fokus tippui 0 %:iin!'
+              : 'Makaronilaatikko & mikropizza ääntä kohti (+28 % Fokus)!',
+          });
+          return;
+        }
+        // steak
+        if (state.money < 35) {
+          set({ toastMessage: 'Kunnon pihviateria maksaa 35 €!' });
+          return;
+        }
+        triggerUiFx({
+          kind: 'eat',
+          title: 'HERKULLISTA!',
+          subtitle: 'Kunnon pihviateria • Fokus 100 %!',
+        });
+        const t = advanceTimeSlot(state.day, state.timeOfDay, 1);
+        const nextWeatherSteak = t.dayChanged ? rollWeather() : state.weather;
+        set({
+          money: state.money - 35,
+          day: t.day,
+          timeOfDay: t.timeOfDay,
+          weather: nextWeatherSteak,
+          fiilis: t.allNighter ? 0 : 100,
+          saunaBuffActive: false,
+          morningPopup: t.allNighter ? buildAllNighterPopup(t.day, nextWeatherSteak) : state.morningPopup,
+          toastMessage: t.allNighter
+            ? '⚠️ Valvoit läpi yön! Fokus tippui 0 %:iin!'
+            : 'Kunnolla safkaa ja kylmä energiajuoma! Fokus palautettu 100 %!',
+        });
+      },
+
+      readCarMagazine: () => {
+        const state = get();
+        const currentWeek = Math.floor((state.day - 1) / 7) + 1;
+        if (state.lastMagazineWeek >= currentWeek) {
+          set({
+            toastMessage: 'Olet jo lukenut tämän viikon autolehden! Uusi numero ilmestyy ensi maanantaina.',
+          });
+          return;
+        }
+        const tip = KILPIAINEN_RUMORS[Math.floor(Math.random() * KILPIAINEN_RUMORS.length)];
+        const adv = advanceTimeSlot(state.day, state.timeOfDay, state.timeOfDay === 'night' ? 0 : 1);
+
+        // Roll a juicy weekly reward from V8- / GTi-Magazine!
+        const roll = Math.random();
+        let nextCoupon = state.magazineCoupon;
+        let nextSideBet = state.activeSideBet;
+        let nextFiilis = Math.min(100, state.fiilis + 18);
+        let nextSaunaBuff = state.saunaBuffActive;
+        let rewardText = '';
+
+        if (roll < 0.34) {
+          nextCoupon = 'kujala_25';
+          rewardText = '🎟️ KUPONKI LÖYTYI: -25 % alennus seuraavasta osasta tai koneistuksesta Kujalassa!';
+        } else if (roll < 0.64) {
+          nextCoupon = 'free_fuel';
+          rewardText = '⛽ KUPONKI LÖYTYI: Ilmainen tankkaus (myös E85 / Nitro!) Möysän Essolla!';
+        } else if (roll < 0.85) {
+          const bigBet = generateSideBet(state.divisionIndex);
+          bigBet.stake = Math.round((bigBet.stake * 1.5) / 50) * 50;
+          bigBet.taunt = '"Lehden lukijakilpailu: Voita haastaja Vesivehmaalla ja nappaa korotettu potti!"';
+          nextSideBet = bigBet;
+          rewardText = `🏁 LEHDEN ERIKOISHAASTE: ${bigBet.rivalName} Vesivehmaalla (+${bigBet.stake} € potti)!`;
+        } else {
+          nextFiilis = 100;
+          nextSaunaBuff = false;
+          rewardText = '🔥 PRO-SÄÄTÖARTIKKELI: Fokus täyteen 100 % seuraavaan vetoon!';
+        }
+
+        triggerUiFx({
+          kind: 'magazine',
+          title: 'VIIKON LEHTI!',
+          subtitle: 'BTi- & Kasi-Pörinä -vinkit ja etukuponki!',
+        });
+        set({
+          lastMagazineWeek: currentWeek,
+          magazineCoupon: nextCoupon,
+          lastMagazineRewardText: rewardText,
+          activeSideBet: nextSideBet,
+          fiilis: nextFiilis,
+          saunaBuffActive: nextSaunaBuff,
+          lastRumor: tip,
+          timeOfDay: adv.timeOfDay,
+          toastMessage: `Viikon autolehti luettu (⏱ +1 jakso)! ${rewardText}`,
+        });
+      },
+
+      startSeasonRace: () => {
+        const state = get();
+        if (state.drivingBanAlcohol) {
+          set({ toastMessage: 'Ajo-esto päällä (otit olutta)! Nuku yö yli Kilpiäisten terassilla.' });
+          return false;
+        }
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) {
+          set({ toastMessage: 'Sinulla ei ole autoa! Käy ensin Launeen Autokaupassa.' });
+          return false;
+        }
+        if (car.fuel < 4) {
+          const isEv = getCarModel(car.modelId).engineType === 'electric';
+          set({
+            toastMessage: isEv
+              ? 'Akku on lopussa! Käy pikalataamassa Möysän Essolla.'
+              : 'Bensa on lopussa! Käy tankkaamassa Möysän Essolla.',
+          });
+          return false;
+        }
+        const brokenSeason = getCarBrokenReason(car);
+        if (brokenSeason) {
+          set({ toastMessage: brokenSeason });
+          return false;
+        }
+
+        const div = DIVISIONS[state.divisionIndex];
+        const rival = state.rivals[state.raceInSeason % state.rivals.length];
+        set({
+          activeRace: {
+            mode: 'season',
+            rivalId: rival.id,
+            rivalName: rival.name,
+            rivalAvatar: rival.avatar ?? 'lippalakki_takapiiska',
+            rivalAvatarBg: rival.avatarBg ?? '#f59e0b',
+            rivalCarName: rival.carName,
+            rivalCarModelId: rival.carModelId ?? 'lada_1200l',
+            rivalColor: rival.color,
+            rivalBodyStyle: rival.bodyStyle,
+            rivalEngineType: rival.engineType,
+            rivalTargetEt: rival.targetEt,
+            rivalTargetTrapKmh: rival.targetTrapKmh,
+            rivalReactionRange: rival.reactionRange,
+            stakeOrPrize: div.winPrize,
+          },
+        });
+        return true;
+      },
+
+      startTestRun: () => {
+        const state = get();
+        if (state.drivingBanAlcohol) {
+          set({ toastMessage: 'Ajo-esto päällä (otit olutta)! Nuku yö yli Kilpiäisten terassilla.' });
+          return false;
+        }
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) {
+          set({ toastMessage: 'Sinulla ei ole autoa! Käy ensin Launeen Autokaupassa.' });
+          return false;
+        }
+        if (car.fuel < 3) {
+          const isEv = getCarModel(car.modelId).engineType === 'electric';
+          set({
+            toastMessage: isEv
+              ? 'Akku tyhjä! Pikalataa Möysän Essolla.'
+              : 'Tankki tyhjä! Tankkaa Möysän Essolla.',
+          });
+          return false;
+        }
+        const brokenTest = getCarBrokenReason(car);
+        if (brokenTest) {
+          set({ toastMessage: brokenTest });
+          return false;
+        }
+        const div = DIVISIONS[state.divisionIndex];
+        const rival = state.rivals[0];
+        set({
+          activeRace: {
+            mode: 'test',
+            rivalName: 'Kello / Testiveto',
+            rivalAvatar: rival.avatar ?? 'liekki_kypara',
+            rivalAvatarBg: '#64748b',
+            rivalCarName: rival.carName,
+            rivalCarModelId: rival.carModelId ?? 'lada_1200l',
+            rivalColor: '#64748b',
+            rivalBodyStyle: rival.bodyStyle,
+            rivalEngineType: rival.engineType,
+            rivalTargetEt: Number(((div.etRange[0] + div.etRange[1]) / 2).toFixed(2)),
+            rivalTargetTrapKmh: rival.targetTrapKmh,
+            rivalReactionRange: [0.22, 0.35],
+            stakeOrPrize: 120,
+          },
+        });
+        return true;
+      },
+
+      startSideBetRace: () => {
+        const state = get();
+        if (!state.activeSideBet) return false;
+        if (state.drivingBanAlcohol) {
+          set({ toastMessage: 'Ajo-esto päällä (otit olutta)! Nuku yö yli ennen haasteajoa.' });
+          return false;
+        }
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) {
+          set({ toastMessage: 'Osta ensin auto Launeelta!' });
+          return false;
+        }
+        if (car.fuel < 4) {
+          const isEv = getCarModel(car.modelId).engineType === 'electric';
+          set({
+            toastMessage: isEv
+              ? 'Pikalataa ensin Möysän Essolla!'
+              : 'Tankkaa ensin Möysän Essolla!',
+          });
+          return false;
+        }
+        const brokenSide = getCarBrokenReason(car);
+        if (brokenSide) {
+          set({ toastMessage: brokenSide });
+          return false;
+        }
+        const bet = state.activeSideBet;
+        set({
+          activeRace: {
+            mode: 'sidebet',
+            rivalName: bet.rivalName,
+            rivalAvatar: bet.avatar ?? 'lippalakki_takapiiska',
+            rivalAvatarBg: bet.avatarBg ?? '#f59e0b',
+            rivalCarName: bet.carName,
+            rivalCarModelId: bet.carModelId ?? 'lada_1200l',
+            rivalColor: bet.color,
+            rivalBodyStyle: bet.bodyStyle,
+            rivalEngineType: bet.engineType,
+            rivalTargetEt: bet.targetEt,
+            rivalTargetTrapKmh: bet.targetTrapKmh,
+            rivalReactionRange: [0.16, 0.32],
+            stakeOrPrize: bet.stake,
+          },
+        });
+        return true;
+      },
+
+      dismissSmsAlert: () => set({ pendingSmsAlert: null }),
+      dismissMorningPopup: () => set({ morningPopup: null }),
+
+      startStreetRace: (stake) => {
+        const state = get();
+        if (state.streetRaceDay !== state.day || state.streetRacesLeftToday <= 0) {
+          set({ toastMessage: 'Tänä yönä ei ole enää katukisalähtöjä jäljellä!' });
+          return false;
+        }
+        if (state.drivingBanAlcohol) {
+          set({ toastMessage: 'Ajo-esto päällä (otit olutta)! Et voi osallistua katukisoihin.' });
+          return false;
+        }
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) {
+          set({ toastMessage: 'Tarvitset oman auton katukisoihin! Käy Launeella.' });
+          return false;
+        }
+        if (car.fuel < 4) {
+          const isEv = getCarModel(car.modelId).engineType === 'electric';
+          set({
+            toastMessage: isEv
+              ? 'Pikalataa ensin Möysän Essolla!'
+              : 'Tankkaa ensin Möysän Essolla!',
+          });
+          return false;
+        }
+        const brokenStreet = getCarBrokenReason(car);
+        if (brokenStreet) {
+          set({ toastMessage: brokenStreet });
+          return false;
+        }
+        const cleanStake = Math.max(100, Math.round(stake));
+        if (state.money < cleanStake) {
+          set({ toastMessage: `Rahat eivät riitä ${cleanStake.toLocaleString('fi-FI')} € panokseen!` });
+          return false;
+        }
+        const streetRival = generateSingleRival(state.divisionIndex, 3, 5, true, new Set());
+        set({
+          money: state.money - cleanStake,
+          streetRacesLeftToday: state.streetRacesLeftToday - 1,
+          activeRace: {
+            mode: 'sidebet',
+            venue: 'street',
+            rivalName: `${streetRival.name} (Yökatukisa)`,
+            rivalAvatar: streetRival.avatar,
+            rivalAvatarBg: streetRival.avatarBg,
+            rivalCarName: streetRival.carName,
+            rivalCarModelId: streetRival.carModelId,
+            rivalColor: streetRival.color,
+            rivalBodyStyle: streetRival.bodyStyle,
+            rivalEngineType: streetRival.engineType,
+            rivalTargetEt: streetRival.targetEt,
+            rivalTargetTrapKmh: streetRival.targetTrapKmh,
+            rivalReactionRange: streetRival.reactionRange,
+            stakeOrPrize: cleanStake * 2,
+          },
+        });
+        return true;
+      },
+
+      claimHarborCruising: () => {
+        const state = get();
+        if (state.lastCruisingDay >= state.day) {
+          set({ toastMessage: 'Kävit jo tänään Sataman Cruisingissa!' });
+          return false;
+        }
+        if (state.cars.length === 0) {
+          set({ toastMessage: 'Hanki ensin oma auto jota esitellä satamassa!' });
+          return false;
+        }
+        const activeCar = state.cars.find((c) => c.instanceId === state.activeCarId) ?? state.cars[0];
+        const brokenCruising = getCarBrokenReason(activeCar);
+        if (brokenCruising) {
+          set({ toastMessage: `Et pääse satamaan rikkoutuneella autolla! ${brokenCruising}` });
+          return false;
+        }
+        const adv = advanceTimeSlot(state.day, state.timeOfDay, 1);
+        const nextWeather = adv.dayChanged ? rollWeather() : state.weather;
+        triggerUiFx({
+          kind: 'cruising',
+          title: 'SHOWTIME!',
+          subtitle: 'Sataman Cruising • +220 € (-6 % Fokus)',
+        });
+        set({
+          money: state.money + 220,
+          day: adv.day,
+          timeOfDay: adv.timeOfDay,
+          weather: nextWeather,
+          fiilis: adv.allNighter ? 0 : Math.max(10, state.fiilis - 6),
+          morningPopup: adv.allNighter ? buildAllNighterPopup(adv.day, nextWeather) : state.morningPopup,
+          lastCruisingDay: state.day,
+          toastMessage: adv.allNighter
+            ? '⚠️ Cruisailit aamuun asti nukkumatta! +220 €, mutta Fokus tippui 0 %:iin!'
+            : 'Sataman Cruising! Yleisö kehui autoasi — nappasit +220 € yleisöpalkinnon (-6 % Fokus).',
+        });
+        return true;
+      },
+
+      completeRace: (result) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) {
+          set({ activeRace: null });
+          return;
+        }
+
+        const div = DIVISIONS[state.divisionIndex];
+        const todayEvent = getEventForDay(state.day);
+        const prizeMult =
+          todayEvent?.type === 'vesivehmaa_gp' || todayEvent?.type === 'paijat_championship'
+            ? 2.0
+            : 1.0;
+        const sponsorMult = todayEvent?.type === 'paijat_championship' ? 1.5 : 1.0;
+        const sideBetMult = todayEvent?.type === 'laune_cruising' ? 1.5 : 1.0;
+
+        let prizeMoney = 0;
+        let sponsorMoney = 0;
+        let nextSponsor = state.activeSponsor;
+
+        if (result.mode === 'season') {
+          prizeMoney = Math.round((result.playerWon ? div.winPrize : div.participationPrize) * prizeMult);
+          if (state.activeSponsor) {
+            const contract = SPONSORS.find((s) => s.id === state.activeSponsor?.contractId);
+            if (contract) {
+              sponsorMoney = Math.round(
+                (contract.raceStipend + (result.playerWon ? contract.winBonus : 0)) * sponsorMult
+              );
+            }
+            const left = state.activeSponsor.racesRemaining - 1;
+            nextSponsor = left > 0 ? { ...state.activeSponsor, racesRemaining: left } : null;
+          }
+        } else if (result.mode === 'sidebet') {
+          prizeMoney = result.playerWon
+            ? Math.round((state.activeRace?.stakeOrPrize ?? 300) * sideBetMult)
+            : 0;
+        } else {
+          prizeMoney = result.playerWon ? 120 : 50;
+        }
+
+        const isNewRecord =
+          result.playerQuarterEt !== null &&
+          (car.bestEt === null || result.playerQuarterEt < car.bestEt);
+
+        const updatedCars = state.cars.map((c) => {
+          if (c.instanceId !== car.instanceId) return c;
+          return {
+            ...c,
+            fuel: Math.max(0, Number((c.fuel - result.fuelUsed).toFixed(1))),
+            nosBottles: Math.max(0, Math.round(c.nosBottles - result.nosUsed)),
+            condition: {
+              engine:
+                result.mechanicalFailure === 'engine'
+                  ? 0
+                  : Math.max(0, Math.round(c.condition.engine - result.engineWear)),
+              gearbox:
+                result.mechanicalFailure === 'gearbox'
+                  ? 0
+                  : Math.max(0, Math.round(c.condition.gearbox - result.gearboxWear)),
+              tires: Math.max(0, Math.round(c.condition.tires - result.tireWear)),
+            },
+            bestEt: isNewRecord ? result.playerQuarterEt : c.bestEt,
+            bestTrapKmh:
+              result.playerTrapKmh > (c.bestTrapKmh ?? 0) ? result.playerTrapKmh : c.bestTrapKmh,
+            racesRun: c.racesRun + 1,
+          };
+        });
+
+        let nextPlayerPoints = state.playerPoints;
+        let nextPlayerWins = state.playerSeasonWins;
+        let nextRaceInSeason = state.raceInSeason;
+        let nextRivals = state.rivals;
+        let nextDivisionIndex = state.divisionIndex;
+        let nextSeason = state.season;
+        let nextSeasonEndDay = state.seasonEndDay || state.day + SEASON_LENGTH_DAYS - 1;
+        let nextTrophies = state.trophies;
+        let seasonSummary: SeasonSummaryModal | null = null;
+        let seasonBonus = 0;
+
+        if (result.mode === 'season') {
+          nextPlayerPoints += result.playerWon ? 10 : 3;
+          if (result.playerWon) nextPlayerWins += 1;
+          nextRaceInSeason += 1;
+
+          // Simulate AI rival points for the round
+          nextRivals = state.rivals.map((r) => {
+            if (r.id === state.activeRace?.rivalId) {
+              return {
+                ...r,
+                points: r.points + (result.playerWon ? 3 : 10),
+                wins: r.wins + (result.playerWon ? 0 : 1),
+              };
+            }
+            const wonOtherHeat = Math.random() < 0.5;
+            return {
+              ...r,
+              points: r.points + (wonOtherHeat ? 10 : 3),
+              wins: r.wins + (wonOtherHeat ? 1 : 0),
+            };
+          });
+
+          // Check if season completed
+          if (nextRaceInSeason >= div.racesPerSeason) {
+            const standings = [
+              { id: 'player', points: nextPlayerPoints },
+              ...nextRivals.map((r) => ({ id: r.id, points: r.points })),
+            ].sort((a, b) => b.points - a.points);
+            const rank = standings.findIndex((s) => s.id === 'player') + 1;
+
+            let outcome: SeasonSummaryModal['outcome'] = 'stayed';
+            if (rank <= 2) {
+              if (state.divisionIndex === DIVISIONS.length - 1) {
+                outcome = 'champion';
+                nextTrophies += 1;
+                seasonBonus = div.seasonBonus1st;
+              } else {
+                outcome = 'promoted';
+                nextDivisionIndex = Math.min(DIVISIONS.length - 1, state.divisionIndex + 1);
+                if (rank === 1) nextTrophies += 1;
+                seasonBonus = rank === 1 ? div.seasonBonus1st : Math.round(div.seasonBonus1st * 0.5);
+              }
+            } else if (rank >= standings.length - 1 && state.divisionIndex > 0) {
+              outcome = 'relegated';
+              nextDivisionIndex = Math.max(0, state.divisionIndex - 1);
+            }
+
+            seasonSummary = {
+              seasonNumber: state.season,
+              divisionName: div.name,
+              finalRank: rank,
+              outcome,
+              bonusMoney: seasonBonus,
+              newDivisionName: DIVISIONS[nextDivisionIndex].name,
+            };
+
+            nextSeason += 1;
+            nextSeasonEndDay = state.day + SEASON_LENGTH_DAYS;
+            nextRaceInSeason = 0;
+            nextPlayerPoints = 0;
+            nextPlayerWins = 0;
+            nextRivals = initRivalsForDivision(nextDivisionIndex);
+          }
+        }
+
+        // All driving drains Fokus (win = -10%, loss = -14%, breakdown = -18%)
+        const fiilisDelta =
+          result.mechanicalFailure !== 'none' ? -18 : result.playerWon ? -10 : -14;
+        // During an underground street race night with races still remaining, stay in the same night so all 3 heats can be run!
+        const keepSameStreetNight =
+          state.activeRace?.venue === 'street' && state.streetRacesLeftToday > 0;
+        const adv = keepSameStreetNight
+          ? { day: state.day, timeOfDay: 'night' as TimeOfDay, dayChanged: false, allNighter: false }
+          : advanceTimeSlot(state.day, state.timeOfDay, 1);
+        if (adv.dayChanged && !seasonSummary) {
+          const dl = resolveSeasonDeadline(
+            {
+              season: nextSeason,
+              seasonEndDay: nextSeasonEndDay,
+              divisionIndex: nextDivisionIndex,
+              raceInSeason: nextRaceInSeason,
+              playerPoints: nextPlayerPoints,
+              playerSeasonWins: nextPlayerWins,
+              trophies: nextTrophies,
+              rivals: nextRivals,
+            },
+            adv.day
+          );
+          if (dl.triggered) {
+            nextSeason = dl.season;
+            nextSeasonEndDay = dl.seasonEndDay;
+            nextDivisionIndex = dl.divisionIndex;
+            nextRaceInSeason = dl.raceInSeason;
+            nextPlayerPoints = dl.playerPoints;
+            nextPlayerWins = dl.playerSeasonWins;
+            nextTrophies = dl.trophies;
+            nextRivals = dl.rivals;
+            seasonBonus += dl.bonusMoney;
+            seasonSummary = dl.seasonSummary;
+          }
+        }
+        const delivery = adv.dayChanged
+          ? applyArrivedDeliveries(updatedCars, state.pendingDeliveries, adv.day, state.ownedParts)
+          : {
+              cars: updatedCars,
+              ownedParts: state.ownedParts,
+              remaining: state.pendingDeliveries,
+              arrivedNames: [],
+            };
+        const sales = adv.dayChanged
+          ? processPlayerSales(state.playerListings)
+          : { remaining: state.playerListings, earned: 0, soldTitles: [] };
+
+        const nextWeatherForRace = adv.dayChanged ? rollWeather() : state.weather;
+        const allNighterRace = adv.allNighter;
+        const nextFokusAfterRace = allNighterRace
+          ? 0
+          : Math.max(10, Math.min(100, state.fiilis + fiilisDelta));
+
+        set({
+          money: state.money + prizeMoney + sponsorMoney + seasonBonus + sales.earned,
+          day: adv.day,
+          timeOfDay: adv.timeOfDay,
+          mustSleep: false,
+          weather: nextWeatherForRace,
+          cars: delivery.cars,
+          ownedParts: delivery.ownedParts,
+          pendingDeliveries: delivery.remaining,
+          playerListings: sales.remaining,
+          marketplaceListings: adv.dayChanged
+            ? generateMarketplaceListings(adv.day)
+            : state.marketplaceListings,
+          rotiListings: adv.dayChanged ? generateRotiListings(adv.day) : state.rotiListings,
+          verkkoautoListings: adv.dayChanged
+            ? generateVerkkoautoListings(adv.day)
+            : state.verkkoautoListings,
+          activeSponsor: nextSponsor,
+          activeSideBet: result.mode === 'sidebet' ? null : state.activeSideBet,
+          saunaBuffActive: false,
+          fiilis: nextFokusAfterRace,
+          morningPopup: allNighterRace
+            ? buildAllNighterPopup(adv.day, nextWeatherForRace)
+            : state.morningPopup,
+          playerPoints: nextPlayerPoints,
+          playerSeasonWins: nextPlayerWins,
+          raceInSeason: nextRaceInSeason,
+          rivals: nextRivals,
+          divisionIndex: nextDivisionIndex,
+          season: nextSeason,
+          seasonEndDay: nextSeasonEndDay,
+          trophies: nextTrophies,
+          seasonSummary,
+          activeRace: null,
+          toastMessage:
+            delivery.arrivedNames.length > 0
+              ? `Postipaketti saapui & asennettiin: ${delivery.arrivedNames.join(', ')}!`
+              : state.toastMessage,
+          lastRaceResult: {
+            ...result,
+            prizeMoney,
+            sponsorMoney,
+            newRecord: isNewRecord,
+          },
+        });
+      },
+
+      dismissRaceResult: () => set({ lastRaceResult: null }),
+
+      acceptCourierJob: (cityId) => {
+        const state = get();
+        const currentWeek = Math.floor((state.day - 1) / 7) + 1;
+        if (state.lastCourierWeek >= currentWeek) {
+          set({
+            toastMessage:
+              'Olet jo ajanut tämän viikon kuriirikeikan! Uudet 2 keikkaa avautuvat ensi maanantaina.',
+          });
+          return;
+        }
+        const city = getCityById(cityId);
+        if (!city) return;
+        if (state.divisionIndex < city.minDivisionIndex) {
+          set({
+            toastMessage: `🔒 ${city.name}-kuriirikeikka avautuu vasta ${5 - city.minDivisionIndex}. divisioonassa!`,
+          });
+          return;
+        }
+        set({
+          activeCourierCityId: city.id,
+          toastMessage: `📦 Kuriirikeikka otettu: ${city.name} (${city.distanceKm} km) — palkkio ${city.rewardEur.toLocaleString('fi-FI')} €!`,
+        });
+      },
+
+      cancelCourierJob: () => {
+        set({
+          activeCourierCityId: null,
+          toastMessage: 'Kuriirikeikka peruttu.',
+        });
+      },
+
+      recordE75Run: ({
+        topSpeedKmh,
+        fuelLeft,
+        nosRemainingPct,
+        refuelSpent,
+        deliveredCourierCityId,
+      }) => {
+        set((s) => {
+          const car = s.cars.find((c) => c.instanceId === s.activeCarId);
+          if (!car) return { currentLocation: 'map' };
+          const prevBest = car.bestTopSpeedKmh ?? 0;
+          const isNewBest = topSpeedKmh > prevBest;
+          const deliveredCity = deliveredCourierCityId ? getCityById(deliveredCourierCityId) : undefined;
+          const courierReward = deliveredCity ? deliveredCity.rewardEur : 0;
+
+          const updatedCars = s.cars.map((c) =>
+            c.instanceId === car.instanceId
+              ? {
+                  ...c,
+                  fuel: Math.max(0, Number(fuelLeft.toFixed(2))),
+                  nosBottles: Math.max(0, Math.min(100, Math.round(nosRemainingPct))),
+                  bestTopSpeedKmh: isNewBest ? topSpeedKmh : prevBest || null,
+                }
+              : c
+          );
+
+          const adv = advanceTimeSlot(s.day, s.timeOfDay, 1);
+          const nextWeather = adv.dayChanged ? rollWeather() : s.weather;
+          const delivery = adv.dayChanged
+            ? applyArrivedDeliveries(updatedCars, s.pendingDeliveries, adv.day, s.ownedParts)
+            : { cars: updatedCars, ownedParts: s.ownedParts, remaining: s.pendingDeliveries, arrivedNames: [] };
+          const sales = adv.dayChanged
+            ? processPlayerSales(s.playerListings)
+            : { remaining: s.playerListings, earned: 0, soldTitles: [] };
+          const nextMoney = Math.max(0, s.money - refuelSpent + courierReward + sales.earned);
+          const allNighter = adv.allNighter;
+          let toast = isNewBest
+            ? `🚀 Uusi Motari-ennätys: ${topSpeedKmh} km/h! (-8 % Fokus • +1 jakso)`
+            : `E75 ajo päättyi — huippunopeus ${topSpeedKmh} km/h (-8 % Fokus • +1 jakso).`;
+          if (deliveredCity) {
+            toast = `📦 Kuriirikeikka ${deliveredCity.name} toimitettu! +${courierReward.toLocaleString('fi-FI')} € (+1 jakso)!`;
+          }
+          if (allNighter) {
+            toast = '⚠️ Et nukkunut yöllä! Päivä vaihtui ja Fokus tippui 0 %:iin!';
+          }
+
+          const currentWeek = Math.floor((s.day - 1) / 7) + 1;
+          return {
+            money: nextMoney,
+            day: adv.day,
+            timeOfDay: adv.timeOfDay,
+            mustSleep: false,
+            weather: nextWeather,
+            cars: delivery.cars,
+            ownedParts: delivery.ownedParts,
+            pendingDeliveries: delivery.remaining,
+            playerListings: sales.remaining,
+            fiilis: allNighter ? 0 : Math.max(10, s.fiilis - 8),
+            morningPopup: allNighter ? buildAllNighterPopup(adv.day, nextWeather) : s.morningPopup,
+            activeCourierCityId: deliveredCity ? null : s.activeCourierCityId,
+            lastCourierWeek: deliveredCity ? currentWeek : s.lastCourierWeek,
+            currentLocation: 'map',
+            toastMessage: toast,
+          };
+        });
+      },
+      dismissSeasonSummary: () => set({ seasonSummary: null }),
+
+      buyUsedListing: (source, listingId) => {
+        const state = get();
+        const list = source === 'naamakirja' ? state.marketplaceListings : state.rotiListings;
+        const item = list.find((l) => l.id === listingId);
+        if (!item || item.sold) return false;
+        if (state.money < item.price) {
+          set({ toastMessage: 'Rahat eivät riitä tähän ilmoitukseen!' });
+          return false;
+        }
+
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (item.kind !== 'fiilis_item' && item.kind !== 'part' && !car) {
+          set({ toastMessage: 'Sinulla täytyy olla auto tallissa tälle tuotteelle!' });
+          return false;
+        }
+
+        let nextCars = state.cars;
+        let nextFiilis = state.fiilis;
+        let msg = `Ostit: ${item.title}!`;
+
+        if (item.kind === 'fiilis_item') {
+          nextFiilis = Math.min(100, state.fiilis + 25);
+          msg = `${item.title} haettu! Kuskin Fokus nousi (+25 %)!`;
+        } else if (item.kind === 'fuel_canister' && car) {
+          const model = getCarModel(car.modelId);
+          nextCars = state.cars.map((c) =>
+            c.instanceId === car.instanceId
+              ? {
+                  ...c,
+                  fuel: Math.min(model.fuelCapacity, Number((c.fuel + 25).toFixed(1))),
+                  fuelGrade: 'E85' as FuelGrade,
+                }
+              : c
+          );
+          msg = 'Kaadoit 25 L E85-kisabensaa suoraan tankkiin!';
+        } else if (item.kind === 'nos_bottle' && car) {
+          if (car.parts.nos === 'none') {
+            set({ toastMessage: 'Autossasi ei ole vielä NOS-järjestelmää!' });
+            return false;
+          }
+          nextCars = state.cars.map((c) =>
+            c.instanceId === car.instanceId ? { ...c, nosBottles: 100 } : c
+          );
+          msg = 'Vaihtopullo kiinni — NOS täynnä 100 %!';
+        } else if (item.kind === 'part' && item.partCategory && item.partId) {
+          const newItem: OwnedPartItem = {
+            id: `part_used_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            category: item.partCategory,
+            partId: item.partId,
+            boughtFrom: source === 'naamakirja' ? 'Naamakirja' : 'roti.tori',
+          };
+          triggerUiFx({
+            kind: 'cash',
+            title: 'OSA VARASTOON!',
+            subtitle: `${item.title} • Asenna tallissa!`,
+          });
+          set({
+            money: state.money - item.price,
+            ownedParts: [...state.ownedParts, newItem],
+            marketplaceListings:
+              source === 'naamakirja'
+                ? state.marketplaceListings.map((l) =>
+                    l.id === listingId ? { ...l, sold: true } : l
+                  )
+                : state.marketplaceListings,
+            rotiListings:
+              source === 'roti'
+                ? state.rotiListings.map((l) => (l.id === listingId ? { ...l, sold: true } : l))
+                : state.rotiListings,
+            toastMessage: `Ostettu osavarastoon: ${item.title}! Asenna osa omassa tallissa.`,
+          });
+          return true;
+        }
+
+        const markSold = (arr: UsedPartListing[]) =>
+          arr.map((l) => (l.id === listingId ? { ...l, sold: true } : l));
+
+        set({
+          money: state.money - item.price,
+          cars: nextCars,
+          fiilis: nextFiilis,
+          marketplaceListings:
+            source === 'naamakirja' ? markSold(state.marketplaceListings) : state.marketplaceListings,
+          rotiListings: source === 'roti' ? markSold(state.rotiListings) : state.rotiListings,
+          toastMessage: msg,
+        });
+        return true;
+      },
+
+      orderForeignPart: (shopName, itemName, partCategory, partId, price, shippingDays) => {
+        const state = get();
+        if (state.money < price) {
+          set({ toastMessage: 'Kortilla ei ole katetta tähän ulkomaantilaukseen!' });
+          return false;
+        }
+        const newPkg: PendingDelivery = {
+          id: `pkg_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          kind: 'part',
+          shopName,
+          itemName,
+          partCategory,
+          partId,
+          arrivesOnDay: state.day + shippingDays,
+        };
+        triggerUiFx({
+          kind: 'cash',
+          title: 'TILATTU!',
+          subtitle: `${itemName} (${shippingDays} pv toimitus)`,
+        });
+        set({
+          money: state.money - price,
+          pendingDeliveries: [...state.pendingDeliveries, newPkg],
+          toastMessage: `Tilattu (${shopName}): ${itemName}! Saapuu tallin osavarastoon Pv ${newPkg.arrivesOnDay}.`,
+        });
+        return true;
+      },
+
+      orderForeignCar: (shopName, modelId, nativeTitle, shippingDays) => {
+        const state = get();
+        const model = getCarModel(modelId);
+        const garage = getGarageTier(state.garageTier);
+        const incomingCars = state.pendingDeliveries.filter((d) => d.kind === 'car').length;
+        if (state.cars.length + incomingCars >= garage.capacity) {
+          set({
+            toastMessage: `Tallisi (${garage.name}) ei mahdu enempää tuontiautoja (${state.cars.length + incomingCars}/${garage.capacity})! Osta isompi talli ensin.`,
+          });
+          return false;
+        }
+        if (state.money < model.price) {
+          set({ toastMessage: 'Rahat eivät riitä tähän ulkomaantuontiautoon!' });
+          return false;
+        }
+        const newPkg: PendingDelivery = {
+          id: `impcar_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          kind: 'car',
+          shopName,
+          itemName: nativeTitle,
+          carModelId: model.id,
+          carColor: model.defaultColor,
+          arrivesOnDay: state.day + shippingDays,
+        };
+        set({
+          money: state.money - model.price,
+          pendingDeliveries: [...state.pendingDeliveries, newPkg],
+          toastMessage: `Tuontiauto tilattu (${shopName}): ${model.name}! Saapuu ${shippingDays} päivän kuluttua.`,
+        });
+        return true;
+      },
+
+      sellPartDirect: (instanceId, partCategory) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === instanceId);
+        if (!car) return false;
+        const equippedId = car.parts[partCategory];
+        const stockId = getStockPartId(partCategory);
+        if (equippedId === stockId) return false;
+        const { price, name } = getPartPriceAndName(partCategory, equippedId);
+        const payout = Math.max(50, Math.round(price * 0.45));
+        set({
+          money: state.money + payout,
+          cars: state.cars.map((c) =>
+            c.instanceId === instanceId
+              ? {
+                  ...c,
+                  parts: { ...c.parts, [partCategory]: stockId } as CarParts,
+                  tuning:
+                    partCategory === 'induction' ? { ...c.tuning, boostBar: 0 } : c.tuning,
+                }
+              : c
+          ),
+          toastMessage: `Myit osan suoraan (${name}): +${payout.toLocaleString('fi-FI')} €!`,
+        });
+        return true;
+      },
+
+      listCarForSale: (instanceId, platform, askingPrice) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === instanceId);
+        if (!car) return false;
+        const model = getCarModel(car.modelId);
+        const marketValue = estimateCarMarketValue(car);
+        const cleanPrice = Math.max(100, Math.round(askingPrice));
+        const remaining = state.cars.filter((c) => c.instanceId !== instanceId);
+
+        const listing: PlayerSaleListing = {
+          id: `psale_car_${Date.now()}`,
+          kind: 'car',
+          platform,
+          title: model.name,
+          askingPrice: cleanPrice,
+          marketValue,
+          listedOnDay: state.day,
+          daysListed: 0,
+          lastBuyerComment: 'Ilmoitus julkaistu! Odotellaan ostajien yhteydenottoja...',
+          carSnapshot: car,
+        };
+        set({
+          cars: remaining,
+          activeCarId:
+            state.activeCarId === instanceId
+              ? remaining[0]?.instanceId ?? null
+              : state.activeCarId,
+          playerListings: [...state.playerListings, listing],
+          toastMessage: `Auto listattu myyntiin (${cleanPrice.toLocaleString('fi-FI')} €)!`,
+        });
+        return true;
+      },
+
+      listPartForSale: (instanceId, partCategory, platform, askingPrice) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === instanceId);
+        if (!car) return false;
+        const equippedId = car.parts[partCategory];
+        const stockId = getStockPartId(partCategory);
+        if (equippedId === stockId) return false;
+        const { price, name } = getPartPriceAndName(partCategory, equippedId);
+        const marketValue = Math.max(100, Math.round(price * 0.72));
+        const cleanPrice = Math.max(50, Math.round(askingPrice));
+
+        const listing: PlayerSaleListing = {
+          id: `psale_part_${Date.now()}`,
+          kind: 'part',
+          platform,
+          title: name,
+          askingPrice: cleanPrice,
+          marketValue,
+          listedOnDay: state.day,
+          daysListed: 0,
+          lastBuyerComment: 'Ilmoitus julkaistu! Odotellaan ostajien viestejä...',
+          partCategory,
+          partId: equippedId,
+        };
+
+        set({
+          cars: state.cars.map((c) =>
+            c.instanceId === instanceId
+              ? {
+                  ...c,
+                  parts: { ...c.parts, [partCategory]: stockId } as CarParts,
+                  tuning:
+                    partCategory === 'induction' ? { ...c.tuning, boostBar: 0 } : c.tuning,
+                }
+              : c
+          ),
+          playerListings: [...state.playerListings, listing],
+          toastMessage: `Osa (${name}) irrotettu ja laitettu myyntiin hintaan ${cleanPrice.toLocaleString('fi-FI')} €!`,
+        });
+        return true;
+      },
+
+      cancelPlayerListing: (listingId) => {
+        const state = get();
+        const item = state.playerListings.find((l) => l.id === listingId);
+        if (!item) return;
+
+        if (item.kind === 'car' && item.carSnapshot) {
+          const garage = getGarageTier(state.garageTier);
+          if (state.cars.length >= garage.capacity) {
+            set({
+              toastMessage: `Tallisi on täynnä (${state.cars.length}/${garage.capacity}) — et voi palauttaa autoa talliin!`,
+            });
+            return;
+          }
+          set({
+            cars: [...state.cars, item.carSnapshot],
+            activeCarId: state.activeCarId ?? item.carSnapshot.instanceId,
+            playerListings: state.playerListings.filter((l) => l.id !== listingId),
+            toastMessage: `Ilmoitus peruttu — ${item.title} palautettu talliin.`,
+          });
+          return;
+        }
+
+        // Part cancelled -> quick scrap payout so player doesn't lose it
+        const refund = Math.max(40, Math.round(item.marketValue * 0.5));
+        set({
+          money: state.money + refund,
+          playerListings: state.playerListings.filter((l) => l.id !== listingId),
+          toastMessage: `Ilmoitus peruttu — osa myyty romikselle (+${refund} €).`,
+        });
+      },
+
+      buyVerkkoautoCar: (listingId) => {
+        const state = get();
+        const listing = state.verkkoautoListings.find((l) => l.id === listingId);
+        if (!listing || listing.sold) return false;
+        const garage = getGarageTier(state.garageTier);
+        if (state.cars.length >= garage.capacity) {
+          set({
+            toastMessage: `Tallisi (${garage.name}) on täynnä (${state.cars.length}/${garage.capacity})! Osta isompi talli tai myy auto.`,
+          });
+          return false;
+        }
+        if (state.money < listing.price) {
+          set({ toastMessage: 'Rahat eivät riitä tähän Verkkoauto-löytöön!' });
+          return false;
+        }
+        const model = getCarModel(listing.modelId);
+        const baseCar = createOwnedCarFromModel(listing.modelId, listing.color);
+        const usedCar: OwnedCar = {
+          ...baseCar,
+          condition: { ...listing.condition },
+          parts: { ...baseCar.parts, ...listing.bonusParts },
+        };
+        set({
+          money: state.money - listing.price,
+          cars: [...state.cars, usedCar],
+          activeCarId: usedCar.instanceId,
+          verkkoautoListings: state.verkkoautoListings.map((l) =>
+            l.id === listingId ? { ...l, sold: true } : l
+          ),
+          toastMessage: `Verkkoauto-kaupat tehty: ${model.name}! Auto odottaa tallissasi (${garage.name}).`,
+        });
+        return true;
+      },
+
+      resetCareer: () => {
+        set({
+          ...createInitialState(),
+          toastMessage: 'Uusi ura aloitettu! Käy Launeen Autokaupassa tai verkkoauto.autossa.',
+        });
+      },
+    }),
+    {
+      name: 'varttimaili-lahti-save-v3',
+      storage: createJSONStorage((): StateStorage => ({
+        getItem: (name) => {
+          try {
+            return window.localStorage.getItem(name);
+          } catch {
+            return null;
+          }
+        },
+        setItem: (name, value) => {
+          try {
+            window.localStorage.setItem(name, value);
+          } catch {
+            // Ignore QuotaExceededError / private-mode storage restrictions safely
+          }
+        },
+        removeItem: (name) => {
+          try {
+            window.localStorage.removeItem(name);
+          } catch {
+            // Ignore safely
+          }
+        },
+      })),
+      partialize: (state) => ({
+        money: state.money,
+        day: state.day,
+        timeOfDay: state.timeOfDay,
+        mustSleep: state.mustSleep,
+        season: state.season,
+        seasonEndDay: state.seasonEndDay,
+        divisionIndex: state.divisionIndex,
+        raceInSeason: state.raceInSeason,
+        playerPoints: state.playerPoints,
+        playerSeasonWins: state.playerSeasonWins,
+        trophies: state.trophies,
+        fiilis: state.fiilis,
+        saunaBuffActive: state.saunaBuffActive,
+        drivingBanAlcohol: state.drivingBanAlcohol,
+        weather: state.weather,
+        lastMagazineWeek: state.lastMagazineWeek,
+        magazineCoupon: state.magazineCoupon,
+        lastMagazineRewardText: state.lastMagazineRewardText,
+        lastCruisingDay: state.lastCruisingDay,
+        lastCoffeeDay: state.lastCoffeeDay,
+        lastCourierWeek: state.lastCourierWeek,
+        streetRaceDay: state.streetRaceDay,
+        streetRacesLeftToday: state.streetRacesLeftToday,
+        muted: state.muted,
+        hasSeenGuide: state.hasSeenGuide,
+        playerName: state.playerName,
+        playerAvatar: state.playerAvatar,
+        playerAvatarBg: state.playerAvatarBg,
+        hasCreatedCharacter: state.hasCreatedCharacter,
+        cars: state.cars,
+        ownedParts: state.ownedParts,
+        activeCarId: state.activeCarId,
+        garageTier: state.garageTier,
+        activeSponsor: state.activeSponsor,
+        rivals: state.rivals,
+        activeSideBet: state.activeSideBet,
+        activeCourierCityId: state.activeCourierCityId,
+        marketplaceListings: state.marketplaceListings,
+        rotiListings: state.rotiListings,
+        verkkoautoListings: state.verkkoautoListings,
+        pendingDeliveries: state.pendingDeliveries,
+        playerListings: state.playerListings,
+      }),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<GameState>;
+        const mergedDay =
+          typeof persisted.day === 'number' && Number.isFinite(persisted.day) && persisted.day >= 1
+            ? persisted.day
+            : currentState.day;
+        const mergedEndDay =
+          typeof persisted.seasonEndDay === 'number' && persisted.seasonEndDay >= mergedDay
+            ? persisted.seasonEndDay
+            : mergedDay + SEASON_LENGTH_DAYS - 1;
+        return {
+          ...currentState,
+          ...persisted,
+          day: mergedDay,
+          seasonEndDay: mergedEndDay,
+          cars: Array.isArray(persisted.cars) ? persisted.cars : currentState.cars,
+          ownedParts: Array.isArray(persisted.ownedParts) ? persisted.ownedParts : [],
+          rivals:
+            Array.isArray(persisted.rivals) && persisted.rivals.length > 0
+              ? persisted.rivals
+              : currentState.rivals,
+          pendingDeliveries: Array.isArray(persisted.pendingDeliveries)
+            ? persisted.pendingDeliveries
+            : [],
+          playerListings: Array.isArray(persisted.playerListings) ? persisted.playerListings : [],
+          lastCruisingDay:
+            typeof persisted.lastCruisingDay === 'number' ? persisted.lastCruisingDay : 0,
+          lastCoffeeDay:
+            typeof persisted.lastCoffeeDay === 'number' ? persisted.lastCoffeeDay : 0,
+          hasCreatedCharacter:
+            typeof persisted.hasCreatedCharacter === 'boolean'
+              ? persisted.hasCreatedCharacter
+              : Boolean(persisted.hasSeenGuide),
+          titleScreenVisible: !(
+            typeof persisted.hasCreatedCharacter === 'boolean'
+              ? persisted.hasCreatedCharacter
+              : Boolean(persisted.hasSeenGuide)
+          ),
+        };
+      },
+    }
+  )
+);
