@@ -6,6 +6,7 @@ import {
   Car,
   CheckCircle2,
   CircleDot,
+  Cloud,
   Cog,
   Feather,
   Flame,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import { getCarModel } from '../../data/cars';
 import { CarClassBadge } from '../CarClassBadge';
+import { CloudSaveModal } from '../CloudSaveModal';
 import {
   EXHAUST_PARTS,
   FUEL_GRADES,
@@ -138,6 +140,7 @@ export function SopenkorpiGarageScreen() {
 
   const [selectedZone, setSelectedZone] = useState<keyof CarParts>('induction');
   const [specSheetOpen, setSpecSheetOpen] = useState(false);
+  const [cloudSaveOpen, setCloudSaveOpen] = useState(false);
 
   const currentGarage = getGarageTier(garageTier);
   const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
@@ -201,16 +204,28 @@ export function SopenkorpiGarageScreen() {
             {cars.length} / {currentGarage.capacity} autoa)
           </span>
         </div>
-        {cars.length >= currentGarage.capacity && currentGarage.capacity < 12 && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setTab('real_estate')}
-            className="rounded-lg border-2 border-slate-950 bg-amber-400 px-2.5 py-1 font-black text-slate-950 hover:bg-amber-300"
+            onClick={() => setCloudSaveOpen(true)}
+            className="comic-btn flex items-center gap-1.5 rounded-lg bg-sky-400 px-2.5 py-1 text-xs font-black text-slate-950 hover:bg-sky-300"
           >
-            Talli täynnä! Osta isompi →
+            <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Pilvitallennus &amp; Avain</span>
           </button>
-        )}
+          {cars.length >= currentGarage.capacity && currentGarage.capacity < 12 && (
+            <button
+              type="button"
+              onClick={() => setTab('real_estate')}
+              className="rounded-lg border-2 border-slate-950 bg-amber-400 px-2.5 py-1 font-black text-slate-950 hover:bg-amber-300"
+            >
+              Talli täynnä! Osta isompi →
+            </button>
+          )}
+        </div>
       </div>
+
+      <CloudSaveModal open={cloudSaveOpen} onClose={() => setCloudSaveOpen(false)} />
 
       {/* Sub-Navigation Tabs (Always accessible so player can browse/buy bigger garages anytime) */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">

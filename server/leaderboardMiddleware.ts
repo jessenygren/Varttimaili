@@ -6,7 +6,11 @@ import type { Plugin } from 'vite';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const LEADERBOARD_FILE = path.join(DATA_DIR, 'leaderboard.json');
-const MAX_BODY_BYTES = 8 * 1024; // 8 KB hard cap per request
+const CLOUDSAVE_DIR = path.join(DATA_DIR, 'cloudsaves');
+const MAX_BODY_BYTES = 8 * 1024; // 8 KB hard cap per leaderboard request
+const MAX_CLOUDSAVE_BYTES = 256 * 1024; // 256 KB hard cap per cloud save
+const RECOVERY_KEY_RE =
+  /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/;
 const MAX_STORED_ENTRIES = 200; // Cap file size on disk
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_WRITES = 25;
@@ -173,13 +177,16 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.end(JSON.stringify(payload));
 }
 
-function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+function readJsonBody(
+  req: IncomingMessage,
+  maxBytes = MAX_BODY_BYTES
+): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     let total = 0;
     const chunks: Buffer[] = [];
     req.on('data', (chunk: Buffer) => {
       total += chunk.length;
-      if (total > MAX_BODY_BYTES) {
+      if (total > maxBytes) {
         reject(new Error('PAYLOAD_TOO_LARGE'));
         req.destroy();
         return;
@@ -457,6 +464,89 @@ export function leaderboardApiPlugin(): Plugin {
         }
 
         next();
+      });
+
+      // Local dev mirror for /api/cloudsave (uses SHA-256 hash filenames under data/cloudsaves/)
+      server.middlewares.use('/api/cloudsave', async (req, res, next) => {
+        if (req.method !== 'POST') {
+          next();
+          return;
+        }
+        const ip = req.socket.remoteAddress ?? 'local';
+        if (!checkRateLimit(ip)) {
+          sendJson(res, 429, { error: 'Rate limit exceeded.' });
+          return;
+        }
+        try {
+          const body = await readJsonBody(req, MAX_CLOUDSAVE_BYTES);
+          const rawKey = typeof body.recoveryKey === 'string' ? body.recoveryKey : '';
+          const cleaned = rawKey.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          const formatted =
+            cleaned.length === 16
+              ? `${cleaned.slice(0, 4)}-${cleaned.slice(4, 8)}-${cleaned.slice(8, 12)}-${cleaned.slice(12, 16)}`
+              : '';
+          if (!RECOVERY_KEY_RE.test(formatted)) {
+            sendJson(res, 400, {
+              error: 'Virheellinen palautusavain (muoto: XXXX-XXXX-XXXX-XXXX).',
+            });
+            return;
+          }
+          const hash = crypto
+            .createHash('sha256')
+            .update(`varttimaili_cloudsave_v1:${formatted}`)
+            .digest('hex');
+          const filePath = path.join(CLOUDSAVE_DIR, `${hash}.json`);
+
+          if (body.action === 'save') {
+            if (!body.saveData || typeof body.saveData !== 'object' || Array.isArray(body.saveData)) {
+              sendJson(res, 400, { error: 'Invalid saveData payload' });
+              return;
+            }
+            fs.mkdirSync(CLOUDSAVE_DIR, { recursive: true });
+            const record = {
+              version: 1,
+              savedAt: new Date().toISOString(),
+              saveData: body.saveData,
+            };
+            const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+            fs.writeFileSync(tmp, JSON.stringify(record), 'utf8');
+            fs.renameSync(tmp, filePath);
+            sendJson(res, 200, { ok: true, savedAt: record.savedAt });
+            return;
+          }
+
+          if (body.action === 'load') {
+            if (!fs.existsSync(filePath)) {
+              sendJson(res, 404, {
+                found: false,
+                error: 'Tällä palautusavaimella ei löytynyt pilvitallennusta.',
+              });
+              return;
+            }
+            const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8')) as {
+              savedAt?: string;
+              saveData?: Record<string, unknown>;
+            };
+            if (!parsed.saveData) {
+              sendJson(res, 404, {
+                found: false,
+                error: 'Tallennustiedosto oli tyhjä.',
+              });
+              return;
+            }
+            sendJson(res, 200, {
+              found: true,
+              savedAt: parsed.savedAt ?? new Date().toISOString(),
+              saveData: parsed.saveData,
+            });
+            return;
+          }
+
+          sendJson(res, 400, { error: 'Unknown action' });
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'BAD_REQUEST';
+          sendJson(res, msg === 'PAYLOAD_TOO_LARGE' ? 413 : 400, { error: msg });
+        }
       });
     },
   };

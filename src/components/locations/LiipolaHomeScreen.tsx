@@ -5,6 +5,7 @@ import {
   Calendar,
   CheckCircle2,
   Circle,
+  Cloud,
   Coffee,
   Flame,
   Globe,
@@ -28,6 +29,7 @@ import {
 } from '../../data/calendar';
 import { DIVISIONS } from '../../data/divisions';
 import { useGameStore } from '../../store/useGameStore';
+import { CloudSaveModal } from '../CloudSaveModal';
 import { LocationShell } from './LocationShell';
 
 export function LiipolaHomeScreen() {
@@ -59,6 +61,7 @@ export function LiipolaHomeScreen() {
 
   const [selectedCalendarPage, setSelectedCalendarPage] = useState<GtiPinupPage | null>(null);
   const [achCategory, setAchCategory] = useState<AchievementCategory | 'all'>('all');
+  const [cloudSaveOpen, setCloudSaveOpen] = useState(false);
 
   useEffect(() => {
     syncAchievements();
@@ -117,15 +120,27 @@ export function LiipolaHomeScreen() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => sleepNextDay()}
-          className="comic-btn flex min-h-[48px] items-center gap-2 rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-black text-white hover:bg-indigo-400"
-        >
-          <Bed className="h-5 w-5" aria-hidden="true" />
-          <span>{drivingBanAlcohol ? 'Nuku krapula pois → Aamu' : 'Nuku aamuun'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCloudSaveOpen(true)}
+            className="comic-btn flex min-h-[48px] items-center gap-2 rounded-xl bg-sky-400 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-sky-300"
+          >
+            <Cloud className="h-4 w-4" aria-hidden="true" />
+            <span>Pilvitallennus &amp; Avain</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => sleepNextDay()}
+            className="comic-btn flex min-h-[48px] items-center gap-2 rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-black text-white hover:bg-indigo-400"
+          >
+            <Bed className="h-5 w-5" aria-hidden="true" />
+            <span>{drivingBanAlcohol ? 'Nuku krapula pois → Aamu' : 'Nuku aamuun'}</span>
+          </button>
+        </div>
       </div>
+
+      <CloudSaveModal open={cloudSaveOpen} onClose={() => setCloudSaveOpen(false)} />
 
       {/* Apartment Activity Cards */}
       <div className="grid gap-3 md:grid-cols-2">

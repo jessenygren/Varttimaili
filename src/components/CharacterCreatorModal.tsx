@@ -1,5 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Dices, ShieldAlert, Sparkles, Trophy, UserCheck, X } from 'lucide-react';
+import {
+  Check,
+  CloudDownload,
+  Dices,
+  KeyRound,
+  ShieldAlert,
+  Sparkles,
+  Trophy,
+  UserCheck,
+  X,
+} from 'lucide-react';
+import {
+  formatRecoveryKeyInput,
+  isValidRecoveryKey,
+  restoreSaveFromCloud,
+} from '../data/cloudSave';
 import { generateRandomPlayerName } from '../data/rivalGenerator';
 import { useGameStore } from '../store/useGameStore';
 import { AvatarArchetype } from '../types';
@@ -68,6 +83,10 @@ export function CharacterCreatorModal() {
   const [optIn, setOptIn] = useState(leaderboardOptIn);
   const [confirmOptInOpen, setConfirmOptInOpen] = useState(false);
   const [nickError, setNickError] = useState<string | null>(null);
+  const [restoreOpen, setRestoreOpen] = useState(false);
+  const [restoreKeyInput, setRestoreKeyInput] = useState('');
+  const [restoring, setRestoring] = useState(false);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
   const [selectedAvatar, setSelectedAvatar] = useState<AvatarArchetype>(playerAvatar);
   const [selectedBg, setSelectedBg] = useState(playerAvatarBg);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -119,6 +138,22 @@ export function CharacterCreatorModal() {
     }
     setNickError(null);
     setConfirmOptInOpen(true);
+  };
+
+  const handleRestoreOldSave = async () => {
+    if (!isValidRecoveryKey(restoreKeyInput)) {
+      setRestoreError('Syötä 16 merkin palautusavain muodossa XXXX-XXXX-XXXX-XXXX.');
+      return;
+    }
+    setRestoring(true);
+    setRestoreError(null);
+    const res = await restoreSaveFromCloud(restoreKeyInput);
+    setRestoring(false);
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      setRestoreError(res.error ?? 'Tällä avaimella ei löytynyt pilvitallennusta.');
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -174,6 +209,69 @@ export function CharacterCreatorModal() {
             </button>
           )}
         </div>
+
+        {/* Cloud Save Restore Box (when creating a new character) */}
+        {!hasCreatedCharacter && (
+          <div className="mt-3 rounded-xl border-2 border-sky-500/40 bg-sky-950/35 p-3">
+            <button
+              type="button"
+              onClick={() => {
+                setRestoreOpen((v) => !v);
+                setRestoreError(null);
+              }}
+              className="flex w-full items-center justify-between gap-2 text-left text-xs font-black text-sky-300 hover:text-white"
+            >
+              <span className="flex items-center gap-1.5">
+                <CloudDownload className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Onko sinulla jo pilvitallennusavain? Palauta vanha hahmo!</span>
+              </span>
+              <span className="shrink-0 font-mono text-[11px]">
+                {restoreOpen ? 'Sulje ▲' : 'Syötä avain ▼'}
+              </span>
+            </button>
+
+            {restoreOpen && (
+              <div className="mt-2.5 space-y-2 border-t border-sky-500/25 pt-2.5">
+                <p className="text-[11px] text-slate-300">
+                  Syötä aiemmin kopioimasi <strong>XXXX-XXXX-XXXX-XXXX</strong> -palautusavain,
+                  niin vanha kuskisi, autosi ja rahasi palautuvat heti!
+                </p>
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <KeyRound
+                      className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sky-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="text"
+                      value={restoreKeyInput}
+                      onChange={(e) => {
+                        setRestoreKeyInput(formatRecoveryKeyInput(e.target.value));
+                        if (restoreError) setRestoreError(null);
+                      }}
+                      placeholder="XXXX-XXXX-XXXX-XXXX"
+                      maxLength={19}
+                      className="min-h-[42px] w-full rounded-xl border-2 border-slate-950 bg-slate-950 pl-9 pr-3 py-2 font-mono text-xs font-black tracking-widest text-white placeholder-slate-600 outline-none focus:border-sky-400 sm:text-sm"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={restoring}
+                    onClick={() => void handleRestoreOldSave()}
+                    className="comic-btn min-h-[42px] shrink-0 rounded-xl bg-sky-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-sky-300 disabled:opacity-60"
+                  >
+                    {restoring ? 'Haetaan...' : 'Palauta hahmo'}
+                  </button>
+                </div>
+                {restoreError && (
+                  <div className="rounded-lg border border-red-500/60 bg-red-950/60 px-2.5 py-1.5 text-xs font-bold text-red-200">
+                    ⚠️ {restoreError}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Live Driver License Preview Card */}
         <div className="comic-panel mt-4 flex items-center gap-4 bg-gradient-to-r from-[#212b42] to-[#141a26] p-3.5">

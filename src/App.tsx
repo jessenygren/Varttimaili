@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { CalendarModal } from './components/CalendarModal';
 import { CharacterCreatorModal } from './components/CharacterCreatorModal';
+import { CloudSaveReminderModal } from './components/CloudSaveModal';
 import { ComicFxOverlay } from './components/ComicFxOverlay';
 import { HelpGuideModal } from './components/HelpGuideModal';
 import { LahtiMapHub } from './components/LahtiMapHub';
@@ -24,6 +25,7 @@ import { E75HighwayCanvas } from './components/race/E75HighwayCanvas';
 import { SeasonSummaryModal } from './components/race/SeasonSummaryModal';
 import { TimeSlipModal } from './components/race/TimeSlipModal';
 import { audioEngine } from './engine/audioEngine';
+import { getOrCreateRecoveryKey, uploadCurrentSaveToCloud } from './data/cloudSave';
 import { useGameStore } from './store/useGameStore';
 
 export default function App() {
@@ -35,6 +37,26 @@ export default function App() {
   const toastMessage = useGameStore((s) => s.toastMessage);
   const clearToast = useGameStore((s) => s.clearToast);
   const muted = useGameStore((s) => s.muted);
+  const day = useGameStore((s) => s.day);
+  const money = useGameStore((s) => s.money);
+  const carsCount = useGameStore((s) => s.cars.length);
+  const totalCareerWins = useGameStore((s) => s.totalCareerWins);
+  const divisionIndex = useGameStore((s) => s.divisionIndex);
+  const garageTier = useGameStore((s) => s.garageTier);
+
+  // Ensure a cryptographically random recovery key exists in localStorage on launch
+  useEffect(() => {
+    getOrCreateRecoveryKey();
+  }, []);
+
+  // Automatic debounced background cloud save whenever player progress changes
+  useEffect(() => {
+    if (!hasCreatedCharacter) return;
+    const timer = window.setTimeout(() => {
+      void uploadCurrentSaveToCloud();
+    }, 3500);
+    return () => window.clearTimeout(timer);
+  }, [hasCreatedCharacter, day, money, carsCount, totalCareerWins, divisionIndex, garageTier]);
 
   // Mobile Audio Requirement: Unlock & resume AudioContext on first user touch/click
   useEffect(() => {
@@ -94,6 +116,7 @@ export default function App() {
 
       {/* Modals (Native <dialog>) */}
       <CharacterCreatorModal />
+      <CloudSaveReminderModal />
       <LeaderboardModal />
       <HelpGuideModal />
       <CalendarModal />
