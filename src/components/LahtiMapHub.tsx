@@ -306,10 +306,10 @@ export function LahtiMapHub() {
       ? [
           {
             id: 'kukonkoivu' as const,
-            name: 'Kukonkoivun suora (Hollola)',
+            name: 'Kukonkoivu',
             shortName: 'Kukonkoivu',
-            x: 82,
-            y: 235,
+            x: 42,
+            y: 372,
             accent: '#f59e0b',
             badgeText: '32 Kuskin Haaste',
           },
@@ -946,7 +946,7 @@ export function LahtiMapHub() {
                   <circle r="20" fill={pin.accent} stroke="#020617" strokeWidth="3.2" />
                   <circle r="14.5" fill="#0f172a" fillOpacity="0.2" />
 
-                  {pin.id === 'vesivehmaa' && (
+                  {(pin.id === 'vesivehmaa' || pin.id === 'kukonkoivu') && (
                     <g>
                       <rect x="-10" y="-9" width="20" height="14" rx="2" fill="#ffffff" stroke="#020617" strokeWidth="2" />
                       <rect x="-10" y="-9" width="6.5" height="7" fill="#020617" />
