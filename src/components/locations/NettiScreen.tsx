@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { getCarModel } from '../../data/cars';
 import { ALADDIN_BABA_ITEMS, FOREIGN_IMPORT_CARS, FOREIGN_WEBSHOP_ITEMS } from '../../data/internet';
+import { DIFF_PARTS } from '../../data/modularParts';
 import {
   EXHAUST_PARTS,
   GEARBOX_PARTS,
@@ -59,13 +60,14 @@ const WEBSHOP_HEADERS: Record<'jdm' | 'usa' | 'de', { title: string; subtitle: s
 };
 
 function getPartMeta(cat: keyof CarParts, partId: string) {
-  const map = {
+  const map: Record<keyof CarParts, Array<{ id: string; name: string; price: number }>> = {
     induction: INDUCTION_PARTS,
     exhaust: EXHAUST_PARTS,
     gearbox: GEARBOX_PARTS,
     tires: TIRE_PARTS,
     weight: WEIGHT_PARTS,
     nos: NOS_PARTS,
+    diff: DIFF_PARTS,
   };
   return map[cat].find((p) => p.id === partId) ?? null;
 }
@@ -147,7 +149,7 @@ export function NettiScreen() {
     const cats: Array<keyof CarParts> = ['induction', 'exhaust', 'gearbox', 'tires', 'weight', 'nos'];
     return cats
       .map((cat) => {
-        const meta = getPartMeta(cat, activeCar.parts[cat]);
+        const meta = getPartMeta(cat, String(activeCar.parts[cat] ?? ''));
         if (!meta || meta.price <= 0) return null;
         return { category: cat, meta, marketValue: Math.round(meta.price * 0.72) };
       })

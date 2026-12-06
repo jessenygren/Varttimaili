@@ -736,6 +736,112 @@ class ProceduralAudioEngine {
     }
   }
 
+  /** Sharp explosive tire blowout pop + flapping rubber rumble */
+  public playTireBlowout() {
+    this.unlock();
+    if (!this.ctx || !this.masterGain || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(260, now);
+    osc.frequency.exponentialRampToValueAtTime(32, now + 0.16);
+    g.gain.setValueAtTime(0.65, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.2);
+
+    if (this.noiseBuffer) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1200, now);
+      bp.frequency.exponentialRampToValueAtTime(280, now + 0.25);
+      bp.Q.value = 1.4;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.6, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      src.connect(bp);
+      bp.connect(ng);
+      ng.connect(this.masterGain);
+      src.start(now);
+      src.stop(now + 0.3);
+    }
+  }
+
+  /** Heavy metallic rear-axle / differential snap & clunk */
+  public playDiffSnap() {
+    this.unlock();
+    if (!this.ctx || !this.masterGain || this.muted) return;
+    const now = this.ctx.currentTime;
+    [0, 0.08].forEach((offset, i) => {
+      if (!this.ctx || !this.masterGain) return;
+      const t = now + offset;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(i === 0 ? 190 : 110, t);
+      osc.frequency.exponentialRampToValueAtTime(28, t + 0.22);
+      g.gain.setValueAtTime(0.42, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    });
+  }
+
+  /** Heavy gear-stripping grind + metallic rattle */
+  public playGearboxCrunch() {
+    this.unlock();
+    if (!this.ctx || !this.masterGain || this.muted) return;
+    const now = this.ctx.currentTime;
+    for (let i = 0; i < 4; i++) {
+      const t = now + i * 0.07;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(310 - i * 45, t);
+      osc.frequency.exponentialRampToValueAtTime(65, t + 0.065);
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.075);
+    }
+  }
+
+  /** High-voltage EV inverter arc zap / thermal pop */
+  public playEvZap() {
+    this.unlock();
+    if (!this.ctx || !this.masterGain || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(1450, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.28);
+    g.gain.setValueAtTime(0.4, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.34);
+  }
+
+  /** Plays the right procedural failure audio for any MechanicalFailureType */
+  public playFailureForType(type: string) {
+    if (type === 'tires') this.playTireBlowout();
+    else if (type === 'diff') this.playDiffSnap();
+    else if (type === 'gearbox') this.playGearboxCrunch();
+    else if (type === 'ev_inverter' || type === 'ev_battery' || type === 'ev_motor') this.playEvZap();
+    else this.playFailureBang();
+  }
+
   public playFailureBang() {
     this.unlock();
     if (!this.ctx || !this.masterGain || this.muted) return;

@@ -39,6 +39,7 @@ export function TopStatusBar() {
   const seasonEndDay = useGameStore((s) => s.seasonEndDay);
   const timeOfDay = useGameStore((s) => s.timeOfDay);
   const divisionIndex = useGameStore((s) => s.divisionIndex);
+  const prestigeLevel = useGameStore((s) => s.prestigeLevel);
   const raceInSeason = useGameStore((s) => s.raceInSeason);
   const fiilis = useGameStore((s) => s.fiilis);
   const drivingBanAlcohol = useGameStore((s) => s.drivingBanAlcohol);
@@ -108,6 +109,14 @@ export function TopStatusBar() {
                   VARTTIMAILI
                 </span>
               </button>
+              {prestigeLevel > 0 && (
+                <span
+                  title={`New Game+ Prestige ${prestigeLevel}`}
+                  className="shrink-0 rounded-md border-2 border-slate-950 bg-fuchsia-400 px-1.5 py-0.5 font-mono text-[10px] font-black text-slate-950 shadow-[1.5px_1.5px_0_#020617]"
+                >
+                  ★P{prestigeLevel}
+                </span>
+              )}
               <div className="shrink-0 rounded-md border-2 border-slate-950 bg-emerald-500 px-1.5 py-0.5 font-mono text-[11px] font-black text-slate-950 shadow-[1.5px_1.5px_0_#020617]">
                 {money.toLocaleString('fi-FI')} €
               </div>

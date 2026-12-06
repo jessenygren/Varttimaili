@@ -14,12 +14,14 @@ import { KilpiainenScreen } from './components/locations/KilpiainenScreen';
 import { DetailPutkaScreen } from './components/locations/DetailPutkaScreen';
 import { GrillikahvilaScreen } from './components/locations/GrillikahvilaModal';
 import { KujalaShopScreen } from './components/locations/KujalaShopScreen';
+import { KukonkoivuScreen } from './components/locations/KukonkoivuScreen';
 import { LauneDealershipScreen } from './components/locations/LauneDealershipScreen';
 import { LiipolaHomeScreen } from './components/locations/LiipolaHomeScreen';
 import { MoysaEssoScreen } from './components/locations/MoysaEssoScreen';
 import { NettiScreen } from './components/locations/NettiScreen';
 import { SopenkorpiGarageScreen } from './components/locations/SopenkorpiGarageScreen';
 import { VesivehmaaScreen } from './components/locations/VesivehmaaScreen';
+import { WheelSpinModal } from './components/WheelSpinModal';
 import { DragRaceCanvas } from './components/race/DragRaceCanvas';
 import { E75HighwayCanvas } from './components/race/E75HighwayCanvas';
 import { SeasonSummaryModal } from './components/race/SeasonSummaryModal';
@@ -43,6 +45,9 @@ export default function App() {
   const totalCareerWins = useGameStore((s) => s.totalCareerWins);
   const divisionIndex = useGameStore((s) => s.divisionIndex);
   const garageTier = useGameStore((s) => s.garageTier);
+  const kukonkoivuUnlockModalOpen = useGameStore((s) => s.kukonkoivuUnlockModalOpen);
+  const dismissKukonkoivuUnlockModal = useGameStore((s) => s.dismissKukonkoivuUnlockModal);
+  const setLocation = useGameStore((s) => s.setLocation);
 
   // Ensure a cryptographically random recovery key exists in localStorage on launch
   useEffect(() => {
@@ -101,6 +106,7 @@ export default function App() {
       <main className="flex flex-1 flex-col">
         {currentLocation === 'map' && <LahtiMapHub />}
         {currentLocation === 'vesivehmaa' && <VesivehmaaScreen />}
+        {currentLocation === 'kukonkoivu' && <KukonkoivuScreen />}
         {currentLocation === 'grillikahvila' && <GrillikahvilaScreen />}
         {currentLocation === 'kilpiainen' && <KilpiainenScreen />}
         {currentLocation === 'moysa' && <MoysaEssoScreen />}
@@ -124,6 +130,43 @@ export default function App() {
       <SmsNotificationModal />
       <TimeSlipModal />
       <SeasonSummaryModal />
+      <WheelSpinModal />
+
+      {/* Kukonkoivu Track Unlock Modal (at 2. Div) */}
+      {kukonkoivuUnlockModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border-2 border-amber-400 bg-slate-900 p-5 text-center text-white shadow-2xl">
+            <div className="text-3xl">🏭🏁</div>
+            <h2 className="mt-1 font-comic text-2xl tracking-wider text-amber-300">
+              UUSI RATA AVATTU: KUKONKOIVUN SUORA!
+            </h2>
+            <p className="mt-2 text-xs font-bold leading-relaxed text-slate-300">
+              Pääsit 2. divisioonaan ja Hollolan Kukonkoivun teollisuusalueen 32 kuskin
+              haasteturnaukset ovat nyt auki kartan länsilaidalla! Voita 8 erikoissarjaa ja lunasta
+              salaiset keräilyautot talliisi!
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => dismissKukonkoivuUnlockModal()}
+                className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-black text-slate-200 hover:bg-slate-700"
+              >
+                Myöhemmin
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  dismissKukonkoivuUnlockModal();
+                  setLocation('kukonkoivu');
+                }}
+                className="flex-1 rounded-xl bg-amber-400 py-2.5 text-xs font-black uppercase text-slate-950 hover:bg-amber-300"
+              >
+                Tutustu Kukonkoivuun →
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Global Comic Visual FX & Audio Juice Overlay */}
       <ComicFxOverlay />

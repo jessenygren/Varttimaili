@@ -24,7 +24,9 @@ export const RUPLA_SYMBOLS: Record<RuplaSymbolId, RuplaSymbolInfo> = {
   cherry: { id: 'cherry', emoji: '🍒', name: 'Kirsikka', color: '#ef4444' },
 };
 
-export const RUPLA_LINE_COST = 2; // 2 € per active line (5 lines = 10 €)
+export const RUPLA_LINE_COST = 2; // default 2 € per active line (5 lines = 10 €)
+export const RUPLA_LINE_STAKES = [2, 10, 20] as const; // up to 20 € / line -> 500x = 10 000 € PÄÄVOITTO!
+export const RUPLA_MAX_WIN_EUR = 10000;
 export const RUPLA_MAX_LINES = 5;
 export const RUPLA_THEORETICAL_RTP = 96.0;
 
@@ -140,7 +142,10 @@ function evalThree(
   return null;
 }
 
-export function spinRuplapotti(activeLines: number): RuplaSpinResult {
+export function spinRuplapotti(
+  activeLines: number,
+  lineCost: number = RUPLA_LINE_COST
+): RuplaSpinResult {
   const n = RUPLA_REEL_STRIP.length;
   const pickCol = (): [RuplaSymbolId, RuplaSymbolId, RuplaSymbolId] => {
     const mid = Math.floor(Math.random() * n);
@@ -161,7 +166,7 @@ export function spinRuplapotti(activeLines: number): RuplaSpinResult {
     const s2 = grid[2][line.rows[2]];
     const hit = evalThree(s0, s1, s2);
     if (hit) {
-      const payoutEur = hit.mult * RUPLA_LINE_COST;
+      const payoutEur = hit.mult * lineCost;
       totalWinEur += payoutEur;
       if (hit.isJackpot) hasJackpot = true;
       lineWins.push({
@@ -174,7 +179,12 @@ export function spinRuplapotti(activeLines: number): RuplaSpinResult {
     }
   }
 
-  return { grid, lineWins, totalWinEur, hasJackpot };
+  return {
+    grid,
+    lineWins,
+    totalWinEur: Math.min(RUPLA_MAX_WIN_EUR, totalWinEur),
+    hasJackpot,
+  };
 }
 
 export interface RuplaPaytableEntry {

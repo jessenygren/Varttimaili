@@ -265,6 +265,27 @@ const RAW_200_CARS: RawCarTuple[] = [
   ['byd_seal_awd', "BYD Seal Excellence AWD ('24)", 2024, 'Kiina', 3, 29900, 'electric', 'AWD', 530, 670, 2185, 1.32, 12000, 1, 'coupe', '#0d9488', 'Virtaviivainen BYD Seal — 530 hv ja nopea lähtö Vesivehmaalla!'],
   ['xiaomi_su7_max', "Xiaomi SU7 Max ('24)", 2024, 'Kiina', 4, 44500, 'electric', 'AWD', 673, 838, 2205, 1.36, 12800, 1, 'supercar', '#38bdf8', 'Puhelinvalmistajan 673 hv sähkösuperauto!'],
   ['zeekr_001_fr', "Zeekr 001 FR ('24)", 2024, 'Kiina', 4, 72000, 'electric', 'AWD', 1265, 1280, 2450, 1.46, 14000, 1, 'wagon', '#1e293b', 'Neljä sähkömoottoria ja 1265 hevosvoimaa — Kiinan kovin kiihdytysfarmari!'],
+  ['hyundai_ioniq5_n', "Hyundai Ioniq 5 N ('24)", 2024, 'Etelä-Korea', 3, 58500, 'electric', 'AWD', 650, 770, 2230, 1.36, 13000, 1, 'hatchback', '#38bdf8', '650 hv ratasähköauto simuloitavalla vaihteistolla ja rajuilla lähdöillä!'],
+  ['porsche_taycan_turbo_gt', "Porsche Taycan Turbo GT ('25)", 2025, 'Saksa', 4, 185000, 'electric', 'AWD', 1034, 1340, 2220, 1.48, 14500, 2, 'supercar', '#7c3aed', 'Weissach-paketoitu 1034 hv sähkösuperauto — murskaa 1/4 mailin!'],
+  ['lucid_air_sapphire', "Lucid Air Sapphire ('24)", 2024, 'USA', 4, 215000, 'electric', 'AWD', 1234, 1940, 2420, 1.48, 14500, 1, 'coupe', '#2563eb', 'Kolmimoottorinen 1234 hv ja 1940 Nm sähköhirviö — 8.9 s suoraan tehtaalta!'],
+
+  // ===================== ULKOMAANTUONNIN SUPERERIKOISUUDET (ULTRA-RARE IMPORT ONLY!) =====================
+  ['jdm_toyota_2000gt', "Toyota 2000GT ('67)", 1967, 'Japani', 4, 780000, 'i6', 'RWD', 150, 177, 1120, 1.06, 7200, 5, 'coupe', '#e2e8f0', 'Vain 351 kpl valmistettu Japanin ensimmäinen superauto — äärimmäinen keräilyharvinaisuus!', 'na', false, true],
+  ['jdm_r34_ztune', "NISMO Skyline R34 GT-R Z-Tune ('05)", 2005, 'Japani', 4, 920000, 'i6', 'AWD', 500, 540, 1600, 1.42, 8800, 6, 'jdm_coupe', '#94a3b8', 'Vain 19 kappaletta koko maailmassa! Käsin rakennettu 2.8L RB26DETT Z2 -tuplaturbo.', 'twin_turbo', false, true],
+  ['usa_ford_gt40_mk2', "Ford GT40 Mk II Le Mans ('66)", 1966, 'USA', 4, 1250000, 'v8', 'RWD', 485, 644, 1217, 1.34, 6800, 4, 'supercar', '#1e293b', 'Le Mansin 1966 voittajalegenda 7.0L 427 Big Block -keskimoottorilla!', 'na', false, true],
+  ['usa_viper_gtsr_98', "Dodge Viper GTS-R GT2 ('98)", 1998, 'USA', 4, 340000, 'v10', 'RWD', 460, 678, 1490, 1.32, 6400, 6, 'supercar', '#e2e8f0', 'Vain 100 kpl valmistettu Le Mans -homologaatio-Viper 8.0L V10-moottorilla!', 'na', false, true],
+  ['de_clk_gtr_98', "Mercedes-Benz CLK GTR Straßenversion ('98)", 1998, 'Saksa', 4, 1450000, 'v12', 'RWD', 612, 775, 1440, 1.46, 7800, 6, 'supercar', '#cbd5e1', 'Vain 25 kappaletta valmistettu 6.9L V12 GT1-katukilpuri suoraan Affalterbachista!', 'na', false, true],
+  ['de_carrera_gt_04', "Porsche Carrera GT ('04)", 2004, 'Saksa', 4, 1150000, 'v10', 'RWD', 612, 590, 1380, 1.44, 8400, 6, 'supercar', '#eab308', '5.7L vapaastihengittävä V10-keskimoottori ja hiilikuitumonokokki — F1-laulua!', 'na', false, true],
+
+  // ===================== KUKONKOIVUN SALAISET PALKINTOAUTOT (REWARD ONLY!) =====================
+  ['kk_kasari_starlet_grb', "Toyota Starlet KP61 Group B ('84)", 1984, 'Japani', 3, 68000, 'i4', 'RWD', 295, 310, 710, 1.18, 8600, 5, 'hatchback', '#dc2626', 'Salainen Kukonkoivun palkintoauto! Höyhenenkevyt 710 kg B-ryhmän taskuraketti.', 'turbo_street', false, true],
+  ['kk_fwd_civic_spoon', "Honda Civic EG6 Time Attack ('94)", 1994, 'Japani', 3, 74000, 'i4', 'FWD', 340, 315, 860, 1.24, 9200, 6, 'hatchback', '#facc15', 'Salainen Kukonkoivun palkintoauto! 9200 rpm kirkuva etuvetoinen aikahyökkäysohjus.', 'turbo_street', false, true],
+  ['kk_autobahn_m5_touring', "BMW M5 E34 Touring BiTurbo ('95)", 1995, 'Saksa', 4, 98000, 'i6', 'RWD', 485, 610, 1520, 1.26, 7800, 6, 'wagon', '#7c3aed', 'Salainen Kukonkoivun palkintoauto! Harvinainen Daytona Violet -tuplaturbofarmari.', 'twin_turbo', false, true],
+  ['kk_jdm_midnight_r32', "Skyline R32 GT-R Midnight Club ('93)", 1993, 'Japani', 4, 128000, 'i6', 'AWD', 540, 590, 1380, 1.38, 8800, 6, 'jdm_coupe', '#1e293b', 'Salainen Kukonkoivun palkintoauto! Wangan-moottoritielle rakennettu 300+ km/h legenda.', 'twin_turbo', false, true],
+  ['kk_awd_lancia_s4', "Lancia Delta S4 Stradale ('86)", 1986, 'Italia', 4, 420000, 'i4', 'AWD', 490, 520, 960, 1.44, 8400, 5, 'rally_sedan', '#dc2626', 'Salainen Kukonkoivun palkintoauto! Keskimoottorinen tupla-ahdettu B-ryhmän hirviö.', 'turbo_race', false, true],
+  ['kk_usa_hemi_cuda_ss', "Plymouth Hemi 'Cuda Super Stock ('71)", 1971, 'USA', 4, 295000, 'v8', 'RWD', 640, 860, 1380, 1.28, 7200, 4, 'muscle', '#ea580c', 'Salainen Kukonkoivun palkintoauto! 426 Race Hemi tehtaan kiihdytysvarustelulla.', 'supercharger', false, true],
+  ['kk_ev_rimac_nevera', "Rimac Nevera R Hyper-EV ('24)", 2024, 'Saksa', 4, 1650000, 'electric', 'AWD', 1420, 2100, 2150, 1.54, 15000, 1, 'supercar', '#0d9488', 'Salainen Kukonkoivun palkintoauto! Nelimoottorinen hyper-sähköauto älyttömällä lähdöllä.', 'na', false, true],
+  ['kk_outlaw_nova_tt', "Chevrolet Nova '68 Outlaw TT ('68)", 1968, 'USA', 4, 380000, 'v8', 'RWD', 980, 1240, 1190, 1.46, 8000, 3, 'muscle', '#1e293b', 'Salainen Kukonkoivun finaalipalkinto! Putkirunkoinen tuplaturbo-Outlaw suoraan Kukonkoivusta!', 'twin_turbo', false, true],
 
   // ===================== ULKOMAANTUONNIN ERIKOISAUTOT (IMPORT ONLY!) =====================
   // Japani (JDM-Parts.jp)
@@ -470,6 +491,28 @@ function toDecade(year: number): CarDecade {
   return d as CarDecade;
 }
 
+const REWARD_ONLY_CAR_IDS = new Set([
+  'kk_kasari_starlet_grb',
+  'kk_fwd_civic_spoon',
+  'kk_autobahn_m5_touring',
+  'kk_jdm_midnight_r32',
+  'kk_awd_lancia_s4',
+  'kk_usa_hemi_cuda_ss',
+  'kk_ev_rimac_nevera',
+  'kk_outlaw_nova_tt',
+]);
+
+const MID_ENGINE_CAR_IDS = new Set([
+  'honda_nsx_na1',
+  'jdm_nsx_r_na2',
+  'ferrari_f40_lm',
+  'usa_ford_gt40_mk2',
+  'de_clk_gtr_98',
+  'de_carrera_gt_04',
+  'kk_awd_lancia_s4',
+  'kk_ev_rimac_nevera',
+]);
+
 export const ALL_200_CARS: CarModel[] = RAW_200_CARS.map(
   ([
     id,
@@ -577,6 +620,9 @@ export const ALL_200_CARS: CarModel[] = RAW_200_CARS.map(
       widthPx: bodyStyle === 'muscle' || bodyStyle === 'van' ? 37 : 34,
       description,
       defaultInduction,
+      defaultDiff: tier >= 3 || isRacingEdition || bodyStyle === 'supercar' ? 'lsd_clutch' : 'open',
+      isMidEngine: bodyStyle === 'supercar' || MID_ENGINE_CAR_IDS.has(id),
+      rewardOnly: REWARD_ONLY_CAR_IDS.has(id),
       requiresNitro,
       isDiesel: DIESEL_CAR_IDS.has(id),
       importOnly,

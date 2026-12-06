@@ -623,6 +623,36 @@ export const MACHINING_OPTIONS: MachiningOption[] = [
     redlineBonus: 500,
     reliabilityBonus: 35,
   },
+  {
+    id: 'shift_kit',
+    name: 'Vaihdelaatikon Shift-Kit',
+    price: 1650,
+    desc: 'Napakampi venttiilikoneisto ja siirtäjät — parantaa vaihtonopeutta ja tehokkuutta +10 %!',
+    hpMult: 1.0,
+    torqueMult: 1.0,
+    redlineBonus: 0,
+    reliabilityBonus: 6,
+  },
+  {
+    id: 'gearbox_reinforce',
+    name: 'Vaihdelaatikon vahvistus (Koneistamo)',
+    price: 3900,
+    desc: 'Karkaistut rattaat ja laakeripukit — kasvattaa laatikon väännönkestoa ja kestävyyttä +15 %!',
+    hpMult: 1.0,
+    torqueMult: 1.0,
+    redlineBonus: 0,
+    reliabilityBonus: 10,
+  },
+  {
+    id: 'diff_reinforce',
+    name: 'Perän vahvistus / Isommat hampaat',
+    price: 2850,
+    desc: 'Paksut pinioni- ja lautaspyörät — kasvattaa perän väännönkestoa ja kestävyyttä +25 %!',
+    hpMult: 1.0,
+    torqueMult: 1.0,
+    redlineBonus: 0,
+    reliabilityBonus: 8,
+  },
 ];
 
 export interface FuelGradeInfo {

@@ -9,7 +9,7 @@ import {
   Spade,
   Utensils,
 } from 'lucide-react';
-import { getNextUpcomingEvent } from '../../data/calendar';
+import { getNextUpcomingEvent, TIME_OF_DAY_ORDER } from '../../data/calendar';
 import { DIVISIONS } from '../../data/divisions';
 import { GRILLIKAHVILA_GOSSIP, getDailyNewspaper } from '../../data/grillikahvila';
 import { audioEngine } from '../../engine/audioEngine';
@@ -59,11 +59,18 @@ function GrillikahvilaBody() {
       title: 'KAHVI +10 % FOKUS',
       subtitle: 'Nelostien Grillikahvila',
     });
-    useGameStore.setState((st) => ({
-      money: st.money - COFFEE_PRICE,
-      fiilis: Math.min(100, st.fiilis + 10),
-      toastMessage: '☕ Kuuma suodatinkahvi nautittu Grillikahvilan pöydässä! (+10 % Fokus)',
-    }));
+    useGameStore.setState((st) => {
+      const idx = TIME_OF_DAY_ORDER.indexOf(st.timeOfDay);
+      const nextIdx = (idx + 1) % TIME_OF_DAY_ORDER.length;
+      const dayInc = idx + 1 >= TIME_OF_DAY_ORDER.length ? 1 : 0;
+      return {
+        money: st.money - COFFEE_PRICE,
+        day: st.day + dayInc,
+        timeOfDay: TIME_OF_DAY_ORDER[nextIdx],
+        fiilis: dayInc > 0 ? 0 : Math.min(100, st.fiilis + 10),
+        toastMessage: '☕ Kuuma suodatinkahvi nautittu Grillikahvilassa! (+10 % Fokus • ⏱ +1 jakso)',
+      };
+    });
     setCafeNote(
       'Höyryävä suodatinkahvi maistuu taivaalliselta ikkunapöydässä Nelostien liikennettä katsellessa. (+10 % Fokus)'
     );
@@ -79,12 +86,19 @@ function GrillikahvilaBody() {
       title: 'LIHAPIIRAKKA +25 %',
       subtitle: 'Kahdella nakilla & sinapilla',
     });
-    useGameStore.setState((st) => ({
-      money: st.money - LIHIS_PRICE,
-      fiilis: Math.min(100, st.fiilis + 25),
-      toastMessage:
-        '🌭 Lihapiirakka kahdella nakilla, sinapilla ja kurkkusalaatilla syöty! (+25 % Fokus)',
-    }));
+    useGameStore.setState((st) => {
+      const idx = TIME_OF_DAY_ORDER.indexOf(st.timeOfDay);
+      const nextIdx = (idx + 1) % TIME_OF_DAY_ORDER.length;
+      const dayInc = idx + 1 >= TIME_OF_DAY_ORDER.length ? 1 : 0;
+      return {
+        money: st.money - LIHIS_PRICE,
+        day: st.day + dayInc,
+        timeOfDay: TIME_OF_DAY_ORDER[nextIdx],
+        fiilis: dayInc > 0 ? 0 : Math.min(100, st.fiilis + 25),
+        toastMessage:
+          '🌭 Lihapiirakka kahdella nakilla syöty! (+25 % Fokus • ⏱ +1 jakso)',
+      };
+    });
     useGameStore.getState().unlockAchievements(['grillikahvila_regular']);
     setCafeNote(
       'Kunnon höyryävä lihapiirakka kahdella nakilla ja sinapilla! Nyt jaksaa taas paahtaa pohjoiseen. (+25 % Fokus)'

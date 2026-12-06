@@ -16,7 +16,8 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
-import { getCarModel } from '../../data/cars';
+import { CAR_MODELS, getCarModel } from '../../data/cars';
+import { CarModel, MechanicalFailureType } from '../../types';
 import {
   evaluateLeaderboardRecordAlerts,
   submitCarToSharedLeaderboard,
@@ -43,7 +44,8 @@ interface TrafficCar {
   posM: number;
   velMs: number;
   color: string;
-  bodyStyle: 'boxy_sedan' | 'hatchback' | 'wagon' | 'van' | 'coupe';
+  modelId: string;
+  bodyStyle: CarModel['bodyStyle'];
   lengthPx: number;
   widthPx: number;
   overtaken: boolean;
@@ -69,6 +71,9 @@ interface E75Stats {
   refuelSpent: number;
   nosRemainingPct: number;
   isNewBest: boolean;
+  breakdownType?: MechanicalFailureType;
+  breakdownTitle?: string;
+  breakdownReason?: string;
 }
 
 interface HudState {
@@ -108,13 +113,9 @@ const TRAFFIC_COLORS = [
   '#475569',
   '#eab308',
 ];
-const TRAFFIC_STYLES: Array<TrafficCar['bodyStyle']> = [
-  'boxy_sedan',
-  'hatchback',
-  'wagon',
-  'van',
-  'coupe',
-];
+const TRAFFIC_POOL = CAR_MODELS.filter(
+  (m) => m.bodyStyle !== 'topfuel' && m.bodyStyle !== 'promod' && !m.rewardOnly
+);
 
 export function E75HighwayCanvas() {
   const cars = useGameStore((s) => s.cars);
@@ -125,6 +126,7 @@ export function E75HighwayCanvas() {
   const activeCourierCityId = useGameStore((s) => s.activeCourierCityId);
   const recordE75Run = useGameStore((s) => s.recordE75Run);
   const setLocation = useGameStore((s) => s.setLocation);
+  const openKujalaRepair = useGameStore((s) => s.openKujalaRepair);
 
   const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
   const activeModel = activeCar ? getCarModel(activeCar.modelId) : null;
@@ -198,6 +200,10 @@ export function E75HighwayCanvas() {
     bannerText: null as string | null,
     bannerTimer: 0,
     deliveredCourierCity: null as E75City | null,
+    breakdownType: 'none' as MechanicalFailureType,
+    breakdownTitle: '',
+    breakdownReason: '',
+    breakdownTimer: 0,
     ended: false,
   });
 
@@ -280,6 +286,9 @@ export function E75HighwayCanvas() {
       refuelSpent: s.refuelSpent,
       nosRemainingPct: Math.round(s.nosRemaining),
       isNewBest: topKmh > prevBest && topKmh > 0,
+      breakdownType: s.breakdownType,
+      breakdownTitle: s.breakdownTitle,
+      breakdownReason: s.breakdownReason,
     });
 
     // Securely sync updated car top speed to shared leaderboard if opted in
@@ -416,6 +425,10 @@ export function E75HighwayCanvas() {
       bannerText: null,
       bannerTimer: 0,
       deliveredCourierCity: null,
+      breakdownType: 'none',
+      breakdownTitle: '',
+      breakdownReason: '',
+      breakdownTimer: 0,
       ended: false,
     };
 
@@ -471,35 +484,77 @@ export function E75HighwayCanvas() {
         return;
       }
 
+      // Breakdown coasting animation on E75 (~1.8s of smoke/sparks/fishtail before showing clear modal!)
+      if (s.breakdownType !== 'none') {
+        s.breakdownTimer += dt;
+        const decel = s.breakdownType === 'tires' ? 9.5 : s.breakdownType === 'diff' ? 11 : 6.5;
+        s.velMs = Math.max(0, s.velMs - decel * dt);
+        s.posM += s.velMs * dt;
+        s.rpm = Math.max(0, s.rpm - 3500 * dt);
+        if (s.breakdownTimer >= 1.85 || s.velMs <= 1.2) {
+          finishRun(false);
+        }
+        return;
+      }
+
       // Small realistic random mechanical breakdown chance during sustained high-speed E75 pulls
-      // (dramatically higher if cheap unbranded AladdinBaba.auto knockoff parts are installed!)
       if (inp.throttle && s.velMs > 38 && s.clock > 4) {
         const knockoff = getHiddenKnockoffRisk(activeCar);
         const minCond = Math.min(
           activeCar.condition.engine,
           activeCar.condition.gearbox,
+          activeCar.condition.diff ?? 100,
           activeCar.condition.tires
         );
         const wearScale = Math.max(0.4, (115 - minCond) / 45);
         const speedScale = Math.min(2.5, s.velMs / 50);
         const knockoffRate = knockoff.totalRisk * 0.028 * speedScale;
-        // ~0.18% per second at 180 km/h on a healthy car; much higher if worn or running knockoff parts
         if (Math.random() < (0.0014 * wearScale * speedScale + knockoffRate) * dt) {
-          const engW = 0.45 + knockoff.engineRisk * 2.5;
-          const gbW = 0.35 + knockoff.gearboxRisk * 2.5;
+          const engW = 0.4 + knockoff.engineRisk * 2.5;
+          const gbW = 0.25 + knockoff.gearboxRisk * 2.5;
+          const diffW = 0.15;
           const tireW = 0.2 + knockoff.tireRisk * 2.5;
-          const roll = Math.random() * (engW + gbW + tireW);
-          const brokenPart: 'engine' | 'gearbox' | 'tires' =
-            roll < engW ? 'engine' : roll < engW + gbW ? 'gearbox' : 'tires';
-          const faultMsg =
-            brokenPart === 'engine'
-              ? isEv
-                ? '⚡ INVERTTERI YLIKUUMENI MOTARILLA! Auto rullasi pientareelle — korjaa Kujalassa!'
-                : '💥 KANSIPAHVI PALOI / VESIPUMPPU PETTI MOTARILLA! Höyryä konepellin alta — hinuri vei auton Kujalaan!'
-              : brokenPart === 'gearbox'
-                ? '💥 VETOAKSELI / VAIHDELAATIKKO HAJOSI KESKEN OHITUKSEN! Korjaa Kujalan korjaamolla!'
-                : '💥 TAKARENGAS RÄJÄHTI MOTARILLA! Pääsit nilkuttaen pientareelle — uudet kumit Kujalasta!';
-          audioEngine.playFailureBang();
+          const roll = Math.random() * (engW + gbW + diffW + tireW);
+
+          let failType: MechanicalFailureType;
+          let condField: keyof typeof activeCar.condition;
+          let title: string;
+          let reason: string;
+
+          if (roll < engW) {
+            failType = isEv ? 'ev_battery' : 'engine';
+            condField = isEv ? 'evBattery' : 'engine';
+            title = isEv ? 'AKKU / LÄMPÖKARKAAMINEN MOTARILLA!' : 'KONERIKKO MOOTTORITIELLÄ!';
+            reason = isEv
+              ? 'Korkeajänniteakku ylikuumeni kovassa vauhdissa! Pohjan alta nousee savua ja kipinöitä.'
+              : 'Kansipahvi paloi ja moottori leikkasi kiinni! Konepellin alta puskee paksua valkoista savua.';
+          } else if (roll < engW + gbW) {
+            failType = isEv ? 'ev_inverter' : 'gearbox';
+            condField = isEv ? 'evInverter' : 'gearbox';
+            title = isEv ? 'INVERTTERI KÄRÄHTI MOTARILLA!' : 'VAIHDELAATIKKO LEVISI MOTARILLA!';
+            reason = isEv
+              ? 'Invertteri kärähti ylikuormituksessa! Sininen valokaari katkaisi vedon kokonaan.'
+              : 'Vaihdelaatikon rattaat pettivät kesken kiihdytyksen — kipinät lensivät auton alta ja veto katkesi!';
+          } else if (roll < engW + gbW + diffW) {
+            failType = 'diff';
+            condField = 'diff';
+            title = 'PERÄ HAJOSI MOOTTORITIELLÄ!';
+            reason = 'Taka-akselin tasauspyörästö rusahti poikki kovassa väännössä ja veto katkesi!';
+          } else {
+            failType = 'tires';
+            condField = 'tires';
+            title = 'RENGASRIKKO MOOTTORITIELLÄ!';
+            reason = 'Rengas räjähti kovassa vauhdissa ja auto alkoi heittelehtiä! Renkaita ei voi korjata — osta uudet.';
+          }
+
+          audioEngine.playFailureForType(failType);
+          s.breakdownType = failType;
+          s.breakdownTitle = title;
+          s.breakdownReason = reason;
+          s.breakdownTimer = 0.01;
+          s.bannerText = `💥 ${title}`;
+          s.bannerTimer = 3.0;
+
           useGameStore.setState((st) => ({
             cars: st.cars.map((c) =>
               c.instanceId === activeCar.instanceId
@@ -507,15 +562,14 @@ export function E75HighwayCanvas() {
                     ...c,
                     condition: {
                       ...c.condition,
-                      [brokenPart]: brokenPart === 'tires' ? 5 : 8,
+                      [condField]: condField === 'tires' ? 0 : 8,
                     },
                   }
                 : c
             ),
-            toastMessage: faultMsg,
+            toastMessage: `💥 ${title}`,
           }));
           useGameStore.getState().unlockAchievements(['breakdown_survivor']);
-          finishRun(false);
           return;
         }
       }
@@ -622,16 +676,20 @@ export function E75HighwayCanvas() {
         s.traffic.every((tc) => Math.abs(tc.posM - posM) >= minGapM);
 
       const spawnTrafficAt = (posM: number) => {
-        const style = TRAFFIC_STYLES[Math.floor(Math.random() * TRAFFIC_STYLES.length)];
-        const color = TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)];
+        const pickedModel = TRAFFIC_POOL[Math.floor(Math.random() * TRAFFIC_POOL.length)];
+        const color =
+          Math.random() < 0.45
+            ? pickedModel.defaultColor
+            : TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)];
         s.traffic.push({
           id: s.nextTrafficId++,
           posM,
           velMs: trafficSpeedMs,
           color,
-          bodyStyle: style,
-          lengthPx: style === 'van' ? 70 : 60,
-          widthPx: style === 'van' ? 30 : 27,
+          modelId: pickedModel.id,
+          bodyStyle: pickedModel.bodyStyle,
+          lengthPx: pickedModel.bodyStyle === 'van' || pickedModel.bodyStyle === 'pickup' ? 70 : 60,
+          widthPx: pickedModel.bodyStyle === 'van' ? 30 : 27,
           overtaken: false,
         });
       };
@@ -978,31 +1036,38 @@ export function E75HighwayCanvas() {
         ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
         ctx.fillRect(-cw / 2 + 4, -cl / 2 + 4, cw, cl);
 
-        ctx.fillStyle = tc.color;
-        ctx.strokeStyle = '#020617';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(-cw / 2, -cl / 2, cw, cl, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-cw / 2 + 4, -cl / 2 + 12, cw - 8, 13);
-        ctx.fillRect(-cw / 2 + 4, cl / 2 - 17, cw - 8, 9);
-
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(-cw / 2 + 2, cl / 2 - 3, 7, 3);
-        ctx.fillRect(cw / 2 - 9, cl / 2 - 3, 7, 3);
+        // Draw real rendered game car model for E75 highway traffic!
+        drawTopDownCarModel(
+          ctx,
+          0,
+          0,
+          tc.color,
+          tc.modelId,
+          tc.bodyStyle,
+          false,
+          false
+        );
         ctx.restore();
       }
 
-      // Draw Player Car
-      const playerX = highwayCenterX + s.laneX * laneWidth;
+      // Draw Player Car (with fishtail swerve + smoke/sparks on E75 breakdown!)
+      const blowoutSwerve =
+        s.breakdownType === 'tires'
+          ? Math.sin(s.breakdownTimer * 14) * Math.min(20, s.velMs * 0.55)
+          : 0;
+      const blowoutRot =
+        s.breakdownType === 'tires'
+          ? Math.cos(s.breakdownTimer * 14) * Math.min(0.32, s.velMs * 0.01)
+          : 0;
+      const playerX = highwayCenterX + s.laneX * laneWidth + blowoutSwerve;
       ctx.save();
       ctx.translate(playerX, playerScreenY);
       const desiredX =
         s.phase === 'ramp' ? 0.5 : controlsRef.current.targetLane === 'left' ? -0.5 : 0.5;
-      const steerTilt = Math.max(-0.14, Math.min(0.14, (desiredX - s.laneX) * 0.16));
+      const steerTilt =
+        s.breakdownType === 'tires'
+          ? blowoutRot
+          : Math.max(-0.14, Math.min(0.14, (desiredX - s.laneX) * 0.16));
       ctx.rotate(steerTilt);
 
       // Diesel "Voimasavu" rolling coal trail behind the car on E75!
@@ -1038,6 +1103,31 @@ export function E75HighwayCanvas() {
           liveryWrap: activeCar.liveryWrap,
         }
       );
+
+      // Breakdown visual effects on E75!
+      if (s.breakdownType === 'engine' || s.breakdownType === 'ev_battery') {
+        const smokeY = activeModel.isMidEngine ? 8 : -20;
+        for (let i = 0; i < 6; i++) {
+          const t = (s.breakdownTimer * 4 + i * 0.2) % 1;
+          const rad = 10 + t * 22;
+          ctx.fillStyle = `rgba(248, 250, 252, ${(1 - t) * 0.72})`;
+          ctx.beginPath();
+          ctx.arc(Math.sin(s.clock * 14 + i) * 10, smokeY + t * 52, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      if (s.breakdownType === 'gearbox' || s.breakdownType === 'diff' || s.breakdownType === 'ev_inverter') {
+        const sparkY = s.breakdownType === 'diff' ? 24 : 4;
+        ctx.fillStyle = s.breakdownType === 'ev_inverter' ? '#38bdf8' : '#fb923c';
+        for (let i = 0; i < 8; i++) {
+          ctx.fillRect(
+            (Math.random() - 0.5) * 28,
+            sparkY + Math.random() * 32,
+            2.5,
+            7
+          );
+        }
+      }
       ctx.restore();
 
       // Speed streaks above 180 km/h
@@ -1654,6 +1744,75 @@ export function E75HighwayCanvas() {
                 <span className="font-mono text-base font-black text-amber-300">
                   +{summary.deliveredCourierCity.rewardEur.toLocaleString('fi-FI')} €
                 </span>
+              </div>
+            )}
+
+            {/* Clear, prominent E75 Breakdown Alert Banner + Direct Repair Actions! */}
+            {summary.breakdownType && summary.breakdownType !== 'none' && (
+              <div className="mt-3 rounded-2xl border-2 border-red-500 bg-red-950/85 p-3.5 text-left">
+                <div className="font-comic text-xl tracking-wide text-red-300">
+                  💥 {summary.breakdownTitle || 'AUTO RIKKOUTUI MOOTTORITIELLÄ!'}
+                </div>
+                <p className="mt-1 text-xs font-bold text-red-100">{summary.breakdownReason}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {summary.breakdownType !== 'tires' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        recordE75Run({
+                          topSpeedKmh: summary.topSpeedKmh,
+                          fuelLeft: summary.fuelLeft,
+                          nosRemainingPct: summary.nosRemainingPct,
+                          refuelSpent: summary.refuelSpent,
+                          deliveredCourierCityId: summary.deliveredCourierCity?.id ?? null,
+                          reachedEndOfRoad: false,
+                          direction: summary.direction,
+                        });
+                        openKujalaRepair();
+                      }}
+                      className="rounded-xl bg-red-500 px-3.5 py-2 text-xs font-black uppercase text-white hover:bg-red-400"
+                    >
+                      🔧 Korjaa Kujalassa →
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        recordE75Run({
+                          topSpeedKmh: summary.topSpeedKmh,
+                          fuelLeft: summary.fuelLeft,
+                          nosRemainingPct: summary.nosRemainingPct,
+                          refuelSpent: summary.refuelSpent,
+                          deliveredCourierCityId: summary.deliveredCourierCity?.id ?? null,
+                          reachedEndOfRoad: false,
+                          direction: summary.direction,
+                        });
+                        setLocation('kujala');
+                      }}
+                      className="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-black uppercase text-slate-950 hover:bg-amber-300"
+                    >
+                      🛞 Osta uudet renkaat Kujalasta →
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      recordE75Run({
+                        topSpeedKmh: summary.topSpeedKmh,
+                        fuelLeft: summary.fuelLeft,
+                        nosRemainingPct: summary.nosRemainingPct,
+                        refuelSpent: summary.refuelSpent,
+                        deliveredCourierCityId: summary.deliveredCourierCity?.id ?? null,
+                        reachedEndOfRoad: false,
+                        direction: summary.direction,
+                      });
+                      setLocation('sopenkorpi');
+                    }}
+                    className="rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2 text-xs font-black uppercase text-white hover:bg-slate-700"
+                  >
+                    🏠 Oma talli
+                  </button>
+                </div>
               </div>
             )}
 

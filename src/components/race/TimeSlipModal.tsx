@@ -16,6 +16,7 @@ export function TimeSlipModal() {
   const playerAvatar = useGameStore((s) => s.playerAvatar);
   const playerAvatarBg = useGameStore((s) => s.playerAvatarBg);
   const dismissRaceResult = useGameStore((s) => s.dismissRaceResult);
+  const openKujalaRepair = useGameStore((s) => s.openKujalaRepair);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
@@ -59,15 +60,29 @@ export function TimeSlipModal() {
 
   if (!result) return null;
 
+  const failureTitleMap: Record<string, string> = {
+    engine: 'KONERIKKO!',
+    gearbox: 'VAIHDELAATIKKO LEVISI!',
+    diff: 'PERÄ HAJOSI!',
+    tires: 'RENGASRIKKO!',
+    ev_battery: 'AKKU VAURIOITUI!',
+    ev_inverter: 'INVERTTERI KÄRÄHTI!',
+    ev_motor: 'SÄHKÖMOOTTORI PALOI!',
+  };
+
   const headline = result.falseStart
     ? 'VARASLÄHTÖ (DQ)'
-    : result.mechanicalFailure === 'engine'
-      ? 'KONERIKKO!'
-      : result.mechanicalFailure === 'gearbox'
-        ? 'VAIHDELAATIKKO LEVISI!'
-        : result.playerWon
-          ? 'VOITTO VESIVEHMAALLA!'
-          : 'TAPPIO VIIVALLA';
+    : result.mechanicalFailure !== 'none'
+      ? (failureTitleMap[result.mechanicalFailure] ?? 'TEKNINEN VIKA!')
+      : result.opponentFalseStart
+        ? 'VOITTO — VASTUSTAJAN VARASLÄHTÖ!'
+        : result.opponentFailure && result.opponentFailure !== 'none' && result.playerWon
+          ? 'VOITTO — VASTUSTAJA HAJOSI!'
+          : result.playerWon
+            ? result.mode === 'kukonkoivu'
+              ? 'VOITTO KUKONKOIVULLA!'
+              : 'VOITTO VESIVEHMAALLA!'
+            : 'TAPPIO VIIVALLA';
 
   const headerColor = result.playerWon
     ? 'text-emerald-400'
@@ -120,12 +135,37 @@ export function TimeSlipModal() {
           </div>
         )}
 
+        {/* Opponent breakdown / false start note */}
+        {result.opponentFalseStart && (
+          <div className="mt-3 rounded-xl border border-emerald-500/50 bg-emerald-950/60 px-3 py-2 text-xs font-bold text-emerald-200">
+            🚦 Vastustaja ({result.opponentName}) otti varaslähdön (DQ)! Automaattinen voitto sinulle!
+          </div>
+        )}
+        {!result.opponentFalseStart && result.opponentFailure && result.opponentFailure !== 'none' && (
+          <div className="mt-3 rounded-xl border border-amber-500/50 bg-amber-950/60 px-3 py-2 text-xs font-bold text-amber-200">
+            💥 Vastustajan ({result.opponentName}) tekniikka petti kesken kiihdytyksen!
+          </div>
+        )}
+
         {/* Breakdown notice */}
         {result.mechanicalFailure !== 'none' && (
-          <div className="mt-3 rounded-xl border-2 border-red-500/60 bg-red-950/70 px-3 py-2 text-xs font-bold text-red-200">
-            🔧 {result.mechanicalFailure === 'engine' ? 'Moottori' : 'Vaihdelaatikko'} hajosi
-            täysin (0 %)! Auto on ajokelvoton — korjaa se Kujala Tuning Shopissa ennen seuraavaa
-            lähtöä.
+          <div className="mt-3 rounded-xl border-2 border-red-500/60 bg-red-950/70 px-3 py-2.5 text-xs font-bold text-red-200">
+            <div>
+              🔧 {result.failureReasonText || `${failureTitleMap[result.mechanicalFailure] ?? 'Tekninen vika'} (0 %)!`}
+            </div>
+            {result.mechanicalFailure === 'tires' ? (
+              <div className="mt-1 text-[11px] text-amber-200">
+                Renkaita ei voi korjata — osta uudet renkaat Kujalasta ja asenna tallissa!
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openKujalaRepair()}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-3 py-1.5 text-[11px] font-black uppercase text-white hover:bg-red-400"
+              >
+                <Wrench className="h-3.5 w-3.5" /> Korjaa Kujalassa →
+              </button>
+            )}
           </div>
         )}
 

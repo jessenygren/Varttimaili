@@ -16,7 +16,8 @@ import { useGameStore } from '../../store/useGameStore';
 
 type PokerPhase = 'idle' | 'hold' | 'result' | 'double';
 
-const POKER_BETS = [1, 2, 5, 10];
+const POKER_BETS = [1, 2, 5, 10, 50, 200];
+const POKER_MAX_WIN_EUR = 10000;
 
 /** Authentic playing-card pip coordinates [xPct, yPct, flipped] for ranks 2..10 */
 const NUMBER_PIP_LAYOUTS: Record<number, Array<[number, number, boolean?]>> = {
@@ -213,7 +214,7 @@ export function SokeriPokeriMachine() {
   const [doubleCard, setDoubleCard] = useState<PokerCard | null>(null);
   const [showHelp, setShowHelp] = useState(false);
   const [promptText, setPromptText] = useState<string>(
-    'Valitse panos (1–10 €) ja paina vihreää JAKO-painiketta!'
+    'Valitse panos (1–200 €, päävoitto jopa 10 000 €) ja paina vihreää JAKO-painiketta!'
   );
 
   const pendingBankRef = useRef<number>(0);
@@ -337,14 +338,19 @@ export function SokeriPokeriMachine() {
 
     const outcome = evaluateDoubleCard(picked, choice);
     if (outcome === 'win') {
-      const doubled = bankedWin * 2;
+      const doubled = Math.min(POKER_MAX_WIN_EUR, bankedWin * 2);
       setBankedWin(doubled);
       pendingBankRef.current = doubled;
       useGameStore.getState().unlockAchievements(['sokeripokeri_double']);
       audioEngine.playCashRegisterSfx();
-      setPromptText(
-        `🔥 OIKEIN! Voitto tuplattu ${doubled} €! Arvaa uudelleen (PIENI / ISO) tai ota VOITONMAKSU.`
-      );
+      if (doubled >= POKER_MAX_WIN_EUR) {
+        setPhase('result');
+        setPromptText(`🌟 MAKSIMITUPLAUS 10 000 €! Paina VOITONMAKSU!`);
+      } else {
+        setPromptText(
+          `🔥 OIKEIN! Voitto tuplattu ${doubled.toLocaleString('fi-FI')} €! Arvaa uudelleen (PIENI / ISO) tai ota VOITONMAKSU.`
+        );
+      }
     } else {
       setBankedWin(0);
       pendingBankRef.current = 0;
@@ -532,13 +538,13 @@ export function SokeriPokeriMachine() {
                   💰 VOITONMAKSU ({bankedWin} €)
                 </button>
 
-                {phase === 'result' && (
+                {phase === 'result' && bankedWin < POKER_MAX_WIN_EUR && (
                   <button
                     type="button"
                     onClick={handleStartDouble}
                     className="animate-pulse rounded-full border-b-4 border-amber-900 bg-gradient-to-b from-yellow-300 to-amber-500 px-5 py-2 text-xs font-black uppercase text-slate-950 shadow-lg transition hover:brightness-110 active:translate-y-0.5"
                   >
-                    🎲 TUPLAUS ({bankedWin} € → {bankedWin * 2} €)
+                    🎲 TUPLAUS ({bankedWin} € → {Math.min(POKER_MAX_WIN_EUR, bankedWin * 2)} €)
                   </button>
                 )}
 

@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import {
   AlertTriangle,
   Calendar,
   CloudRain,
+  Eye,
   Flag,
   Gauge,
   Moon,
+  Sliders,
+  Sparkles,
   Sun,
   Trophy,
   Zap,
@@ -17,6 +21,8 @@ import { computeCarSpecs } from '../../engine/carSpecs';
 import { checkDivisionEligibility } from '../../engine/carRating';
 import { getCarBrokenReason, useGameStore } from '../../store/useGameStore';
 import { CarClassBadge } from '../CarClassBadge';
+import { PitTuningModal } from '../PitTuningModal';
+import { RivalCarCardModal, RivalCardData } from '../RivalCarCardModal';
 import { CarSideArt } from '../art/CarSideArt';
 import { RivalAvatar } from '../art/RivalAvatar';
 import { LocationShell } from './LocationShell';
@@ -46,6 +52,12 @@ export function VesivehmaaScreen() {
   const startTestRun = useGameStore((s) => s.startTestRun);
   const startSideBetRace = useGameStore((s) => s.startSideBetRace);
   const setLocation = useGameStore((s) => s.setLocation);
+  const openKujalaRepair = useGameStore((s) => s.openKujalaRepair);
+  const prestigeLevel = useGameStore((s) => s.prestigeLevel);
+  const startNewGamePlusPrestige = useGameStore((s) => s.startNewGamePlusPrestige);
+
+  const [pitOpen, setPitOpen] = useState(false);
+  const [inspectRival, setInspectRival] = useState<RivalCardData | null>(null);
 
   const weatherInfo = WEATHER_DATA[weather];
   const div = DIVISIONS[divisionIndex] ?? DIVISIONS[0];
@@ -144,7 +156,7 @@ export function VesivehmaaScreen() {
           </div>
           <button
             type="button"
-            onClick={() => setLocation('kujala')}
+            onClick={() => openKujalaRepair()}
             className="comic-btn min-h-[44px] rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-amber-300"
           >
             Korjaa Kujalassa →
@@ -294,6 +306,29 @@ export function VesivehmaaScreen() {
             </div>
           )}
 
+          <div className="mt-3 flex flex-wrap gap-2">
+            {activeCar && (
+              <button
+                type="button"
+                onClick={() => setPitOpen(true)}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-2 text-xs font-black text-amber-300 hover:bg-amber-500/25"
+              >
+                <Sliders className="h-4 w-4" />
+                Varikkosäädöt (Pikasäätö)
+              </button>
+            )}
+            {(divisionIndex >= DIVISIONS.length - 1 || trophies >= 1) && (
+              <button
+                type="button"
+                onClick={() => startNewGamePlusPrestige()}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-fuchsia-400/60 bg-fuchsia-500/20 px-3 py-2 text-xs font-black text-fuchsia-200 hover:bg-fuchsia-500/30"
+              >
+                <Sparkles className="h-4 w-4" />
+                New Game+ Prestige {prestigeLevel + 1}
+              </button>
+            )}
+          </div>
+
           {saunaBuffActive && null}
         </div>
       </div>
@@ -343,7 +378,28 @@ export function VesivehmaaScreen() {
                 size={60}
               />
               <div className="min-w-0 flex-1">
-                <h2 className="text-base font-black text-white">{nextRival.name}</h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-base font-black text-white">{nextRival.name}</h2>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setInspectRival({
+                        driverName: nextRival.name,
+                        tagline: nextRival.tagline,
+                        carModelId: nextRival.carModelId ?? 'lada_1200l',
+                        carName: nextRival.carName,
+                        color: nextRival.color,
+                        hp: nextRival.rivalHp ?? getCarModel(nextRival.carModelId ?? 'lada_1200l').baseHp,
+                        targetEt: nextRival.targetEt,
+                        targetTrapKmh: nextRival.targetTrapKmh,
+                        tuningSummary: nextRival.rivalTuningSummary,
+                      })
+                    }
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-sky-400/40 bg-sky-500/15 px-2 py-1 text-[10px] font-black text-sky-300 hover:bg-sky-500/25"
+                  >
+                    <Eye className="h-3 w-3" /> Autokortti
+                  </button>
+                </div>
                 <div className="text-xs font-bold text-amber-300">
                   {nextRival.carName} • ~{nextRival.targetEt.toFixed(2)} s
                 </div>
@@ -530,6 +586,8 @@ export function VesivehmaaScreen() {
           </table>
         </div>
       </div>
+      <PitTuningModal open={pitOpen} onClose={() => setPitOpen(false)} />
+      <RivalCarCardModal rival={inspectRival} onClose={() => setInspectRival(null)} />
     </LocationShell>
   );
 }

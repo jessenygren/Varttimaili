@@ -12,7 +12,7 @@ import {
   stepRacePhysics,
 } from '../../engine/dragPhysics';
 import { useGameStore } from '../../store/useGameStore';
-import { RaceSetupPayload } from '../../types';
+import { MechanicalFailureType, RaceSetupPayload } from '../../types';
 
 interface Particle {
   x: number;
@@ -23,7 +23,15 @@ interface Particle {
   alpha: number;
   life: number;
   maxLife: number;
-  kind: 'smoke' | 'burnout_smoke' | 'flame' | 'spark' | 'dark_smoke' | 'voimasavu';
+  kind:
+    | 'smoke'
+    | 'burnout_smoke'
+    | 'white_smoke'
+    | 'flame'
+    | 'spark'
+    | 'blue_spark'
+    | 'dark_smoke'
+    | 'voimasavu';
 }
 
 interface SkidMarkSegment {
@@ -49,7 +57,7 @@ interface HudSnapshot {
   posM: number;
   aiPosM: number;
   falseStart: boolean;
-  failure: 'none' | 'engine' | 'gearbox';
+  failure: MechanicalFailureType;
   stressPct: number;
   perfectShiftBannerTimer: number;
   perfectShiftCount: number;
@@ -59,17 +67,21 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
   const cars = useGameStore((s) => s.cars);
   const activeCarId = useGameStore((s) => s.activeCarId);
   const weather = useGameStore((s) => s.weather);
+  const timeOfDay = useGameStore((s) => s.timeOfDay);
   const fokus = useGameStore((s) => s.fiilis);
   const muted = useGameStore((s) => s.muted);
   const completeRace = useGameStore((s) => s.completeRace);
 
   const activeCar = cars.find((c) => c.instanceId === activeCarId)!;
   const activeModel = getCarModel(activeCar.modelId);
+  const rivalModel = getCarModel(setup.rivalCarModelId);
   const weatherInfo = WEATHER_DATA[weather];
-  const specs = computeCarSpecs(activeCar, weatherInfo);
+  const specs = computeCarSpecs(activeCar, weatherInfo, timeOfDay);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const raceStateRef = useRef<RaceLiveState>(createInitialRaceState(activeCar, setup));
+  const raceStateRef = useRef<RaceLiveState>(
+    createInitialRaceState(activeCar, setup, weatherInfo, timeOfDay)
+  );
   const particlesRef = useRef<Particle[]>([]);
   const skidMarksRef = useRef<SkidMarkSegment[]>([]);
   const burnoutRubberRef = useRef(0);
@@ -111,16 +123,18 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
     perfectShiftCount: 0,
   });
 
-  // Start & clean up procedural Web Audio engine + launch crowd ambience
+  // Start & clean up procedural Web Audio engine + launch crowd ambience (no crowd at Kukonkoivu!)
   useEffect(() => {
     audioEngine.setMuted(muted);
     audioEngine.startEngine(specs.effectiveEngineType, specs.exhaustDiameterInches, specs.isDiesel);
-    audioEngine.startCrowdAmbience();
+    if (setup.venue !== 'kukonkoivu' && setup.venue !== 'street') {
+      audioEngine.startCrowdAmbience();
+    }
     return () => {
       audioEngine.stopEngine();
       audioEngine.stopCrowdAmbience();
     };
-  }, [specs.effectiveEngineType, specs.exhaustDiameterInches, specs.isDiesel, muted]);
+  }, [specs.effectiveEngineType, specs.exhaustDiameterInches, specs.isDiesel, muted, setup.venue]);
 
   // Desktop keyboard controls
   useEffect(() => {
@@ -210,7 +224,8 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           activeCar,
           specs,
           weatherInfo,
-          fokus
+          fokus,
+          timeOfDay
         );
 
         controlsRef.current.shiftUpQueued = false;
@@ -220,7 +235,8 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         if (events.treeBeep) audioEngine.playTreeBeep(events.treeBeep);
         if (events.shifted) audioEngine.playShiftClunk(specs.hasTurbo);
         if (events.perfectShift) audioEngine.playTreeBeep('green');
-        if (events.failed) audioEngine.playFailureBang();
+        if (events.failed) audioEngine.playFailureForType(events.failed);
+        if (events.aiFailed) audioEngine.playFailureForType(events.aiFailed);
 
         accumulator -= fixedDt;
       }
@@ -258,8 +274,9 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         const playerWon =
           !state.playerFalseStart &&
           state.playerFailure === 'none' &&
-          state.playerQuarter !== null &&
-          playerTotalTime <= aiTotalTime;
+          (state.aiFalseStart ||
+            (state.playerQuarter !== null &&
+              (state.aiFailure !== 'none' || playerTotalTime <= aiTotalTime)));
 
         const isEv = activeModel.engineType === 'electric';
         const fuelUsed = isEv
@@ -273,7 +290,10 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           opponentCarName: setup.rivalCarName,
           playerWon,
           falseStart: state.playerFalseStart,
+          opponentFalseStart: state.aiFalseStart,
           mechanicalFailure: state.playerFailure,
+          opponentFailure: state.aiFailure,
+          failureReasonText: state.playerFailureReason || undefined,
           playerRt: state.playerRt,
           player60ft: state.player60ft,
           playerEighthEt: state.playerEighth,
@@ -282,14 +302,15 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           opponentRt: state.aiRt,
           opponent60ft: state.ai60ft || Number((aiFinalEt * 0.145).toFixed(3)),
           opponentEighthEt: state.aiEighth || Number((aiFinalEt * 0.64).toFixed(3)),
-          opponentQuarterEt: aiFinalEt,
-          opponentTrapKmh: aiFinalTrap,
+          opponentQuarterEt: state.aiFailure !== 'none' ? 99.999 : aiFinalEt,
+          opponentTrapKmh: state.aiFailure !== 'none' ? 0 : aiFinalTrap,
           prizeMoney: 0,
           sponsorMoney: 0,
           fuelUsed,
           nosUsed,
-          engineWear: Math.round(state.engineWearAccum),
-          gearboxWear: Math.round(state.gearboxWearAccum),
+          engineWear: Math.round(isEv ? state.evBatteryWearAccum : state.engineWearAccum),
+          gearboxWear: Math.round(isEv ? state.evInverterWearAccum : state.gearboxWearAccum),
+          diffWear: Math.round(state.diffWearAccum),
           tireWear: Math.round(state.tireWearAccum),
           newRecord: false,
         });
@@ -316,13 +337,16 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
       ctx.translate(shakeX, shakeY);
 
       const isStreetRace = setup.venue === 'street';
+      const isKukonkoivu = setup.venue === 'kukonkoivu';
 
-      // Background: Urban night city blocks vs. Finnish pine forest
+      // Background: Urban night city blocks, Kukonkoivu industrial concrete yard, or Finnish pine forest
       ctx.fillStyle = isStreetRace
         ? '#0b0f1a'
-        : weather === 'cool_evening'
-          ? '#0d1a14'
-          : '#13261c';
+        : isKukonkoivu
+          ? '#1e242b'
+          : weather === 'cool_evening'
+            ? '#0d1a14'
+            : '#13261c';
       ctx.fillRect(-10, -10, w + 20, h + 20);
 
       // Street / Runway asphalt dimensions
@@ -971,6 +995,14 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fill();
+        } else if (p.kind === 'white_smoke') {
+          const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.size);
+          grad.addColorStop(0, `rgba(248, 250, 252, ${p.alpha * t})`);
+          grad.addColorStop(1, 'rgba(203, 213, 225, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
         } else if (p.kind === 'dark_smoke') {
           ctx.fillStyle = `rgba(30, 41, 59, ${p.alpha * t})`;
           ctx.beginPath();
@@ -979,13 +1011,205 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         } else if (p.kind === 'spark') {
           ctx.fillStyle = `rgba(251, 146, 60, ${t})`;
           ctx.fillRect(p.x, p.y, p.size, p.size * 2.5);
+        } else if (p.kind === 'blue_spark') {
+          ctx.fillStyle = `rgba(56, 189, 248, ${t})`;
+          ctx.fillRect(p.x, p.y, p.size * 1.1, p.size * 2.8);
         }
         alive.push(p);
       }
       particlesRef.current = alive;
 
-      // Night Street Race: Car Headlight Cones slicing forward on dark asphalt
+      // Spawn failure-specific particles for BOTH Player and AI!
+      const spawnFailureFx = (
+        cx: number,
+        cy: number,
+        failType: MechanicalFailureType,
+        isMidEng: boolean,
+        failTimer: number
+      ) => {
+        if (failType === 'none') return;
+        const hoodY = isMidEng ? cy + 8 : cy - 22;
+        if (failType === 'engine') {
+          // Thick white smoke from hood OR mid-engine bay!
+          for (let i = 0; i < 3; i++) {
+            particlesRef.current.push({
+              x: cx + (Math.random() - 0.5) * 14,
+              y: hoodY + (Math.random() - 0.5) * 8,
+              vx: (Math.random() - 0.5) * 28,
+              vy: 35 + Math.random() * 45,
+              size: 10 + Math.random() * 14,
+              alpha: 0.78,
+              life: 0.9,
+              maxLife: 0.9,
+              kind: 'white_smoke',
+            });
+          }
+        } else if (failType === 'gearbox') {
+          if (failTimer < 1.6) {
+            for (let i = 0; i < 4; i++) {
+              particlesRef.current.push({
+                x: cx + (Math.random() - 0.5) * 10,
+                y: cy + 4,
+                vx: (Math.random() - 0.5) * 90,
+                vy: 70 + Math.random() * 90,
+                size: 2.5 + Math.random() * 2,
+                alpha: 1,
+                life: 0.35,
+                maxLife: 0.35,
+                kind: 'spark',
+              });
+            }
+          }
+        } else if (failType === 'diff') {
+          if (failTimer < 1.8) {
+            for (let i = 0; i < 5; i++) {
+              particlesRef.current.push({
+                x: cx + (Math.random() - 0.5) * 16,
+                y: cy + 24,
+                vx: (Math.random() - 0.5) * 110,
+                vy: 85 + Math.random() * 110,
+                size: 2.8 + Math.random() * 2,
+                alpha: 1,
+                life: 0.4,
+                maxLife: 0.4,
+                kind: 'spark',
+              });
+            }
+          }
+        } else if (failType === 'ev_battery') {
+          particlesRef.current.push({
+            x: cx + (Math.random() - 0.5) * 16,
+            y: cy + (Math.random() - 0.5) * 18,
+            vx: (Math.random() - 0.5) * 30,
+            vy: 30 + Math.random() * 40,
+            size: 11 + Math.random() * 12,
+            alpha: 0.72,
+            life: 0.85,
+            maxLife: 0.85,
+            kind: 'white_smoke',
+          });
+          particlesRef.current.push({
+            x: cx + (Math.random() - 0.5) * 14,
+            y: cy + 8,
+            vx: (Math.random() - 0.5) * 110,
+            vy: 50 + Math.random() * 70,
+            size: 2.8,
+            alpha: 1,
+            life: 0.3,
+            maxLife: 0.3,
+            kind: Math.random() < 0.5 ? 'blue_spark' : 'spark',
+          });
+        } else if (failType === 'ev_inverter') {
+          if (failTimer < 1.4) {
+            for (let i = 0; i < 4; i++) {
+              particlesRef.current.push({
+                x: cx + (Math.random() - 0.5) * 14,
+                y: cy - 6,
+                vx: (Math.random() - 0.5) * 130,
+                vy: 40 + Math.random() * 80,
+                size: 3.2,
+                alpha: 1,
+                life: 0.25,
+                maxLife: 0.25,
+                kind: 'blue_spark',
+              });
+            }
+          }
+        } else if (failType === 'ev_motor') {
+          particlesRef.current.push({
+            x: cx + (Math.random() - 0.5) * 12,
+            y: cy + 12,
+            vx: (Math.random() - 0.5) * 26,
+            vy: 35 + Math.random() * 45,
+            size: 9 + Math.random() * 10,
+            alpha: 0.65,
+            life: 0.75,
+            maxLife: 0.75,
+            kind: 'dark_smoke',
+          });
+        }
+      };
+
       const aiScreenY = worldToY(state.aiPosM);
+      // AI wet wheelspin smoke
+      if (state.aiWheelspin > 0.2 && aiScreenY > -100 && aiScreenY < h + 100) {
+        particlesRef.current.push({
+          x: aiLaneX + (Math.random() < 0.5 ? -10 : 10),
+          y: aiScreenY + 24,
+          vx: (Math.random() - 0.5) * 18,
+          vy: 25 + Math.random() * 30,
+          size: 7 + Math.random() * 6,
+          alpha: 0.45,
+          life: 0.5,
+          maxLife: 0.5,
+          kind: 'white_smoke',
+        });
+      }
+
+      // Fishtail swerve offsets on tire blowout!
+      const playerBlowoutSwerveX =
+        state.playerFailure === 'tires'
+          ? Math.sin(state.playerFailureTimer * 13) * Math.min(18, state.playerVelMs * 0.55)
+          : 0;
+      const playerBlowoutRot =
+        state.playerFailure === 'tires'
+          ? Math.cos(state.playerFailureTimer * 13) * Math.min(0.32, state.playerVelMs * 0.01)
+          : 0;
+      const aiBlowoutSwerveX =
+        state.aiFailure === 'tires'
+          ? Math.sin(state.aiFailureTimer * 13) * Math.min(16, state.aiVelMs * 0.55)
+          : 0;
+      const aiBlowoutRot =
+        state.aiFailure === 'tires'
+          ? Math.cos(state.aiFailureTimer * 13) * Math.min(0.3, state.aiVelMs * 0.01)
+          : 0;
+
+      spawnFailureFx(
+        playerLaneX + playerBlowoutSwerveX,
+        playerScreenY,
+        state.playerFailure,
+        Boolean(activeModel.isMidEngine),
+        state.playerFailureTimer
+      );
+      if (aiScreenY > -140 && aiScreenY < h + 140) {
+        spawnFailureFx(
+          aiLaneX + aiBlowoutSwerveX,
+          aiScreenY,
+          state.aiFailure,
+          Boolean(rivalModel.isMidEngine),
+          state.aiFailureTimer
+        );
+      }
+
+      // Kukonkoivu industrial props along track edges (warehouses, shipping containers, trucks — NO spectators!)
+      if (isKukonkoivu) {
+        const firstInd = Math.floor((camPosM - 30) / 36);
+        const lastInd = Math.ceil((camPosM + 95) / 36);
+        for (let b = firstInd; b <= lastInd; b++) {
+          const bTopY = worldToY((b + 1) * 36 - 4);
+          const bBotY = worldToY(b * 36 + 4);
+          if (bBotY < -50 || bTopY > h + 50) continue;
+          const bH = bBotY - bTopY;
+          for (const side of ['left', 'right'] as const) {
+            const isLeft = side === 'left';
+            const seed = Math.abs(b * 23 + (isLeft ? 5 : 13));
+            const bW = 84 + (seed % 32);
+            const bx = isLeft ? trackLeft - bW - 18 : trackRight + 18;
+            // Corrugated steel warehouse roof
+            ctx.fillStyle = seed % 2 === 0 ? '#334155' : '#273449';
+            ctx.fillRect(bx, bTopY, bW, bH);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(bx, bTopY, bW, bH);
+            // Shipping container near loading dock
+            const cColor = ['#b91c1c', '#1d4ed8', '#d97706', '#15803d'][seed % 4];
+            ctx.fillStyle = cColor;
+            ctx.fillRect(isLeft ? trackLeft - 14 : trackRight + 4, bTopY + 12, 10, 38);
+          }
+        }
+      }
+
+      // Night Street Race: Car Headlight Cones slicing forward on dark asphalt
       if (isStreetRace) {
         const drawHeadlights = (cx: number, cy: number) => {
           const beamGrad = ctx.createLinearGradient(cx, cy - 26, cx, cy - 165);
@@ -1007,25 +1231,32 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         drawHeadlights(playerLaneX, playerScreenY);
       }
 
-      // Draw AI Car (model-accurate top-down art)
+      // Draw AI Car (with fishtail rotation if tire blew!)
       if (aiScreenY > -140 && aiScreenY < h + 140) {
+        ctx.save();
+        ctx.translate(aiLaneX + aiBlowoutSwerveX, aiScreenY);
+        ctx.rotate(aiBlowoutRot);
         drawTopDownCarModel(
           ctx,
-          aiLaneX,
-          aiScreenY,
+          0,
+          0,
           setup.rivalColor,
           setup.rivalCarModelId,
           setup.rivalBodyStyle,
-          state.aiVelMs > 45 && Math.random() < 0.15,
+          state.aiFailure === 'none' && state.aiVelMs > 45 && Math.random() < 0.15,
           false
         );
+        ctx.restore();
       }
 
-      // Draw Player Car (model-accurate top-down art + Detail Putka cosmetics!)
+      // Draw Player Car (with fishtail rotation if tire blew + EV inverter blue arc flash!)
+      ctx.save();
+      ctx.translate(playerLaneX + playerBlowoutSwerveX, playerScreenY);
+      ctx.rotate(playerBlowoutRot);
       drawTopDownCarModel(
         ctx,
-        playerLaneX,
-        playerScreenY,
+        0,
+        0,
         activeCar.color,
         activeCar.modelId,
         activeModel.bodyStyle,
@@ -1037,6 +1268,13 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           liveryWrap: activeCar.liveryWrap,
         }
       );
+      if (state.playerFailure === 'ev_inverter' && state.playerFailureTimer < 0.45) {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
 
       // Night Street Race: Overhead Street Lamps (Katulamput) & Traffic Lights (Liikennevalot)
       if (isStreetRace) {

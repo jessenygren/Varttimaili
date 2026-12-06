@@ -374,13 +374,77 @@ export function HelpGuideModal() {
 
           {tab === 'changelog' && (
             <div className="space-y-3">
+              <div className="comic-panel border-amber-400/50 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                  <h2 className="font-comic text-2xl tracking-wide text-amber-400">
+                    📋 PÄIVITYSLISTA — v0.6 Beta
+                  </h2>
+                  <span className="rounded-md border border-emerald-400/60 bg-emerald-950/70 px-2 py-0.5 font-mono text-[11px] font-black text-emerald-300">
+                    UUSIN VERSIO
+                  </span>
+                </div>
+                <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-200 sm:text-sm">
+                  <li>
+                    <strong>💥 Vikakohtaiset animaatiot, äänet &amp; E75-rikkoutumisilmoitus:</strong>{' '}
+                    Rengasrikon pamaus ja auton heittelehtiminen, moottoririkon valkoinen savu
+                    tarkalleen konepellin tai keskimoottorin kohdalta, vaihdelaatikon ja perän
+                    kipinät sekä sähköauton (EV) akku-, invertteri- ja moottoriviat — myös
+                    vastustajille! Motarin liikenne käyttää nyt pelin omia renderöityjä automalleja
+                    ja rikkoutuessa avautuu selkeä korjausmodaali.
+                  </li>
+                  <li>
+                    <strong>🏭 Uusi rata: Kukonkoivun suora (Hollola):</strong> Avautuu 2.
+                    divisioonassa kartan länsilaidalle! Teollisuusalueen 32 kuskin 5-kierroksiset
+                    pudotusturnaukset (8 sarjaa 4 tasossa), klikattavat haastajien autokortit ja
+                    salaiset palkintoautot (+1 tallipaikka).
+                  </li>
+                  <li>
+                    <strong>🛞 Rengasfysiikka (bar), keli, lämpötila &amp; Varikkosäädöt:</strong>{' '}
+                    Katurenkailla (2.0–2.4 bar), semislikseillä (1.4–1.8 bar) ja slikseillä
+                    (0.8–1.2 bar) on omat ihannepaineensa ja kelivaikutuksensa. Kuluneita renkaita
+                    ei voi korjata! Varikkosäädöt-modaali suoraan kisapaikoilla.
+                  </li>
+                  <li>
+                    <strong>⚙️ Vaihdelaatikkouudistus &amp; Forza-vaihtokäyrä:</strong> Perävälitys
+                    säädettävissä nyt 2.20 : 1 asti (korjaa Powerglide-huippunopeusbugin!),
+                    virityslaatikoissa yksilölliset vaihdevälitykset + visuaalinen vaihtokäyrä sekä
+                    Kujalan Shift Kit, laatikon ja perän vahvistuskoneistukset.
+                  </li>
+                  <li>
+                    <strong>🔧 Modulaariset viritykset, Perät, Öljyt &amp; EV-viritys:</strong>{' '}
+                    Useita rinnakkaisia moottori- ja kevennysmodeja, perät + DIY Kemppiperän hitsaus
+                    tallissa, moottori-/vaihteisto-/peräöljyt (3 laatua), Kera-X1 keraaminen suoja,
+                    dynaaminen 1–10 % kisakuluma sekä oma EV-viritysjärjestelmä (invertteri, BMS,
+                    moottori, akku, teho-%).
+                  </li>
+                  <li>
+                    <strong>🏠 Tallitasot, DIY-huolto, Työpöytä &amp; Kujala -50 % ajat:</strong>{' '}
+                    Kujalan korjaamoajat puolitettiin (-50 %). Taso 2+ talleissa DIY-korjaukset
+                    (-50 % hinta, +50 % aika), ennakoiva tallihuolto ja työpöytä (max 2 irrallista
+                    osaa). Vihreä ilmoitusmerkki Oma Talli -pinnin vieressä asentamattomista osista.
+                  </li>
+                  <li>
+                    <strong>⭐ New Game+ Prestige &amp; 🎡 Onnenpyörä (WheelSpin):</strong>{' '}
+                    Jatka uraa Prestige-tasoilla kovempia vastustajia vastaan säilyttäen autosi ja
+                    rahasi. Kausien ja Kukonkoivun voitoista pyöräytät palkintopyörää!
+                  </li>
+                  <li>
+                    <strong>💎 Talous, Näyttävyys &amp; 6 Superharvinaisuutta:</strong> Cruisingin
+                    palkkiot skaalautuvat auton Näyttävyys-mittarin (0–100) mukaan, ulkomaille
+                    lisättiin 6 huippuharvinaista keräilyautoa, pelikoneiden maksimivoitto nousi
+                    10 000 €:oon, Esson Tuplavuoro maksaa 300 € (Fokus 0 %), kaikki syöminen/juominen
+                    vie 1 aikajakson ja BTi-kalenteri avautuu automaattisesti viikoittain.
+                  </li>
+                </ul>
+              </div>
+
               <div className="comic-panel p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
                   <h2 className="font-comic text-2xl tracking-wide text-amber-400">
                     📋 PÄIVITYSLISTA — v0.5 Beta
                   </h2>
-                  <span className="rounded-md border border-amber-400/50 bg-amber-950/60 px-2 py-0.5 font-mono text-[11px] font-black text-amber-300">
-                    Uusimmat lisäykset
+                  <span className="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-black text-slate-400">
+                    Aiempi julkaisu
                   </span>
                 </div>
                 <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-200 sm:text-sm">
@@ -455,7 +519,7 @@ export function HelpGuideModal() {
                   : 'bg-slate-800 text-amber-300 hover:bg-slate-700'
               }`}
             >
-              📋 Päivityslista (v0.5 Beta)
+              📋 Päivityslista (v0.6 Beta)
             </button>
           </div>
           <button

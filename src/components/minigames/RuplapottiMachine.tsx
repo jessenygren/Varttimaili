@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   RUPLA_LINE_COST,
+  RUPLA_LINE_STAKES,
+  RUPLA_MAX_WIN_EUR,
   RUPLA_PAYLINES,
   RUPLA_PAYTABLE,
   RUPLA_REEL_STRIP,
@@ -58,6 +60,7 @@ export function RuplapottiMachine() {
   const money = useGameStore((s) => s.money);
 
   const [activeLines, setActiveLines] = useState<number>(5);
+  const [lineStake, setLineStake] = useState<number>(RUPLA_LINE_COST);
   const [grid, setGrid] = useState<Grid3x3>(INITIAL_GRID);
   const [spinningCols, setSpinningCols] = useState<[boolean, boolean, boolean]>([
     false,
@@ -70,14 +73,16 @@ export function RuplapottiMachine() {
   const [doubleMode, setDoubleMode] = useState(false);
   const [coinText, setCoinText] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string>(
-    'Valitse linjat (2 € / linja, 10 € = kaikki 5 linjaa) ja paina KÄYNNISTÄ!'
+    'Valitse linjapanos (2–20 € / linja, päävoitto jopa 10 000 €) ja paina KÄYNNISTÄ!'
   );
 
   const pendingBankRef = useRef<number>(0);
   const timersRef = useRef<number[]>([]);
   const intervalRef = useRef<number | null>(null);
 
-  const totalBet = activeLines * RUPLA_LINE_COST;
+  const stakeScale = lineStake / RUPLA_LINE_COST;
+  const totalBet = activeLines * lineStake;
+  const currentMaxJackpot = Math.min(RUPLA_MAX_WIN_EUR, 1000 * stakeScale);
   const winningLineIds = new Set(lastResult?.lineWins.map((w) => w.lineId) ?? []);
   const winningComboKeys = new Set(lastResult?.lineWins.map((w) => w.comboKey) ?? []);
 
@@ -126,7 +131,7 @@ export function RuplapottiMachine() {
     audioEngine.playShiftClunk(false);
     useGameStore.setState((st) => ({ money: st.money - totalBet }));
 
-    const result = spinRuplapotti(activeLines);
+    const result = spinRuplapotti(activeLines, lineStake);
     pendingBankRef.current = result.totalWinEur;
 
     setIsSpinning(true);
@@ -226,17 +231,17 @@ export function RuplapottiMachine() {
     const flipLabel = flip === 'kruuna' ? '👑 KRUUNA' : '🍒 KLAAVA';
 
     if (won) {
-      const doubled = Math.min(1000, bankedWin * 2);
+      const doubled = Math.min(RUPLA_MAX_WIN_EUR, bankedWin * 2);
       setBankedWin(doubled);
       pendingBankRef.current = doubled;
       useGameStore.getState().unlockAchievements(['sokeripokeri_double']);
       setCoinText(`${flipLabel} — TUPLAUS ONNISTUI!`);
       audioEngine.playCashRegisterSfx();
-      if (doubled >= 1000) {
+      if (doubled >= RUPLA_MAX_WIN_EUR) {
         setDoubleMode(false);
-        setStatusMsg(`🌟 MAKSIMITUPLAUS 1 000 €! Paina VOITONMAKSU!`);
+        setStatusMsg(`🌟 MAKSIMITUPLAUS 10 000 €! Paina VOITONMAKSU!`);
       } else {
-        setStatusMsg(`🔥 TUPLATTU ${doubled} €! Voit tuplata uudelleen tai ottaa VOITONMAKSUN.`);
+        setStatusMsg(`🔥 TUPLATTU ${doubled.toLocaleString('fi-FI')} €! Voit tuplata uudelleen tai ottaa VOITONMAKSUN.`);
       }
     } else {
       setBankedWin(0);
@@ -265,9 +270,29 @@ export function RuplapottiMachine() {
                 Päijät-Pelit • 5 Linjaa
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex items-center gap-1 rounded border border-amber-300/40 bg-red-950/80 p-0.5">
+                {RUPLA_LINE_STAKES.map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    disabled={isSpinning || doubleMode}
+                    onClick={() => {
+                      audioEngine.playShiftClunk(false);
+                      setLineStake(st);
+                    }}
+                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-black transition ${
+                      lineStake === st
+                        ? 'bg-amber-300 text-red-950'
+                        : 'text-amber-200/80 hover:text-white'
+                    }`}
+                  >
+                    {st}€/L
+                  </button>
+                ))}
+              </div>
               <span className="rounded border border-amber-300/60 bg-red-950/80 px-2 py-0.5 font-mono text-[10px] font-black text-amber-300">
-                PÄÄVOITTO 1 000 €
+                PÄÄVOITTO {currentMaxJackpot.toLocaleString('fi-FI')} €
               </span>
               <span className="rounded border border-emerald-400/50 bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] font-black text-emerald-300">
                 RTP {RUPLA_THEORETICAL_RTP.toFixed(0)} %
@@ -298,7 +323,7 @@ export function RuplapottiMachine() {
                         : 'bg-amber-300 text-red-950'
                     }`}
                   >
-                    {row.eur} €
+                    {(row.eur * stakeScale).toLocaleString('fi-FI')} €
                   </span>
                 </div>
               );
@@ -475,7 +500,7 @@ export function RuplapottiMachine() {
                   }`}
                 >
                   <div>{btn.label}</div>
-                  <div className="font-mono text-[11px]">{btn.lines * RUPLA_LINE_COST} €</div>
+                  <div className="font-mono text-[11px]">{btn.lines * lineStake} €</div>
                 </button>
               );
             })}
@@ -485,17 +510,17 @@ export function RuplapottiMachine() {
           <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-5">
             <button
               type="button"
-              disabled={isSpinning || bankedWin <= 0 || bankedWin >= 1000 || doubleMode}
+              disabled={isSpinning || bankedWin <= 0 || bankedWin >= RUPLA_MAX_WIN_EUR || doubleMode}
               onClick={() => {
                 audioEngine.playShiftClunk(false);
                 setDoubleMode(true);
                 setCoinText(null);
                 setStatusMsg(
-                  `🪙 TUPLAUS (${bankedWin} € → ${Math.min(1000, bankedWin * 2)} €): Paina KRUUNA tai KLAAVA!`
+                  `🪙 TUPLAUS (${bankedWin} € → ${Math.min(RUPLA_MAX_WIN_EUR, bankedWin * 2)} €): Paina KRUUNA tai KLAAVA!`
                 );
               }}
               className={`rounded-lg border-b-4 border-amber-900 bg-gradient-to-b from-yellow-300 to-amber-500 px-2 py-2.5 text-xs font-black uppercase text-slate-950 shadow-md transition active:translate-y-0.5 active:border-b-2 disabled:opacity-40 ${
-                bankedWin > 0 && !doubleMode && bankedWin < 1000
+                bankedWin > 0 && !doubleMode && bankedWin < RUPLA_MAX_WIN_EUR
                   ? 'ring-2 ring-yellow-100'
                   : ''
               }`}

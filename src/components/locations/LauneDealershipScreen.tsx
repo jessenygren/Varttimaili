@@ -117,7 +117,7 @@ export function LauneDealershipScreen({ dealershipId = 'laune' }: { dealershipId
   const garageFull = cars.length >= currentGarage.capacity;
 
   const dealerCars = useMemo(
-    () => CAR_MODELS.filter((c) => !c.importOnly && c.dealership === dealershipId),
+    () => CAR_MODELS.filter((c) => !c.importOnly && !c.rewardOnly && c.dealership === dealershipId),
     [dealershipId]
   );
 

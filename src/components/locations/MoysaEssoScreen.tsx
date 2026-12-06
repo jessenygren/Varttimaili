@@ -307,7 +307,7 @@ export function MoysaEssoScreen() {
             className="comic-btn mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-amber-300"
           >
             <Briefcase className="h-4 w-4" aria-hidden="true" />
-            <span>Tee iltavuoro (+100 € • +1 pv)</span>
+            <span>Tee Tuplavuoro (+300 € • Koko päivä • Fokus 0 %)</span>
           </button>
         </div>
       </div>

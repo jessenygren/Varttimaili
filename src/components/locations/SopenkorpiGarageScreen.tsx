@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   Activity,
-  AlertTriangle,
   Building2,
   Car,
   CheckCircle2,
@@ -22,6 +21,15 @@ import { getCarModel } from '../../data/cars';
 import { CarClassBadge } from '../CarClassBadge';
 import { CloudSaveModal } from '../CloudSaveModal';
 import {
+  CERAMIC_TREATMENT,
+  DIFF_PARTS,
+  ENGINE_SUB_MOD_CATALOG,
+  EV_MOD_CATALOG,
+  OIL_GRADES,
+  WEIGHT_SUB_MOD_CATALOG,
+  createDefaultFluids,
+} from '../../data/modularParts';
+import {
   EXHAUST_PARTS,
   FUEL_GRADES,
   GEARBOX_PARTS,
@@ -33,8 +41,15 @@ import {
 } from '../../data/parts';
 import { GARAGE_TIERS, getGarageTier } from '../../data/world';
 import { computeCarSpecs, generateDynoCurve } from '../../engine/carSpecs';
-import { useGameStore } from '../../store/useGameStore';
-import { CarParts, OwnedCar } from '../../types';
+import { getBaseGearRatios } from '../../engine/dragPhysics';
+import {
+  RepairableComponent,
+  getComponentRepairQuote,
+  getGarageTierRank,
+  useGameStore,
+} from '../../store/useGameStore';
+import { CarParts, OilGradeId, OwnedCar } from '../../types';
+import { GearShiftCurveChart, RiskBar } from '../PitTuningModal';
 import { CarSideArt } from '../art/CarSideArt';
 import { CarSpecSheetModal } from '../CarSpecSheetModal';
 import { LocationShell } from './LocationShell';
@@ -104,6 +119,15 @@ const CAR_HOTSPOTS: HotspotZone[] = [
     stockId: 'none',
     catalog: NOS_PARTS as PartOption<string>[],
   },
+  {
+    category: 'diff',
+    label: 'Perä & Tasauspyörästö',
+    shortLabel: 'Perä',
+    leftPct: 35,
+    topPct: 72,
+    stockId: 'open',
+    catalog: DIFF_PARTS as unknown as PartOption<string>[],
+  },
 ];
 
 function getHotspotIcon(cat: keyof CarParts) {
@@ -113,6 +137,8 @@ function getHotspotIcon(cat: keyof CarParts) {
     case 'exhaust':
       return <Wind className="h-3.5 w-3.5" aria-hidden="true" />;
     case 'gearbox':
+      return <Cog className="h-3.5 w-3.5" aria-hidden="true" />;
+    case 'diff':
       return <Cog className="h-3.5 w-3.5" aria-hidden="true" />;
     case 'tires':
       return <CircleDot className="h-3.5 w-3.5" aria-hidden="true" />;
@@ -137,6 +163,18 @@ export function SopenkorpiGarageScreen() {
   const setLocation = useGameStore((s) => s.setLocation);
   const tab = useGameStore((s) => s.garageTab);
   const setTab = useGameStore((s) => s.setGarageTab);
+  const day = useGameStore((s) => s.day);
+  const workbenchJobs = useGameStore((s) => s.workbenchJobs);
+  const buyEngineSubMod = useGameStore((s) => s.buyEngineSubMod);
+  const toggleWeightSubMod = useGameStore((s) => s.toggleWeightSubMod);
+  const buyEvMod = useGameStore((s) => s.buyEvMod);
+  const weldKemppiDiff = useGameStore((s) => s.weldKemppiDiff);
+  const changeOil = useGameStore((s) => s.changeOil);
+  const applyCeramicTreatment = useGameStore((s) => s.applyCeramicTreatment);
+  const doPreventiveMaintenance = useGameStore((s) => s.doPreventiveMaintenance);
+  const startWorkbenchRepair = useGameStore((s) => s.startWorkbenchRepair);
+  const repairComponent = useGameStore((s) => s.repairComponent);
+  const garageRank = getGarageTierRank(garageTier);
 
   const [selectedZone, setSelectedZone] = useState<keyof CarParts>('induction');
   const [specSheetOpen, setSpecSheetOpen] = useState(false);
@@ -739,28 +777,200 @@ export function SopenkorpiGarageScreen() {
                         )}
                       </div>
 
-                      {/* Full Inventory Quick-Jump Strip */}
+                      {/* v0.6 Beta: Modular Multi-Slot Tuning (Engine Sub-Mods / EV Mods / Stackable Weight / Kemppi Diff) */}
+                      <div className="comic-card space-y-4 p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="font-comic text-xl tracking-wide text-amber-400">
+                            {activeModel.engineType === 'electric'
+                              ? '⚡ SÄHKÖAUTON MODULAARISET PÄIVITYKSET'
+                              : '🔧 MODULAARISET VIRITYKSET & KEVENNYS'}
+                          </h3>
+                          <button
+                            type="button"
+                            disabled={activeCar.parts.diff === 'kemppi_weld' || money < 60}
+                            onClick={() => weldKemppiDiff()}
+                            className="rounded-xl border border-orange-400/60 bg-orange-500/20 px-3 py-1.5 text-xs font-black text-orange-200 hover:bg-orange-500/30 disabled:opacity-45"
+                          >
+                            {activeCar.parts.diff === 'kemppi_weld'
+                              ? '✓ Kemppiperä hitsattu'
+                              : '🔥 Hitsaa Kemppiperä (60 € DIY)'}
+                          </button>
+                        </div>
+
+                        {activeModel.engineType === 'electric' ? (
+                          <div className="grid gap-2.5 sm:grid-cols-2">
+                            {(Object.keys(EV_MOD_CATALOG) as Array<keyof typeof EV_MOD_CATALOG>).flatMap(
+                              (slot) =>
+                                EV_MOD_CATALOG[slot]
+                                  .filter((m) => m.price > 0)
+                                  .map((mod) => {
+                                    const installed = activeCar.evMods?.[slot] === mod.id;
+                                    const lockedTier = mod.price >= 10000 && garageRank < 3;
+                                    return (
+                                      <div
+                                        key={`${slot}_${mod.id}`}
+                                        className={`comic-panel flex flex-col justify-between p-3 ${
+                                          installed ? 'ring-2 ring-cyan-400' : ''
+                                        }`}
+                                      >
+                                        <div>
+                                          <div className="flex items-center justify-between gap-2">
+                                            <span className="text-xs font-black text-white">{mod.name}</span>
+                                            <span className="font-mono text-xs font-black text-cyan-300">
+                                              {mod.price.toLocaleString('fi-FI')} €
+                                            </span>
+                                          </div>
+                                          <p className="mt-0.5 text-[11px] text-slate-300">{mod.desc}</p>
+                                        </div>
+                                        <button
+                                          type="button"
+                                          disabled={installed || lockedTier || money < mod.price}
+                                          onClick={() => buyEvMod(slot, mod.id)}
+                                          className="mt-2 rounded-lg bg-cyan-400 py-1.5 text-[11px] font-black text-slate-950 hover:bg-cyan-300 disabled:bg-slate-800 disabled:text-slate-500"
+                                        >
+                                          {installed
+                                            ? 'Asennettu ✓'
+                                            : lockedTier
+                                              ? 'Vaatii Jokimaan (Taso 3)'
+                                              : 'Asenna EV-modi'}
+                                        </button>
+                                      </div>
+                                    );
+                                  })
+                            )}
+                          </div>
+                        ) : (
+                          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            {(Object.keys(ENGINE_SUB_MOD_CATALOG) as Array<keyof typeof ENGINE_SUB_MOD_CATALOG>).flatMap(
+                              (slot) =>
+                                ENGINE_SUB_MOD_CATALOG[slot]
+                                  .filter((m) => m.price > 0)
+                                  .map((mod) => {
+                                    const installed = activeCar.engineSubMods?.[slot] === mod.id;
+                                    return (
+                                      <div
+                                        key={`${slot}_${mod.id}`}
+                                        className={`comic-panel flex flex-col justify-between p-2.5 ${
+                                          installed ? 'ring-2 ring-emerald-400' : ''
+                                        }`}
+                                      >
+                                        <div>
+                                          <div className="flex items-center justify-between gap-1">
+                                            <span className="text-xs font-black text-white">{mod.name}</span>
+                                            <span className="font-mono text-[11px] font-black text-amber-300">
+                                              {mod.price.toLocaleString('fi-FI')} €
+                                            </span>
+                                          </div>
+                                          <p className="mt-0.5 text-[10px] text-slate-300">{mod.desc}</p>
+                                        </div>
+                                        <button
+                                          type="button"
+                                          disabled={installed || money < mod.price}
+                                          onClick={() => buyEngineSubMod(slot, mod.id)}
+                                          className="mt-2 rounded-lg bg-amber-400 py-1 text-[11px] font-black text-slate-950 hover:bg-amber-300 disabled:bg-slate-800 disabled:text-slate-500"
+                                        >
+                                          {installed ? 'Asennettu ✓' : 'Osta & Asenna'}
+                                        </button>
+                                      </div>
+                                    );
+                                  })
+                            )}
+                          </div>
+                        )}
+
+                        {/* Stackable Weight Sub-Mods */}
+                        <div className="border-t border-slate-800 pt-3">
+                          <div className="mb-2 text-xs font-black uppercase tracking-wider text-sky-300">
+                            🪶 Yhdisteltävät kevennykset (kaikki kasaantuvat!)
+                          </div>
+                          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            {WEIGHT_SUB_MOD_CATALOG.map((wMod) => {
+                              const on = Boolean(activeCar.weightSubMods?.[wMod.key]);
+                              return (
+                                <button
+                                  key={wMod.key}
+                                  type="button"
+                                  onClick={() => toggleWeightSubMod(wMod.key)}
+                                  className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
+                                    on
+                                      ? 'border-emerald-400 bg-emerald-950/50 text-white'
+                                      : 'border-slate-800 bg-slate-950/70 text-slate-200 hover:border-amber-400/50'
+                                  }`}
+                                >
+                                  <div className="flex w-full items-center justify-between text-xs font-black">
+                                    <span>{wMod.name}</span>
+                                    <span className="font-mono text-emerald-300">
+                                      {wMod.weightDeltaKg} kg
+                                    </span>
+                                  </div>
+                                  <div className="mt-0.5 text-[10px] text-slate-400">
+                                    {on
+                                      ? '✓ Asennettu (klikkaa palauttaaksesi)'
+                                      : wMod.price === 0
+                                        ? 'Ilmainen DIY tallissa!'
+                                        : `${wMod.price.toLocaleString('fi-FI')} €`}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Full Inventory Quick-Jump Strip + Workbench Repair (Tallissa ropaaminen) */}
                       {ownedParts.length > 0 && (
                         <div className="comic-panel p-3.5">
-                          <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
-                            Tallin koko osavarasto ({ownedParts.length} osaa hyllyssä)
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
+                              Tallin koko osavarasto ({ownedParts.length} osaa hyllyssä)
+                            </div>
+                            <span className="text-[10px] font-bold text-slate-400">
+                              Työpöytä (Taso 2+): {workbenchJobs.length}/2 osaa kunnostuksessa
+                            </span>
                           </div>
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             {ownedParts.map((item) => {
                               const z = CAR_HOTSPOTS.find((h) => h.category === item.category);
                               const meta = z?.catalog.find((p) => p.id === item.partId);
+                              const cond = Math.round(item.conditionPct ?? 100);
                               return (
-                                <button
+                                <div
                                   key={item.id}
-                                  type="button"
-                                  onClick={() => setSelectedZone(item.category)}
-                                  className="rounded-lg border-2 border-slate-950 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-100 hover:bg-amber-400 hover:text-slate-950"
+                                  className="inline-flex items-center gap-1.5 rounded-lg border-2 border-slate-950 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-100"
                                 >
-                                  {z?.shortLabel}: <strong>{meta?.name ?? item.partId}</strong>
-                                </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedZone(item.category)}
+                                    className="hover:text-amber-300"
+                                  >
+                                    {z?.shortLabel}: <strong>{meta?.name ?? item.partId}</strong>{' '}
+                                    <span className={cond < 40 ? 'text-red-400' : 'text-emerald-300'}>
+                                      ({cond}%)
+                                    </span>
+                                  </button>
+                                  {cond < 95 && item.category !== 'tires' && (
+                                    <button
+                                      type="button"
+                                      onClick={() => startWorkbenchRepair(item.id)}
+                                      className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950 hover:bg-amber-300"
+                                    >
+                                      Kunnosta
+                                    </button>
+                                  )}
+                                </div>
                               );
                             })}
                           </div>
+                          {workbenchJobs.length > 0 && (
+                            <div className="mt-2 space-y-1 border-t border-slate-800 pt-2 text-[11px] text-amber-200">
+                              {workbenchJobs.map((j) => (
+                                <div key={j.id}>
+                                  🔧 Työpöydällä: <strong>{j.partName}</strong> — valmis Päivänä{' '}
+                                  {j.readyOnDay} ({Math.max(1, j.readyOnDay - day)} pv)
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -816,6 +1026,12 @@ export function SopenkorpiGarageScreen() {
                           <div className="text-[11px] text-slate-400">Vääntö</div>
                           <div className="font-mono text-lg font-black text-white">
                             {specs.torqueNm} Nm
+                          </div>
+                        </div>
+                        <div className="comic-panel p-2.5">
+                          <div className="text-[11px] text-slate-400">Näyttävyys (Cruising)</div>
+                          <div className="font-mono text-lg font-black text-fuchsia-300">
+                            ★ {specs.showiness}/100
                           </div>
                         </div>
                         <div className="comic-panel p-2.5">
@@ -965,158 +1181,410 @@ export function SopenkorpiGarageScreen() {
                         Myy auto ({Math.round(activeModel.price * 0.6).toLocaleString('fi-FI')} €)
                       </button>
                     </div>
-                  </div>
-                )}
 
-                {/* TAB 2: TUNING SLIDERS */}
-                {tab === 'tuning' && (
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="comic-card space-y-5 p-4">
-                      <div>
-                        <div className="mb-1.5 flex items-center justify-between">
-                          <label htmlFor="boost-slider" className="text-sm font-black text-white">
-                            Ahtopaine (Boost)
-                          </label>
-                          <span className="font-mono text-sm font-black text-amber-400">
-                            {specs.hasTurbo || specs.hasSupercharger
-                              ? `${activeCar.tuning.boostBar.toFixed(2)} bar`
-                              : 'Vapari (ei ahdinta)'}
-                          </span>
+                    {/* v0.6 Beta: Oils, Ceramic Protection, DIY Repairs & Preventive Maintenance */}
+                    <div className="comic-card space-y-4 p-4 md:col-span-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h3 className="font-comic text-xl tracking-wide text-emerald-400">
+                            🛢️ ÖLJYT, KERAAMINEN SUOJA & TALLIHUOLTO (TASO {garageRank})
+                          </h3>
+                          <p className="text-xs text-slate-300">
+                            Taso 1: Öljyt & Kera-X1. Taso 2 ({'Saksala / Salpakangas'}): DIY-korjaukset (-50 % hinta, +50 % aika) & täyshuolto. Taso 3 (Jokimaa): DIY-moottorinvaihdot.
+                          </p>
                         </div>
-                        <input
-                          id="boost-slider"
-                          type="range"
-                          min={0.4}
-                          max={2.6}
-                          step={0.05}
-                          disabled={!specs.hasTurbo && !specs.hasSupercharger}
-                          value={activeCar.tuning.boostBar}
-                          onChange={(e) =>
-                            updateTuning(activeCar.instanceId, {
-                              boostBar: parseFloat(e.target.value),
-                            })
-                          }
-                          className="telemetry-slider disabled:opacity-40"
-                        />
-                        <p className="mt-1 text-[11px] text-slate-400">
-                          Liian kova ahtopaine ilman Kujalan takomäntiä räjäyttää koneen!
-                        </p>
+                        <button
+                          type="button"
+                          disabled={garageRank < 2}
+                          onClick={() => doPreventiveMaintenance()}
+                          className="comic-btn rounded-xl bg-emerald-400 px-3.5 py-2 text-xs font-black text-slate-950 hover:bg-emerald-300 disabled:bg-slate-800 disabled:text-slate-500"
+                        >
+                          {garageRank < 2
+                            ? '🔒 Ennakoiva huolto (Taso 2+)'
+                            : '🔧 Ennakoiva tallihuolto (+25 % kunto • 1 pv • Fokus 0 %)'}
+                        </button>
                       </div>
 
-                      <div>
-                        <div className="mb-1.5 flex items-center justify-between">
-                          <label htmlFor="finaldrive-slider" className="text-sm font-black text-white">
-                            Perävälitys (Final Drive)
-                          </label>
-                          <span className="font-mono text-sm font-black text-sky-400">
-                            {activeCar.tuning.finalDrive.toFixed(2)} : 1
-                          </span>
-                        </div>
-                        <input
-                          id="finaldrive-slider"
-                          type="range"
-                          min={2.8}
-                          max={4.8}
-                          step={0.05}
-                          value={activeCar.tuning.finalDrive}
-                          onChange={(e) =>
-                            updateTuning(activeCar.instanceId, {
-                              finalDrive: parseFloat(e.target.value),
-                            })
-                          }
-                          className="telemetry-slider"
-                        />
-                      </div>
-
-                      <div>
-                        <div className="mb-1.5 flex items-center justify-between">
-                          <label htmlFor="tirepsi-slider" className="text-sm font-black text-white">
-                            Rengaspaine (Takarenkaat)
-                          </label>
-                          <span className="font-mono text-sm font-black text-emerald-400">
-                            {activeCar.tuning.tirePressurePsi} PSI
-                          </span>
-                        </div>
-                        <input
-                          id="tirepsi-slider"
-                          type="range"
-                          min={12}
-                          max={36}
-                          step={1}
-                          value={activeCar.tuning.tirePressurePsi}
-                          onChange={(e) =>
-                            updateTuning(activeCar.instanceId, {
-                              tirePressurePsi: parseInt(e.target.value, 10),
-                            })
-                          }
-                          className="telemetry-slider"
-                        />
-                      </div>
-
-                      <div>
-                        <div className="mb-1.5 flex items-center justify-between">
-                          <label htmlFor="launchrpm-slider" className="text-sm font-black text-white">
-                            Lähtökierrokset (Launch Control)
-                          </label>
-                          <span className="font-mono text-sm font-black text-purple-400">
-                            {activeCar.tuning.launchRpm} RPM
-                          </span>
-                        </div>
-                        <input
-                          id="launchrpm-slider"
-                          type="range"
-                          min={2000}
-                          max={Math.min(7600, specs.redlineRpm - 400)}
-                          step={100}
-                          value={activeCar.tuning.launchRpm}
-                          onChange={(e) =>
-                            updateTuning(activeCar.instanceId, {
-                              launchRpm: parseInt(e.target.value, 10),
-                            })
-                          }
-                          className="telemetry-slider"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="comic-card flex flex-col justify-between gap-4 p-4">
-                      <div>
-                        <h3 className="font-comic text-xl tracking-wide text-amber-400">
-                          Säätöjen vaikutus & Kestävyysriski
-                        </h3>
-                        <div className="mt-3 grid grid-cols-2 gap-2.5">
-                          <div className="comic-panel p-3">
-                            <div className="text-xs text-slate-400">Laskettu teho</div>
-                            <div className="font-mono text-xl font-black text-amber-400">
-                              {specs.hp} hv
-                            </div>
+                      {/* Oils & Ceramics Grid */}
+                      {(() => {
+                        const fl = activeCar.fluids ?? createDefaultFluids();
+                        const targets =
+                          activeModel.engineType === 'electric'
+                            ? ([
+                                { key: 'diff' as const, fluidKey: 'diffOil' as const, label: 'Peräöljy', ceramicPrice: CERAMIC_TREATMENT.priceDiff },
+                              ])
+                            : ([
+                                { key: 'engine' as const, fluidKey: 'engineOil' as const, label: 'Moottoriöljy', ceramicPrice: CERAMIC_TREATMENT.priceEngine },
+                                { key: 'gearbox' as const, fluidKey: 'gearboxOil' as const, label: 'Vaihteistoöljy', ceramicPrice: CERAMIC_TREATMENT.priceGearbox },
+                                { key: 'diff' as const, fluidKey: 'diffOil' as const, label: 'Peräöljy', ceramicPrice: CERAMIC_TREATMENT.priceDiff },
+                              ]);
+                        const getOilPrice = (g: OilGradeId, tgt: 'engine' | 'gearbox' | 'diff') =>
+                          tgt === 'engine'
+                            ? OIL_GRADES[g].priceEngine
+                            : tgt === 'gearbox'
+                              ? OIL_GRADES[g].priceGearbox
+                              : OIL_GRADES[g].priceDiff;
+                        return (
+                          <div className="grid gap-3 md:grid-cols-3">
+                            {targets.map((t) => {
+                              const st = fl[t.fluidKey];
+                              const oilMeta = OIL_GRADES[st.grade];
+                              return (
+                                <div key={t.key} className="comic-panel space-y-2 p-3">
+                                  <div className="flex items-center justify-between text-xs font-black">
+                                    <span className="text-white">{t.label}</span>
+                                    <span
+                                      className={`font-mono ${
+                                        st.condition < 35 ? 'text-red-400' : 'text-emerald-300'
+                                      }`}
+                                    >
+                                      {st.condition} %
+                                    </span>
+                                  </div>
+                                  <div className="text-[11px] text-slate-400">
+                                    Nykyinen: <strong className="text-slate-200">{oilMeta.name}</strong>
+                                    {st.ceramicRacesLeft > 0 && (
+                                      <span className="ml-1.5 rounded bg-cyan-500/20 px-1.5 py-0.5 text-[10px] font-black text-cyan-300">
+                                        ✨ Kera-X1 ({st.ceramicRacesLeft} kisaa)
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="grid grid-cols-3 gap-1">
+                                    {(['mineral', 'synthetic', 'ester_race'] as OilGradeId[]).map(
+                                      (g) => {
+                                        const price = getOilPrice(g, t.key);
+                                        return (
+                                          <button
+                                            key={g}
+                                            type="button"
+                                            disabled={money < price}
+                                            onClick={() => changeOil(t.key, g)}
+                                            className="rounded-lg border border-slate-700 bg-slate-900 px-1.5 py-1 text-[10px] font-bold text-slate-200 hover:border-amber-400 disabled:opacity-40"
+                                          >
+                                            {g === 'mineral' ? 'Min.' : g === 'synthetic' ? 'Synt.' : 'Esteri'}{' '}
+                                            {price}€
+                                          </button>
+                                        );
+                                      }
+                                    )}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    disabled={money < t.ceramicPrice}
+                                    onClick={() => applyCeramicTreatment(t.key)}
+                                    className="w-full rounded-lg border border-cyan-500/40 bg-cyan-500/15 py-1 text-[10px] font-black text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-40"
+                                  >
+                                    ✨ {CERAMIC_TREATMENT.name} ({t.ceramicPrice} €)
+                                  </button>
+                                </div>
+                              );
+                            })}
                           </div>
-                          <div className="comic-panel p-3">
-                            <div className="text-xs text-slate-400">Arvioitu 1/4 maili</div>
-                            <div className="font-mono text-xl font-black text-emerald-400">
-                              {specs.estimatedEt} s
-                            </div>
-                          </div>
-                        </div>
+                        );
+                      })()}
 
-                        <div className="mt-4 space-y-3">
-                          {renderConditionBar('Moottorin rasitus (Riski)', specs.engineStressRisk, true)}
-                          {renderConditionBar('Vaihdelaatikon rasitus (Riski)', specs.gearboxStressRisk, true)}
+                      {/* DIY Major Repairs (Tier 2+) */}
+                      <div className="border-t border-slate-800 pt-3">
+                        <div className="mb-2 text-xs font-black uppercase text-amber-300">
+                          🛠️ DIY-korjaukset omassa tallissa (-50 % hinta, +50 % korjausaika)
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {(activeModel.engineType === 'electric'
+                            ? ([
+                                { key: 'evBattery', label: 'Akku', val: activeCar.condition.evBattery ?? 100 },
+                                { key: 'evInverter', label: 'Invertteri', val: activeCar.condition.evInverter ?? 100 },
+                                { key: 'evMotor', label: 'Sähkömoottori', val: activeCar.condition.evMotor ?? 100 },
+                                { key: 'diff', label: 'Perä', val: activeCar.condition.diff ?? 100 },
+                              ] as Array<{ key: RepairableComponent; label: string; val: number }>)
+                            : ([
+                                { key: 'engine', label: 'Moottori', val: activeCar.condition.engine },
+                                { key: 'gearbox', label: 'Vaihdelaatikko', val: activeCar.condition.gearbox },
+                                { key: 'diff', label: 'Perä', val: activeCar.condition.diff ?? 100 },
+                              ] as Array<{ key: RepairableComponent; label: string; val: number }>)
+                          ).map((item) => {
+                            const q = getComponentRepairQuote(activeCar, item.key, true);
+                            return (
+                              <button
+                                key={item.key}
+                                type="button"
+                                disabled={garageRank < 2 || item.val >= 100 || money < q.cost}
+                                onClick={() => repairComponent(item.key, true)}
+                                className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:border-amber-400 disabled:opacity-45"
+                              >
+                                {item.label} ({Math.round(item.val)}%):{' '}
+                                {item.val >= 100
+                                  ? 'OK ✓'
+                                  : `DIY ${q.cost.toLocaleString('fi-FI')} € • ${q.days} pv`}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
-
-                      {(specs.engineStressRisk >= 65 || specs.gearboxStressRisk >= 65) && (
-                        <div className="flex items-start gap-2.5 rounded-xl border-2 border-slate-950 bg-red-600/25 p-3 text-xs font-bold text-red-100">
-                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                          <div>
-                            VAROITUS: Rasitus on punaisella! Moottori tai laatikko voi räjähtää
-                            kesken kiihdytyksen.
-                          </div>
-                        </div>
-                      )}
                     </div>
                   </div>
                 )}
+
+                {/* TAB 2: TUNING SLIDERS (v0.6: Bar Pressure, 2.20 Final Drive, Per-Gear Ratios, EV & Forza Curve!) */}
+                {tab === 'tuning' && (() => {
+                  const isEv = specs.effectiveEngineType === 'electric';
+                  const isUpgradedGb = !isEv && activeCar.parts.gearbox !== 'stock';
+                  const gearRatios = getBaseGearRatios(specs.gears, activeCar.tuning.gearRatios);
+                  const [minBar, maxBar] = specs.idealTirePressureRange;
+                  const inIdeal =
+                    specs.tirePressureBar >= minBar && specs.tirePressureBar <= maxBar;
+                  return (
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="comic-card space-y-4 p-4">
+                        {isEv ? (
+                          <>
+                            <div>
+                              <div className="mb-1 flex items-center justify-between">
+                                <label className="text-sm font-black text-cyan-300">
+                                  ⚡ Sähköteho (EV Power %)
+                                </label>
+                                <span className="font-mono text-sm font-black text-cyan-300">
+                                  {activeCar.tuning.evPowerPct ?? 100} %
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={60}
+                                max={130}
+                                step={5}
+                                value={activeCar.tuning.evPowerPct ?? 100}
+                                onChange={(e) =>
+                                  updateTuning(activeCar.instanceId, {
+                                    evPowerPct: Number(e.target.value),
+                                  })
+                                }
+                                className="telemetry-slider"
+                              />
+                            </div>
+                            <div>
+                              <div className="mb-1 flex items-center justify-between">
+                                <label className="text-sm font-black text-white">
+                                  Alennusvaihteen välitys
+                                </label>
+                                <span className="font-mono text-sm font-black text-sky-400">
+                                  {(activeCar.tuning.evReductionRatio ?? activeCar.tuning.finalDrive).toFixed(2)} : 1
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={2.2}
+                                max={4.8}
+                                step={0.05}
+                                value={activeCar.tuning.evReductionRatio ?? activeCar.tuning.finalDrive}
+                                onChange={(e) =>
+                                  updateTuning(activeCar.instanceId, {
+                                    evReductionRatio: Number(e.target.value),
+                                    finalDrive: Number(e.target.value),
+                                  })
+                                }
+                                className="telemetry-slider"
+                              />
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div>
+                              <div className="mb-1 flex items-center justify-between">
+                                <label htmlFor="boost-slider" className="text-sm font-black text-white">
+                                  Ahtopaine (Boost)
+                                </label>
+                                <span className="font-mono text-sm font-black text-amber-400">
+                                  {specs.hasTurbo || specs.hasSupercharger
+                                    ? `${activeCar.tuning.boostBar.toFixed(2)} bar`
+                                    : 'Vapari (ei ahdinta)'}
+                                </span>
+                              </div>
+                              <input
+                                id="boost-slider"
+                                type="range"
+                                min={0.4}
+                                max={2.6}
+                                step={0.05}
+                                disabled={!specs.hasTurbo && !specs.hasSupercharger}
+                                value={activeCar.tuning.boostBar}
+                                onChange={(e) =>
+                                  updateTuning(activeCar.instanceId, {
+                                    boostBar: parseFloat(e.target.value),
+                                  })
+                                }
+                                className="telemetry-slider disabled:opacity-40"
+                              />
+                            </div>
+
+                            <div>
+                              <div className="mb-1 flex items-center justify-between">
+                                <label htmlFor="finaldrive-slider" className="text-sm font-black text-white">
+                                  Perävälitys (Final Drive)
+                                </label>
+                                <span className="font-mono text-sm font-black text-sky-400">
+                                  {activeCar.tuning.finalDrive.toFixed(2)} : 1
+                                </span>
+                              </div>
+                              <input
+                                id="finaldrive-slider"
+                                type="range"
+                                min={2.2}
+                                max={4.8}
+                                step={0.05}
+                                value={activeCar.tuning.finalDrive}
+                                onChange={(e) =>
+                                  updateTuning(activeCar.instanceId, {
+                                    finalDrive: parseFloat(e.target.value),
+                                  })
+                                }
+                                className="telemetry-slider"
+                              />
+                              <div className="flex justify-between text-[10px] text-slate-400">
+                                <span>2.20 (Pitkä / Huippunopeus)</span>
+                                <span>4.80 (Lyhyt / Kiihtyvyys)</span>
+                              </div>
+                            </div>
+
+                            {isUpgradedGb && (
+                              <div className="space-y-1.5 rounded-xl border border-sky-500/30 bg-slate-950/60 p-2.5">
+                                <div className="text-[10px] font-black uppercase text-sky-300">
+                                  Vaihteiden yksilölliset välitykset
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                  {gearRatios.map((r, idx) => (
+                                    <div key={idx}>
+                                      <div className="flex justify-between text-[10px] font-bold">
+                                        <span>{idx + 1}. vaihde</span>
+                                        <span className="font-mono text-sky-300">{r.toFixed(2)}</span>
+                                      </div>
+                                      <input
+                                        type="range"
+                                        min={0.65}
+                                        max={4.2}
+                                        step={0.05}
+                                        value={r}
+                                        onChange={(e) => {
+                                          const next = [...gearRatios];
+                                          next[idx] = Number(e.target.value);
+                                          updateTuning(activeCar.instanceId, { gearRatios: next });
+                                        }}
+                                        className="w-full accent-sky-400"
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            <div>
+                              <div className="mb-1 flex items-center justify-between">
+                                <label htmlFor="launchrpm-slider" className="text-sm font-black text-white">
+                                  Lähtökierrokset (Launch Control)
+                                </label>
+                                <span className="font-mono text-sm font-black text-purple-400">
+                                  {activeCar.tuning.launchRpm} RPM
+                                </span>
+                              </div>
+                              <input
+                                id="launchrpm-slider"
+                                type="range"
+                                min={Math.max(1500, specs.idleRpm + 400)}
+                                max={Math.min(7600, Math.round(specs.redlineRpm * 0.9))}
+                                step={100}
+                                value={activeCar.tuning.launchRpm}
+                                onChange={(e) =>
+                                  updateTuning(activeCar.instanceId, {
+                                    launchRpm: parseInt(e.target.value, 10),
+                                  })
+                                }
+                                className="telemetry-slider"
+                              />
+                            </div>
+                          </>
+                        )}
+
+                        <div>
+                          <div className="mb-1 flex items-center justify-between">
+                            <label htmlFor="tirebar-slider" className="text-sm font-black text-white">
+                              Rengaspaine (bar)
+                            </label>
+                            <span
+                              className={`font-mono text-sm font-black ${
+                                inIdeal ? 'text-emerald-400' : 'text-amber-300'
+                              }`}
+                            >
+                              {specs.tirePressureBar.toFixed(2)} bar
+                            </span>
+                          </div>
+                          <input
+                            id="tirebar-slider"
+                            type="range"
+                            min={0.6}
+                            max={3.0}
+                            step={0.05}
+                            value={specs.tirePressureBar}
+                            onChange={(e) => {
+                              const bar = Number(e.target.value);
+                              updateTuning(activeCar.instanceId, {
+                                tirePressureBar: bar,
+                                tirePressurePsi: Math.round(bar * 14.5038),
+                              });
+                            }}
+                            className="telemetry-slider"
+                          />
+                          <div className="mt-1 flex justify-between text-[10px] font-bold text-slate-400">
+                            <span>
+                              Ihannealue: {minBar.toFixed(1)}–{maxBar.toFixed(1)} bar
+                            </span>
+                            <span className={inIdeal ? 'text-emerald-400' : 'text-amber-300'}>
+                              {inIdeal ? '✓ Optimaalinen' : '⚠ Epäoptimaalinen'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="comic-card flex flex-col justify-between gap-3 p-4">
+                        <div className="space-y-3">
+                          <h3 className="font-comic text-xl tracking-wide text-amber-400">
+                            Vaihtokäyrä & Kestävyysriskit
+                          </h3>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="comic-panel p-2.5">
+                              <div className="text-[11px] text-slate-400">Laskettu teho</div>
+                              <div className="font-mono text-lg font-black text-amber-400">
+                                {specs.hp} hv
+                              </div>
+                            </div>
+                            <div className="comic-panel p-2.5">
+                              <div className="text-[11px] text-slate-400">Arvioitu 1/4 maili</div>
+                              <div className="font-mono text-lg font-black text-emerald-400">
+                                {specs.estimatedEt} s
+                              </div>
+                            </div>
+                          </div>
+
+                          <GearShiftCurveChart car={activeCar} />
+
+                          <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                            {isEv ? (
+                              <>
+                                <RiskBar label="Korkeajänniteakku" risk={specs.evBatteryRisk ?? 6} cond={activeCar.condition.evBattery ?? 100} />
+                                <RiskBar label="Invertteri" risk={specs.evInverterRisk ?? 6} cond={activeCar.condition.evInverter ?? 100} />
+                                <RiskBar label="Sähkömoottori" risk={specs.evMotorRisk ?? 6} cond={activeCar.condition.evMotor ?? 100} />
+                              </>
+                            ) : (
+                              <>
+                                <RiskBar label="Moottori" risk={specs.engineStressRisk} cond={activeCar.condition.engine} />
+                                <RiskBar label="Vaihdelaatikko" risk={specs.gearboxStressRisk} cond={activeCar.condition.gearbox} />
+                              </>
+                            )}
+                            <RiskBar label="Perä (tasauspyörästö)" risk={specs.diffStressRisk} cond={activeCar.condition.diff ?? 100} />
+                            <RiskBar label="Renkaat" risk={specs.tireStressRisk} cond={activeCar.condition.tires} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* TAB 3: DYNO */}
                 {tab === 'dyno' && (

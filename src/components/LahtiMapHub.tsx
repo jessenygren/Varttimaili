@@ -21,6 +21,7 @@ import {
 import { getNextUpcomingEvent } from '../data/calendar';
 import { GARAGE_TIERS, getGarageTier, WEATHER_DATA } from '../data/world';
 import { audioEngine } from '../engine/audioEngine';
+import { computeCarSpecs } from '../engine/carSpecs';
 import { getCarBrokenReason, useGameStore } from '../store/useGameStore';
 import { GarageTierId, LocationId } from '../types';
 
@@ -147,6 +148,16 @@ export function LahtiMapHub() {
   const currentGarage = getGarageTier(garageTier);
   const nextEvent = getNextUpcomingEvent(day);
   const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
+  const ownedPartsCount = useGameStore((s) => s.ownedParts.length);
+  const kukonkoivuUnlocked = useGameStore((s) => s.kukonkoivuUnlocked);
+  const bonusGarageSlots = useGameStore((s) => s.bonusGarageSlots);
+  const totalGarageCap = currentGarage.capacity + bonusGarageSlots;
+  const activeSpecsForMap = activeCar
+    ? computeCarSpecs(activeCar, weatherInfo, timeOfDay)
+    : null;
+  const cruisingPreviewEur = activeSpecsForMap
+    ? Math.round((110 + Math.pow(activeSpecsForMap.showiness / 10, 2.55) * 12) / 10) * 10
+    : 220;
   const noCarYet = cars.length === 0;
   const lowFuel = activeCar !== null && activeCar.fuel < 8;
   const brokenReason = getCarBrokenReason(activeCar, day);
@@ -188,7 +199,9 @@ export function LahtiMapHub() {
       area: 'Vesijärven Matkustajasatama',
       description:
         'Aurinkoinen keli on kerännyt kymmeniä harrasteautoja ja yleisöä satamaan. Aja oma kalustosi riviin näytille!',
-      rewardText: '+220 € yleisöpalkinto • -6 % Fokus • ⏱ +1 jakso',
+      rewardText: activeSpecsForMap
+        ? `Näyttävyys ${activeSpecsForMap.showiness}/100 → +${cruisingPreviewEur.toLocaleString('fi-FI')} € • -6 % Fokus • ⏱ +1 jakso`
+        : '+220 € yleisöpalkinto • -6 % Fokus • ⏱ +1 jakso',
       actionLabel: 'Esittele auto satamassa',
       x: 286,
       y: 274,
@@ -284,8 +297,24 @@ export function LahtiMapHub() {
       x: 265,
       y: 385,
       accent: '#38bdf8',
-      badgeText: `${cars.length}/${currentGarage.capacity}`,
+      badgeText:
+        ownedPartsCount > 0
+          ? `${cars.length}/${totalGarageCap} • 🟢 +${ownedPartsCount} osaa`
+          : `${cars.length}/${totalGarageCap}`,
     },
+    ...(kukonkoivuUnlocked
+      ? [
+          {
+            id: 'kukonkoivu' as const,
+            name: 'Kukonkoivun suora (Hollola)',
+            shortName: 'Kukonkoivu',
+            x: 82,
+            y: 235,
+            accent: '#f59e0b',
+            badgeText: '32 Kuskin Haaste',
+          },
+        ]
+      : []),
     {
       id: 'detailputka',
       name: 'Detail Putka',
@@ -354,6 +383,7 @@ export function LahtiMapHub() {
   const getLocationIcon = (id: Exclude<LocationId, 'map' | 'netti'>) => {
     switch (id) {
       case 'vesivehmaa':
+      case 'kukonkoivu':
         return <Flag className="h-4 w-4" aria-hidden="true" />;
       case 'e75':
         return (

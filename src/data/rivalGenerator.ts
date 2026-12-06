@@ -329,26 +329,59 @@ function pickCarForDivision(divIndex: number) {
   return pick(pool.length > 0 ? pool : ALL_200_CARS);
 }
 
+function buildRivalTuning(divIndex: number, baseHp: number, isEv: boolean, prestigeLevel = 0): {
+  rivalHp: number;
+  rivalTuningSummary: string[];
+} {
+  const prestigeMult = 1 + prestigeLevel * 0.08;
+  if (isEv) {
+    const mults = [1.02, 1.08, 1.16, 1.28, 1.42, 1.6];
+    const rivalHp = Math.round(baseHp * (mults[divIndex] ?? 1.1) * prestigeMult);
+    const mods =
+      divIndex >= 4
+        ? ['SiC 1200A kilpainvertteri', 'Custom Race BMS', 'Tri-Motor käämitys', 'Drag-sliksit']
+        : divIndex >= 2
+          ? ['Performance-invertteri', 'Stage 2 BMS', 'Semisliksit', 'Sisustan kevennys']
+          : ['BMS-optimointi', 'Katurenkaat'];
+    return { rivalHp, rivalTuningSummary: mods };
+  }
+
+  const mults = [1.14, 1.32, 1.55, 1.85, 2.25, 2.6];
+  const rivalHp = Math.round(baseHp * (mults[divIndex] ?? 1.2) * prestigeMult);
+  const pools: Record<number, string[]> = {
+    0: ['Vapaavirtaussuodatin', '2.5" pako-putkisto', 'Kevyt kevennys', 'Katurenkaat'],
+    1: ['Katuturbo / Lastu', '3" suora putkisto', 'Sport-kytkin', 'Kemppiperä', 'Semisliksit'],
+    2: ['Holset HX40 / Twin-Scroll', 'Kujalan portattu kansi', 'Vahvistettu laatikko', 'Kitkalukko', 'Semisliksit'],
+    3: ['Iso kisaturbo + E85', 'Takomännät & Kujala-työstö', 'Sekventiaalilaatikko', 'Drag-sliksit', 'Kevyt koripaketti'],
+    4: ['Precision 88 / Remmiahdin', 'Billet-lohko & Metanoli', 'Powerglide / Dogbox', 'Spool-perä', 'Pro Drag-sliksit'],
+    5: ['Top Fuel Nitro-ahdin', 'Nitrometaani 90%', 'Kilpavoimansiirto', 'Pro Drag-sliksit'],
+  };
+  return { rivalHp, rivalTuningSummary: pools[divIndex] ?? pools[0] };
+}
+
 function buildProLegendRival(
   legend: ProLegendDef,
   divIndex: number,
   slotIndex: number,
-  totalSlots: number
+  totalSlots: number,
+  prestigeLevel = 0
 ): AiRival {
   const div = DIVISIONS[Math.max(0, Math.min(DIVISIONS.length - 1, divIndex))];
   const [fastEt, slowEt] = div.etRange;
   const t = totalSlots > 1 ? slotIndex / (totalSlots - 1) : 0.85;
-  // Pro legends are slightly quicker & have razor-sharp reaction times
-  const targetEt = Number(Math.max(fastEt, slowEt - t * (slowEt - fastEt) - 0.08).toFixed(2));
+  // Rivals tuned close to the top of the division cap, plus Prestige scaling!
+  const prestigeEtBonus = prestigeLevel * 0.18;
+  const targetEt = Number(
+    Math.max(fastEt - prestigeEtBonus * 0.6, slowEt - (0.35 + t * 0.65) * (slowEt - fastEt) - 0.1 - prestigeEtBonus).toFixed(2)
+  );
   const targetTrapKmh = Math.round(
-    divIndex === 5
-      ? 390 + t * 90
+    (divIndex === 5
+      ? 395 + t * 90
       : divIndex === 4
-        ? 280 + t * 55
-        : 225 + t * 35
+        ? 285 + t * 55
+        : 228 + t * 38) + prestigeLevel * 8
   );
 
-  // Pick a fitting car for this division
   let car = pickCarForDivision(divIndex);
   if (legend.preferredCarIds && divIndex < 5) {
     const matched = ALL_200_CARS.find(
@@ -356,6 +389,8 @@ function buildProLegendRival(
     );
     if (matched) car = matched;
   }
+
+  const tuning = buildRivalTuning(divIndex, car.baseHp, car.engineType === 'electric', prestigeLevel);
 
   return {
     id: `${legend.id}_${divIndex}_${Date.now()}_${slotIndex}`,
@@ -372,11 +407,13 @@ function buildProLegendRival(
     targetEt,
     targetTrapKmh,
     reactionRange: [
-      Math.max(0.04, 0.16 - divIndex * 0.025),
-      Math.max(0.09, 0.28 - divIndex * 0.038),
+      Math.max(0.03, 0.15 - divIndex * 0.025 - prestigeLevel * 0.01),
+      Math.max(0.08, 0.26 - divIndex * 0.038 - prestigeLevel * 0.015),
     ],
     points: 0,
     wins: 0,
+    rivalHp: tuning.rivalHp,
+    rivalTuningSummary: tuning.rivalTuningSummary,
   };
 }
 
@@ -385,29 +422,38 @@ export function generateSingleRival(
   slotIndex: number,
   totalSlots: number,
   allowEasterEgg: boolean,
-  usedNames: Set<string>
+  usedNames: Set<string>,
+  prestigeLevel = 0
 ): AiRival {
   const div = DIVISIONS[Math.max(0, Math.min(DIVISIONS.length - 1, divIndex))];
   const [fastEt, slowEt] = div.etRange;
-  // Spread target ETs cleanly across the division from slowest to fastest
+  // Rivals are tuned closer to each division's upper performance cap!
   const t = totalSlots > 1 ? slotIndex / (totalSlots - 1) : 0.5;
-  const targetEt = Number((slowEt - t * (slowEt - fastEt) + (Math.random() * 0.24 - 0.12)).toFixed(2));
+  const prestigeEtBonus = prestigeLevel * 0.18;
+  const tunedBias = 0.25 + t * 0.75; // pushes slowest rival up into competitive range
+  const targetEt = Number(
+    Math.max(
+      fastEt - prestigeEtBonus * 0.5,
+      slowEt - tunedBias * (slowEt - fastEt) - prestigeEtBonus + (Math.random() * 0.18 - 0.09)
+    ).toFixed(2)
+  );
   const targetTrapKmh = Math.round(
-    divIndex === 5
-      ? 365 + t * 105
+    (divIndex === 5
+      ? 370 + t * 105
       : divIndex === 4
-        ? 265 + t * 65
+        ? 270 + t * 65
         : divIndex === 3
-          ? 215 + t * 40
+          ? 220 + t * 42
           : divIndex === 2
-            ? 180 + t * 35
+            ? 185 + t * 35
             : divIndex === 1
-              ? 150 + t * 28
-              : 124 + t * 24
+              ? 154 + t * 30
+              : 128 + t * 26) + prestigeLevel * 7
   );
 
   const car = pickCarForDivision(divIndex);
   const color = pick(PAINT_COLORS).hex;
+  const tuning = buildRivalTuning(divIndex, car.baseHp, car.engineType === 'electric', prestigeLevel);
 
   // High-division Pro Legend cameo chance (for sidebets / street races in div 3+)
   if (divIndex >= 3 && Math.random() < 0.28) {
@@ -417,7 +463,7 @@ export function generateSingleRival(
     if (eligiblePros.length > 0) {
       const pro = pick(eligiblePros);
       usedNames.add(pro.name);
-      return buildProLegendRival(pro, divIndex, slotIndex, totalSlots);
+      return buildProLegendRival(pro, divIndex, slotIndex, totalSlots, prestigeLevel);
     }
   }
 
@@ -442,11 +488,13 @@ export function generateSingleRival(
         targetEt,
         targetTrapKmh,
         reactionRange: [
-          Math.max(0.05, 0.28 - divIndex * 0.045),
-          Math.max(0.11, 0.48 - divIndex * 0.07),
+          Math.max(0.05, 0.26 - divIndex * 0.042),
+          Math.max(0.11, 0.44 - divIndex * 0.065),
         ],
         points: 0,
         wins: 0,
+        rivalHp: tuning.rivalHp,
+        rivalTuningSummary: tuning.rivalTuningSummary,
       };
     }
   }
@@ -486,15 +534,17 @@ export function generateSingleRival(
     targetEt,
     targetTrapKmh,
     reactionRange: [
-      Math.max(0.05, 0.28 - divIndex * 0.045),
-      Math.max(0.12, 0.5 - divIndex * 0.07),
+      Math.max(0.04, 0.25 - divIndex * 0.042 - prestigeLevel * 0.01),
+      Math.max(0.1, 0.44 - divIndex * 0.065 - prestigeLevel * 0.015),
     ],
     points: 0,
     wins: 0,
+    rivalHp: tuning.rivalHp,
+    rivalTuningSummary: tuning.rivalTuningSummary,
   };
 }
 
-export function generateRivalsForDivision(divIndex: number): AiRival[] {
+export function generateRivalsForDivision(divIndex: number, prestigeLevel = 0): AiRival[] {
   const usedNames = new Set<string>();
   const count = 5;
   let easterEggSpawned = false;
@@ -515,13 +565,13 @@ export function generateRivalsForDivision(divIndex: number): AiRival[] {
         const tierExact = eligiblePros.filter((p) => p.minDivIndex === divIndex);
         const chosen = pick(tierExact.length > 0 ? tierExact : eligiblePros);
         usedNames.add(chosen.name);
-        rivals.push(buildProLegendRival(chosen, divIndex, i, count));
+        rivals.push(buildProLegendRival(chosen, divIndex, i, count, prestigeLevel));
         continue;
       }
     }
 
     // At most 1 Easter Egg character in a season division roster so they feel rare & special!
-    const rival = generateSingleRival(divIndex, i, count, !easterEggSpawned, usedNames);
+    const rival = generateSingleRival(divIndex, i, count, !easterEggSpawned, usedNames, prestigeLevel);
     if (EASTER_EGG_CHARACTERS.some((e) => e.name === rival.name)) {
       easterEggSpawned = true;
     }

@@ -1,6 +1,7 @@
 export type LocationId =
   | 'map'
   | 'vesivehmaa'
+  | 'kukonkoivu'
   | 'e75'
   | 'grillikahvila'
   | 'kilpiainen'
@@ -168,7 +169,63 @@ export type MachiningId =
   | 'cam_grind'
   | 'light_flywheel'
   | 'ecu_standalone'
-  | 'billet_crank';
+  | 'billet_crank'
+  | 'shift_kit'
+  | 'gearbox_reinforce'
+  | 'diff_reinforce';
+
+export type DiffId = 'open' | 'kemppi_weld' | 'lsd_clutch' | 'torsen' | 'race_spool';
+
+export type OilGradeId = 'mineral' | 'synthetic' | 'ester_race';
+
+export interface OilState {
+  condition: number; // 0 - 100%
+  grade: OilGradeId;
+  ceramicRacesLeft: number; // > 0 when Kera-X1 / RVS-Suoja Pro ceramic treatment is active
+}
+
+export interface CarFluids {
+  engineOil: OilState;
+  gearboxOil: OilState;
+  diffOil: OilState;
+}
+
+/** Stackable modular engine sub-upgrades (in addition to induction & exhaust) */
+export interface EngineSubMods {
+  intake?: 'stock' | 'sport_manifold' | 'carbon_plenum' | 'billet_race_intake';
+  header?: 'stock' | 'tubular_header' | 'equal_length_race' | 'inconel_header';
+  intercooler?: 'stock' | 'fmic_street' | 'fmic_pro' | 'water_to_air_ice';
+  fuelSystem?: 'stock' | 'high_flow_pump' | 'big_injectors_ecu' | 'dual_rail_methanol';
+  internals?: 'stock' | 'forged_pistons' | 'forged_rods_studs' | 'full_billet_rotating';
+}
+
+/** Stackable modular weight-reduction upgrades */
+export interface WeightSubMods {
+  rearSeatsRemoved?: boolean;
+  soundDeadeningRemoved?: boolean;
+  racingBucketSeat?: boolean;
+  lightweightHood?: boolean;
+  lexanWindows?: boolean;
+  tubeFrontEnd?: boolean;
+}
+
+/** Dedicated EV modular upgrades */
+export interface EvMods {
+  inverter: 'stock' | 'power_inverter' | 'sic_race_inverter';
+  bms: 'stock' | 'stage1_map' | 'ludicrous_map' | 'uncapped_discharge';
+  motor: 'stock' | 'rewound_stator' | 'carbon_rotor_hi_rpm' | 'multi_motor_conversion';
+  battery: 'stock' | 'light_race_pack' | 'high_discharge_cells' | 'active_chiller';
+}
+
+export type MechanicalFailureType =
+  | 'none'
+  | 'engine'
+  | 'gearbox'
+  | 'diff'
+  | 'tires'
+  | 'ev_battery'
+  | 'ev_inverter'
+  | 'ev_motor';
 
 export interface CarParts {
   induction: ForcedInductionId;
@@ -177,19 +234,29 @@ export interface CarParts {
   tires: TireId;
   weight: WeightReductionId;
   nos: NosId;
+  diff?: DiffId;
 }
 
 export interface CarTuning {
   boostBar: number; // 0.0 - 2.6 bar (only applies if forced induction != 'na')
-  finalDrive: number; // 2.80 - 4.80 (higher = quicker acceleration, lower top speed)
-  tirePressurePsi: number; // 12 - 36 PSI (lower = more drag grip, slightly more rolling resistance)
+  finalDrive: number; // 2.20 - 4.80 (lower = taller/higher top speed, higher = quicker acceleration)
+  gearRatios?: number[]; // Optional per-gear custom ratios (available on upgraded gearboxes!)
+  tirePressurePsi: number; // Legacy PSI (kept for backwards compatibility)
+  tirePressureBar?: number; // Modern bar scale (0.70 - 2.80 bar)
   launchRpm: number; // 2000 - 7500 RPM
+  ignitionTiming?: number; // -4 to +6 deg (ICE)
+  evPowerPct?: number; // 60 - 130% EV discharge limit
+  evReductionRatio?: number; // 5.0 - 12.0 EV single-speed reduction ratio
 }
 
 export interface CarCondition {
   engine: number; // 0 - 100
   gearbox: number; // 0 - 100
   tires: number; // 0 - 100
+  diff?: number; // 0 - 100
+  evBattery?: number; // 0 - 100 (EV)
+  evInverter?: number; // 0 - 100 (EV)
+  evMotor?: number; // 0 - 100 (EV)
 }
 
 export interface CarModel {
@@ -228,6 +295,9 @@ export interface CarModel {
   widthPx: number;
   description: string;
   defaultInduction?: ForcedInductionId;
+  defaultDiff?: DiffId;
+  isMidEngine?: boolean;
+  rewardOnly?: boolean; // Kukonkoivu secret prize cars or WheelSpin ultra-rares
   requiresNitro?: boolean;
   isDiesel?: boolean;
   importOnly?: boolean;
@@ -307,6 +377,11 @@ export interface OwnedCar {
   nickname?: string;
   color: string;
   parts: CarParts;
+  engineSubMods?: EngineSubMods;
+  weightSubMods?: WeightSubMods;
+  evMods?: EvMods;
+  fluids?: CarFluids;
+  partConditions?: Partial<Record<keyof CarParts, number>>; // Per-part condition 0..100 (anti-exploit!)
   machining: MachiningId[];
   tuning: CarTuning;
   condition: CarCondition;
@@ -328,7 +403,8 @@ export interface OwnedCar {
   liveryWrap?: LiveryWrapId;
   customWheelStyle?: CustomWheelStyleId;
   customWheelColor?: string;
-  repairReadyDay?: number; // If > current day, car is in Kujala repair bay
+  repairReadyDay?: number; // If > current day, car is in Kujala or DIY repair bay
+  repairSource?: 'kujala' | 'diy';
 }
 
 export interface ComputedCarSpecs {
@@ -346,6 +422,15 @@ export interface ComputedCarSpecs {
   nosHpBonus: number;
   engineStressRisk: number; // 0 - 100 (danger above 65)
   gearboxStressRisk: number; // 0 - 100 (danger above 65)
+  diffStressRisk: number; // 0 - 100 (danger above 65)
+  tireStressRisk: number; // 0 - 100 (wrong pressure / wear risk)
+  evBatteryRisk: number; // 0 - 100 (EV)
+  evInverterRisk: number; // 0 - 100 (EV)
+  evMotorRisk: number; // 0 - 100 (EV)
+  tireCategory: 'street' | 'semislick' | 'full_slick';
+  idealTirePressureRange: [number, number]; // [minBar, maxBar]
+  tirePressureBar: number;
+  showiness: number; // 0 - 100 Näyttävyys (scales Cruising payouts!)
   estimatedEt: number;
   peakHpRpm: number;
   peakTorqueRpm: number;
@@ -409,6 +494,8 @@ export interface AiRival {
   reactionRange: [number, number];
   points: number;
   wins: number;
+  rivalHp?: number;
+  rivalTuningSummary?: string[];
 }
 
 export interface DivisionDef {
@@ -443,12 +530,15 @@ export interface SideBetChallenge {
 }
 
 export interface RaceTelemetryResult {
-  mode: 'season' | 'test' | 'sidebet';
+  mode: 'season' | 'test' | 'sidebet' | 'kukonkoivu';
   opponentName: string;
   opponentCarName: string;
   playerWon: boolean;
   falseStart: boolean;
-  mechanicalFailure: 'none' | 'engine' | 'gearbox';
+  opponentFalseStart?: boolean;
+  opponentFailure?: MechanicalFailureType;
+  mechanicalFailure: MechanicalFailureType;
+  failureReasonText?: string;
   playerRt: number; // seconds
   player60ft: number; // seconds
   playerEighthEt: number; // seconds
@@ -465,13 +555,15 @@ export interface RaceTelemetryResult {
   nosUsed: number;
   engineWear: number;
   gearboxWear: number;
+  diffWear?: number;
   tireWear: number;
   newRecord: boolean;
 }
 
 export interface RaceSetupPayload {
-  mode: 'season' | 'test' | 'sidebet';
-  venue?: 'airfield' | 'street';
+  mode: 'season' | 'test' | 'sidebet' | 'kukonkoivu';
+  venue?: 'airfield' | 'street' | 'kukonkoivu';
+  kukonkoivuSeriesId?: string;
   rivalName: string;
   rivalAvatar: AvatarArchetype;
   rivalAvatarBg: string;
@@ -483,6 +575,8 @@ export interface RaceSetupPayload {
   rivalTargetEt: number;
   rivalTargetTrapKmh: number;
   rivalReactionRange: [number, number];
+  rivalHp?: number;
+  rivalTuningSummary?: string[];
   stakeOrPrize: number;
   rivalId?: string;
 }
@@ -492,6 +586,7 @@ export interface WeatherInfo {
   label: string;
   shortDesc: string;
   tempC: number;
+  moisture: 'dry' | 'damp' | 'wet';
   gripMultiplier: number;
   powerMultiplier: number;
   burnoutNeededBonus: number;

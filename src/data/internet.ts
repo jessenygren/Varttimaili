@@ -88,6 +88,7 @@ export interface ForeignImportCar {
   nativeDesc: string;
   shippingDays: number;
   shippingNote: string;
+  isUltraRare?: boolean;
 }
 
 export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
@@ -136,6 +137,30 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
     shippingDays: 9,
     shippingNote: '名古屋港より輸出 (9日)',
   },
+  {
+    id: 'imp_2000gt',
+    shopId: 'jdm',
+    shopName: 'JDM-Parts.jp',
+    countryFlag: '🇯🇵',
+    modelId: 'jdm_toyota_2000gt',
+    nativeTitle: '★ 超希少 トヨタ 2000GT (1967年 生産351台)',
+    nativeDesc: '日本初の伝説的スーパーカー！ヤマハ製DOHC直列6気筒、美術館レベルの極上コレクターズカー。',
+    shippingDays: 10,
+    shippingNote: '特別コンテナ航空便 (10日)',
+    isUltraRare: true,
+  },
+  {
+    id: 'imp_ztune',
+    shopId: 'jdm',
+    shopName: 'JDM-Parts.jp',
+    countryFlag: '🇯🇵',
+    modelId: 'jdm_r34_ztune',
+    nativeTitle: '★ 超希少 NISMO R34 GT-R Z-Tune (世界限定19台)',
+    nativeDesc: '大森ファクトリー手組みRB26DETT改Z2 2.8Lツインターボ500馬力！究極のJDM至宝。',
+    shippingDays: 9,
+    shippingNote: '特別チャーター便 (9日)',
+    isUltraRare: true,
+  },
 
   // 🇺🇸 PeakDragUSA.com — Authentic English (7–9 days transatlantic freight)
   {
@@ -182,6 +207,30 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
     shippingDays: 7,
     shippingNote: 'Express Air Cargo (7 days)',
   },
+  {
+    id: 'imp_gt40',
+    shopId: 'usa',
+    shopName: 'PeakDragUSA.com',
+    countryFlag: '🇺🇸',
+    modelId: 'usa_ford_gt40_mk2',
+    nativeTitle: '★ ULTRA-RARE 1966 Ford GT40 Mk II 427 Le Mans',
+    nativeDesc: 'Museum-grade Le Mans conquering mid-engine 7.0L V8 legend. Enclosed climate-controlled air freight!',
+    shippingDays: 9,
+    shippingNote: 'VIP Enclosed Air Cargo (9 days)',
+    isUltraRare: true,
+  },
+  {
+    id: 'imp_viper_gtsr',
+    shopId: 'usa',
+    shopName: 'PeakDragUSA.com',
+    countryFlag: '🇺🇸',
+    modelId: 'usa_viper_gtsr_98',
+    nativeTitle: '★ ULTRA-RARE 1998 Dodge Viper GTS-R GT2 (1 of 100)',
+    nativeDesc: 'Factory championship edition 8.0L V10 homologation monster with full aero & blue racing stripes!',
+    shippingDays: 8,
+    shippingNote: 'VIP Air Freight (8 days)',
+    isUltraRare: true,
+  },
 
   // 🇩🇪 AutobahnTuning.de — Authentic German (4–5 days truck + ferry)
   {
@@ -227,6 +276,30 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
     nativeDesc: 'Das High-Tech-Wunder der 80er Jahre direkt aus Stuttgart. Streng limitiertes Importfahrzeug!',
     shippingDays: 5,
     shippingNote: 'Geschlossener Transport (5 Tage)',
+  },
+  {
+    id: 'imp_clk_gtr',
+    shopId: 'de',
+    shopName: 'AutobahnTuning.de',
+    countryFlag: '🇩🇪',
+    modelId: 'de_clk_gtr_98',
+    nativeTitle: '★ ULTRA-RARITÄT Mercedes-Benz CLK GTR (1 von 25)',
+    nativeDesc: '6.9L V12 GT1-Rennwagen mit Straßenzulassung direkt aus Affalterbach! Unbezahlbares Sammlerstück.',
+    shippingDays: 5,
+    shippingNote: 'VIP-Spezialtransporter (5 Tage)',
+    isUltraRare: true,
+  },
+  {
+    id: 'imp_carrera_gt',
+    shopId: 'de',
+    shopName: 'AutobahnTuning.de',
+    countryFlag: '🇩🇪',
+    modelId: 'de_carrera_gt_04',
+    nativeTitle: '★ ULTRA-RARITÄT Porsche Carrera GT 5.7 V10',
+    nativeDesc: 'Carbon-Monocoque, freisaugender 612-PS-V10 und legendärer Klang! Geprüftes Sammlerfahrzeug.',
+    shippingDays: 4,
+    shippingNote: 'VIP-Spezialtransporter (4 Tage)',
+    isUltraRare: true,
   },
 ];
 
@@ -1032,8 +1105,10 @@ export function generateVerkkoautoListings(day: number): UsedCarListing[] {
     'Koneessa vasta 480 tkm eli hädin tuskin sisäänajettu! Kova tekniikka!',
   ]);
 
-  // Exclude Top Fuel & Import-Only exclusives from regular used-car classifieds
-  const eligible = CAR_MODELS.filter((m) => m.id !== 'top_fuel_dragster' && !m.importOnly);
+  // Exclude Top Fuel, Reward-Only & Import-Only exclusives from regular used-car classifieds
+  const eligible = CAR_MODELS.filter(
+    (m) => m.id !== 'top_fuel_dragster' && !m.importOnly && !m.rewardOnly
+  );
   const shuffled = [...eligible].sort(() => Math.random() - 0.5).slice(0, 8);
 
   return shuffled.map((model, idx) => {

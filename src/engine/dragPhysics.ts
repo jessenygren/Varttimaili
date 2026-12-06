@@ -1,4 +1,12 @@
-import { ComputedCarSpecs, OwnedCar, RaceSetupPayload, WeatherInfo } from '../types';
+import { CERAMIC_TREATMENT, OIL_GRADES, createDefaultFluids } from '../data/modularParts';
+import {
+  ComputedCarSpecs,
+  MechanicalFailureType,
+  OwnedCar,
+  RaceSetupPayload,
+  TimeOfDay,
+  WeatherInfo,
+} from '../types';
 import { evaluateTorqueCurveAtRpm, getHiddenKnockoffRisk } from './carSpecs';
 
 export const QUARTER_MILE_M = 402.336;
@@ -7,11 +15,20 @@ export const SIXTY_FT_M = 18.288;
 
 export type RacePhase = 'burnout' | 'staging' | 'countdown' | 'racing' | 'finished';
 
+export const DEFAULT_GEAR_SETS: Record<number, number[]> = {
+  1: [1.15],
+  2: [1.82, 1.0], // Powerglide 2-speed: tall 1st + direct 1.00 2nd -> huge top speed with 2.20..3.50 final drive!
+  3: [2.45, 1.48, 1.0],
+  4: [3.15, 2.02, 1.38, 1.0],
+  5: [3.45, 2.25, 1.56, 1.16, 0.9],
+  6: [3.62, 2.38, 1.68, 1.26, 1.0, 0.82],
+};
+
 export interface RaceLiveState {
   phase: RacePhase;
   burnoutTimer: number; // counts down from 3.0
   stagingTimer: number; // waits for throttle release + brief 0.55s staging beat
-  tireTemp: number; // 20..110 (optimal 58..84)
+  tireTemp: number; // 18..110
 
   // Countdown tree
   treeTimer: number; // 0..2.2s
@@ -30,7 +47,9 @@ export interface RaceLiveState {
   playerNosActive: boolean;
   playerShiftCooldown: number;
   playerStressMeter: number; // 0..100 (failure if >= 100)
-  playerFailure: 'none' | 'engine' | 'gearbox';
+  playerFailure: MechanicalFailureType;
+  playerFailureReason: string;
+  playerFailureTimer: number; // seconds elapsed since failure (for swerve/smoke/sparks)
   playerFalseStart: boolean;
   playerLaunched: boolean;
   playerRt: number;
@@ -56,42 +75,139 @@ export interface RaceLiveState {
   aiTrapKmh: number;
   aiTargetEt: number;
   aiTargetTrapMs: number;
+  aiWheelspin: number;
+  aiFalseStart: boolean;
+  aiFailure: MechanicalFailureType;
+  aiFailureTimer: number;
+  aiScheduledFailureType: MechanicalFailureType;
+  aiScheduledFailureDistM: number | null;
 
   raceClock: number; // seconds since green light
   finishHoldTimer: number; // short pause after finish before showing Aikakortti
   tireWearAccum: number;
   engineWearAccum: number;
   gearboxWearAccum: number;
+  diffWearAccum: number;
+  evBatteryWearAccum: number;
+  evInverterWearAccum: number;
+  evMotorWearAccum: number;
 }
 
-export function buildGearRatios(numGears: number, finalDrive: number): number[] {
-  // Realistic progressive drag gear ratios (including 1-speed & 2-speed EVs)
-  const baseSets: Record<number, number[]> = {
-    1: [1.15],
-    2: [2.05, 1.12],
-    3: [2.45, 1.48, 1.0],
-    4: [3.15, 2.02, 1.38, 1.0],
-    5: [3.45, 2.25, 1.56, 1.16, 0.9],
-    6: [3.62, 2.38, 1.68, 1.26, 1.0, 0.82],
+export function getBaseGearRatios(numGears: number, customRatios?: number[]): number[] {
+  const defaults = DEFAULT_GEAR_SETS[numGears] ?? DEFAULT_GEAR_SETS[5];
+  if (!customRatios || customRatios.length !== defaults.length) {
+    return [...defaults];
+  }
+  return customRatios.map((r, i) => {
+    const val = Number.isFinite(r) ? r : defaults[i];
+    return Math.max(0.55, Math.min(4.8, val));
+  });
+}
+
+export function buildGearRatios(
+  numGears: number,
+  finalDrive: number,
+  customRatios?: number[]
+): number[] {
+  const clampedFd = Math.max(2.2, Math.min(4.8, finalDrive));
+  const base = getBaseGearRatios(numGears, customRatios);
+  return base.map((r) => r * clampedFd);
+}
+
+export interface GearCurveSegment {
+  gear: number;
+  startKmh: number;
+  endKmh: number;
+  startRpm: number;
+  endRpm: number;
+}
+
+/**
+ * Generates Forza-style gear shift curve segments (speed vs RPM for each gear)
+ * so players can visually tune Final Drive & individual gear ratios.
+ */
+export function computeGearShiftCurve(
+  specs: ComputedCarSpecs,
+  finalDrive: number,
+  customRatios?: number[]
+): { segments: GearCurveSegment[]; maxSpeedKmh: number } {
+  const ratios = buildGearRatios(specs.gears, finalDrive, customRatios);
+  const wheelRadiusM = 0.325;
+  const wheelCircM = 2 * Math.PI * wheelRadiusM;
+  const segments: GearCurveSegment[] = [];
+
+  let prevEndKmh = 0;
+  for (let i = 0; i < ratios.length; i++) {
+    const ratio = ratios[i];
+    const endMs = (specs.redlineRpm / (60 * ratio)) * wheelCircM;
+    const endKmh = Math.round(endMs * 3.6);
+    const startKmh = i === 0 ? 0 : prevEndKmh;
+    const startRpm =
+      i === 0
+        ? specs.idleRpm
+        : Math.max(
+            specs.idleRpm,
+            Math.round(((startKmh / 3.6) / wheelCircM) * 60 * ratio)
+          );
+    segments.push({
+      gear: i + 1,
+      startKmh,
+      endKmh,
+      startRpm,
+      endRpm: specs.redlineRpm,
+    });
+    prevEndKmh = endKmh;
+  }
+
+  return {
+    segments,
+    maxSpeedKmh: Math.max(120, prevEndKmh),
   };
-  const set = baseSets[numGears] ?? baseSets[5];
-  return set.map((r) => r * finalDrive);
 }
 
 export function createInitialRaceState(
   car: OwnedCar,
-  setup: RaceSetupPayload
+  setup: RaceSetupPayload,
+  weather?: WeatherInfo,
+  timeOfDay?: TimeOfDay
 ): RaceLiveState {
   const [minRt, maxRt] = setup.rivalReactionRange;
   const aiRt = Number((minRt + Math.random() * (maxRt - minRt)).toFixed(3));
-  const aiTargetEt = Number((setup.rivalTargetEt + (Math.random() * 0.24 - 0.12)).toFixed(3));
+
+  // Weather moisture affects AI traction & ET slightly too!
+  const moisture = weather?.moisture ?? 'dry';
+  const weatherEtPenalty =
+    moisture === 'wet' ? 0.55 + Math.random() * 0.45 : moisture === 'damp' ? 0.2 + Math.random() * 0.2 : 0;
+  const aiTargetEt = Number(
+    (setup.rivalTargetEt + weatherEtPenalty + (Math.random() * 0.22 - 0.11)).toFixed(3)
+  );
   const aiTargetTrapMs = (setup.rivalTargetTrapKmh + (Math.random() * 6 - 3)) / 3.6;
+
+  // Very small AI false start chance (~1.5%, never in test runs)
+  const isRealOpponent = setup.mode !== 'test';
+  const aiFalseStart = isRealOpponent && Math.random() < 0.015;
+
+  // Small AI mechanical failure chance (~3.5% in real races)
+  let aiScheduledFailureType: MechanicalFailureType = 'none';
+  let aiScheduledFailureDistM: number | null = null;
+  if (isRealOpponent && !aiFalseStart && Math.random() < 0.035) {
+    const isAiEv = setup.rivalEngineType === 'electric';
+    const pool: MechanicalFailureType[] = isAiEv
+      ? ['ev_inverter', 'ev_battery', 'ev_motor', 'tires', 'diff']
+      : ['engine', 'gearbox', 'diff', 'tires'];
+    aiScheduledFailureType = pool[Math.floor(Math.random() * pool.length)];
+    aiScheduledFailureDistM = 65 + Math.random() * 240;
+  }
+
+  // Starting tire temp depends on time of day & weather
+  const startTireTemp =
+    timeOfDay === 'afternoon' && moisture === 'dry' ? 28 : timeOfDay === 'night' || moisture === 'wet' ? 18 : 23;
 
   return {
     phase: 'burnout',
     burnoutTimer: 3.0,
     stagingTimer: 0.55,
-    tireTemp: 24,
+    tireTemp: startTireTemp,
     treeTimer: 0,
     amberCount: 0,
     greenLit: false,
@@ -108,6 +224,8 @@ export function createInitialRaceState(
     playerShiftCooldown: 0,
     playerStressMeter: 0,
     playerFailure: 'none',
+    playerFailureReason: '',
+    playerFailureTimer: 0,
     playerFalseStart: false,
     playerLaunched: false,
     playerRt: 0,
@@ -131,12 +249,23 @@ export function createInitialRaceState(
     aiTrapKmh: 0,
     aiTargetEt,
     aiTargetTrapMs,
+    aiWheelspin: 0,
+    aiFalseStart,
+    aiFailure: 'none',
+    aiFailureTimer: 0,
+    aiScheduledFailureType,
+    aiScheduledFailureDistM,
 
     raceClock: 0,
     finishHoldTimer: 0,
-    tireWearAccum: 2,
-    engineWearAccum: 2,
-    gearboxWearAccum: 2,
+    // Dynamic 1–10% base wear (accumulates during run based on stress, oil, mistakes & pressure)
+    tireWearAccum: 1.0,
+    engineWearAccum: 1.0,
+    gearboxWearAccum: 1.0,
+    diffWearAccum: 1.0,
+    evBatteryWearAccum: 1.0,
+    evInverterWearAccum: 1.0,
+    evMotorWearAccum: 1.0,
   };
 }
 
@@ -152,7 +281,49 @@ export interface StepEvents {
   treeBeep?: 'amber' | 'green' | 'red';
   shifted?: boolean;
   perfectShift?: boolean;
-  failed?: 'engine' | 'gearbox';
+  failed?: MechanicalFailureType;
+  aiFailed?: MechanicalFailureType;
+  aiFalseStart?: boolean;
+}
+
+function buildFailureReasonText(
+  type: MechanicalFailureType,
+  car: OwnedCar,
+  specs: ComputedCarSpecs
+): string {
+  const fluids = car.fluids ?? createDefaultFluids();
+  switch (type) {
+    case 'engine':
+      if (specs.wrongFuel) return 'Väärä polttoaine tankissa tuhosi moottorin välittömästi!';
+      if (fluids.engineOil.condition < 25)
+        return 'Vanha, mustunut moottoriöljy petti täydellä kuormalla — laakerit leikkasivat kiinni!';
+      if (specs.engineStressRisk >= 70)
+        return 'Liian kova ahtopaine / rasitus räjäytti moottorin kiertokangen läpi lohkosta!';
+      return 'Moottori vaurioitui kovan kiihdytyksen aikana — konepellin alta nousee valkoista savua!';
+    case 'gearbox':
+      if (fluids.gearboxOil.condition < 25)
+        return 'Kulunut vaihteistoöljy kuumensi rattaat — vaihdelaatikko leikkasi kiinni!';
+      return 'Vaihdelaatikko ei kestänyt moottorin vääntöä — rattaat silppuuntuivat kipinöiden!';
+    case 'diff':
+      if (fluids.diffOil.condition < 25)
+        return 'Peräöljyn laiminlyönti tuhosi tasauspyörästön — taka-akseli rusahti poikki!';
+      return 'Perä hajosi lähdön/vedon kovassa väännössä — taka-akseli lukkiutui hetkeksi!';
+    case 'tires': {
+      const [minB, maxB] = specs.idealTirePressureRange;
+      if (specs.tirePressureBar < minB - 0.25 || specs.tirePressureBar > maxB + 0.25) {
+        return `Väärä rengaspaine (${specs.tirePressureBar.toFixed(1)} bar) ylikuumensi ja räjäytti renkaan!`;
+      }
+      return 'Loppuun ajettu rengas räjähti kesken kiihdytyksen — pito katosi täysin!';
+    }
+    case 'ev_battery':
+      return 'Korkeajänniteakun lämpökarkaaminen! Pohjan alta puskee savua ja sähköisiä kipinöitä.';
+    case 'ev_inverter':
+      return 'Invertteri kärähti ylikuormituksessa! Sininen valokaari katkaisi sähkövedon.';
+    case 'ev_motor':
+      return 'Sähkömoottorin käämit paloivat ylikuormalla — tumma käry ja veto poikki!';
+    default:
+      return '';
+  }
 }
 
 export function stepRacePhysics(
@@ -162,9 +333,28 @@ export function stepRacePhysics(
   car: OwnedCar,
   specs: ComputedCarSpecs,
   weather: WeatherInfo,
-  fokus = 80
+  fokus = 80,
+  timeOfDay: TimeOfDay = 'afternoon'
 ): StepEvents {
   const events: StepEvents = {};
+  const isEv = specs.effectiveEngineType === 'electric';
+  const fluids = car.fluids ?? createDefaultFluids();
+  const engOil = OIL_GRADES[fluids.engineOil.grade] ?? OIL_GRADES.synthetic;
+  const gbOil = OIL_GRADES[fluids.gearboxOil.grade] ?? OIL_GRADES.synthetic;
+  const diffOil = OIL_GRADES[fluids.diffOil.grade] ?? OIL_GRADES.synthetic;
+
+  const engWearScale =
+    engOil.wearMult *
+    (fluids.engineOil.ceramicRacesLeft > 0 ? CERAMIC_TREATMENT.wearReductionMult : 1) *
+    (fluids.engineOil.condition < 30 ? 1.55 : 1);
+  const gbWearScale =
+    gbOil.wearMult *
+    (fluids.gearboxOil.ceramicRacesLeft > 0 ? CERAMIC_TREATMENT.wearReductionMult : 1) *
+    (fluids.gearboxOil.condition < 30 ? 1.55 : 1);
+  const diffWearScale =
+    diffOil.wearMult *
+    (fluids.diffOil.ceramicRacesLeft > 0 ? CERAMIC_TREATMENT.wearReductionMult : 1) *
+    (fluids.diffOil.condition < 30 ? 1.55 : 1);
 
   if (state.playerFlameTimer > 0) {
     state.playerFlameTimer = Math.max(0, state.playerFlameTimer - dt);
@@ -174,6 +364,12 @@ export function stepRacePhysics(
   }
   if (state.perfectShiftBannerTimer > 0) {
     state.perfectShiftBannerTimer = Math.max(0, state.perfectShiftBannerTimer - dt);
+  }
+  if (state.playerFailure !== 'none') {
+    state.playerFailureTimer += dt;
+  }
+  if (state.aiFailure !== 'none') {
+    state.aiFailureTimer += dt;
   }
 
   // --- PHASE 1: BURNOUT ---
@@ -189,18 +385,22 @@ export function stepRacePhysics(
     }
 
     state.burnoutTimer -= dt;
+    const heatRate =
+      (specs.tireCategory === 'full_slick' ? 32 : specs.tireCategory === 'semislick' ? 35 : 38) *
+      (weather.moisture === 'wet' ? 0.65 : timeOfDay === 'morning' || timeOfDay === 'night' ? 0.85 : 1.0);
+
     if (input.throttle) {
       state.playerRpm += (specs.redlineRpm * 0.88 - state.playerRpm) * Math.min(1, dt * 8);
       state.playerWheelspin = 0.92;
-      state.tireTemp = Math.min(110, state.tireTemp + dt * 34);
-      state.tireWearAccum += dt * (state.tireTemp > 86 ? 4.5 : 1.6);
+      state.tireTemp = Math.min(110, state.tireTemp + dt * heatRate);
+      state.tireWearAccum += dt * (state.tireTemp > 88 ? 2.6 : 0.9);
       if (specs.hasTurbo) {
         state.playerBoost = Math.min(0.65, state.playerBoost + dt * 0.9);
       }
     } else {
       state.playerRpm += (specs.idleRpm - state.playerRpm) * Math.min(1, dt * 6);
       state.playerWheelspin = 0;
-      state.tireTemp = Math.max(20, state.tireTemp - dt * 5);
+      state.tireTemp = Math.max(18, state.tireTemp - dt * 5);
       state.playerBoost = Math.max(0, state.playerBoost - dt * 1.4);
     }
 
@@ -214,14 +414,13 @@ export function stepRacePhysics(
     return events;
   }
 
-  // --- PHASE 1.5: STAGING (WAIT FOR PLAYER TO RELEASE THROTTLE AFTER BURNOUT — NEVER DQ HERE!) ---
+  // --- PHASE 1.5: STAGING ---
   if (state.phase === 'staging') {
     state.playerWheelspin = 0;
     state.playerBoost = Math.max(0, state.playerBoost - dt * 2.5);
     state.playerRpm += (specs.idleRpm - state.playerRpm) * Math.min(1, dt * 7);
 
     if (input.throttle) {
-      // Wait patiently until the player lets off the gas pedal from the burnout!
       state.stagingTimer = 0.55;
     } else {
       state.stagingTimer -= dt;
@@ -238,7 +437,6 @@ export function stepRacePhysics(
     const prevTimer = state.treeTimer;
     state.treeTimer += dt;
 
-    // Ambers at 0.6s, 1.1s, 1.6s; Green at 2.1s
     if (prevTimer < 0.6 && state.treeTimer >= 0.6) {
       state.amberCount = 1;
       events.treeBeep = 'amber';
@@ -250,7 +448,19 @@ export function stepRacePhysics(
       events.treeBeep = 'amber';
     }
 
-    // Check false start ONLY if player actively hits throttle during amber lights before green
+    // Rare AI False Start right before green light!
+    if (state.aiFalseStart && prevTimer < 1.88 && state.treeTimer >= 1.88) {
+      state.aiLaunched = true;
+      state.aiVelMs = 10;
+      state.aiPosM = 2.5;
+      state.phase = 'finished';
+      state.finishHoldTimer = 1.9;
+      events.treeBeep = 'red';
+      events.aiFalseStart = true;
+      return events;
+    }
+
+    // Player false start check
     if (input.throttle && state.treeTimer >= 0.45 && state.treeTimer < 2.1) {
       state.playerFalseStart = true;
       state.redLit = true;
@@ -275,34 +485,63 @@ export function stepRacePhysics(
   // --- PHASE 3 & 4: RACING / FINISHED COAST ---
   state.raceClock += dt;
 
-  // Update AI opponent smoothly along a realistic drag velocity profile
-  if (state.raceClock >= state.aiRt) {
+  // Update AI opponent
+  if (!state.aiFalseStart && state.raceClock >= state.aiRt) {
     state.aiLaunched = true;
     const aiElapsed = state.raceClock - state.aiRt;
-    // Smooth acceleration curve: x(t) = 402.336 * (t / T)^1.68 -> realistic 60ft, 1/8, 1/4 splits
-    const progress = aiElapsed / state.aiTargetEt;
-    const prevPos = state.aiPosM;
-    if (progress <= 1.25) {
-      state.aiPosM = QUARTER_MILE_M * Math.pow(progress, 1.68);
-      state.aiVelMs = Math.max(0, (state.aiPosM - prevPos) / dt);
-    } else {
-      state.aiPosM += state.aiVelMs * dt * 0.985;
+
+    // Trigger scheduled AI mechanical breakdown if reached!
+    if (
+      state.aiFailure === 'none' &&
+      state.aiScheduledFailureType !== 'none' &&
+      state.aiScheduledFailureDistM !== null &&
+      state.aiPosM >= state.aiScheduledFailureDistM
+    ) {
+      state.aiFailure = state.aiScheduledFailureType;
+      state.aiFailureTimer = 0.01;
+      state.aiWheelspin = 0;
+      events.aiFailed = state.aiFailure;
     }
 
-    if (state.ai60ft === 0 && state.aiPosM >= SIXTY_FT_M) {
-      state.ai60ft = Number(aiElapsed.toFixed(3));
-    }
-    if (state.aiEighth === 0 && state.aiPosM >= EIGHTH_MILE_M) {
-      state.aiEighth = Number(aiElapsed.toFixed(3));
-    }
-    if (state.aiQuarter === null && state.aiPosM >= QUARTER_MILE_M) {
-      state.aiQuarter = Number(aiElapsed.toFixed(3));
-      state.aiTrapKmh = Math.round(state.aiTargetTrapMs * 3.6);
+    if (state.aiFailure !== 'none') {
+      // AI coasts down with brake/drag after breakdown
+      const decel = state.aiFailure === 'tires' ? 9.5 : state.aiFailure === 'diff' ? 11.0 : 6.2;
+      state.aiVelMs = Math.max(0, state.aiVelMs - decel * dt);
+      state.aiPosM += state.aiVelMs * dt;
+      state.aiWheelspin = 0;
+    } else {
+      const progress = aiElapsed / state.aiTargetEt;
+      const prevPos = state.aiPosM;
+      if (progress <= 1.25) {
+        state.aiPosM = QUARTER_MILE_M * Math.pow(progress, 1.68);
+        state.aiVelMs = Math.max(0, (state.aiPosM - prevPos) / dt);
+      } else {
+        state.aiPosM += state.aiVelMs * dt * 0.985;
+      }
+
+      // Visual AI wheelspin on damp/wet launches or first 1.2s
+      if (weather.moisture === 'wet' && aiElapsed < 2.2) {
+        state.aiWheelspin = Math.max(0, 0.85 - aiElapsed * 0.35);
+      } else if (weather.moisture === 'damp' && aiElapsed < 1.3) {
+        state.aiWheelspin = Math.max(0, 0.55 - aiElapsed * 0.4);
+      } else {
+        state.aiWheelspin = 0;
+      }
+
+      if (state.ai60ft === 0 && state.aiPosM >= SIXTY_FT_M) {
+        state.ai60ft = Number(aiElapsed.toFixed(3));
+      }
+      if (state.aiEighth === 0 && state.aiPosM >= EIGHTH_MILE_M) {
+        state.aiEighth = Number(aiElapsed.toFixed(3));
+      }
+      if (state.aiQuarter === null && state.aiPosM >= QUARTER_MILE_M) {
+        state.aiQuarter = Number(aiElapsed.toFixed(3));
+        state.aiTrapKmh = Math.round(state.aiTargetTrapMs * 3.6);
+      }
     }
   }
 
-  // Handle Player launch:
-  // High Fokus (50..100%) shaves up to -0.045s off RT; exhausted Fokus (0..50%) adds up to +0.120s penalty!
+  // Handle Player launch
   if (state.phase === 'racing' && !state.playerLaunched && input.throttle) {
     state.playerLaunched = true;
     const clampedFokus = Math.max(0, Math.min(100, fokus));
@@ -311,8 +550,10 @@ export function stepRacePhysics(
         ? -((clampedFokus - 50) / 50) * 0.045
         : ((50 - clampedFokus) / 50) * 0.12;
     state.playerRt = Number(Math.max(0.005, state.raceClock + rtAdjust).toFixed(3));
-    // Launch control kick to configured launchRpm
-    state.playerRpm = Math.min(specs.redlineRpm * 0.92, Math.max(specs.idleRpm + 800, car.tuning.launchRpm));
+    state.playerRpm = Math.min(
+      specs.redlineRpm * 0.92,
+      Math.max(specs.idleRpm + 800, car.tuning.launchRpm)
+    );
     if (specs.hasTurbo) {
       state.playerBoost = 0.45;
     }
@@ -323,67 +564,129 @@ export function stepRacePhysics(
     state.playerShiftCooldown = Math.max(0, state.playerShiftCooldown - dt);
   }
 
-  const gearRatios = buildGearRatios(specs.gears, car.tuning.finalDrive);
+  const effectiveFinalDrive = isEv
+    ? (car.tuning.evReductionRatio ?? car.tuning.finalDrive)
+    : car.tuning.finalDrive;
+  const customRatios = !isEv && car.parts.gearbox !== 'stock' ? car.tuning.gearRatios : undefined;
+  const gearRatios = buildGearRatios(specs.gears, effectiveFinalDrive, customRatios);
   const wheelRadiusM = 0.325;
 
+  const triggerPlayerFailure = (type: MechanicalFailureType) => {
+    state.playerFailure = type;
+    state.playerFailureReason = buildFailureReasonText(type, car, specs);
+    state.playerFailureTimer = 0.01;
+    state.playerNosActive = false;
+    state.playerWheelspin = 0;
+    if (type === 'engine') state.engineWearAccum = 92;
+    else if (type === 'gearbox') state.gearboxWearAccum = 92;
+    else if (type === 'diff') state.diffWearAccum = 92;
+    else if (type === 'tires') state.tireWearAccum = 95;
+    else if (type === 'ev_battery') state.evBatteryWearAccum = 92;
+    else if (type === 'ev_inverter') state.evInverterWearAccum = 92;
+    else if (type === 'ev_motor') state.evMotorWearAccum = 92;
+    events.failed = type;
+  };
+
   if (state.phase === 'racing' && state.playerFailure === 'none') {
-    // Wrong fuel in tank (petrol in diesel OR diesel in petrol) blows the engine immediately under load!
+    // Wrong fuel blows ICE engine immediately under load
     if (specs.wrongFuel && state.playerLaunched && state.raceClock >= 0.65) {
-      state.playerFailure = 'engine';
-      state.engineWearAccum = 95;
-      state.phase = 'finished';
-      state.finishHoldTimer = 2.0;
-      events.failed = 'engine';
+      triggerPlayerFailure('engine');
       return events;
     }
 
-    // Small realistic random mechanical breakdown chance under hard full-throttle load
-    // (~1.2% per race on a fresh quality car, dramatically higher with cheap AladdinBaba parts!)
-    if (state.playerLaunched && input.throttle && state.raceClock > 1.2) {
+    // Dynamic wear & realistic mechanical failure probabilities under load
+    if (state.playerLaunched && input.throttle && state.raceClock > 0.9) {
       const knockoff = getHiddenKnockoffRisk(car);
-      const engWearFactor = Math.max(0.25, (110 - car.condition.engine) / 45);
-      const gbWearFactor = Math.max(0.25, (110 - car.condition.gearbox) / 45);
-      const nosKnockoffBonus =
-        state.playerNosActive && car.parts.nos === 'alibaba_nos_150' ? 0.085 : 0;
-      const engChancePerSec =
-        (0.0012 + (specs.engineStressRisk / 100) * 0.0038) * engWearFactor +
-        knockoff.engineRisk * 0.125 +
-        nosKnockoffBonus;
-      const gbChancePerSec =
-        (0.001 + (specs.gearboxStressRisk / 100) * 0.0032) * gbWearFactor +
-        knockoff.gearboxRisk * 0.125;
 
-      // Cheap knockoff parts also chew through condition noticeably faster under full load
-      if (knockoff.engineRisk > 0) {
-        state.engineWearAccum += dt * knockoff.engineRisk * 6.5;
-      }
-      if (knockoff.gearboxRisk > 0) {
-        state.gearboxWearAccum += dt * knockoff.gearboxRisk * 6.5;
-      }
-      if (knockoff.tireRisk > 0) {
-        state.tireWearAccum += dt * knockoff.tireRisk * 7.5;
+      // Wrong tire pressure accelerates tire wear!
+      const [minB, maxB] = specs.idealTirePressureRange;
+      const pressureOff =
+        specs.tirePressureBar < minB
+          ? minB - specs.tirePressureBar
+          : specs.tirePressureBar > maxB
+            ? specs.tirePressureBar - maxB
+            : 0;
+      if (pressureOff > 0.05) {
+        state.tireWearAccum += dt * (pressureOff * 2.4);
       }
 
-      if (Math.random() < engChancePerSec * dt) {
-        state.playerFailure = 'engine';
-        state.engineWearAccum = Math.max(state.engineWearAccum, 88);
-        state.phase = 'finished';
-        state.finishHoldTimer = 2.0;
-        events.failed = 'engine';
+      if (isEv) {
+        const batRisk = specs.evBatteryRisk ?? 6;
+        const invRisk = specs.evInverterRisk ?? 6;
+        const motRisk = specs.evMotorRisk ?? 6;
+        state.evBatteryWearAccum += dt * (0.22 + (batRisk / 100) * 0.75);
+        state.evInverterWearAccum += dt * (0.22 + (invRisk / 100) * 0.85);
+        state.evMotorWearAccum += dt * (0.2 + (motRisk / 100) * 0.7);
+
+        if (Math.random() < (0.0005 + (batRisk / 100) * 0.0065) * dt && batRisk > 28) {
+          triggerPlayerFailure('ev_battery');
+          return events;
+        }
+        if (Math.random() < (0.0005 + (invRisk / 100) * 0.0075) * dt && invRisk > 28) {
+          triggerPlayerFailure('ev_inverter');
+          return events;
+        }
+        if (Math.random() < (0.0005 + (motRisk / 100) * 0.006) * dt && motRisk > 28) {
+          triggerPlayerFailure('ev_motor');
+          return events;
+        }
+      } else {
+        // ICE continuous dynamic wear scaled by oil quality & ceramic coating
+        state.engineWearAccum += dt * (0.2 + (specs.engineStressRisk / 100) * 0.85) * engWearScale;
+        state.gearboxWearAccum += dt * (0.18 + (specs.gearboxStressRisk / 100) * 0.75) * gbWearScale;
+
+        const engWearFactor = Math.max(0.25, (110 - car.condition.engine) / 45);
+        const gbWearFactor = Math.max(0.25, (110 - car.condition.gearbox) / 45);
+        const nosKnockoffBonus =
+          state.playerNosActive && car.parts.nos === 'alibaba_nos_150' ? 0.085 : 0;
+
+        const engChancePerSec =
+          (0.0008 + (specs.engineStressRisk / 100) * 0.0042) * engWearFactor +
+          knockoff.engineRisk * 0.12 +
+          nosKnockoffBonus;
+        const gbChancePerSec =
+          (0.0007 + (specs.gearboxStressRisk / 100) * 0.0038) * gbWearFactor +
+          knockoff.gearboxRisk * 0.12;
+
+        if (knockoff.engineRisk > 0) state.engineWearAccum += dt * knockoff.engineRisk * 5.5;
+        if (knockoff.gearboxRisk > 0) state.gearboxWearAccum += dt * knockoff.gearboxRisk * 5.5;
+        if (knockoff.tireRisk > 0) state.tireWearAccum += dt * knockoff.tireRisk * 6.5;
+
+        if (Math.random() < engChancePerSec * dt) {
+          triggerPlayerFailure('engine');
+          return events;
+        }
+        if (Math.random() < gbChancePerSec * dt) {
+          triggerPlayerFailure('gearbox');
+          return events;
+        }
+      }
+
+      // Differential & Tire wear + failure checks (apply to both ICE & EV!)
+      state.diffWearAccum += dt * (0.16 + (specs.diffStressRisk / 100) * 0.7) * diffWearScale;
+      const diffCond = car.condition.diff ?? 100;
+      const diffWearFactor = Math.max(0.25, (110 - diffCond) / 45);
+      const diffChancePerSec =
+        specs.diffStressRisk > 32
+          ? (0.0006 + (specs.diffStressRisk / 100) * 0.0045) * diffWearFactor
+          : 0;
+      if (diffChancePerSec > 0 && Math.random() < diffChancePerSec * dt) {
+        triggerPlayerFailure('diff');
         return events;
       }
-      if (Math.random() < gbChancePerSec * dt) {
-        state.playerFailure = 'gearbox';
-        state.gearboxWearAccum = Math.max(state.gearboxWearAccum, 88);
-        state.phase = 'finished';
-        state.finishHoldTimer = 2.0;
-        events.failed = 'gearbox';
+
+      const tireChancePerSec =
+        specs.tireStressRisk > 40
+          ? 0.0008 + ((specs.tireStressRisk - 35) / 65) * 0.012
+          : 0;
+      if (tireChancePerSec > 0 && Math.random() < tireChancePerSec * dt) {
+        triggerPlayerFailure('tires');
         return events;
       }
     }
 
+    // Gear shifts
     if (input.shiftUpPressed && state.playerGear < specs.gears && state.playerShiftCooldown <= 0) {
-      // Shift quality check: near optimalShiftRpm gives faster shift + boost retention + torque surge
       let shiftPenalty =
         car.parts.gearbox === 'powerglide_pro' || car.parts.gearbox === 'race_dogbox'
           ? 0.055
@@ -395,10 +698,14 @@ export function stepRacePhysics(
                 ? 0.17
                 : 0.21;
 
+      // Kujala Shift Kit (-10% shift time!)
+      if (car.machining.includes('shift_kit')) {
+        shiftPenalty *= 0.9;
+      }
+
       const clampedFokus = Math.max(0, Math.min(100, fokus));
-      // Fatigue penalty: low/0% Fokus slows down gear shifts by up to +45%!
       if (clampedFokus < 40) {
-        const fatigueRatio = (40 - clampedFokus) / 40; // 0..1
+        const fatigueRatio = (40 - clampedFokus) / 40;
         shiftPenalty *= 1 + fatigueRatio * 0.45;
       }
 
@@ -417,13 +724,14 @@ export function stepRacePhysics(
 
       state.playerGear += 1;
       state.playerShiftCooldown = shiftPenalty;
-      state.playerFlameTimer = specs.exhaustDiameterInches >= 3.0 ? 0.22 : 0.08;
+      state.playerFlameTimer = !isEv && specs.exhaustDiameterInches >= 3.0 ? 0.22 : 0.08;
       events.shifted = true;
 
-      // Hard shift gearbox stress
+      // Hard / late shift gearbox & diff stress
       const rpmRatio = state.playerRpm / specs.redlineRpm;
       if (rpmRatio > 0.97 && !isPerfectShift) {
-        state.gearboxWearAccum += 1.2;
+        state.gearboxWearAccum += 1.4 * gbWearScale;
+        state.diffWearAccum += 0.6 * diffWearScale;
         state.playerStressMeter += specs.gearboxStressRisk * 0.14;
       }
       if (specs.hasTurbo) {
@@ -437,7 +745,7 @@ export function stepRacePhysics(
   }
 
   // Player longitudinal physics
-  const totalRatio = gearRatios[state.playerGear - 1];
+  const totalRatio = gearRatios[Math.min(gearRatios.length - 1, state.playerGear - 1)];
   const wheelRpmFromSpeed = (state.playerVelMs / (2 * Math.PI * wheelRadiusM)) * 60 * totalRatio;
 
   const canApplyPower =
@@ -447,7 +755,6 @@ export function stepRacePhysics(
     input.throttle &&
     state.playerShiftCooldown <= 0;
 
-  // NOS logic
   state.playerNosActive =
     canApplyPower && input.nos && specs.hasNos && state.playerNosRemaining > 0;
   if (state.playerNosActive) {
@@ -469,106 +776,131 @@ export function stepRacePhysics(
     state.playerBoost = 0;
   }
 
-  // Tire temperature grip multiplier
+  // Tire-category temperature grip multiplier
   let tireTempMult = 1.0;
-  if (state.tireTemp >= 58 && state.tireTemp <= 84) {
-    tireTempMult = 1.08 + weather.burnoutNeededBonus; // Optimal green zone!
-  } else if (state.tireTemp > 84) {
-    tireTempMult = Math.max(0.84, 1.05 - (state.tireTemp - 84) * 0.01); // Overheated
+  if (specs.tireCategory === 'street') {
+    // Forgiving street tires: good grip right away, only degrade if severely overheated
+    if (state.tireTemp > 88) {
+      tireTempMult = Math.max(0.86, 1.0 - (state.tireTemp - 88) * 0.008);
+    } else {
+      tireTempMult = 1.02;
+    }
+  } else if (specs.tireCategory === 'semislick') {
+    if (state.tireTemp >= 50 && state.tireTemp <= 84) {
+      tireTempMult = 1.08 + weather.burnoutNeededBonus * 0.7;
+    } else if (state.tireTemp > 84) {
+      tireTempMult = Math.max(0.85, 1.05 - (state.tireTemp - 84) * 0.01);
+    } else {
+      tireTempMult = 0.9 + ((state.tireTemp - 18) / 32) * 0.15;
+    }
   } else {
-    // Cold tires
-    tireTempMult = 0.92 - weather.burnoutNeededBonus * 0.5 + ((state.tireTemp - 20) / 38) * 0.14;
+    // Full slicks: huge payoff in 60..86 °C window, noticeable slip if cold!
+    if (state.tireTemp >= 60 && state.tireTemp <= 86) {
+      tireTempMult = 1.12 + weather.burnoutNeededBonus;
+    } else if (state.tireTemp > 86) {
+      tireTempMult = Math.max(0.82, 1.08 - (state.tireTemp - 86) * 0.012);
+    } else {
+      tireTempMult = 0.8 + ((state.tireTemp - 18) / 42) * 0.26;
+    }
   }
 
   const g = 9.81;
-  // Traction force limit in Newtons
   const tractionLimitN = specs.grip * tireTempMult * specs.weightKg * g * 1.16;
 
   let accelMs2 = 0;
 
   if (canApplyPower) {
-    // Compute torque at current RPM using the engine's authentic powerband (low-end vs high-rev)
     const torqueCurve = evaluateTorqueCurveAtRpm(state.playerRpm, specs);
-
-    // Rev limiter cut above redline
     const onLimiter = state.playerRpm >= specs.redlineRpm * 1.01;
     const limiterMult = onLimiter ? 0.12 : 1.0;
-
-    // Turbo boost factor
     const boostFactor = specs.hasTurbo ? 0.68 + state.playerBoost * 0.36 : 1.0;
-
-    // NOS bonus
     const nosMult = state.playerNosActive ? 1 + specs.nosHpBonus / Math.max(80, specs.hp) : 1.0;
-
-    // Clean Perfect Shift smoothness kick (+4% brief torque retention)
     const perfectShiftMult = state.perfectShiftTimer > 0 ? 1.04 : 1.0;
 
-    // Effective power-derived torque scaled cleanly so ET matches estimatedEt
     const effectiveTorque =
       specs.torqueNm * torqueCurve * boostFactor * nosMult * limiterMult * perfectShiftMult;
 
-    // Wheel force F = (T * gearRatio * drivetrainEff) / wheelRadius
-    // Boosted slightly by hp/torque scaling so high-RPM cars shine
     const powerAssist = 1 + Math.max(0, (specs.hp / Math.max(100, specs.torqueNm) - 0.65) * 0.45);
     const wheelForceN = (effectiveTorque * totalRatio * 0.88 * powerAssist) / wheelRadiusM;
 
     if (wheelForceN > tractionLimitN) {
-      // Wheelspin!
       const excessRatio = (wheelForceN - tractionLimitN) / tractionLimitN;
       state.playerWheelspin = Math.min(1, excessRatio * 0.85);
-      // Spinning tires deliver ~84% of peak traction until they hook
       const hookedForce = tractionLimitN * (0.86 - Math.min(0.14, excessRatio * 0.08));
       accelMs2 = hookedForce / specs.weightKg;
-      state.tireWearAccum += dt * (1.8 + state.playerWheelspin * 3.0);
+      state.tireWearAccum += dt * (0.7 + state.playerWheelspin * 1.6);
     } else {
       state.playerWheelspin = Math.max(0, state.playerWheelspin - dt * 5);
       accelMs2 = wheelForceN / specs.weightKg;
     }
 
-    // Aerodynamic drag + rolling resistance
     const dragForceN = 0.5 * 1.225 * 0.36 * 2.05 * state.playerVelMs * state.playerVelMs;
     const rollingN = specs.weightKg * g * 0.015;
     accelMs2 -= (dragForceN + rollingN) / specs.weightKg;
 
-    // RPM tracking (includes wheelspin flare)
     const targetRpm = Math.max(
       specs.idleRpm + 500,
       wheelRpmFromSpeed * (1 + state.playerWheelspin * 0.28)
     );
-    state.playerRpm += (Math.min(specs.redlineRpm * 1.04, targetRpm) - state.playerRpm) * Math.min(1, dt * 15);
+    state.playerRpm +=
+      (Math.min(specs.redlineRpm * 1.04, targetRpm) - state.playerRpm) * Math.min(1, dt * 15);
 
-    // Mechanical stress buildup (can cause Konerikko or Vaihdelaatikko levisi!)
+    // Mechanical stress buildup
     let stressRate = 0;
-    if (onLimiter) {
+    if (onLimiter && !isEv) {
       stressRate += 26;
-      state.engineWearAccum += dt * 4.5;
+      state.engineWearAccum += dt * 3.0 * engWearScale;
     }
-    if (specs.engineStressRisk > 58) {
-      stressRate += (specs.engineStressRisk - 55) * 0.42;
+    if (!isEv) {
+      if (specs.engineStressRisk > 58) stressRate += (specs.engineStressRisk - 55) * 0.42;
+      if (specs.gearboxStressRisk > 62) stressRate += (specs.gearboxStressRisk - 58) * 0.38;
+      if (state.playerNosActive && specs.engineStressRisk > 45) stressRate += 18;
+    } else {
+      const maxEvRisk = Math.max(
+        specs.evBatteryRisk ?? 0,
+        specs.evInverterRisk ?? 0,
+        specs.evMotorRisk ?? 0
+      );
+      if (maxEvRisk > 58) stressRate += (maxEvRisk - 55) * 0.45;
     }
-    if (specs.gearboxStressRisk > 62) {
-      stressRate += (specs.gearboxStressRisk - 58) * 0.38;
+    if (specs.diffStressRisk > 64) {
+      stressRate += (specs.diffStressRisk - 60) * 0.36;
     }
-    if (state.playerNosActive && specs.engineStressRisk > 45) {
-      stressRate += 18;
-    }
+
     state.playerStressMeter += stressRate * dt;
 
     if (state.playerStressMeter >= 100) {
-      const isGearbox = specs.gearboxStressRisk > specs.engineStressRisk;
-      state.playerFailure = isGearbox ? 'gearbox' : 'engine';
-      state.playerNosActive = false;
-      state.playerWheelspin = 0;
-      events.failed = state.playerFailure;
+      if (isEv) {
+        const b = specs.evBatteryRisk ?? 0;
+        const inv = specs.evInverterRisk ?? 0;
+        const m = specs.evMotorRisk ?? 0;
+        const failType: MechanicalFailureType =
+          inv >= b && inv >= m ? 'ev_inverter' : b >= m ? 'ev_battery' : 'ev_motor';
+        triggerPlayerFailure(failType);
+      } else {
+        const candidates: Array<{ type: MechanicalFailureType; risk: number }> = [
+          { type: 'engine', risk: specs.engineStressRisk },
+          { type: 'gearbox', risk: specs.gearboxStressRisk },
+          { type: 'diff', risk: specs.diffStressRisk },
+        ];
+        candidates.sort((a, b) => b.risk - a.risk);
+        triggerPlayerFailure(candidates[0].type);
+      }
     }
   } else {
-    // Coasting / braking after finish / shift cut
     state.playerWheelspin = Math.max(0, state.playerWheelspin - dt * 6);
     const dragDecel =
       (0.5 * 1.225 * 0.42 * 2.1 * state.playerVelMs * state.playerVelMs + specs.weightKg * g * 0.025) /
       specs.weightKg;
+    // Different deceleration profiles for failures (diff brief rear lockup, tire blowout heavy drag)
+    const failureBrake =
+      state.playerFailure === 'diff' && state.playerFailureTimer < 0.35
+        ? 14.5
+        : state.playerFailure === 'tires'
+          ? 8.0
+          : 0;
     const finishBrake = state.phase === 'finished' ? 9.5 : 0;
-    accelMs2 = -(dragDecel + finishBrake);
+    accelMs2 = -(dragDecel + finishBrake + failureBrake);
 
     const idleTarget =
       state.playerFailure !== 'none'
@@ -599,14 +931,26 @@ export function stepRacePhysics(
     }
   }
 
-  // If mechanical failure happened and car coasted almost to a halt (or AI finished well ahead)
+  // Clamp normal dynamic wear to 1–10% unless catastrophic failure occurred!
+  if (state.playerFailure === 'none') {
+    state.engineWearAccum = Math.min(10, Math.max(1, state.engineWearAccum));
+    state.gearboxWearAccum = Math.min(10, Math.max(1, state.gearboxWearAccum));
+    state.diffWearAccum = Math.min(10, Math.max(1, state.diffWearAccum));
+    state.tireWearAccum = Math.min(10, Math.max(1, state.tireWearAccum));
+    state.evBatteryWearAccum = Math.min(10, Math.max(1, state.evBatteryWearAccum));
+    state.evInverterWearAccum = Math.min(10, Math.max(1, state.evInverterWearAccum));
+    state.evMotorWearAccum = Math.min(10, Math.max(1, state.evMotorWearAccum));
+  }
+
+  // End race after breakdown coasting (give 2.2s for breakdown animation to play visibly!)
   if (
     state.phase === 'racing' &&
     state.playerFailure !== 'none' &&
-    (state.playerVelMs < 2.5 || (state.aiQuarter !== null && state.raceClock > state.aiQuarter + 2.5))
+    state.playerFailureTimer >= 2.2 &&
+    (state.playerVelMs < 3.0 || state.playerFailureTimer >= 3.2)
   ) {
     state.phase = 'finished';
-    state.finishHoldTimer = 1.2;
+    state.finishHoldTimer = 1.1;
   }
 
   if (state.phase === 'finished') {

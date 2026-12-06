@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Cog, Flame, Hammer, Wrench } from 'lucide-react';
 import { getCarModel } from '../../data/cars';
 import { ENGINE_SWAPS, getEngineSwapCompatibility } from '../../data/engines';
+import { DIFF_PARTS } from '../../data/modularParts';
 import {
   EXHAUST_PARTS,
   GEARBOX_PARTS,
@@ -14,7 +15,11 @@ import {
   WEIGHT_PARTS,
 } from '../../data/parts';
 import { computeCarSpecs } from '../../engine/carSpecs';
-import { getComponentRepairQuote, useGameStore } from '../../store/useGameStore';
+import {
+  RepairableComponent,
+  getComponentRepairQuote,
+  useGameStore,
+} from '../../store/useGameStore';
 import { CarParts } from '../../types';
 import { LocationShell } from './LocationShell';
 
@@ -31,8 +36,23 @@ export function KujalaShopScreen() {
   const repairComponent = useGameStore((s) => s.repairComponent);
   const setLocation = useGameStore((s) => s.setLocation);
   const setGarageTab = useGameStore((s) => s.setGarageTab);
+  const kujalaTab = useGameStore((s) => s.kujalaTab);
 
-  const [tab, setTab] = useState<'parts' | 'engines' | 'machining' | 'repair'>('parts');
+  const [tab, setTab] = useState<'parts' | 'engines' | 'machining' | 'repair'>(
+    kujalaTab === 'repair'
+      ? 'repair'
+      : kujalaTab === 'machining'
+        ? 'machining'
+        : kujalaTab === 'swap'
+          ? 'engines'
+          : 'parts'
+  );
+
+  useEffect(() => {
+    if (kujalaTab === 'repair') setTab('repair');
+    else if (kujalaTab === 'machining') setTab('machining');
+    else if (kujalaTab === 'swap') setTab('engines');
+  }, [kujalaTab]);
 
   const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
   const activeModel = activeCar ? getCarModel(activeCar.modelId) : null;
@@ -41,7 +61,7 @@ export function KujalaShopScreen() {
   const renderPartCategory = <K extends keyof CarParts>(
     title: string,
     category: K,
-    options: PartOption<CarParts[K]>[]
+    options: PartOption<NonNullable<CarParts[K]>>[]
   ) => {
     if (!activeCar || !activeModel) return null;
     const equippedId = activeCar.parts[category];
@@ -312,6 +332,7 @@ export function KujalaShopScreen() {
               {renderPartCategory('Moottori / Ahdin', 'induction', INDUCTION_PARTS)}
               {renderPartCategory('Pakoputkisto (Vaikuttaa myös ääneen!)', 'exhaust', EXHAUST_PARTS)}
               {renderPartCategory('Vaihdelaatikko & Kytkin', 'gearbox', GEARBOX_PARTS)}
+              {renderPartCategory('Perä & Tasauspyörästö (Diff)', 'diff', DIFF_PARTS as unknown as PartOption<NonNullable<CarParts['diff']>>[])}
               {renderPartCategory('Renkaat', 'tires', TIRE_PARTS)}
               {renderPartCategory('Kevennys', 'weight', WEIGHT_PARTS)}
               {renderPartCategory('Ilokaasu (NOS)', 'nos', NOS_PARTS)}
@@ -371,26 +392,27 @@ export function KujalaShopScreen() {
                   </span>
                 </div>
               )}
+              <div className="rounded-xl border border-amber-500/40 bg-amber-950/40 px-3.5 py-2 text-xs font-bold text-amber-200">
+                ⚡ Kujalan korjaamoajat ovat nyt -50 % nopeampia! Huom: Kuluneita renkaita ei voi
+                korjata — osta uudet renkaat Viritysosat-välilehdeltä.
+              </div>
               <div className="grid gap-3 md:grid-cols-3">
                 {(
-                  [
-                    {
-                      key: 'engine',
-                      label:
-                        activeModel.engineType === 'electric' ? 'Sähkömoottori & Akku' : 'Moottori',
-                    },
-                    {
-                      key: 'gearbox',
-                      label:
-                        activeModel.engineType === 'electric'
-                          ? 'Invertteri & Voimansiirto'
-                          : 'Vaihdelaatikko',
-                    },
-                    { key: 'tires', label: 'Renkaat' },
-                  ] as const
+                  activeModel.engineType === 'electric'
+                    ? ([
+                        { key: 'evBattery', label: 'Korkeajänniteakku', val: activeCar.condition.evBattery ?? 100 },
+                        { key: 'evInverter', label: 'Invertteri', val: activeCar.condition.evInverter ?? 100 },
+                        { key: 'evMotor', label: 'Sähkömoottori', val: activeCar.condition.evMotor ?? 100 },
+                        { key: 'diff', label: 'Perä (tasauspyörästö)', val: activeCar.condition.diff ?? 100 },
+                      ] as Array<{ key: RepairableComponent; label: string; val: number }>)
+                    : ([
+                        { key: 'engine', label: 'Moottori', val: activeCar.condition.engine },
+                        { key: 'gearbox', label: 'Vaihdelaatikko', val: activeCar.condition.gearbox },
+                        { key: 'diff', label: 'Perä (tasauspyörästö)', val: activeCar.condition.diff ?? 100 },
+                      ] as Array<{ key: RepairableComponent; label: string; val: number }>)
                 ).map((item) => {
-                  const cond = Math.round(activeCar.condition[item.key]);
-                  const quote = getComponentRepairQuote(activeCar, item.key);
+                  const cond = Math.round(item.val);
+                  const quote = getComponentRepairQuote(activeCar, item.key, false);
                   const barColor =
                     cond >= 70 ? 'bg-emerald-400' : cond >= 35 ? 'bg-amber-400' : 'bg-red-500';
 
@@ -424,7 +446,7 @@ export function KujalaShopScreen() {
                       <button
                         type="button"
                         disabled={cond >= 100 || money < quote.cost}
-                        onClick={() => repairComponent(item.key)}
+                        onClick={() => repairComponent(item.key, false)}
                         className="comic-btn mt-4 min-h-[44px] w-full rounded-xl bg-emerald-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-emerald-300 disabled:bg-slate-800 disabled:text-slate-500"
                       >
                         {cond >= 100
