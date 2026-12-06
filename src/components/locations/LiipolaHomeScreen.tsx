@@ -12,6 +12,7 @@ import {
   ListTodo,
   Package,
   Pizza,
+  Sparkles,
   Trophy,
   Utensils,
   X,
@@ -44,6 +45,9 @@ export function LiipolaHomeScreen() {
   const lastCoffeeDay = useGameStore((s) => s.lastCoffeeDay);
   const trophies = useGameStore((s) => s.trophies);
   const divisionIndex = useGameStore((s) => s.divisionIndex);
+  const prestigeLevel = useGameStore((s) => s.prestigeLevel);
+  const hasBeatenGame = useGameStore((s) => s.hasBeatenGame);
+  const startNewGamePlusPrestige = useGameStore((s) => s.startNewGamePlusPrestige);
   const totalCareerWins = useGameStore((s) => s.totalCareerWins);
   const magazinesRead = useGameStore((s) => s.magazinesRead);
   const cars = useGameStore((s) => s.cars);
@@ -401,6 +405,33 @@ export function LiipolaHomeScreen() {
           </div>
           {/* Wooden shelf plank ledge */}
           <div className="mt-3 h-3 w-full rounded-md border-2 border-slate-950 bg-gradient-to-r from-amber-900 via-amber-800 to-amber-900 shadow-inner" />
+
+          {/* New Game+ Prestige (ONLY unlocked when ALL divisions & Top Fuel SM championship are beaten!) */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-fuchsia-500/40 bg-fuchsia-950/30 p-3.5">
+            <div>
+              <div className="flex items-center gap-1.5 font-comic text-lg tracking-wide text-fuchsia-300">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  New Game+ Prestige {prestigeLevel > 0 ? `(Nykyinen: ★P${prestigeLevel})` : ''}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-slate-300">
+                {hasBeatenGame
+                  ? 'Kaikki divisioonat ja Top Fuel SM -pokaali voitettu! Voit nyt aloittaa uuden Prestige-kierroksen kovemmilla vastustajilla säilyttäen autosi, rahasi ja tallisi.'
+                  : 'Lukittu: Aja kaikki 6 divisioonaa loppuun ja voita Top Fuel SM -mestaruuspokaali avataksesi New Game+ Prestige -tilan.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={!hasBeatenGame}
+              onClick={() => startNewGamePlusPrestige()}
+              className="comic-btn min-h-[42px] shrink-0 rounded-xl bg-fuchsia-400 px-4 py-2 text-xs font-black uppercase text-slate-950 hover:bg-fuchsia-300 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+            >
+              {hasBeatenGame
+                ? `⭐ Aloita Prestige ${prestigeLevel + 1}`
+                : '🔒 Kaikki pokaalit vaaditaan'}
+            </button>
+          </div>
         </div>
       </section>
 

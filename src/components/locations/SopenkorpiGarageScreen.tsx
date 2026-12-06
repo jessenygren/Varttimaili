@@ -165,9 +165,8 @@ export function SopenkorpiGarageScreen() {
   const setTab = useGameStore((s) => s.setGarageTab);
   const day = useGameStore((s) => s.day);
   const workbenchJobs = useGameStore((s) => s.workbenchJobs);
-  const buyEngineSubMod = useGameStore((s) => s.buyEngineSubMod);
-  const toggleWeightSubMod = useGameStore((s) => s.toggleWeightSubMod);
-  const buyEvMod = useGameStore((s) => s.buyEvMod);
+  const ownedSubMods = useGameStore((s) => s.ownedSubMods);
+  const equipModularPart = useGameStore((s) => s.equipModularPart);
   const weldKemppiDiff = useGameStore((s) => s.weldKemppiDiff);
   const changeOil = useGameStore((s) => s.changeOil);
   const applyCeramicTreatment = useGameStore((s) => s.applyCeramicTreatment);
@@ -777,124 +776,246 @@ export function SopenkorpiGarageScreen() {
                         )}
                       </div>
 
-                      {/* v0.6 Beta: Modular Multi-Slot Tuning (Engine Sub-Mods / EV Mods / Stackable Weight / Kemppi Diff) */}
-                      <div className="comic-card space-y-4 p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="font-comic text-xl tracking-wide text-amber-400">
-                            {activeModel.engineType === 'electric'
-                              ? '⚡ SÄHKÖAUTON MODULAARISET PÄIVITYKSET'
-                              : '🔧 MODULAARISET VIRITYKSET & KEVENNYS'}
-                          </h3>
+                      {/* v0.6 Beta: Category-Scoped Modular Slots (only shown for the currently selected category!) */}
+                      {selectedZone === 'induction' && (
+                        <div className="comic-card space-y-3 p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <h3 className="font-comic text-xl tracking-wide text-amber-400">
+                                {activeModel.engineType === 'electric'
+                                  ? '⚡ SÄHKÖAUTON VIRITYSPAIKAT (SLOTIT)'
+                                  : '🔧 MOOTTORIN LISÄVIRITYSPAIKAT (SLOTIT)'}
+                              </h3>
+                              <p className="text-[11px] text-slate-400">
+                                Asenna osavarastostasi löytyvät osat vapaisiin paikkoihin. Osta uusia osia Kujalasta!
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setLocation('kujala')}
+                              className="rounded-xl border border-purple-400/60 bg-purple-500/20 px-3 py-1.5 text-xs font-black text-purple-200 hover:bg-purple-500/30"
+                            >
+                              Osta osia Kujalasta →
+                            </button>
+                          </div>
+
+                          {activeModel.engineType === 'electric' ? (
+                            <div className="grid gap-2.5 sm:grid-cols-2">
+                              {(
+                                [
+                                  { slot: 'inverter', label: 'Invertteri' },
+                                  { slot: 'bms', label: 'BMS-ohjain' },
+                                  { slot: 'motor', label: 'Sähkömoottori' },
+                                  { slot: 'battery', label: 'Akusto & Jäähdytys' },
+                                ] as const
+                              ).map(({ slot, label }) => {
+                                const currentId = activeCar.evMods?.[slot] ?? 'stock';
+                                const currentDef = EV_MOD_CATALOG[slot].find((m) => m.id === currentId);
+                                const ownedForSlot = ownedSubMods.filter(
+                                  (p) => p.kind === 'ev' && p.slot === slot
+                                );
+                                const uniqueOwnedIds = Array.from(
+                                  new Set(ownedForSlot.map((p) => p.modId))
+                                );
+                                return (
+                                  <div key={slot} className="comic-panel flex flex-col justify-between gap-2 p-3">
+                                    <div>
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300">
+                                          {label}
+                                        </span>
+                                        <span
+                                          className={`rounded px-1.5 py-0.5 text-[10px] font-black ${
+                                            currentId === 'stock'
+                                              ? 'bg-slate-800 text-slate-400'
+                                              : 'bg-cyan-400 text-slate-950'
+                                          }`}
+                                        >
+                                          {currentId === 'stock' ? 'VAPAA / VAKIO' : 'ASENNETTU'}
+                                        </span>
+                                      </div>
+                                      <div className="mt-1 text-xs font-black text-white">
+                                        {currentDef?.name ?? 'Vakio'}
+                                      </div>
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {uniqueOwnedIds.map((mId) => {
+                                        const meta = EV_MOD_CATALOG[slot].find((m) => m.id === mId);
+                                        return (
+                                          <button
+                                            key={mId}
+                                            type="button"
+                                            onClick={() => equipModularPart('ev', slot, mId)}
+                                            className="rounded-lg bg-cyan-400 px-2.5 py-1 text-[11px] font-black text-slate-950 hover:bg-cyan-300"
+                                          >
+                                            Asenna: {meta?.name ?? mId}
+                                          </button>
+                                        );
+                                      })}
+                                      {currentId !== 'stock' && (
+                                        <button
+                                          type="button"
+                                          onClick={() => equipModularPart('ev', slot, 'stock')}
+                                          className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white"
+                                        >
+                                          Irrota → varastoon
+                                        </button>
+                                      )}
+                                      {uniqueOwnedIds.length === 0 && currentId === 'stock' && (
+                                        <span className="text-[10px] italic text-slate-500">
+                                          Ei osia varastossa tähän paikkaan
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                              {(
+                                [
+                                  { slot: 'intake', label: 'Imusarja' },
+                                  { slot: 'header', label: 'Pakosarja' },
+                                  { slot: 'intercooler', label: 'Välijäähdytin' },
+                                  { slot: 'fuelSystem', label: 'Polttoainejärjestelmä' },
+                                  { slot: 'internals', label: 'Alakerta & Venttiilit' },
+                                ] as const
+                              ).map(({ slot, label }) => {
+                                const currentId = activeCar.engineSubMods?.[slot] ?? 'stock';
+                                const currentDef = ENGINE_SUB_MOD_CATALOG[slot].find(
+                                  (m) => m.id === currentId
+                                );
+                                const ownedForSlot = ownedSubMods.filter(
+                                  (p) => p.kind === 'engine' && p.slot === slot
+                                );
+                                const uniqueOwnedIds = Array.from(
+                                  new Set(ownedForSlot.map((p) => p.modId))
+                                );
+                                return (
+                                  <div key={slot} className="comic-panel flex flex-col justify-between gap-2 p-3">
+                                    <div>
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                                          {label}
+                                        </span>
+                                        <span
+                                          className={`rounded px-1.5 py-0.5 text-[10px] font-black ${
+                                            currentId === 'stock'
+                                              ? 'bg-slate-800 text-slate-400'
+                                              : 'bg-emerald-400 text-slate-950'
+                                          }`}
+                                        >
+                                          {currentId === 'stock' ? 'VAPAA / VAKIO' : 'ASENNETTU'}
+                                        </span>
+                                      </div>
+                                      <div className="mt-1 text-xs font-black text-white">
+                                        {currentDef?.name ?? 'Vakio'}
+                                      </div>
+                                    </div>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {uniqueOwnedIds.map((mId) => {
+                                        const meta = ENGINE_SUB_MOD_CATALOG[slot].find(
+                                          (m) => m.id === mId
+                                        );
+                                        return (
+                                          <button
+                                            key={mId}
+                                            type="button"
+                                            onClick={() => equipModularPart('engine', slot, mId)}
+                                            className="rounded-lg bg-amber-400 px-2.5 py-1 text-[11px] font-black text-slate-950 hover:bg-amber-300"
+                                          >
+                                            Asenna: {meta?.name ?? mId}
+                                          </button>
+                                        );
+                                      })}
+                                      {currentId !== 'stock' && (
+                                        <button
+                                          type="button"
+                                          onClick={() => equipModularPart('engine', slot, 'stock')}
+                                          className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white"
+                                        >
+                                          Irrota → varastoon
+                                        </button>
+                                      )}
+                                      {uniqueOwnedIds.length === 0 && currentId === 'stock' && (
+                                        <span className="text-[10px] italic text-slate-500">
+                                          Ei osia varastossa tähän paikkaan
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {selectedZone === 'diff' && (
+                        <div className="comic-card flex flex-wrap items-center justify-between gap-3 p-4">
+                          <div>
+                            <h3 className="font-comic text-xl tracking-wide text-orange-300">
+                              🔥 DIY: KEMPPIPERÄN HITSAUS OMASSA TALLISSA
+                            </h3>
+                            <p className="text-xs text-slate-300">
+                              Hitsaa vakioperä 100 % jumiin omalla Kemppi-hitsauskoneella (60 € lanka &amp; kaasu). Kova pito, kuluu nopeammin.
+                            </p>
+                          </div>
                           <button
                             type="button"
                             disabled={activeCar.parts.diff === 'kemppi_weld' || money < 60}
                             onClick={() => weldKemppiDiff()}
-                            className="rounded-xl border border-orange-400/60 bg-orange-500/20 px-3 py-1.5 text-xs font-black text-orange-200 hover:bg-orange-500/30 disabled:opacity-45"
+                            className="comic-btn rounded-xl bg-orange-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-orange-300 disabled:bg-slate-800 disabled:text-slate-500"
                           >
                             {activeCar.parts.diff === 'kemppi_weld'
                               ? '✓ Kemppiperä hitsattu'
                               : '🔥 Hitsaa Kemppiperä (60 € DIY)'}
                           </button>
                         </div>
+                      )}
 
-                        {activeModel.engineType === 'electric' ? (
-                          <div className="grid gap-2.5 sm:grid-cols-2">
-                            {(Object.keys(EV_MOD_CATALOG) as Array<keyof typeof EV_MOD_CATALOG>).flatMap(
-                              (slot) =>
-                                EV_MOD_CATALOG[slot]
-                                  .filter((m) => m.price > 0)
-                                  .map((mod) => {
-                                    const installed = activeCar.evMods?.[slot] === mod.id;
-                                    const lockedTier = mod.price >= 10000 && garageRank < 3;
-                                    return (
-                                      <div
-                                        key={`${slot}_${mod.id}`}
-                                        className={`comic-panel flex flex-col justify-between p-3 ${
-                                          installed ? 'ring-2 ring-cyan-400' : ''
-                                        }`}
-                                      >
-                                        <div>
-                                          <div className="flex items-center justify-between gap-2">
-                                            <span className="text-xs font-black text-white">{mod.name}</span>
-                                            <span className="font-mono text-xs font-black text-cyan-300">
-                                              {mod.price.toLocaleString('fi-FI')} €
-                                            </span>
-                                          </div>
-                                          <p className="mt-0.5 text-[11px] text-slate-300">{mod.desc}</p>
-                                        </div>
-                                        <button
-                                          type="button"
-                                          disabled={installed || lockedTier || money < mod.price}
-                                          onClick={() => buyEvMod(slot, mod.id)}
-                                          className="mt-2 rounded-lg bg-cyan-400 py-1.5 text-[11px] font-black text-slate-950 hover:bg-cyan-300 disabled:bg-slate-800 disabled:text-slate-500"
-                                        >
-                                          {installed
-                                            ? 'Asennettu ✓'
-                                            : lockedTier
-                                              ? 'Vaatii Jokimaan (Taso 3)'
-                                              : 'Asenna EV-modi'}
-                                        </button>
-                                      </div>
-                                    );
-                                  })
-                            )}
-                          </div>
-                        ) : (
-                          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                            {(Object.keys(ENGINE_SUB_MOD_CATALOG) as Array<keyof typeof ENGINE_SUB_MOD_CATALOG>).flatMap(
-                              (slot) =>
-                                ENGINE_SUB_MOD_CATALOG[slot]
-                                  .filter((m) => m.price > 0)
-                                  .map((mod) => {
-                                    const installed = activeCar.engineSubMods?.[slot] === mod.id;
-                                    return (
-                                      <div
-                                        key={`${slot}_${mod.id}`}
-                                        className={`comic-panel flex flex-col justify-between p-2.5 ${
-                                          installed ? 'ring-2 ring-emerald-400' : ''
-                                        }`}
-                                      >
-                                        <div>
-                                          <div className="flex items-center justify-between gap-1">
-                                            <span className="text-xs font-black text-white">{mod.name}</span>
-                                            <span className="font-mono text-[11px] font-black text-amber-300">
-                                              {mod.price.toLocaleString('fi-FI')} €
-                                            </span>
-                                          </div>
-                                          <p className="mt-0.5 text-[10px] text-slate-300">{mod.desc}</p>
-                                        </div>
-                                        <button
-                                          type="button"
-                                          disabled={installed || money < mod.price}
-                                          onClick={() => buyEngineSubMod(slot, mod.id)}
-                                          className="mt-2 rounded-lg bg-amber-400 py-1 text-[11px] font-black text-slate-950 hover:bg-amber-300 disabled:bg-slate-800 disabled:text-slate-500"
-                                        >
-                                          {installed ? 'Asennettu ✓' : 'Osta & Asenna'}
-                                        </button>
-                                      </div>
-                                    );
-                                  })
-                            )}
-                          </div>
-                        )}
-
-                        {/* Stackable Weight Sub-Mods */}
-                        <div className="border-t border-slate-800 pt-3">
-                          <div className="mb-2 text-xs font-black uppercase tracking-wider text-sky-300">
-                            🪶 Yhdisteltävät kevennykset (kaikki kasaantuvat!)
+                      {selectedZone === 'weight' && (
+                        <div className="comic-card space-y-3 p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <h3 className="font-comic text-xl tracking-wide text-sky-300">
+                                🪶 KEVENNYSPAIKAT (SLOTIT)
+                              </h3>
+                              <p className="text-[11px] text-slate-400">
+                                Takapenkin ja äänieristeiden poisto on ilmaista DIY-työtä tallissa — kevyet koriosat ostetaan Kujalasta!
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setLocation('kujala')}
+                              className="rounded-xl border border-purple-400/60 bg-purple-500/20 px-3 py-1.5 text-xs font-black text-purple-200 hover:bg-purple-500/30"
+                            >
+                              Osta kevyitä osia Kujalasta →
+                            </button>
                           </div>
                           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                             {WEIGHT_SUB_MOD_CATALOG.map((wMod) => {
                               const on = Boolean(activeCar.weightSubMods?.[wMod.key]);
+                              const isDiyStrip =
+                                wMod.key === 'rearSeatsRemoved' ||
+                                wMod.key === 'soundDeadeningRemoved';
+                              const hasInInv = ownedSubMods.some(
+                                (p) => p.kind === 'weight' && p.modId === wMod.key
+                              );
+                              const canToggle = on || isDiyStrip || hasInInv;
                               return (
                                 <button
                                   key={wMod.key}
                                   type="button"
-                                  onClick={() => toggleWeightSubMod(wMod.key)}
+                                  disabled={!canToggle}
+                                  onClick={() => equipModularPart('weight', wMod.key, wMod.key)}
                                   className={`flex flex-col items-start rounded-xl border p-2.5 text-left transition ${
                                     on
                                       ? 'border-emerald-400 bg-emerald-950/50 text-white'
-                                      : 'border-slate-800 bg-slate-950/70 text-slate-200 hover:border-amber-400/50'
+                                      : canToggle
+                                        ? 'border-sky-400/50 bg-slate-950/80 text-slate-100 hover:border-amber-400'
+                                        : 'cursor-not-allowed border-slate-800 bg-slate-950/40 text-slate-500 opacity-65'
                                   }`}
                                 >
                                   <div className="flex w-full items-center justify-between text-xs font-black">
@@ -903,19 +1024,21 @@ export function SopenkorpiGarageScreen() {
                                       {wMod.weightDeltaKg} kg
                                     </span>
                                   </div>
-                                  <div className="mt-0.5 text-[10px] text-slate-400">
+                                  <div className="mt-0.5 text-[10px]">
                                     {on
-                                      ? '✓ Asennettu (klikkaa palauttaaksesi)'
-                                      : wMod.price === 0
-                                        ? 'Ilmainen DIY tallissa!'
-                                        : `${wMod.price.toLocaleString('fi-FI')} €`}
+                                      ? '✓ Asennettu (klikkaa irrottaaksesi)'
+                                      : isDiyStrip
+                                        ? '🔧 Ilmainen DIY tallissa — klikkaa riisuaksesi'
+                                        : hasInInv
+                                          ? '🟢 Löytyy varastosta — klikkaa asentaaksesi!'
+                                          : 'Tyhjä paikka — osta osa Kujalasta'}
                                   </div>
                                 </button>
                               );
                             })}
                           </div>
                         </div>
-                      </div>
+                      )}
 
                       {/* Full Inventory Quick-Jump Strip + Workbench Repair (Tallissa ropaaminen) */}
                       {ownedParts.length > 0 && (

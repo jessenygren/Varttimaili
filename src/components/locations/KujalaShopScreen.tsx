@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, Cog, Flame, Hammer, Wrench } from 'lucide-react';
 import { getCarModel } from '../../data/cars';
 import { ENGINE_SWAPS, getEngineSwapCompatibility } from '../../data/engines';
-import { DIFF_PARTS } from '../../data/modularParts';
+import {
+  DIFF_PARTS,
+  ENGINE_SUB_MOD_CATALOG,
+  EV_MOD_CATALOG,
+  WEIGHT_SUB_MOD_CATALOG,
+} from '../../data/modularParts';
 import {
   EXHAUST_PARTS,
   GEARBOX_PARTS,
@@ -28,9 +33,11 @@ export function KujalaShopScreen() {
   const day = useGameStore((s) => s.day);
   const cars = useGameStore((s) => s.cars);
   const ownedParts = useGameStore((s) => s.ownedParts);
+  const ownedSubMods = useGameStore((s) => s.ownedSubMods);
   const activeCarId = useGameStore((s) => s.activeCarId);
   const magazineCoupon = useGameStore((s) => s.magazineCoupon);
   const buyPart = useGameStore((s) => s.buyPart);
+  const buyModularPart = useGameStore((s) => s.buyModularPart);
   const buyEngineSwap = useGameStore((s) => s.buyEngineSwap);
   const buyMachining = useGameStore((s) => s.buyMachining);
   const repairComponent = useGameStore((s) => s.repairComponent);
@@ -336,6 +343,176 @@ export function KujalaShopScreen() {
               {renderPartCategory('Renkaat', 'tires', TIRE_PARTS)}
               {renderPartCategory('Kevennys', 'weight', WEIGHT_PARTS)}
               {renderPartCategory('Ilokaasu (NOS)', 'nos', NOS_PARTS)}
+
+              {/* Modulaariset lisäviritysosat (ostetaan varastoon, asennetaan tallin slotteihin!) */}
+              {activeModel.engineType === 'electric' ? (
+                <section className="comic-card p-4">
+                  <h3 className="font-comic text-xl tracking-wide text-cyan-300">
+                    ⚡ Sähköauton (EV) modulaariset osat (Invertteri, BMS, Moottori, Akku)
+                  </h3>
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {(Object.keys(EV_MOD_CATALOG) as Array<keyof typeof EV_MOD_CATALOG>).flatMap(
+                      (slot) =>
+                        EV_MOD_CATALOG[slot]
+                          .filter((m) => m.price > 0)
+                          .map((mod) => {
+                            const inStock = ownedSubMods.filter(
+                              (p) => p.kind === 'ev' && p.slot === slot && p.modId === mod.id
+                            ).length;
+                            const equipped = activeCar.evMods?.[slot] === mod.id;
+                            return (
+                              <div
+                                key={`${slot}_${mod.id}`}
+                                className={`comic-panel flex flex-col justify-between p-3 ${
+                                  inStock > 0
+                                    ? 'ring-2 ring-amber-400'
+                                    : equipped
+                                      ? 'ring-2 ring-cyan-400'
+                                      : ''
+                                }`}
+                              >
+                                <div>
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="text-sm font-black text-white">{mod.name}</div>
+                                    {inStock > 0 && (
+                                      <span className="shrink-0 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
+                                        Varastossa ×{inStock}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="mt-1 text-xs text-slate-300">{mod.desc}</p>
+                                </div>
+                                <div className="mt-3 flex items-center justify-between gap-2">
+                                  <span className="font-mono text-sm font-black text-cyan-300">
+                                    {mod.price.toLocaleString('fi-FI')} €
+                                  </span>
+                                  <button
+                                    type="button"
+                                    disabled={money < mod.price}
+                                    onClick={() => buyModularPart('ev', slot, mod.id)}
+                                    className="comic-btn min-h-[38px] rounded-xl bg-cyan-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-cyan-300 disabled:bg-slate-800 disabled:text-slate-500"
+                                  >
+                                    Osta varastoon
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })
+                    )}
+                  </div>
+                </section>
+              ) : (
+                <section className="comic-card p-4">
+                  <h3 className="font-comic text-xl tracking-wide text-amber-300">
+                    🔧 Moottorin lisäviritysosat (Imusarja, Pakosarja, Cooleri, Polttoaine, Alakerta)
+                  </h3>
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {(
+                      Object.keys(ENGINE_SUB_MOD_CATALOG) as Array<
+                        keyof typeof ENGINE_SUB_MOD_CATALOG
+                      >
+                    ).flatMap((slot) =>
+                      ENGINE_SUB_MOD_CATALOG[slot]
+                        .filter((m) => m.price > 0)
+                        .map((mod) => {
+                          const inStock = ownedSubMods.filter(
+                            (p) => p.kind === 'engine' && p.slot === slot && p.modId === mod.id
+                          ).length;
+                          const equipped = activeCar.engineSubMods?.[slot] === mod.id;
+                          return (
+                            <div
+                              key={`${slot}_${mod.id}`}
+                              className={`comic-panel flex flex-col justify-between p-3 ${
+                                inStock > 0
+                                  ? 'ring-2 ring-amber-400'
+                                  : equipped
+                                    ? 'ring-2 ring-emerald-400'
+                                    : ''
+                              }`}
+                            >
+                              <div>
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="text-sm font-black text-white">{mod.name}</div>
+                                  {inStock > 0 && (
+                                    <span className="shrink-0 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
+                                      Varastossa ×{inStock}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="mt-1 text-xs text-slate-300">{mod.desc}</p>
+                              </div>
+                              <div className="mt-3 flex items-center justify-between gap-2">
+                                <span className="font-mono text-sm font-black text-amber-400">
+                                  {mod.price.toLocaleString('fi-FI')} €
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={money < mod.price}
+                                  onClick={() => buyModularPart('engine', slot, mod.id)}
+                                  className="comic-btn min-h-[38px] rounded-xl bg-purple-500 px-3 py-1.5 text-xs font-black text-white hover:bg-purple-400 disabled:bg-slate-800 disabled:text-slate-500"
+                                >
+                                  Osta varastoon
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })
+                    )}
+                  </div>
+                </section>
+              )}
+
+              {/* Ostettavat kevennysosat (Kuppipenkki, Konepelti, Lexan-lasit, Putkikeula) */}
+              <section className="comic-card p-4">
+                <h3 className="font-comic text-xl tracking-wide text-sky-300">
+                  🪶 Kevyet koriosat & sisustan kilpaosat
+                </h3>
+                <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                  {WEIGHT_SUB_MOD_CATALOG.filter(
+                    (w) => w.key !== 'rearSeatsRemoved' && w.key !== 'soundDeadeningRemoved'
+                  ).map((wMod) => {
+                    const inStock = ownedSubMods.filter(
+                      (p) => p.kind === 'weight' && p.modId === wMod.key
+                    ).length;
+                    const equipped = Boolean(activeCar.weightSubMods?.[wMod.key]);
+                    return (
+                      <div
+                        key={wMod.key}
+                        className={`comic-panel flex flex-col justify-between p-3 ${
+                          inStock > 0
+                            ? 'ring-2 ring-amber-400'
+                            : equipped
+                              ? 'ring-2 ring-emerald-400'
+                              : ''
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="text-sm font-black text-white">{wMod.name}</div>
+                            <span className="shrink-0 font-mono text-[11px] font-black text-emerald-300">
+                              {wMod.weightDeltaKg} kg
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-slate-300">{wMod.desc}</p>
+                        </div>
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <span className="font-mono text-sm font-black text-amber-400">
+                            {wMod.price.toLocaleString('fi-FI')} €
+                          </span>
+                          <button
+                            type="button"
+                            disabled={money < wMod.price}
+                            onClick={() => buyModularPart('weight', wMod.key, wMod.key)}
+                            className="comic-btn min-h-[38px] rounded-xl bg-sky-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-sky-300 disabled:bg-slate-800 disabled:text-slate-500"
+                          >
+                            Osta varastoon
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             </div>
           )}
 

@@ -148,7 +148,7 @@ export function LahtiMapHub() {
   const currentGarage = getGarageTier(garageTier);
   const nextEvent = getNextUpcomingEvent(day);
   const activeCar = cars.find((c) => c.instanceId === activeCarId) ?? null;
-  const ownedPartsCount = useGameStore((s) => s.ownedParts.length);
+  const unseenNewPartsCount = useGameStore((s) => s.unseenNewPartsCount);
   const kukonkoivuUnlocked = useGameStore((s) => s.kukonkoivuUnlocked);
   const bonusGarageSlots = useGameStore((s) => s.bonusGarageSlots);
   const totalGarageCap = currentGarage.capacity + bonusGarageSlots;
@@ -298,8 +298,8 @@ export function LahtiMapHub() {
       y: 385,
       accent: '#38bdf8',
       badgeText:
-        ownedPartsCount > 0
-          ? `${cars.length}/${totalGarageCap} • 🟢 +${ownedPartsCount} osaa`
+        unseenNewPartsCount > 0
+          ? `${cars.length}/${totalGarageCap} • 🟢 +${unseenNewPartsCount} uutta`
           : `${cars.length}/${totalGarageCap}`,
     },
     ...(kukonkoivuUnlocked

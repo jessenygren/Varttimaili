@@ -198,6 +198,14 @@ export interface OwnedPartItem {
   conditionPct?: number;
 }
 
+export interface OwnedSubModItem {
+  id: string;
+  kind: 'engine' | 'ev' | 'weight';
+  slot: string;
+  modId: string;
+  boughtFrom?: string;
+}
+
 export interface WorkbenchJob {
   id: string;
   ownedPartId: string;
@@ -297,6 +305,9 @@ interface GameState {
   kukonkoivuCompletedSeries: string[];
   activeKukonkoivuBracket: KukonkoivuBracketState | null;
   prestigeLevel: number;
+  hasBeatenGame: boolean;
+  unseenNewPartsCount: number;
+  ownedSubMods: OwnedSubModItem[];
   bonusGarageSlots: number;
   pendingWheelSpins: number;
   workbenchJobs: WorkbenchJob[];
@@ -373,6 +384,8 @@ interface GameState {
   repairComponent: (component: RepairableComponent, diy?: boolean) => boolean;
 
   // v0.6 Beta: Modular Tuning, Fluids, Ceramics, DIY Maintenance & Workbench
+  buyModularPart: (kind: 'engine' | 'ev' | 'weight', slot: string, modId: string) => boolean;
+  equipModularPart: (kind: 'engine' | 'ev' | 'weight', slot: string, modId: string) => boolean;
   buyEngineSubMod: (slot: keyof EngineSubMods, modId: string) => boolean;
   toggleWeightSubMod: (modId: keyof WeightSubMods) => boolean;
   buyEvMod: (slot: keyof EvMods, modId: string) => boolean;
@@ -943,6 +956,9 @@ function createInitialState() {
     kukonkoivuCompletedSeries: [] as string[],
     activeKukonkoivuBracket: null as KukonkoivuBracketState | null,
     prestigeLevel: 0,
+    hasBeatenGame: false,
+    unseenNewPartsCount: 0,
+    ownedSubMods: [] as OwnedSubModItem[],
     bonusGarageSlots: 0,
     pendingWheelSpins: 0,
     workbenchJobs: [] as WorkbenchJob[],
@@ -1001,7 +1017,11 @@ export const useGameStore = create<GameState>()(
       dismissTitleScreen: () => set({ titleScreenVisible: false, profileOpen: true }),
 
       setProfileOpen: (open) => set({ profileOpen: open }),
-      setLocation: (loc) => set({ currentLocation: loc }),
+      setLocation: (loc) =>
+        set((s) => ({
+          currentLocation: loc,
+          unseenNewPartsCount: loc === 'sopenkorpi' ? 0 : s.unseenNewPartsCount,
+        })),
       setGarageTab: (tab) => set({ garageTab: tab }),
       setKujalaTab: (tab) => set({ kujalaTab: tab }),
       openKujalaRepair: () => set({ currentLocation: 'kujala', kujalaTab: 'repair', lastRaceResult: null }),
@@ -1286,6 +1306,7 @@ export const useGameStore = create<GameState>()(
           money: state.money - finalPrice,
           magazineCoupon: hasMagCoupon ? 'none' : state.magazineCoupon,
           ownedParts: [...state.ownedParts, newItem],
+          unseenNewPartsCount: state.unseenNewPartsCount + 1,
           toastMessage: `Ostettu osavarastoon: ${part.name} (-${finalPrice} €)! Asenna osa omassa tallissa.${
             hasMagCoupon ? ' (Lehden -25 % kuponki käytetty!)' : ''
           }`,
@@ -1916,6 +1937,10 @@ export const useGameStore = create<GameState>()(
             cars: delivery.cars,
             ownedParts: wb.ownedParts,
             workbenchJobs: wb.remainingJobs,
+            unseenNewPartsCount:
+              s.unseenNewPartsCount +
+              (delivery.ownedParts.length - s.ownedParts.length) +
+              wb.finishedNames.length,
             activeCarId: s.activeCarId ?? delivery.cars[0]?.instanceId ?? null,
             pendingDeliveries: delivery.remaining,
             playerListings: sales.remaining,
@@ -2099,6 +2124,10 @@ export const useGameStore = create<GameState>()(
             cars: delivery.cars,
             ownedParts: wb.ownedParts,
             workbenchJobs: wb.remainingJobs,
+            unseenNewPartsCount:
+              s.unseenNewPartsCount +
+              (delivery.ownedParts.length - s.ownedParts.length) +
+              wb.finishedNames.length,
             activeCarId: s.activeCarId ?? delivery.cars[0]?.instanceId ?? null,
             pendingDeliveries: delivery.remaining,
             playerListings: sales.remaining,
@@ -2844,6 +2873,8 @@ export const useGameStore = create<GameState>()(
           activeKukonkoivuBracket: nextBracket,
           bonusGarageSlots: nextBonusSlots,
           pendingWheelSpins: nextWheelSpins,
+          hasBeatenGame:
+            state.hasBeatenGame || seasonSummary?.outcome === 'champion',
           morningPopup: allNighterRace
             ? buildAllNighterPopup(adv.day, nextWeatherForRace)
             : state.morningPopup,
@@ -3328,6 +3359,265 @@ export const useGameStore = create<GameState>()(
         return true;
       },
 
+      buyModularPart: (kind, slot, modId) => {
+        const state = get();
+        let name = '';
+        let price = 0;
+
+        if (kind === 'engine') {
+          const list =
+            ENGINE_SUB_MOD_CATALOG[slot as keyof EngineSubMods] as
+              | Array<{ id: string; name: string; price: number }>
+              | undefined;
+          const found = list?.find((m) => m.id === modId);
+          if (!found || found.price <= 0) return false;
+          name = found.name;
+          price = found.price;
+        } else if (kind === 'ev') {
+          const list =
+            EV_MOD_CATALOG[slot as keyof EvMods] as
+              | Array<{ id: string; name: string; price: number }>
+              | undefined;
+          const found = list?.find((m) => m.id === modId);
+          if (!found || found.price <= 0) return false;
+          name = found.name;
+          price = found.price;
+        } else {
+          const found = WEIGHT_SUB_MOD_CATALOG.find((w) => w.key === modId);
+          if (!found || found.price <= 0) return false;
+          name = found.name;
+          price = found.price;
+        }
+
+        const ev = getEventForDay(state.day);
+        const hasMagCoupon = state.magazineCoupon === 'kujala_25';
+        const discountMult =
+          (ev?.type === 'kujala_sale' ? 0.8 : 1.0) * (hasMagCoupon ? 0.75 : 1.0);
+        const finalPrice = Math.round(price * discountMult);
+        if (state.money < finalPrice) {
+          set({ toastMessage: `Rahat eivät riitä (${finalPrice.toLocaleString('fi-FI')} €)!` });
+          return false;
+        }
+
+        const newItem: OwnedSubModItem = {
+          id: `submod_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          kind,
+          slot,
+          modId,
+          boughtFrom: 'Kujala Tuning Shop',
+        };
+        triggerUiFx({
+          kind: 'cash',
+          title: 'OSA VARASTOON!',
+          subtitle: `${name} • Asenna omassa tallissa!`,
+        });
+        set({
+          money: state.money - finalPrice,
+          magazineCoupon: hasMagCoupon ? 'none' : state.magazineCoupon,
+          ownedSubMods: [...state.ownedSubMods, newItem],
+          unseenNewPartsCount: state.unseenNewPartsCount + 1,
+          toastMessage: `Ostettu osavarastoon: ${name} (-${finalPrice.toLocaleString('fi-FI')} €)! Asenna osa omassa tallissa.`,
+        });
+        return true;
+      },
+
+      equipModularPart: (kind, slot, modId) => {
+        const state = get();
+        const car = state.cars.find((c) => c.instanceId === state.activeCarId);
+        if (!car) return false;
+        const isEv = getCarModel(car.modelId).engineType === 'electric';
+
+        if (kind === 'engine') {
+          if (isEv) {
+            set({ toastMessage: 'Polttomoottorin viritysosat eivät sovi sähköautoon!' });
+            return false;
+          }
+          const k = slot as keyof EngineSubMods;
+          const prevId = car.engineSubMods?.[k] ?? 'stock';
+          if (prevId === modId) return false;
+          const nextInv = [...state.ownedSubMods];
+          if (modId !== 'stock') {
+            const idx = nextInv.findIndex(
+              (p) => p.kind === 'engine' && p.slot === slot && p.modId === modId
+            );
+            if (idx === -1) {
+              set({ toastMessage: 'Tätä osaa ei ole osavarastossasi — osta se Kujalasta!' });
+              return false;
+            }
+            nextInv.splice(idx, 1);
+          }
+          if (prevId && prevId !== 'stock') {
+            nextInv.push({
+              id: `submod_ret_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+              kind: 'engine',
+              slot,
+              modId: prevId,
+              boughtFrom: 'Purettu omasta autosta',
+            });
+          }
+          const def = (ENGINE_SUB_MOD_CATALOG[k] as Array<{ id: string; name: string }>).find(
+            (m) => m.id === modId
+          );
+          triggerUiFx({
+            kind: 'wrench',
+            title: modId === 'stock' ? 'PALAUTETTU VAKIOKSI!' : 'ASENNETTU!',
+            subtitle: def?.name ?? modId,
+          });
+          set({
+            ownedSubMods: nextInv,
+            cars: state.cars.map((c) =>
+              c.instanceId === car.instanceId
+                ? {
+                    ...c,
+                    engineSubMods: {
+                      ...(c.engineSubMods ?? createDefaultEngineSubMods()),
+                      [k]: modId,
+                    },
+                  }
+                : c
+            ),
+            toastMessage:
+              modId === 'stock'
+                ? `Palautettu vakioksi — vanha osa siirretty osavarastoon.`
+                : `Asennettu tallissa: ${def?.name ?? modId}!`,
+          });
+          return true;
+        }
+
+        if (kind === 'ev') {
+          if (!isEv) {
+            set({ toastMessage: 'EV-viritysosat sopivat vain sähköautoihin!' });
+            return false;
+          }
+          const k = slot as keyof EvMods;
+          const prevId = car.evMods?.[k] ?? 'stock';
+          if (prevId === modId) return false;
+          const def = (EV_MOD_CATALOG[k] as Array<{ id: string; name: string; price: number }>).find(
+            (m) => m.id === modId
+          );
+          if (modId !== 'stock' && (def?.price ?? 0) >= 10000 && getGarageTierRank(state.garageTier) < 3) {
+            set({
+              toastMessage:
+                'Äärimmäisten EV-kilpaosien asennus vaatii Jokimaan Motorsport-keskuksen (Taso 3)!',
+            });
+            return false;
+          }
+          const nextInv = [...state.ownedSubMods];
+          if (modId !== 'stock') {
+            const idx = nextInv.findIndex(
+              (p) => p.kind === 'ev' && p.slot === slot && p.modId === modId
+            );
+            if (idx === -1) {
+              set({ toastMessage: 'Tätä EV-osaa ei ole osavarastossasi — osta se Kujalasta!' });
+              return false;
+            }
+            nextInv.splice(idx, 1);
+          }
+          if (prevId && prevId !== 'stock') {
+            nextInv.push({
+              id: `submod_ret_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+              kind: 'ev',
+              slot,
+              modId: prevId,
+              boughtFrom: 'Purettu omasta autosta',
+            });
+          }
+          triggerUiFx({
+            kind: 'wrench',
+            title: modId === 'stock' ? 'PALAUTETTU VAKIOKSI!' : '⚡ EV-OSA ASENNETTU!',
+            subtitle: def?.name ?? modId,
+          });
+          set({
+            ownedSubMods: nextInv,
+            cars: state.cars.map((c) =>
+              c.instanceId === car.instanceId
+                ? {
+                    ...c,
+                    evMods: {
+                      ...(c.evMods ?? createDefaultEvMods()),
+                      [k]: modId,
+                    },
+                  }
+                : c
+            ),
+            toastMessage:
+              modId === 'stock'
+                ? 'Palautettu vakioksi — vanha EV-osa siirretty osavarastoon.'
+                : `Asennettu tallissa: ${def?.name ?? modId}!`,
+          });
+          return true;
+        }
+
+        // kind === 'weight'
+        const wKey = modId as keyof WeightSubMods;
+        const wDef = WEIGHT_SUB_MOD_CATALOG.find((w) => w.key === wKey);
+        if (!wDef) return false;
+        const currentlyOn = Boolean(car.weightSubMods?.[wKey]);
+        const isDiyStrip = wKey === 'rearSeatsRemoved' || wKey === 'soundDeadeningRemoved';
+
+        if (currentlyOn) {
+          const nextInv = [...state.ownedSubMods];
+          if (!isDiyStrip) {
+            nextInv.push({
+              id: `submod_ret_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+              kind: 'weight',
+              slot: wKey,
+              modId: wKey,
+              boughtFrom: 'Purettu omasta autosta',
+            });
+          }
+          set({
+            ownedSubMods: nextInv,
+            cars: state.cars.map((c) =>
+              c.instanceId === car.instanceId
+                ? {
+                    ...c,
+                    weightSubMods: {
+                      ...(c.weightSubMods ?? createDefaultWeightSubMods()),
+                      [wKey]: false,
+                    },
+                  }
+                : c
+            ),
+            toastMessage: `Palautettu vakio-osa: ${wDef.name}.`,
+          });
+          return true;
+        }
+
+        const nextInv = [...state.ownedSubMods];
+        if (!isDiyStrip) {
+          const idx = nextInv.findIndex((p) => p.kind === 'weight' && p.modId === wKey);
+          if (idx === -1) {
+            set({
+              toastMessage: `${wDef.name} puuttuu osavarastostasi — osta se ensin Kujalasta!`,
+            });
+            return false;
+          }
+          nextInv.splice(idx, 1);
+        }
+        triggerUiFx({
+          kind: 'wrench',
+          title: 'KEVENNETTY!',
+          subtitle: `${wDef.name} (${wDef.weightDeltaKg} kg)`,
+        });
+        set({
+          ownedSubMods: nextInv,
+          cars: state.cars.map((c) =>
+            c.instanceId === car.instanceId
+              ? {
+                  ...c,
+                  weightSubMods: {
+                    ...(c.weightSubMods ?? createDefaultWeightSubMods()),
+                    [wKey]: true,
+                  },
+                }
+              : c
+          ),
+          toastMessage: `Asennettu: ${wDef.name} (${wDef.weightDeltaKg} kg)!`,
+        });
+        return true;
+      },
+
       buyEngineSubMod: (slot, modId) => {
         const state = get();
         const car = state.cars.find((c) => c.instanceId === state.activeCarId);
@@ -3796,10 +4086,10 @@ export const useGameStore = create<GameState>()(
 
       startNewGamePlusPrestige: () => {
         const state = get();
-        if (state.divisionIndex < DIVISIONS.length - 1 && state.trophies < 1) {
+        if (!state.hasBeatenGame) {
           set({
             toastMessage:
-              'New Game+ (Prestige) avautuu, kun olet voittanut Top Fuel SM -sarjan tai mestaruuden!',
+              'New Game+ (Prestige) avautuu vasta, kun olet ajanut ja voittanut kaikki divisioonat Top Fuel SM -mestaruuteen asti!',
           });
           return false;
         }
@@ -3811,6 +4101,7 @@ export const useGameStore = create<GameState>()(
         });
         set({
           prestigeLevel: nextPrestige,
+          hasBeatenGame: false,
           divisionIndex: 0,
           raceInSeason: 0,
           playerPoints: 0,
@@ -3821,6 +4112,7 @@ export const useGameStore = create<GameState>()(
           pendingWheelSpins: state.pendingWheelSpins + 1,
           toastMessage: `⭐ NEW GAME+ PRESTIGE ${nextPrestige} ALOITETTU! Autosi, rahasi ja tallisi säilyivät — vastustajat ovat nyt entistä rajumpia!`,
         });
+        get().unlockAchievements(['prestige_hero']);
         return true;
       },
 
@@ -3863,6 +4155,7 @@ export const useGameStore = create<GameState>()(
           };
           set({
             ownedParts: [...state.ownedParts, newItem],
+            unseenNewPartsCount: state.unseenNewPartsCount + 1,
             pendingWheelSpins: nextSpins,
           });
           return `🔧 Laatuosa varastoon: ${picked.name} (100 %)!`;
@@ -3980,6 +4273,9 @@ export const useGameStore = create<GameState>()(
         kukonkoivuCompletedSeries: state.kukonkoivuCompletedSeries,
         activeKukonkoivuBracket: state.activeKukonkoivuBracket,
         prestigeLevel: state.prestigeLevel,
+        hasBeatenGame: state.hasBeatenGame,
+        unseenNewPartsCount: state.unseenNewPartsCount,
+        ownedSubMods: state.ownedSubMods,
         bonusGarageSlots: state.bonusGarageSlots,
         pendingWheelSpins: state.pendingWheelSpins,
         workbenchJobs: state.workbenchJobs,
@@ -4062,6 +4358,10 @@ export const useGameStore = create<GameState>()(
           activeKukonkoivuBracket: persisted.activeKukonkoivuBracket ?? null,
           prestigeLevel:
             typeof persisted.prestigeLevel === 'number' ? persisted.prestigeLevel : 0,
+          hasBeatenGame: Boolean(persisted.hasBeatenGame),
+          unseenNewPartsCount:
+            typeof persisted.unseenNewPartsCount === 'number' ? persisted.unseenNewPartsCount : 0,
+          ownedSubMods: Array.isArray(persisted.ownedSubMods) ? persisted.ownedSubMods : [],
           bonusGarageSlots:
             typeof persisted.bonusGarageSlots === 'number' ? persisted.bonusGarageSlots : 0,
           pendingWheelSpins:
