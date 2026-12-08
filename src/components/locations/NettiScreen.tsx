@@ -35,6 +35,8 @@ import { getGarageTier } from '../../data/world';
 import { estimateCarMarketValue, useGameStore } from '../../store/useGameStore';
 import { CarCountry, CarDecade, CarParts, EngineType } from '../../types';
 import { CarSideArt } from '../art/CarSideArt';
+import { getLocalizedCarDescription } from '../../i18n/dataTranslationsEn';
+import { useI18n } from '../../i18n/translations';
 
 type NettiSite = 'home' | 'naamakirja' | 'roti' | 'webshops' | 'verkkoauto' | 'myy';
 type ForeignShopId = 'jdm' | 'usa' | 'de' | 'aladdin';
@@ -120,6 +122,7 @@ function getSaleChanceHint(asking: number, market: number): { label: string; col
 }
 
 export function NettiScreen() {
+  const { tx, lang } = useI18n();
   const money = useGameStore((s) => s.money);
   const day = useGameStore((s) => s.day);
   const cars = useGameStore((s) => s.cars);
@@ -1513,8 +1516,8 @@ export function NettiScreen() {
               const model = getCarModel(item.modelId);
               const canAfford = money >= item.price;
               const bonusLabels: string[] = [];
-              if (item.bonusParts.exhaust) bonusLabels.push('Viriputkisto');
-              if (item.bonusParts.tires) bonusLabels.push('Semisliksit');
+              if (item.bonusParts.exhaust) bonusLabels.push(tx('Viriputkisto', 'Sport Exhaust'));
+              if (item.bonusParts.tires) bonusLabels.push(tx('Semisliksit', 'Semi-Slicks'));
 
               return (
                 <div
@@ -1527,7 +1530,7 @@ export function NettiScreen() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="rounded-md border-2 border-slate-950 bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase text-slate-950">
-                          🔑 KÄYTETTY
+                          🔑 {tx('KÄYTETTY', 'USED')}
                         </span>
                         <span className="rounded-md border-2 border-slate-950 bg-slate-800 px-2 py-0.5 text-[10px] font-black text-slate-200">
                           {item.mileageKm.toLocaleString('fi-FI')} km • {model.country}
@@ -1551,11 +1554,13 @@ export function NettiScreen() {
                       />
                     </div>
 
-                    <p className="text-xs italic text-slate-300">&ldquo;{item.description}&rdquo;</p>
+                    <p className="text-xs italic text-slate-300">
+                      &ldquo;{lang === 'en' ? getLocalizedCarDescription(model, 'en') : item.description}&rdquo;
+                    </p>
 
                     <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-[11px]">
                       <span className="rounded bg-slate-900 px-2 py-0.5 text-slate-300">
-                        Kone {item.condition.engine}%
+                        {tx('Kone', 'Engine')} {item.condition.engine}%
                       </span>
                       <span className="rounded bg-slate-900 px-2 py-0.5 text-slate-300">
                         Laatikko {item.condition.gearbox}%

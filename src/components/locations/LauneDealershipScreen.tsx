@@ -7,6 +7,7 @@ import { useGameStore } from '../../store/useGameStore';
 import { CarCountry, CarDecade, DealershipId, Drivetrain, EngineType } from '../../types';
 import { CarClassBadge } from '../CarClassBadge';
 import { CarSideArt } from '../art/CarSideArt';
+import { getLocalizedCarDescription } from '../../i18n/dataTranslationsEn';
 import { useI18n } from '../../i18n/translations';
 import { LocationShell } from './LocationShell';
 
@@ -97,7 +98,7 @@ const DEALERSHIP_CONFIG: Record<
 };
 
 export function LauneDealershipScreen({ dealershipId = 'laune' }: { dealershipId?: DealershipId }) {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const money = useGameStore((s) => s.money);
   const cars = useGameStore((s) => s.cars);
   const garageTier = useGameStore((s) => s.garageTier);
@@ -457,7 +458,9 @@ export function LauneDealershipScreen({ dealershipId = 'laune' }: { dealershipId
                       </div>
                     )}
 
-                    <p className="text-xs text-slate-300">{model.description}</p>
+                    <p className="text-xs text-slate-300">
+                      {getLocalizedCarDescription(model, lang)}
+                    </p>
 
                     <div className="mt-3 grid grid-cols-5 gap-1 text-center font-mono text-xs">
                       <div className="comic-panel py-1.5">

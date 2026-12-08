@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { getCarModel, PAINT_COLORS } from '../../data/cars';
 import { useGameStore } from '../../store/useGameStore';
+import { useI18n } from '../../i18n/translations';
 import { CustomWheelStyleId, HeadlightTypeId, LiveryWrapId, WindowTintId } from '../../types';
 import { CarSideArt } from '../art/CarSideArt';
 import { LocationShell } from './LocationShell';
@@ -149,6 +150,7 @@ const HEADLIGHT_OPTIONS: Array<{
 ];
 
 export function DetailPutkaScreen() {
+  const { tx } = useI18n();
   const money = useGameStore((s) => s.money);
   const cars = useGameStore((s) => s.cars);
   const activeCarId = useGameStore((s) => s.activeCarId);
@@ -209,7 +211,10 @@ export function DetailPutkaScreen() {
   return (
     <LocationShell
       title="Detail Putka"
-      subtitle="Länsi-Lahti / Hollola — Automaalaamo, vanteet, teippaukset, tummennukset & ajovalot"
+      subtitle={tx(
+        'Länsi-Lahti / Hollola — Automaalaamo, vanteet, teippaukset, tummennukset & ajovalot',
+        'West Lahti / Hollola — Paint shop, custom wheels, vinyl wraps, window tints & headlights'
+      )}
       accentColor="#ec4899"
       sceneImage="/scenes/detail_putka.jpg"
     >
@@ -235,14 +240,19 @@ export function DetailPutkaScreen() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-pink-400">
-                  <span>Maalauskopin live-esikatselu (Ajoon valittu auto)</span>
+                  <span>
+                    {tx(
+                      'Maalauskopin live-esikatselu (Ajoon valittu auto)',
+                      'Paint Booth Live Preview (Active Car)'
+                    )}
+                  </span>
                   {hasAnyPreview && (
                     <button
                       type="button"
                       onClick={clearPreviews}
                       className="rounded bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950 hover:bg-amber-300"
                     >
-                      Nollaa esikatselu
+                      {tx('Nollaa esikatselu', 'Reset preview')}
                     </button>
                   )}
                 </div>
@@ -250,19 +260,19 @@ export function DetailPutkaScreen() {
               </div>
               <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
                 <span className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200">
-                  Vanteet:{' '}
+                  {tx('Vanteet:', 'Wheels:')}{' '}
                   <strong className="text-pink-300">
                     {WHEEL_OPTIONS.find((w) => w.id === (previewWheel ?? activeCar.customWheelStyle ?? 'stock'))?.name}
                   </strong>
                 </span>
                 <span className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200">
-                  Teippi:{' '}
+                  {tx('Teippi:', 'Wrap:')}{' '}
                   <strong className="text-amber-300">
                     {WRAP_OPTIONS.find((w) => w.id === (previewWrap ?? activeCar.liveryWrap ?? 'none'))?.name}
                   </strong>
                 </span>
                 <span className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200">
-                  Valot:{' '}
+                  {tx('Valot:', 'Lights:')}{' '}
                   <strong className="text-yellow-300">
                     {HEADLIGHT_OPTIONS.find((h) => h.id === (previewLight ?? activeCar.headlightType ?? 'halogen'))?.name}
                   </strong>
@@ -363,7 +373,10 @@ export function DetailPutkaScreen() {
               <div className="comic-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-comic text-xl tracking-wide text-pink-300">
-                    Värisekoitin — Säädä oma sävy (250 € • ⏱ +1 jakso)
+                    {tx(
+                      'Värisekoitin — Säädä oma sävy (250 € • ⏱ +1 jakso)',
+                      'Color Mixer — Dial in Custom Paint (250 € • ⏱ +1 period)'
+                    )}
                   </h3>
                   <div className="flex items-center gap-2">
                     <span
@@ -380,7 +393,7 @@ export function DetailPutkaScreen() {
                   {/* Hue Slider */}
                   <div>
                     <div className="mb-1 flex justify-between text-xs font-bold text-slate-300">
-                      <span>Sävy (Hue)</span>
+                      <span>{tx('Sävy (Hue)', 'Hue')}</span>
                       <span className="font-mono text-pink-300">{hue}°</span>
                     </div>
                     <input
@@ -401,7 +414,7 @@ export function DetailPutkaScreen() {
                   {/* Saturation Slider */}
                   <div>
                     <div className="mb-1 flex justify-between text-xs font-bold text-slate-300">
-                      <span>Kylläisyys (Saturation)</span>
+                      <span>{tx('Kylläisyys (Saturation)', 'Saturation')}</span>
                       <span className="font-mono text-pink-300">{sat} %</span>
                     </div>
                     <input
@@ -421,7 +434,7 @@ export function DetailPutkaScreen() {
                   {/* Lightness Slider */}
                   <div>
                     <div className="mb-1 flex justify-between text-xs font-bold text-slate-300">
-                      <span>Kirkkaus (Lightness)</span>
+                      <span>{tx('Kirkkaus (Lightness)', 'Lightness')}</span>
                       <span className="font-mono text-pink-300">{light} %</span>
                     </div>
                     <input

@@ -255,6 +255,98 @@ export function HelpGuideModal() {
           )}
 
           {tab === 'locations' && (
+            lang === 'en' ? (
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="comic-panel p-3">
+                  <strong className="text-red-400">🏁 Vesivehmaa Airfield</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    402 m season championship races (with division limits), free test runs, cash
+                    side bets, and midnight illegal street races. Daily weather affects grip and
+                    power.
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-blue-400">🛣️ Highway E75 (Motorway)</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Drive north or south! Test your top speed, complete high-paying courier jobs
+                    (takes a full day), and stop by the Highway E75 Diner along the way.
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-amber-300">☕ Highway E75 Diner</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Coffee (+10% Focus), meat pie (+25% Focus), coffee table gossip, daily{' '}
+                    <em>Päijät-Hämeen Sanomat</em> newspaper, plus <strong>Ruplapotti</strong> and{' '}
+                    <strong>SokeriPokeri</strong> arcade machines!
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-sky-400">🔧 My Garage (Sopenkorpi → Jokimaa)</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Install stored parts (instant, 0 time cost!), inspect stats, tune boost/gears/
+                    tire pressure, and run Dyno pulls. Expand up to the 12-car Jokimaa Race Hall!
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-pink-400">🎨 Detail Putka</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Custom paint &amp; styling shop on the west side of the map! Full HSL paint
+                    mixer, 9 custom wheel styles, vinyl wraps, window tints, and custom headlights
+                    with live preview.
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-purple-400">⚙️ Kujala Tuning &amp; Machine Shop</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Performance parts, 2&quot;–4.5&quot; exhausts, <strong>engine swaps</strong>{' '}
+                    (2JZ, LS3, Rotary, Diesel), precision machining, and full repairs (1–14 days
+                    depending on damage).
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-orange-400">🚗 Laune Car Dealership</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    New and nearly new daily drivers, sport wagons, and EVs for reliable driving and
+                    modern tuning builds.
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-yellow-400">🏚️ Mukkula Used Cars</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Used 1950s–1990s classics, cheap RWD beaters, and diesel sleepers. Always check
+                    condition and mileage before buying!
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-rose-400">🏎️ Ahtiala High-End &amp; Racing</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Rare supercars, factory race cars, Pro Mod builds, and{' '}
+                    <strong>Top Fuel dragsters</strong> for the highest divisions!
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-emerald-400">⛽ Möysän Esso</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Fill up 98E5, E85, Diesel or Nitromethane, refill NOS bottles, pick up courier
+                    jobs and sponsors, or work a <strong>Shift</strong> for quick cash!
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-amber-400">🍺 Kilpiäinen Terrace</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Hit the sauna (100% Focus), grill sausages (rumors &amp; side bets), have a cold
+                    beer (sets DUI ban until morning), or sleep overnight.
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-indigo-400">🏠 Home — Liipola</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Your home base! Browse the web on your PC, grab coffee, read BTi magazines,
+                    track your <strong>To-Do Achievements</strong>, and <strong>sleep until morning</strong>.
+                  </p>
+                </div>
+              </div>
+            ) : (
             <div className="grid gap-2.5 sm:grid-cols-2">
               <div className="comic-panel p-3">
                 <strong className="text-red-400">🏁 Vesivehmaan lentokenttä</strong>
@@ -346,9 +438,52 @@ export function HelpGuideModal() {
                 </p>
               </div>
             </div>
+            )
           )}
 
           {tab === 'shops' && (
+            lang === 'en' ? (
+              <div className="space-y-2.5">
+                <div className="comic-panel p-3">
+                  <strong className="text-amber-400">verkkoauto.auto &amp; Sell Yours</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Buy used cars from private sellers cheaper than dealerships, OR list your own
+                    cars and spare tuning parts for instant sale or custom asking price!
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-blue-400">Naamakirja — Marketplace</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Open via the top bar <strong>Browser</strong> button or your home PC! Daily
+                    rotating used performance parts and surprise garage finds from local sellers.
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-red-400">roti.tori (Swap Meet)</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Cheap garage-cleanout parts, 25 L E85 cans, spare NOS bottles, and quirky Focus
+                    finds (like fuzzy dice &amp; 10 mm sockets).
+                  </p>
+                </div>
+                <div className="comic-panel p-3">
+                  <strong className="text-purple-400">
+                    International Stores (🇯🇵 JDM-Parts.jp • 🇺🇸 PeakDragUSA • 🇩🇪 AutobahnTuning.de)
+                  </strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Premium brand performance parts and <strong>rare exclusive import cars</strong>{' '}
+                    not sold in Finland. Shipping takes 3–10 days straight to your garage!
+                  </p>
+                </div>
+                <div className="comic-panel border-orange-500/40 p-3">
+                  <strong className="text-orange-400">🪔 AladdinBaba.auto</strong>
+                  <p className="mt-0.5 text-xs text-slate-300">
+                    Budget discount webshop packed with unbranded turbos, slicks, gearboxes, and
+                    nitrous kits at wild discounts! 3–4 days from EU warehouse or 5–7 days from
+                    China.
+                  </p>
+                </div>
+              </div>
+            ) : (
             <div className="space-y-2.5">
               <div className="comic-panel p-3">
                 <strong className="text-amber-400">verkkoauto.auto &amp; Myy omat</strong>
@@ -391,9 +526,55 @@ export function HelpGuideModal() {
                 </p>
               </div>
             </div>
+            )
           )}
 
           {tab === 'calendar' && (
+            lang === 'en' ? (
+              <div className="space-y-2.5">
+                <div className="comic-panel p-3.5">
+                  <h2 className="font-comic text-xl text-purple-300">
+                    Daily Cycle (Morning → Day → Evening → Night)
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-300 sm:text-sm">
+                    Each day has four periods: <strong>MORNING</strong>, <strong>DAY</strong>,{' '}
+                    <strong>EVENING</strong>, and <strong>NIGHT</strong>. Racing, sauna, and dining
+                    advance the clock, while installing parts in your own garage is{' '}
+                    <strong>instant (0 periods)</strong>. E75 courier runs take a{' '}
+                    <strong>full day</strong>, and Kujala repairs take <strong>1–14 days</strong>{' '}
+                    depending on damage. Sleeping advances to the next morning, refreshing weather,
+                    online listings, deliveries, and repairs!
+                  </p>
+                </div>
+                <div className="comic-panel p-3.5">
+                  <h2 className="font-comic text-xl text-amber-400">
+                    Lahti Summer Calendar Events
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-300 sm:text-sm">
+                    Click the date badge in the top bar to open the 14-day calendar. Special event
+                    days include:
+                  </p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-slate-300">
+                    <li>
+                      <strong>Kujala Tuning Day (-20%):</strong> Discounts on all parts &amp;
+                      machining!
+                    </li>
+                    <li>
+                      <strong>Laune Cruising (+50%):</strong> Bigger payouts from cruising &amp;
+                      friendly challenges!
+                    </li>
+                    <li>
+                      <strong>Vesivehmaa GP &amp; Drag Festival (2x €):</strong> Double prize money
+                      in season races!
+                    </li>
+                    <li>
+                      <strong>Möysän Esso Cheap Fuel (-35%):</strong> Discounted petrol, E85,
+                      Diesel, Nitro &amp; NOS!
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            ) : (
             <div className="space-y-2.5">
               <div className="comic-panel p-3.5">
                 <h2 className="font-comic text-xl text-purple-300">
@@ -435,6 +616,7 @@ export function HelpGuideModal() {
                 </ul>
               </div>
             </div>
+            )
           )}
 
           {tab === 'changelog' && (

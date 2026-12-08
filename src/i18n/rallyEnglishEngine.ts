@@ -1,3 +1,5 @@
+import { DATA_TRANSLATIONS_EN } from './dataTranslationsEn';
+
 /**
  * Clean, exact-phrase & safe structured-pattern English localization engine.
  * NEVER does word-by-word substitution inside sentences — zero mixed-language gibberish!
@@ -578,6 +580,10 @@ const SAFE_TEMPLATE_RULES: Array<[RegExp, string]> = [
   [/^Avattu:\s*(\d+)\s*\/\s*(\d+)$/i, 'Unlocked: $1 / $2'],
   [/^📅 Avattu:\s*(\d+)\s*\/\s*(\d+)$/i, '📅 Unlocked: $1 / $2'],
   [/^Saapuu Pv (\d+) \((\d+) pv\)$/i, 'Arrives Day $1 ($2d)'],
+  [/^🎨 Maalaa auto tällä sävyllä \((#[0-9A-F]{6}) • 250 €\)$/i, '🎨 Paint car this color ($1 • 250 €)'],
+  [/^Maalaa auto tällä sävyllä \((#[0-9A-F]{6}) • 250 €\)$/i, 'Paint car this color ($1 • 250 €)'],
+  [/^● (\d+) kohdetta vapaana$/i, '● $1 items available'],
+  [/^★ (\d+) AUTOA HAUSSA$/i, '★ $1 CARS FOUND'],
 ];
 
 /** Complete English translations for all Finnish NPC rival nicknames (inside quotes) */
@@ -697,9 +703,10 @@ export function translateToRallyEnglish(raw: string): string {
     }
   }
 
-  // 1. Exact phrase lookup
-  if (EXACT_PHRASES[trimmed]) {
-    const out = leadingWs + EXACT_PHRASES[trimmed] + trailingWs;
+  // 1. Exact phrase lookup (UI dictionary + complete Parts/Engines/Divisions/Paints data catalog)
+  const exactMatch = EXACT_PHRASES[trimmed] ?? DATA_TRANSLATIONS_EN[trimmed];
+  if (exactMatch) {
+    const out = leadingWs + exactMatch + trailingWs;
     translationCache.set(raw, out);
     return out;
   }

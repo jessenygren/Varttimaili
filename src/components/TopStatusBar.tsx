@@ -66,6 +66,14 @@ export function TopStatusBar() {
 
   const dateInfo = getCalendarDateInfo(day);
   const todInfo = TIME_OF_DAY_INFO[timeOfDay];
+  const todLabel =
+    timeOfDay === 'morning'
+      ? tx('Aamu', 'Morning')
+      : timeOfDay === 'afternoon'
+        ? tx('Päivä', 'Day')
+        : timeOfDay === 'evening'
+          ? tx('Ilta', 'Evening')
+          : tx('Yö', 'Night');
   const todayEvent = getEventForDay(day);
 
   const resetDialogRef = useRef<HTMLDialogElement>(null);
@@ -131,7 +139,7 @@ export function TopStatusBar() {
                 style={{ backgroundColor: todInfo.badgeBg, color: todInfo.badgeText }}
               >
                 <span>
-                  {dateInfo.dateLabel} {todInfo.label}
+                  {dateInfo.dateLabel} {todLabel}
                 </span>
                 {todayEvent && (
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-red-600 ring-1 ring-white" />
@@ -290,7 +298,7 @@ export function TopStatusBar() {
             >
               <Trophy className="h-2.5 w-2.5" aria-hidden="true" />
               <span>
-                {daysLeftInSeason}pv ({raceInSeason}/{division.racesPerSeason})
+                {daysLeftInSeason}{tx('pv', 'd')} ({raceInSeason}/{division.racesPerSeason})
               </span>
             </button>
 
@@ -691,7 +699,7 @@ export function TopStatusBar() {
             >
               <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="font-mono">
-                {dateInfo.fullLabel} • {todInfo.label}
+                {dateInfo.fullLabel} • {todLabel}
               </span>
               {todayEvent && (
                 <span className="inline-block h-2 w-2 rounded-full bg-red-600 ring-2 ring-white" />
@@ -798,7 +806,7 @@ export function TopStatusBar() {
               <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">{division.shortName}</span>
               <span className="font-mono text-[11px]">
-                • {daysLeftInSeason === 0 ? 'VIIM. PV!' : `${daysLeftInSeason} pv`} ({raceInSeason}/{division.racesPerSeason})
+                • {daysLeftInSeason === 0 ? tx('VIIM. PV!', 'LAST DAY!') : `${daysLeftInSeason}${tx(' pv', 'd')}`} ({raceInSeason}/{division.racesPerSeason})
               </span>
             </button>
 

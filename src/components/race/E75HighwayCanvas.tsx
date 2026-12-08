@@ -36,6 +36,7 @@ import { drawTopDownCarModel } from '../../engine/carCanvasRenderer';
 import { computeCarSpecs, evaluateTorqueCurveAtRpm, getHiddenKnockoffRisk } from '../../engine/carSpecs';
 import { buildGearRatios } from '../../engine/dragPhysics';
 import { useGameStore } from '../../store/useGameStore';
+import { useI18n } from '../../i18n/translations';
 import { GrillikahvilaModal } from '../locations/GrillikahvilaModal';
 import { TopStatusBar } from '../TopStatusBar';
 
@@ -118,6 +119,7 @@ const TRAFFIC_POOL = CAR_MODELS.filter(
 );
 
 export function E75HighwayCanvas() {
+  const { tx } = useI18n();
   const cars = useGameStore((s) => s.cars);
   const activeCarId = useGameStore((s) => s.activeCarId);
   const money = useGameStore((s) => s.money);
@@ -1280,12 +1282,15 @@ export function E75HighwayCanvas() {
 
             <div className="p-5">
               <h1 className="font-comic text-3xl tracking-wide text-white">
-                VALITSE AJOSUUNTA MOTARILLA
+                {tx('VALITSE AJOSUUNTA MOTARILLA', 'CHOOSE HIGHWAY DIRECTION')}
               </h1>
               <p className="mt-1 text-xs text-slate-300">
-                Testaa <strong>{activeModel.name}</strong> ({specs.hp} hv) huippunopeuksia tai aja
-                Esson kuriirikeikka perille asti. Voit poistua rampista milloin tahansa ja tankata
-                tarvittaessa lennosta!
+                {tx('Testaa', 'Test top speed in')}{' '}
+                <strong>{activeModel.name}</strong> ({specs.hp} {tx('hv', 'hp')}){' '}
+                {tx(
+                  'huippunopeuksia tai aja Esson kuriirikeikka perille asti. Voit poistua rampista milloin tahansa ja tankata tarvittaessa lennosta!',
+                  'or deliver an Esso courier job all the way to your destination. Exit at any ramp and refuel on the fly!'
+                )}
               </p>
 
               {activeCourierCity && (
@@ -1328,7 +1333,10 @@ export function E75HighwayCanvas() {
                     Grillikahvila (22 km) → Heinola → Jyväskylä → Oulu → Rovaniemi
                   </div>
                   <div className="mt-1 font-mono text-[11px] font-bold opacity-80">
-                    Päätepiste: Rovaniemi (730 km) • ☕ Kahvila & Hedelmäpeli
+                    {tx(
+                      'Päätepiste: Rovaniemi (730 km) • ☕ Kahvila & Hedelmäpeli',
+                      'Destination: Rovaniemi (730 km) • ☕ Diner & Slots'
+                    )}
                   </div>
                 </button>
 
@@ -1349,7 +1357,7 @@ export function E75HighwayCanvas() {
                     Järvenpää → Kerava → Vantaa → Helsinki
                   </div>
                   <div className="mt-1 font-mono text-[11px] font-bold opacity-80">
-                    Päätepiste: Helsinki (105 km)
+                    {tx('Päätepiste: Helsinki (105 km)', 'Destination: Helsinki (105 km)')}
                   </div>
                 </button>
               </div>
@@ -1359,7 +1367,7 @@ export function E75HighwayCanvas() {
                 onClick={() => setLocation('map')}
                 className="mt-4 w-full rounded-xl border border-slate-700 bg-slate-900 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white"
               >
-                ← Palaa Lahden kartalle
+                {tx('← Palaa Lahden kartalle', '← Back to Map')}
               </button>
             </div>
           </div>
