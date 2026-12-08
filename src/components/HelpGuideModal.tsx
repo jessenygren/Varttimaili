@@ -415,10 +415,10 @@ export function HelpGuideModal() {
                     )}
                   </li>
                   <li>
-                    <strong>⚙️ {tx('Asetukset-valikko & Rallienglanti-lokalisointi:', 'Settings Menu & Rally English Localization:')}</strong>{' '}
+                    <strong>⚙️ {tx('Asetukset-valikko & Englanninkielinen lokalisointi:', 'Settings Menu & English Localization:')}</strong>{' '}
                     {tx(
-                      'Uusi Asetukset-valikko (kieli: Suomi / English ”Rallienglanti”, äänenvoimakkuus 0–100 %, mykistys ja kameran tärinä) tallentuu automaattisesti ja vaihtaa kielen lennosta.',
-                      'New Settings modal (Language: Suomi / English "Rallienglanti", SFX volume 0–100%, mute, and screen shake toggle) saved automatically with instant live switching.'
+                      'Uusi Asetukset-valikko (kieli: Suomi / English, äänenvoimakkuus 0–100 %, mykistys ja kameran tärinä) tallentuu automaattisesti ja vaihtaa kielen lennosta.',
+                      'New Settings menu (Language: Finnish / English, SFX volume 0–100%, mute, and screen shake toggle) saved automatically with instant live switching.'
                     )}
                   </li>
                   <li>

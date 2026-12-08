@@ -749,6 +749,156 @@ const CLASSIFIED_ADS = [
   'VAIHDETAAN: Melkein täysi ilokaasupullo kahteen laatikkoon Karjalaa tai hyvään hitsausmaskiin.',
 ];
 
+export const GRILLIKAHVILA_GOSSIP_EN: Array<{ speaker: string; text: string }> = [
+  {
+    speaker: 'Trucker Pena',
+    text: '“Just heard on the CB radio that past Heinola the highway is bone-dry and empty. If your turbo is healthy, now’s the time to open it up!”',
+  },
+  {
+    speaker: 'Diner Clerk Sirpa',
+    text: '“A Kujala mechanic stopped by this morning. Said some Verkkoauto cars are total rust buckets, but Detail Putka can paint them up like brand new.”',
+  },
+  {
+    speaker: 'Merc-Jari (W124)',
+    text: '“Bolt a 7mm diesel pump and a Holset onto a diesel and the whole Highway E75 disappears in black smoke! Just don’t put petrol in the wrong tank…”',
+  },
+  {
+    speaker: 'Local Old-Timer',
+    text: '“Keep an eye on roti.tori! Some guys list an ‘old exhaust’ or ‘gearbox part’ for a hundred euros when it’s actually a thousand-euro race part.”',
+  },
+  {
+    speaker: 'Vesivehmaa Ticket Clerk',
+    text: '“Before Saturday’s races, keep your Driver Focus high — a proper meat pie and coffee before your runs works wonders for your reaction time.”',
+  },
+  {
+    speaker: 'Saab Club Make',
+    text: '“Word is Ahtiala High-End just got an F40 LM and a Pro Stock Camaro. Costs millions, but it gives you something to aim for!”',
+  },
+  {
+    speaker: 'Kukonkoivu Night Watchman',
+    text: '“The industrial straight is heating up every evening! 32 drivers, no spectators, just burning rubber and screaming wastegates.”',
+  },
+  {
+    speaker: 'Electric-Seppo (Model S)',
+    text: '“Petrolheads laugh at a silent car until they see your taillights at the 60-foot mark. Just keep an eye on inverter temps!”',
+  },
+  {
+    speaker: 'Kemppi-Kake',
+    text: '“Welded another differential in Sopenkorpi today. Parking lots sound awful, but both rear tires hook dead even off the line!”',
+  },
+  {
+    speaker: 'Tire-Rane',
+    text: '“Never stage with bald or 0% slicks! If a tire lets go at 200 km/h, praying won’t keep you in your lane.”',
+  },
+];
+
+const NEWSPAPER_STORIES_EN = [
+  {
+    headline: 'MIDNIGHT STREET RACES ON ALEKSANTERINKATU WAKE UP DOWNTOWN LAHTI',
+    lead: 'Residents reported loud exhaust backfires and turbo whistle well past midnight.',
+    body: 'Lahti’s underground night races saw record-breaking horsepower this week. According to organizers, division power caps don’t exist on the street — you run whatever is sitting in your garage.',
+  },
+  {
+    headline: 'RECORD CROWDS AT VESIVEHMAA AIRFIELD SEASON OPENER',
+    lead: 'The smell of race fuel and burnt drag slicks drifted all the way to Asikkala.',
+    body: 'Over two thousand spectators packed the Vesivehmaa strip as local builders debuted their latest twin-turbo and supercharged machines. Track officials praised the crisp surface prep and fierce rivalries.',
+  },
+  {
+    headline: 'KUKONKOIVU INDUSTRIAL STRAIGHT BECOMES SECRET 32-DRIVER BATTLEGROUND',
+    lead: 'No grandstands, no ticket booths — just pure heads-up elimination racing.',
+    body: 'Every evening after the warehouses close, 32 hand-picked drivers line up in Hollola’s Kukonkoivu industrial park. Rumor has it the winners walk away with rare collector cars straight from private collections.',
+  },
+  {
+    headline: 'KUJALA MACHINE SHOP FACES MASSIVE BACKLOG OF ENGINE BUILDS',
+    lead: 'Local tuners are lining up for forged internals, ported heads, and custom gearboxes.',
+    body: 'With competition heating up across all divisions, Kujala’s machinists have been working overtime. “Half the town wants 1,000 horsepower by Friday,” laughed the head machinist.',
+  },
+];
+
+const MOTORSPORT_NEWS_EN: MotorsportNewsItem[] = [
+  {
+    title: 'Nitrous oxide use surging in Divisions 3 and 4',
+    body: 'Möysän Esso’s NOS refill station reports record demand. A well-timed shot in 2nd and 3rd gear can turn a close race into a decisive victory.',
+  },
+  {
+    title: 'Electric drag cars shock veterans on the 60-foot clock',
+    body: 'Instant torque off the line has forced traditional V8 builders to rethink their tire pressures and launch control RPM.',
+  },
+  {
+    title: 'Correct tire pressure worth up to 0.4 seconds on the quarter mile',
+    body: 'Track veterans remind rookies that street tires, semi-slicks, and full drag slicks each have their own ideal bar window.',
+  },
+  {
+    title: 'DIY differential welding booms in Sopenkorpi garages',
+    body: 'More budget racers are opting for welded Kemppi diffs to get both rear tires hooking on a shoestring budget.',
+  },
+];
+
+const RANDOM_LOCAL_NEWS_EN: MotorsportNewsItem[] = [
+  {
+    title: 'Record number of welding sparks reported in Sopenkorpi industrial zone',
+    body: 'The local power company wondered about Friday night’s electricity spike until it turned out almost every garage was welding exhausts for the weekend races.',
+  },
+  {
+    title: 'Record boaters and coffee sales at Asikkala Canal',
+    body: 'The Vääksy canal café sold over 1,400 cinnamon buns and hundreds of liters of filter coffee over the sunny weekend.',
+  },
+  {
+    title: 'Lahti Harbor evening car meet draws 300 classic rides',
+    body: 'From pristine 1960s American muscle to gleaming Japanese coupes, enthusiasts packed the Vesijärvi waterfront until sunset.',
+  },
+  {
+    title: 'Möysän Esso meat pies voted best roadside fuel in Päijät-Häme',
+    body: 'Truckers and drag racers alike agreed: nothing beats a hot meat pie with two sausages and mustard before a long drive north.',
+  },
+];
+
+const NAPPISPALSTA_COMPLAINTS_EN: NappisEntry[] = [
+  {
+    text: 'Why did the weather forecast promise sunshine and now three drops of rain fell?! Do I have to carry an umbrella everywhere?!',
+    author: 'Weather Prophet, Ahtiala',
+  },
+  {
+    text: 'Who leaves shopping carts in the middle of a parking spot?! Is it really that hard to push it 15 meters back to the rack?!',
+    author: 'Friend of Order',
+  },
+  {
+    text: 'The mail didn’t arrive until 2:10 PM today! Back in my day the paper dropped through the slot before sunrise!',
+    author: 'Early Bird, 81',
+  },
+  {
+    text: 'Heard a deafening roar from Vesivehmaa again on Saturday! My coffee cup rattled on the kitchen table two kilometers away!',
+    author: 'Peace & Quiet Seeker, Asikkala',
+  },
+  {
+    text: 'Someone drove by in a tuned diesel and my whole clothesline of white sheets turned grey! Pay for my detergent!',
+    author: 'Laundry Owner, Möysä',
+  },
+  {
+    text: 'Why do young people bolt rear wings so huge onto their cars you could serve Sunday dinner on them?! My Lada ran fine without wings!',
+    author: 'Anti-Aerodynamics',
+  },
+  {
+    text: 'Those modern electric cars are dangerous, sneaking up silently behind you! At least put a playing card in the spokes!',
+    author: 'Startled Pedestrian',
+  },
+  {
+    text: 'Angle grinder noise from Sopenkorpi garages at 9:05 PM! I have to wake up at 5 AM for bingo!',
+    author: 'Ruined Sleep Schedule',
+  },
+];
+
+const CLASSIFIED_ADS_EN = [
+  'FOR SALE: Old tubular exhaust header from the back of a barn, no idea what it fits. Pick up in Hollola!',
+  'WANTED: Intact 5-speed gearbox for a RWD Toyota. Cash payment at Möysän Esso.',
+  'TRADE: Two sets of used summer tires for a good meat pie and a cup of coffee.',
+  'SERVICES: Detail Putka — paint jobs, vinyl wraps, window tints, and custom rims all in one day!',
+  'WANTED: Fast courier driver for the Highway E75 northern route. Check the Möysän Esso noticeboard.',
+  'FOR SALE: Homemade boost gauge, always reads at least 1.5 bar. Price 15 €.',
+  'WANTED: All lost 10 mm sockets in the Päijät-Häme area. Paying top euro!',
+  'FOR SALE: Used drag slicks, tread left for “at least one more launch”. No refunds!',
+];
+
 export function getDailyNewspaper(
   day: number,
   weather: WeatherType,
@@ -764,12 +914,17 @@ export function getDailyNewspaper(
   }
 ): DailyNewspaper {
   const isEn = options?.lang === 'en';
-  const story = NEWSPAPER_STORIES[(day - 1) % NEWSPAPER_STORIES.length];
-  const ad = CLASSIFIED_ADS[(day - 1) % CLASSIFIED_ADS.length];
+  const storyFi = NEWSPAPER_STORIES[(day - 1) % NEWSPAPER_STORIES.length];
+  const storyEn = NEWSPAPER_STORIES_EN[(day - 1) % NEWSPAPER_STORIES_EN.length];
+  const ad = isEn
+    ? CLASSIFIED_ADS_EN[(day - 1) % CLASSIFIED_ADS_EN.length]
+    : CLASSIFIED_ADS[(day - 1) % CLASSIFIED_ADS.length];
   const weatherInfo = WEATHER_DATA[weather];
-  const rumor = GRILLIKAHVILA_GOSSIP[(day * 3) % GRILLIKAHVILA_GOSSIP.length];
+  const rumor = isEn
+    ? GRILLIKAHVILA_GOSSIP_EN[(day * 3) % GRILLIKAHVILA_GOSSIP_EN.length]
+    : GRILLIKAHVILA_GOSSIP[(day * 3) % GRILLIKAHVILA_GOSSIP.length];
 
-  // v0.7 Beta: Live Leaderboard News injected into Päijät-Hämeen Sanomat!
+  // Live Leaderboard News injected into Päijät-Hämeen Sanomat!
   const lbOpts = {
     sharedEntries: [],
     playerCars: options?.playerCars ?? [],
@@ -787,8 +942,8 @@ export function getDailyNewspaper(
     lbStories.push(
       isEn
         ? {
-            title: `LEADERBOARD #1: ${topEt.driverNickname} clocks ${topEt.bestEt.toFixed(3)} s on 402 m!`,
-            body: `Vesivehmaa timing booth is still smoking! ${topEt.driverNickname} holds the fastest quarter mile in Päijät-Häme with ${topEt.carName} (${topEt.bestEt.toFixed(3)} s). Up in the ass of Timo, nobody can catch that!`,
+            title: `LEADERBOARD #1: ${topEt.driverNickname} clocks ${topEt.bestEt.toFixed(3)} s on the 402 m strip!`,
+            body: `The Vesivehmaa timing booth is still buzzing! ${topEt.driverNickname} holds the fastest quarter mile in Päijät-Häme with a ${topEt.carName} (${topEt.bestEt.toFixed(3)} s). Rivals are already turning up the boost at Kujala.`,
           }
         : {
             title: `LEADERBOARD #1: ${topEt.driverNickname} tykitti ${topEt.bestEt.toFixed(3)} s varttimaililla!`,
@@ -800,8 +955,8 @@ export function getDailyNewspaper(
     lbStories.push(
       isEn
         ? {
-            title: `E75 RADAR RECORD: ${topSpeed.driverNickname} hits ${Math.round(topSpeed.topSpeedKmh)} km/h!`,
-            body: `Police radar on Nelostie E75 nearly melted when ${topSpeed.driverNickname} blasted past in ${topSpeed.carName} at ${Math.round(topSpeed.topSpeedKmh)} km/h. Top speed crown stays firmly in Lahti!`,
+            title: `E75 SPEED RECORD: ${topSpeed.driverNickname} hits ${Math.round(topSpeed.topSpeedKmh)} km/h!`,
+            body: `Speed displays on Highway E75 nearly maxed out when ${topSpeed.driverNickname} blasted past in a ${topSpeed.carName} at ${Math.round(topSpeed.topSpeedKmh)} km/h.`,
           }
         : {
             title: `E75 TUTKAENNÄTYS: ${topSpeed.driverNickname} kellotti ${Math.round(topSpeed.topSpeedKmh)} km/h!`,
@@ -813,8 +968,8 @@ export function getDailyNewspaper(
     lbStories.push(
       isEn
         ? {
-            title: `MOST WINS KING: ${topWins.driverNickname} dominates with ${topWins.wins} victories!`,
-            body: `From Vesivehmaa to Kukonkoivu, ${topWins.driverNickname} (${topWins.carName}) has racked up ${topWins.wins} drag race wins on the shared Leaderboard. Local bettors refuse to bet against them anymore.`,
+            title: `WIN LEADER: ${topWins.driverNickname} dominates with ${topWins.wins} victories!`,
+            body: `From Vesivehmaa to Kukonkoivu, ${topWins.driverNickname} (${topWins.carName}) leads the shared Leaderboard with ${topWins.wins} drag race wins. Local bettors refuse to bet against them anymore.`,
           }
         : {
             title: `VOITTOTILASTON KUNINGAS: ${topWins.driverNickname} jo ${topWins.wins} voittoa!`,
@@ -826,19 +981,22 @@ export function getDailyNewspaper(
   const lbHeadlineItem = lbStories.length > 0 ? lbStories[day % lbStories.length] : null;
 
   // Pick 2 distinct motorsport racing news items for the day (1st is live Leaderboard news!)
-  const m1 = lbHeadlineItem ?? MOTORSPORT_NEWS[(day * 2) % MOTORSPORT_NEWS.length];
-  const m2 = MOTORSPORT_NEWS[(day * 2 + 5) % MOTORSPORT_NEWS.length];
+  const mPool = isEn ? MOTORSPORT_NEWS_EN : MOTORSPORT_NEWS;
+  const m1 = lbHeadlineItem ?? mPool[(day * 2) % mPool.length];
+  const m2 = mPool[(day * 2 + 1) % mPool.length];
 
   // Pick 2 distinct random local news items for the day
-  const n1 = RANDOM_LOCAL_NEWS[(day * 2) % RANDOM_LOCAL_NEWS.length];
-  const n2 = RANDOM_LOCAL_NEWS[(day * 2 + 7) % RANDOM_LOCAL_NEWS.length];
+  const nPool = isEn ? RANDOM_LOCAL_NEWS_EN : RANDOM_LOCAL_NEWS;
+  const n1 = nPool[(day * 2) % nPool.length];
+  const n2 = nPool[(day * 2 + 1) % nPool.length];
 
-  // Pick 4 distinct hilarious Näppispalsta complaints for the day
+  // Pick 4 distinct Näppispalsta complaints for the day
+  const cPool = isEn ? NAPPISPALSTA_COMPLAINTS_EN : NAPPISPALSTA_COMPLAINTS;
   const nappisEntries: NappisEntry[] = [
-    NAPPISPALSTA_COMPLAINTS[(day * 3) % NAPPISPALSTA_COMPLAINTS.length],
-    NAPPISPALSTA_COMPLAINTS[(day * 3 + 5) % NAPPISPALSTA_COMPLAINTS.length],
-    NAPPISPALSTA_COMPLAINTS[(day * 3 + 11) % NAPPISPALSTA_COMPLAINTS.length],
-    NAPPISPALSTA_COMPLAINTS[(day * 3 + 17) % NAPPISPALSTA_COMPLAINTS.length],
+    cPool[(day * 3) % cPool.length],
+    cPool[(day * 3 + 1) % cPool.length],
+    cPool[(day * 3 + 2) % cPool.length],
+    cPool[(day * 3 + 3) % cPool.length],
   ];
 
   const daysUntil = options?.nextEventDaysUntil ?? 0;
@@ -854,39 +1012,46 @@ export function getDailyNewspaper(
         ? 'Huomenna'
         : `${daysUntil} päivän päästä`;
 
+  const weatherLabelEn: Record<string, string> = {
+    sunny_dry: 'Sunny & Warm — Dry high-grip asphalt',
+    sunny: 'Sunny & Warm — Dry high-grip asphalt',
+    cool_evening: 'Cool Evening — Dense air (+3% power), cooler tarmac',
+    windy_damp: 'Windy & Damp — Slippery surface, reduced traction',
+    heatwave: 'Summer Heatwave — Sticky hot tarmac, higher engine heat',
+  };
+
   return {
     dateLabel: isEn ? `Day ${day} • Päijät-Häme` : `Päivä ${day} • Päijät-Häme`,
     edition: isEn
-      ? `No. ${100 + day} • Free copy for Grillikahvila coffee drinkers`
+      ? `No. ${100 + day} • Free copy for Diner guests`
       : `N:o ${100 + day} • Irtonumero ilmainen kahvilan asiakkaille`,
-    mainHeadline: story.headline,
-    mainLead: story.lead,
-    mainBody: story.body,
-    photoUrl: story.photoUrl,
-    photoCaption: story.photoCaption,
+    mainHeadline: isEn ? storyEn.headline : storyFi.headline,
+    mainLead: isEn ? storyEn.lead : storyFi.lead,
+    mainBody: isEn ? storyEn.body : storyFi.body,
+    photoUrl: storyFi.photoUrl,
+    photoCaption: storyFi.photoCaption,
     streetRaceAlert: options?.hasStreetRaceTonight
       ? isEn
-        ? '⚡ BREAKING NEWS: Illegal street races rumoured in Lahti center tonight! All cars & classes allowed, no police (hopefully)!'
+        ? '⚡ BREAKING NEWS: Illegal street races rumored in downtown Lahti tonight! All cars and power classes allowed.'
         : '⚡ PIKAUUTINEN: Keskustassa huhutaan tänä yönä laittomista katukisoista! Kaikki autot ja teholuokat sallittu.'
       : null,
-    localEventTitle: options?.nextEventTitle
-      ? `${options.nextEventTitle} (${eventTiming})`
-      : isEn
-        ? 'Lahti area car meet'
+    localEventTitle: isEn
+      ? `Upcoming Local Event (${eventTiming})`
+      : options?.nextEventTitle
+        ? `${options.nextEventTitle} (${eventTiming})`
         : 'Lahden seudun harrastekokoontuminen',
-    localEventText:
-      options?.nextEventDesc ??
-      (isEn
-        ? 'Local car enthusiasts gather at Vesijärvi harbour and Möysän Esso every evening.'
-        : 'Paikalliset autoharrastajat kokoontuvat iltaisin Vesijärven satamaan ja Möysän Essolle.'),
+    localEventText: isEn
+      ? 'Check the Summer Calendar for upcoming discounts, car meets, and special race days around Lahti.'
+      : (options?.nextEventDesc ??
+        'Paikalliset autoharrastajat kokoontuvat iltaisin Vesijärven satamaan ja Möysän Essolle.'),
     motorsportNews: [m1, m2],
     randomNews: [n1, n2],
     nappisEntries,
     trafficNote: isEn
-      ? `Weather on Nelostie E75: ${weatherInfo.label} (${weatherInfo.tempC} °C). ${weatherInfo.shortDesc}`
+      ? `Highway E75 Forecast (${weatherInfo.tempC} °C): ${weatherLabelEn[weather]}`
       : `Sää Nelostiellä: ${weatherInfo.label} (${weatherInfo.tempC} °C). ${weatherInfo.shortDesc}`,
     pitRumor: isEn
-      ? `Pit lane gossip (${divisionName}): ${playerName} has been spotted wrenching around Lahti — ${rumor.text}`
+      ? `Pit lane buzz (${divisionName}): ${playerName} has been spotted wrenching around Lahti — ${rumor.text}`
       : `Varikkopoiminta (${divisionName}): ${playerName} on nähty ahkerasti Lahden alueella — ${rumor.text}`,
     classifiedAd: ad,
   };

@@ -31,8 +31,8 @@ export const TRANSLATIONS = {
     settingsTitle: 'PELIN ASETUKSET',
     settingsSubtitle: 'Kieli, äänet ja pelituntuma — tallentuu automaattisesti',
     languageLabel: 'Pelin kieli / Language',
-    langFi: '🇫🇮 Suomi (Alkuperäinen)',
-    langEn: '🇬🇧 English (Rallienglanti)',
+    langFi: '🇫🇮 Suomi',
+    langEn: '🇬🇧 English',
     langHint: 'Vaihtaa koko pelin kielen välittömästi ilman sivun latausta.',
     audioSection: 'Ääniasetukset',
     muteAudio: 'Mykistä kaikki äänet',
@@ -72,175 +72,167 @@ export const TRANSLATIONS = {
     locMotari: 'Motari (E75)',
   },
   en: {
-    // Global & Nav (Authentic Finnish Rally English / Finglish!)
-    backToMap: 'Back to Lahti Map',
+    // Global & Nav (Clean, natural English)
+    backToMap: 'Back to Map',
     settings: 'Settings',
     map: 'Map',
-    netti: 'Netti',
-    guide: 'Manual',
+    netti: 'Browser',
+    guide: 'Guide',
     calendar: 'Calendar',
     leaderboard: 'Top 10',
     close: 'Close',
-    continue: 'Go Forward',
-    save: 'Save Now',
-    buy: 'Buy This',
-    install: 'Bolt On',
-    remove: 'Take Off',
-    stock: 'Factory Stock',
+    continue: 'Continue',
+    save: 'Save',
+    buy: 'Buy',
+    install: 'Install',
+    remove: 'Remove',
+    stock: 'Stock',
     freeSlot: 'Empty / Stock',
-    installed: 'Bolted On',
-    inStorage: 'In Shelf',
-    noCar: 'No Car Yet',
-    money: 'Euros',
+    installed: 'Installed',
+    inStorage: 'In Storage',
+    noCar: 'No Car',
+    money: 'Cash',
     focus: 'Focus',
     day: 'Day',
 
     // Settings Modal
     settingsTitle: 'GAME SETTINGS',
-    settingsSubtitle: 'Language, engine sounds and shaking — saved automatically, no problem',
+    settingsSubtitle: 'Language, audio and gameplay feel — saved automatically',
     languageLabel: 'Game Language / Kieli',
-    langFi: '🇫🇮 Suomi (Original Finnish)',
-    langEn: '🇬🇧 English (Rally English)',
-    langHint: 'Changes the whole game language right away, no need to reload page.',
-    audioSection: 'Sound Settings',
-    muteAudio: 'Mute All Sounds',
-    sfxVolume: 'Engine & Effect Volume',
+    langFi: '🇫🇮 Suomi',
+    langEn: '🇬🇧 English',
+    langHint: 'Switches the game language immediately without reloading.',
+    audioSection: 'Audio Settings',
+    muteAudio: 'Mute all audio',
+    sfxVolume: 'Volume (Engine & SFX)',
     fxSection: 'Visual Effects',
-    screenShake: 'Camera Shaking (Screen Shake)',
-    screenShakeDesc: 'Shakes the camera at launch, gear shifts, NOS boost and when engine blows up.',
+    screenShake: 'Camera Shake (Screen Shake)',
+    screenShakeDesc: 'Camera vibration on launch, gear shifts, NOS boost, and breakdowns.',
 
-    // Garage 4 Flat Tabs
-    tabCars: 'My Cars',
+    // Garage Tabs
+    tabCars: 'Cars',
     tabTuningParts: 'Tuning & Parts',
     tabSetupDyno: 'Setup & Dyno',
-    tabMaintenance: 'Service & Fix',
-    replaceFreshTires: 'Put Fresh Tires On',
+    tabMaintenance: 'Service & Repair',
+    replaceFreshTires: 'Fit Fresh Tires',
     buyPartsKujala: 'Buy Parts at Kujala →',
     pitTuning: 'Pit Setup',
     rivalCard: 'Rival Car Card',
 
     // Shop filters
-    filterAll: 'All Stuff',
+    filterAll: 'All',
     filterEngine: 'Engine',
     filterEv: 'Electric (EV)',
     filterGearbox: 'Gearbox',
-    filterDiff: 'Diff / Rear',
+    filterDiff: 'Differential',
     filterTires: 'Tires',
-    filterWeight: 'Weight Cut',
-    hideIncompatible: 'Hide parts that do not fit',
+    filterWeight: 'Weight',
+    hideIncompatible: 'Hide incompatible parts',
 
     // Locations
     locVesivehmaa: 'Vesivehmaa Airfield',
     locKukonkoivu: 'Kukonkoivu',
-    locGarage: 'Own Garage',
+    locGarage: 'My Garage',
     locKujala: 'Kujala Tuning Shop',
     locMoysa: 'Möysän Esso',
-    locKilpiainen: 'Kilpisten terassi',
-    locLiipola: 'Own Flat — Liipola',
-    locMotari: 'E75 Highway',
+    locKilpiainen: 'Kilpiäinen Terrace',
+    locLiipola: 'Home — Liipola',
+    locMotari: 'Highway E75',
   },
 } as const;
 
 export type TranslationKey = keyof typeof TRANSLATIONS.fi;
 
-/**
- * Suomi-core & Rally English rival speech bubbles during drag races!
- * Finnish profanities ("PERKELE", "saatana", "vittu") and place names stay untranslated in EN!
- */
-export const RIVAL_SPEECH_BUBBLES = {
-  preLaunch: {
-    fi: [
-      'Laitoitko varmasti ykkösen silmään?',
-      'Kohta nähdään kumpi jää savuun!',
-      'Ei taida tuolla lintalla keretä!',
-      'Kytkin ylös ja kaasu pohjaan — jos uskallat!',
-      'Toivottavasti sulla on hinuri tilattuna valmiiksi!',
-      'Nyt palaa kumi niin että Lahti peittyy!',
-    ],
-    en: [
-      'Did you remember to put first gear in, eh?',
-      'Soon we see who stays in the smoke!',
-      'I think that rusty machine is not very fast!',
-      'Clutch up and full gas — if you dare!',
-      'Hope you already called the tow truck, hehe!',
-      'Now rubber burns so hard whole Lahti smells it!',
-    ],
-  },
-  aiWheelspin: {
-    fi: [
-      'PERKELE! Ei pidä yhtään!',
-      'Vittu mikä pito täällä!',
-      'Suti saatana!',
-      'Kytkin luistaa perkele!',
-      'Mihin se pito katosi?!',
-    ],
-    en: [
-      'PERKELE! No grip at all!',
-      'Vittu what slippery tarmac!',
-      'Wheels spinning saatana!',
-      'Clutch is slipping perkele!',
-      'Where did all the grip go?!',
-    ],
-  },
-  aiLeading: {
-    fi: [
-      'Moro vaan!',
-      'Kattele takavaloja!',
-      'Nyt lähtee!',
-      'Jäitkö jo lähtöviivalle?!',
-      'Kujalan osat laulaa!',
-    ],
-    en: [
-      'Bye bye now!',
-      'Look at my taillights!',
-      'Now she goes!',
-      'Did you stay on the start line?!',
-      'Kujala parts are singing!',
-    ],
-  },
-  playerOvertake: {
-    fi: [
-      'Mitä helvettiä tuossa on pellin alla?!',
-      'Ei voi olla totta!',
-      'PERKELE sehän menee ohi!',
-      'Oliko sulla ilokaasut auki saatana?!',
-      'Mistä sä tuollaiset tehot kaivoit?!',
-    ],
-    en: [
-      'What the helvetti is under that hood?!',
-      'No way, cannot be true!',
-      'PERKELE he is going past me!',
-      'Did you press the NOS button saatana?!',
-      'Where did you get that kind of power?!',
-    ],
-  },
-  aiBreakdown: {
-    fi: [
-      'PERKELE, sinne meni kone!',
-      'EI SAATANA! Jotain lensi pohjasta!',
-      'Vittu, Kujalaan taas...',
-      'Halvat netin osat petti perkele!',
-    ],
-    en: [
-      'PERKELE, there went the engine!',
-      'NO SAATANA! Something flew out from under!',
-      'Vittu, back to Kujala workshop again...',
-      'Cheap internet parts broke perkele!',
-    ],
-  },
-} as const;
-
-export function pickSpeechBubble(
-  situation: keyof typeof RIVAL_SPEECH_BUBBLES,
-  lang: GameLanguage
-): string {
-  const list = RIVAL_SPEECH_BUBBLES[situation][lang];
-  return list[Math.floor(Math.random() * list.length)];
-}
-
+/** Hook for components to translate UI labels reactively */
 export function useI18n() {
   const lang = useGameStore((s) => s.language);
-  const t = (key: TranslationKey): string => TRANSLATIONS[lang][key] ?? TRANSLATIONS.fi[key];
-  const tx = (fi: string, en: string): string => (lang === 'en' ? en : fi);
+  const t = (key: TranslationKey): string => TRANSLATIONS[lang]?.[key] ?? TRANSLATIONS.fi[key];
+  const tx = (fiText: string, enText: string): string => (lang === 'en' ? enText : fiText);
   return { lang, t, tx };
+}
+
+/** Rival speech bubbles shown during drag races (FI + natural EN) */
+export interface SpeechBubblePool {
+  preLaunch: string[];
+  aiWheelspin: string[];
+  aiLeading: string[];
+  playerOvertake: string[];
+  aiBreakdown: string[];
+}
+
+export const RIVAL_SPEECH_BUBBLES: Record<GameLanguage, SpeechBubblePool> = {
+  fi: {
+    preLaunch: [
+      'Nyt nähdään pysyykö sun kottero viivalla!',
+      'Älä polta kytkintä heti lähtöön!',
+      'Tästä ei jää ku kuminkäry sulle!',
+      'Kujalan osat ei pelasta sua tänään!',
+      'Paina kaasua jos uskallat!',
+    ],
+    aiWheelspin: [
+      'PERKELE! Ei pidä yhtään!',
+      'Saatana, renkaat lyö tyhjää!',
+      'Vittu tätä pitoa, liikaa ahtoja!',
+      'Perä irtoaa! Pitoa, pitoa!',
+    ],
+    aiLeading: [
+      'Kato takavaloja vaan!',
+      'Tää kulkee ku juna!',
+      'Nähdään maalissa, jos pääset sinne asti!',
+      'Eihän sulla ole mitään jakoa!',
+    ],
+    playerOvertake: [
+      'MITÄ?! Mistä tuo veto tuli?!',
+      'Ei voi olla totta — ohi meni!',
+      'PERKELE, mikä kone tuolla pellin alla on?!',
+      'Nyt loppuu vaihteet kesken!',
+    ],
+    aiBreakdown: [
+      'EI SAATANA! Jotain hajosi!',
+      'PERKELE! Kiertokanki kurkkasi!',
+      'Vittu, nyt meni laatikko sileäksi!',
+      'Savua nousee — tää oli tässä!',
+    ],
+  },
+  en: {
+    preLaunch: [
+      'Let’s see if your car can hook off the line!',
+      'Don’t fry your clutch on the launch!',
+      'All you’re going to see is tire smoke!',
+      'No amount of tuning will save you today!',
+      'Floor it if you’ve got the nerve!',
+    ],
+    aiWheelspin: [
+      'Damn it! Zero traction!',
+      'Spinning all the way through first!',
+      'Too much boost, no grip!',
+      'The rear end is breaking loose!',
+    ],
+    aiLeading: [
+      'Enjoy the view of my taillights!',
+      'This thing pulls like a freight train!',
+      'See you at the finish line!',
+      'You’ve got nothing for me!',
+    ],
+    playerOvertake: [
+      'WHAT?! Where did that pull come from?!',
+      'No way — right past me!',
+      'What on earth is under that hood?!',
+      'I’m out of gears already!',
+    ],
+    aiBreakdown: [
+      'Oh no! Something just let go!',
+      'That’s a blown engine!',
+      'The transmission just gave up!',
+      'Smoke everywhere — I’m done!',
+    ],
+  },
+};
+
+export function pickSpeechBubble(
+  situation: keyof SpeechBubblePool,
+  lang: GameLanguage
+): string {
+  const list = RIVAL_SPEECH_BUBBLES[lang]?.[situation] ?? RIVAL_SPEECH_BUBBLES.fi[situation];
+  return list[Math.floor(Math.random() * list.length)];
 }

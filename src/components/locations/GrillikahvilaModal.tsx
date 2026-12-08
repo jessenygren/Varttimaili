@@ -11,9 +11,14 @@ import {
 } from 'lucide-react';
 import { getNextUpcomingEvent, TIME_OF_DAY_ORDER } from '../../data/calendar';
 import { DIVISIONS } from '../../data/divisions';
-import { GRILLIKAHVILA_GOSSIP, getDailyNewspaper } from '../../data/grillikahvila';
+import {
+  GRILLIKAHVILA_GOSSIP,
+  GRILLIKAHVILA_GOSSIP_EN,
+  getDailyNewspaper,
+} from '../../data/grillikahvila';
 import { audioEngine } from '../../engine/audioEngine';
 import { triggerUiFx } from '../../engine/uiFx';
+import { useI18n } from '../../i18n/translations';
 import { useGameStore } from '../../store/useGameStore';
 import { RuplapottiMachine } from '../minigames/RuplapottiMachine';
 import { SokeriPokeriMachine } from '../minigames/SokeriPokeriMachine';
@@ -23,6 +28,7 @@ const COFFEE_PRICE = 3;
 const LIHIS_PRICE = 7;
 
 function GrillikahvilaBody() {
+  const { tx, lang } = useI18n();
   const money = useGameStore((s) => s.money);
   const fiilis = useGameStore((s) => s.fiilis);
   const day = useGameStore((s) => s.day);
@@ -51,7 +57,8 @@ function GrillikahvilaBody() {
     playerCars: cars,
     lang: language,
   });
-  const currentGossip = GRILLIKAHVILA_GOSSIP[gossipIdx % GRILLIKAHVILA_GOSSIP.length];
+  const gossipList = lang === 'en' ? GRILLIKAHVILA_GOSSIP_EN : GRILLIKAHVILA_GOSSIP;
+  const currentGossip = gossipList[gossipIdx % gossipList.length];
 
   const handleDrinkCoffee = () => {
     if (money < COFFEE_PRICE) {
@@ -143,7 +150,7 @@ function GrillikahvilaBody() {
           }`}
         >
           <Coffee className="h-4 w-4" aria-hidden="true" />
-          <span>Kahvila, Juorut & Lehti</span>
+          <span>{tx('Kahvila, Juorut & Lehti', 'Café, Gossip & Newspaper')}</span>
         </button>
 
         <button
@@ -156,7 +163,7 @@ function GrillikahvilaBody() {
           }`}
         >
           <Dices className="h-4 w-4" aria-hidden="true" />
-          <span>🍒 Ruplapotti (5 linjaa)</span>
+          <span>{tx('🍒 Ruplapotti (5 linjaa)', '🍒 Ruplapotti (5 Lines)')}</span>
         </button>
 
         <button
@@ -179,10 +186,14 @@ function GrillikahvilaBody() {
           {/* Quick Status Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2 text-xs">
             <span className="text-slate-300">
-              Lämmin sisätila Nelostien pohjoisväylän varressa — kahvia, lihapiirakkaa, juoruja,
-              päivän lehti ja kaksi pelikonetta nurkassa!
+              {tx(
+                'Lämmin sisätila Nelostien pohjoisväylän varressa — kahvia, lihapiirakkaa, juoruja, päivän lehti ja kaksi pelikonetta nurkassa!',
+                'Cozy roadside diner along Highway E75 — fresh coffee, meat pies, local gossip, the daily newspaper, and two arcade machines in the corner!'
+              )}
             </span>
-            <span className="font-mono font-black text-amber-400">Fokus: {fiilis} %</span>
+            <span className="font-mono font-black text-amber-400">
+              {tx('Fokus:', 'Focus:')} {fiilis} %
+            </span>
           </div>
 
           {cafeNote && (
@@ -199,7 +210,7 @@ function GrillikahvilaBody() {
                   <div className="flex items-center gap-2 text-amber-400">
                     <Coffee className="h-5 w-5" aria-hidden="true" />
                     <h2 className="font-comic text-xl tracking-wide text-white">
-                      Juo suodatinkahvi
+                      {tx('Juo suodatinkahvi', 'Filter Coffee')}
                     </h2>
                   </div>
                   <span className="rounded-md bg-amber-500/20 px-2 py-0.5 font-mono text-xs font-black text-amber-300">
@@ -207,8 +218,10 @@ function GrillikahvilaBody() {
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-slate-300">
-                  Tuoretta pannukahvia lämpimässä sisätilassa ikkunapöydässä. Virkistää kuskin
-                  reaktioita ennen seuraavia vetoja!
+                  {tx(
+                    'Tuoretta pannukahvia lämpimässä sisätilassa ikkunapöydässä. Virkistää kuskin reaktioita ennen seuraavia vetoja!',
+                    'Fresh brewed coffee by the window table. Sharpens your reaction times before the next drag run!'
+                  )}
                 </p>
               </div>
               <button
@@ -216,7 +229,7 @@ function GrillikahvilaBody() {
                 onClick={handleDrinkCoffee}
                 className="comic-btn mt-4 min-h-[44px] w-full rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-amber-300 sm:text-sm"
               >
-                ☕ Ota kuppi kahvia ({COFFEE_PRICE} € • +10 % Fokus)
+                ☕ {tx(`Ota kuppi kahvia (${COFFEE_PRICE} € • +10 % Fokus)`, `Order Coffee (${COFFEE_PRICE} € • +10 % Focus)`)}
               </button>
             </div>
 
@@ -227,7 +240,7 @@ function GrillikahvilaBody() {
                   <div className="flex items-center gap-2 text-orange-400">
                     <Utensils className="h-5 w-5" aria-hidden="true" />
                     <h2 className="font-comic text-xl tracking-wide text-white">
-                      Syö lihapiirakka
+                      {tx('Syö lihapiirakka', 'Meat Pie & Sausages')}
                     </h2>
                   </div>
                   <span className="rounded-md bg-orange-500/20 px-2 py-0.5 font-mono text-xs font-black text-orange-300">
@@ -235,8 +248,10 @@ function GrillikahvilaBody() {
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-slate-300">
-                  Legendaarinen Nelostien lihapiirakka kahdella nakilla, sinapilla ja
-                  kurkkusalaatilla. Pitää nälän loitolla Rovaniemelle asti!
+                  {tx(
+                    'Legendaarinen Nelostien lihapiirakka kahdella nakilla, sinapilla ja kurkkusalaatilla. Pitää nälän loitolla Rovaniemelle asti!',
+                    'Legendary Highway E75 meat pie loaded with two sausages, mustard, and relish. Keeps you going all the way to Rovaniemi!'
+                  )}
                 </p>
               </div>
               <button
@@ -244,7 +259,7 @@ function GrillikahvilaBody() {
                 onClick={handleEatLihapiirakka}
                 className="comic-btn mt-4 min-h-[44px] w-full rounded-xl bg-orange-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-orange-300 sm:text-sm"
               >
-                🌭 Tilaa lihapiirakka ({LIHIS_PRICE} € • +25 % Fokus)
+                🌭 {tx(`Tilaa lihapiirakka (${LIHIS_PRICE} € • +25 % Fokus)`, `Order Meat Pie (${LIHIS_PRICE} € • +25 % Focus)`)}
               </button>
             </div>
 
@@ -254,15 +269,19 @@ function GrillikahvilaBody() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sky-400">
                     <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                    <h2 className="font-comic text-xl tracking-wide text-white">Kuule juorut</h2>
+                    <h2 className="font-comic text-xl tracking-wide text-white">
+                      {tx('Kuule juorut', 'Local Gossip')}
+                    </h2>
                   </div>
                   <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 font-mono text-[11px] font-black text-emerald-300">
-                    ILMAINEN
+                    {tx('ILMAINEN', 'FREE')}
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-slate-300">
-                  Istahda kanta-asiakkaiden ja rekkakuskien pöytään kuuntelemaan tuoreimmat
-                  Nelostien ja Lahden autopiirien juorut.
+                  {tx(
+                    'Istahda kanta-asiakkaiden ja rekkakuskien pöytään kuuntelemaan tuoreimmat Nelostien ja Lahden autopiirien juorut.',
+                    'Sit down with the regulars and truckers to hear the latest rumors from Highway E75 and the Lahti car scene.'
+                  )}
                 </p>
               </div>
               <button
@@ -270,7 +289,7 @@ function GrillikahvilaBody() {
                 onClick={handleHearGossip}
                 className="comic-btn mt-4 min-h-[44px] w-full rounded-xl bg-sky-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-sky-300 sm:text-sm"
               >
-                💬 Kuuntele kahvipöydän juorut
+                💬 {tx('Kuuntele kahvipöydän juorut', 'Listen to Coffee Table Gossip')}
               </button>
             </div>
 
@@ -281,16 +300,18 @@ function GrillikahvilaBody() {
                   <div className="flex items-center gap-2 text-slate-200">
                     <Newspaper className="h-5 w-5" aria-hidden="true" />
                     <h2 className="font-comic text-xl tracking-wide text-white">
-                      Lue päivän lehti
+                      {tx('Lue päivän lehti', 'Daily Newspaper')}
                     </h2>
                   </div>
                   <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 font-mono text-[11px] font-black text-emerald-300">
-                    ILMAINEN
+                    {tx('ILMAINEN', 'FREE')}
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-slate-300">
-                  Pöydällä odottaa tuore <strong>Päijät-Hämeen Sanomat</strong> — päivän uutiset,
-                  säätiedot, varikkohuhut ja pikkuilmoitukset.
+                  {tx(
+                    'Pöydällä odottaa tuore Päijät-Hämeen Sanomat — päivän uutiset, säätiedot, varikkohuhut ja pikkuilmoitukset.',
+                    'A fresh copy of Päijät-Hämeen Sanomat sits on the table — today’s headlines, weather, pit lane buzz, and classifieds.'
+                  )}
                 </p>
               </div>
               <button
@@ -298,7 +319,10 @@ function GrillikahvilaBody() {
                 onClick={handleReadNewspaper}
                 className="comic-btn mt-4 min-h-[44px] w-full rounded-xl bg-slate-200 px-4 py-2 text-xs font-black text-slate-950 hover:bg-white sm:text-sm"
               >
-                📰 {showNewspaper ? 'Sulje päivän lehti' : 'Avaa Päijät-Hämeen Sanomat'}
+                📰{' '}
+                {showNewspaper
+                  ? tx('Sulje päivän lehti', 'Close Newspaper')
+                  : tx('Avaa Päijät-Hämeen Sanomat', 'Read Päijät-Hämeen Sanomat')}
               </button>
             </div>
           </div>
@@ -316,7 +340,7 @@ function GrillikahvilaBody() {
                   onClick={handleHearGossip}
                   className="text-xs font-bold text-sky-300 underline hover:text-white"
                 >
-                  Kuuntele seuraava juoru →
+                  {tx('Kuuntele seuraava juoru →', 'Hear another rumor →')}
                 </button>
               </div>
               <p className="mt-2 text-sm font-semibold leading-relaxed text-sky-50">
@@ -325,13 +349,13 @@ function GrillikahvilaBody() {
             </div>
           )}
 
-          {/* Daily Newspaper View — Authentic Vintage Finnish Broadsheet Layout (Text-First, No Photo) */}
+          {/* Daily Newspaper View — Authentic Vintage Finnish Broadsheet Layout */}
           {showNewspaper && (
             <article className="rounded-sm border-2 border-stone-900 bg-[#f2ead6] p-4 font-serif text-stone-950 shadow-2xl sm:p-6">
               {/* Broadsheet Masthead */}
               <header className="border-b-4 border-double border-stone-900 pb-2.5 text-center">
                 <div className="flex flex-wrap items-center justify-between gap-1 border-y border-stone-800 py-1 font-sans text-[10px] font-bold uppercase tracking-widest text-stone-700">
-                  <span>Perustettu 1954 • Lahti</span>
+                  <span>{tx('Perustettu 1954 • Lahti', 'Est. 1954 • Lahti')}</span>
                   <span>{newspaper.dateLabel}</span>
                   <span>{newspaper.edition}</span>
                 </div>
@@ -339,7 +363,10 @@ function GrillikahvilaBody() {
                   PÄIJÄT-HÄMEEN SANOMAT
                 </h3>
                 <p className="mt-0.5 text-[11px] italic tracking-wide text-stone-700">
-                  Päijät-Hämeen riippumaton äänenkannattaja — Autoilu, paikallisuutiset ja kotiseutu
+                  {tx(
+                    'Päijät-Hämeen riippumaton äänenkannattaja — Autoilu, paikallisuutiset ja kotiseutu',
+                    'The Independent Voice of Päijät-Häme — Motoring, Local News & Community'
+                  )}
                 </p>
               </header>
 
@@ -357,7 +384,7 @@ function GrillikahvilaBody() {
                   {/* Lead Article */}
                   <section>
                     <div className="font-sans text-[10px] font-black uppercase tracking-[0.2em] text-stone-600">
-                      Pääuutinen • Kotimaa &amp; Moottoriurheilu
+                      {tx('Pääuutinen • Kotimaa & Moottoriurheilu', 'Front Page • Local & Motorsport')}
                     </div>
                     <h4 className="mt-1 font-serif text-2xl font-black uppercase leading-tight tracking-tight text-stone-950 sm:text-3xl">
                       {newspaper.mainHeadline}
@@ -374,11 +401,11 @@ function GrillikahvilaBody() {
                     </div>
                   </section>
 
-                  {/* Dedicated Motorsports / Racing News Column (MOOTTORIURHEILU -) */}
+                  {/* Dedicated Motorsports / Racing News Column */}
                   <section className="border-t-2 border-stone-900 pt-3">
                     <div className="mb-2.5 flex items-center justify-between border-b-2 border-stone-900 bg-stone-900 px-2.5 py-1 text-stone-100">
                       <span className="font-sans text-[10px] font-black uppercase tracking-[0.2em]">
-                        🏁 MOOTTORIURHEILU &amp; KISAUUTISET
+                        🏁 {tx('MOOTTORIURHEILU & KISAUUTISET', 'MOTORSPORT & RACE NEWS')}
                       </span>
                       <span className="text-[10px] italic text-stone-300">Vesivehmaa &amp; Päijät-Häme</span>
                     </div>
@@ -394,7 +421,7 @@ function GrillikahvilaBody() {
                         >
                           <h5 className="font-serif text-sm font-black leading-snug text-stone-950">
                             <strong className="font-sans text-xs font-black uppercase tracking-wide text-stone-950">
-                              MOOTTORIURHEILU -{' '}
+                              {tx('MOOTTORIURHEILU - ', 'MOTORSPORT - ')}
                             </strong>
                             {item.title}
                           </h5>
@@ -410,9 +437,11 @@ function GrillikahvilaBody() {
                   <section className="border-t-2 border-stone-900 pt-3">
                     <div className="mb-2.5 flex items-center justify-between border-b border-stone-400 pb-1">
                       <span className="font-sans text-[10px] font-black uppercase tracking-[0.18em] text-stone-800">
-                        Lyhyesti Päijät-Hämeestä
+                        {tx('Lyhyesti Päijät-Hämeestä', 'Päijät-Häme in Brief')}
                       </span>
-                      <span className="text-[10px] italic text-stone-600">Toimituksen poiminnat</span>
+                      <span className="text-[10px] italic text-stone-600">
+                        {tx('Toimituksen poiminnat', 'Editors’ Picks')}
+                      </span>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       {newspaper.randomNews.map((item, idx) => (
@@ -439,7 +468,7 @@ function GrillikahvilaBody() {
                   <section className="grid gap-4 border-t border-stone-400 pt-3 sm:grid-cols-2">
                     <div className="sm:border-r sm:border-stone-800/30 sm:pr-4">
                       <div className="font-sans text-[10px] font-black uppercase tracking-widest text-stone-700">
-                        Alueen tapahtumat
+                        {tx('Alueen tapahtumat', 'Local Events')}
                       </div>
                       <div className="mt-1 text-xs font-black text-stone-950">
                         {newspaper.localEventTitle}
@@ -450,7 +479,7 @@ function GrillikahvilaBody() {
                     </div>
                     <div>
                       <div className="font-sans text-[10px] font-black uppercase tracking-widest text-stone-700">
-                        Sää &amp; Nelostien ajokeli
+                        {tx('Sää & Nelostien ajokeli', 'Weather & E75 Road Conditions')}
                       </div>
                       <p className="mt-1 text-xs leading-snug text-stone-800">
                         {newspaper.trafficNote}
@@ -464,10 +493,10 @@ function GrillikahvilaBody() {
                   <div className="border-2 border-stone-900 bg-[#ebe1c9] p-3">
                     <div className="border-b-2 border-stone-900 pb-1.5 text-center">
                       <div className="font-serif text-base font-black uppercase tracking-wider text-stone-950">
-                        NÄPPISPALSTA
+                        {tx('NÄPPISPALSTA', 'READERS’ RANTS')}
                       </div>
                       <div className="font-sans text-[9px] font-bold uppercase tracking-widest text-stone-700">
-                        Lukijoiden lyhyet napinat &amp; murinat
+                        {tx('Lukijoiden lyhyet napinat & murinat', 'Short complaints from local readers')}
                       </div>
                     </div>
 
@@ -478,7 +507,7 @@ function GrillikahvilaBody() {
                           className="border-b border-dotted border-stone-700/60 pb-2.5 last:border-b-0 last:pb-0"
                         >
                           <p className="text-justify text-xs leading-snug text-stone-900">
-                            ”{entry.text}”
+                            “{entry.text}”
                           </p>
                           <div className="mt-1 text-right text-[11px] font-bold italic text-stone-700">
                             — {entry.author}
@@ -491,7 +520,7 @@ function GrillikahvilaBody() {
                   {/* Vintage Classified Ad Box */}
                   <div className="mt-4 border-2 border-dashed border-stone-800 bg-[#f7f1e1] p-2.5">
                     <div className="border-b border-stone-400 pb-0.5 text-center font-sans text-[10px] font-black uppercase tracking-[0.2em] text-stone-800">
-                      Pikkuilmoitukset
+                      {tx('Pikkuilmoitukset', 'Classified Ads')}
                     </div>
                     <p className="mt-1.5 text-center text-xs font-semibold leading-snug text-stone-900">
                       {newspaper.classifiedAd}
