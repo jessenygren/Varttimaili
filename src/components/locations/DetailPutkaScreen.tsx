@@ -237,7 +237,7 @@ export function DetailPutkaScreen() {
           <p className="mt-1 text-xs text-slate-300">
             {tx(
               'Hae ensin auto autokaupasta tai Verkkoautosta, niin laitetaan pinta kuntoon.',
-              'Buy a car from the dealership or verkkoauto.auto first, then bring it in for detailing.'
+              'Buy a car from the dealership or Verkko Auto first, then bring it in for detailing.'
             )}
           </p>
           <button

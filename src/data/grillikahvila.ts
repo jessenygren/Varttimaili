@@ -402,7 +402,7 @@ const NEWSPAPER_STORIES: Array<{
   },
   {
     headline: 'HALPAOSAT NETISTÄ JAKAVAT MIELIPITEITÄ VARIKOLLA',
-    lead: 'Uusi verkkokauppa AladdinBaba.auto houkuttelee hurjilla alennuksilla — asentajat varoittelevat.',
+    lead: 'Uusi verkkokauppa Aladdin Baba houkuttelee hurjilla alennuksilla — asentajat varoittelevat.',
     body: 'Päijät-Hämeen autotalleihin virtaa nyt kiihtyvällä tahdilla halpoja brändittömiä turboja ja kisalaatikoita suoraan ulkomailta. Osa kuskeista vannoo hinnan nimeen, kun taas Kujalan korjaamolla on nähty yllättävän paljon räjähtäneitä ahtimia.',
     photoUrl: '/scenes/kujala.jpg',
     photoCaption: 'Ulkomailta tilatut paketit täyttävät Lahden postin hyllyt.',
@@ -764,7 +764,7 @@ export const GRILLIKAHVILA_GOSSIP_EN: Array<{ speaker: string; text: string }> =
   },
   {
     speaker: 'Local Old-Timer',
-    text: '“Keep an eye on roti.tori! Some guys list an ‘old exhaust’ or ‘gearbox part’ for a hundred euros when it’s actually a thousand-euro race part.”',
+    text: '“Keep an eye on Roti! Some guys list an ‘old exhaust’ or ‘gearbox part’ for a hundred euros when it’s actually a thousand-euro race part.”',
   },
   {
     speaker: 'Vesivehmaa Ticket Clerk',

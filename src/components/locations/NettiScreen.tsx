@@ -46,34 +46,36 @@ interface BrowserHistoryEntry {
   shop?: ForeignShopId;
 }
 
+const FAKE_BROWSER_URL = 'https://xxx.xxx.xxx/xxx.xxx.xxx';
+
 const SITE_URLS: Record<NettiSite, string> = {
-  home: 'https://netti.lahti.fi/etusivu',
-  naamakirja: 'https://naamakirja.fi/marketplace/lahti-autonosat',
-  roti: 'https://www.roti.tori/paijat-hame/autotarvike',
-  webshops: 'https://jdm-parts.jp/export',
-  verkkoauto: 'https://www.verkkoauto.auto/vaihtoautot',
-  myy: 'https://www.verkkoauto.auto/omat-ilmoitukset',
+  home: FAKE_BROWSER_URL,
+  naamakirja: FAKE_BROWSER_URL,
+  roti: FAKE_BROWSER_URL,
+  webshops: FAKE_BROWSER_URL,
+  verkkoauto: FAKE_BROWSER_URL,
+  myy: FAKE_BROWSER_URL,
 };
 
 const FOREIGN_SHOP_URLS: Record<ForeignShopId, string> = {
-  jdm: 'https://www.jdm-parts.jp/export-finland',
-  usa: 'https://www.peakdragusa.com/international-drag',
-  de: 'https://www.autobahntuning.de/motorsport-eu',
-  aladdin: 'https://www.aladdinbaba.auto/flash-deals?currency=EUR',
+  jdm: FAKE_BROWSER_URL,
+  usa: FAKE_BROWSER_URL,
+  de: FAKE_BROWSER_URL,
+  aladdin: FAKE_BROWSER_URL,
 };
 
 const FOREIGN_SHOP_TITLES: Record<ForeignShopId, { fi: string; en: string }> = {
-  jdm: { fi: 'JDM-Parts.jp — Japani', en: 'JDM-Parts.jp — Japan' },
-  usa: { fi: 'PeakDragUSA.com — USA', en: 'PeakDragUSA.com — USA' },
-  de: { fi: 'AutobahnTuning.de — Saksa', en: 'AutobahnTuning.de — Germany' },
-  aladdin: { fi: 'AladdinBaba.auto — Flash Deals', en: 'AladdinBaba.auto — Flash Deals' },
+  jdm: { fi: 'JDM Parts — Japani', en: 'JDM Parts — Japan' },
+  usa: { fi: 'Drag Eagle USA — USA', en: 'Drag Eagle USA — USA' },
+  de: { fi: 'Autobahn Tuning — Saksa', en: 'Autobahn Tuning — Germany' },
+  aladdin: { fi: 'Aladdin Baba — Flash Deals', en: 'Aladdin Baba — Flash Deals' },
 };
 
 const SITE_TAB_LABELS: Record<NettiSite, { fi: string; en: string }> = {
   home: { fi: 'LAHTI-NET // Etusivu', en: 'LAHTI-NET // Home' },
-  verkkoauto: { fi: 'verkkoauto.auto — Vaihtoautot', en: 'verkkoauto.auto — Used Cars' },
+  verkkoauto: { fi: 'Verkko Auto — Vaihtoautot', en: 'Verkko Auto — Used Cars' },
   naamakirja: { fi: 'Naamakirja — Kirppis', en: 'Naamakirja — Marketplace' },
-  roti: { fi: 'roti.tori — Rompetori', en: 'roti.tori — Classifieds' },
+  roti: { fi: 'Roti — Rompetori', en: 'Roti — Classifieds' },
   webshops: { fi: 'Ulkomaiset verkkokaupat', en: 'International Webshops' },
   myy: { fi: 'Myy omat — Ilmoitukset', en: 'Sell Yours — Listings' },
 };
@@ -96,7 +98,7 @@ const WEBSHOP_HEADERS: Record<
   { title: string; subtitle: string; cta: string; ctaEn: string; carCta: string; carCtaEn: string }
 > = {
   jdm: {
-    title: '🇯🇵 JDM-Parts.jp — 東京スポーツパーツ＆輸出車',
+    title: '🇯🇵 JDM Parts — 東京スポーツパーツ＆輸出車',
     subtitle: '日本国内限定チューニングパーツ＆希少JDM車両をフィンランドへ直送！（航空便5〜7日 / 船便8〜10日）',
     cta: '注文する (Tilaa)',
     ctaEn: '注文する (Order)',
@@ -104,7 +106,7 @@ const WEBSHOP_HEADERS: Record<
     carCtaEn: '輸出注文 (Import Car)',
   },
   usa: {
-    title: '🇺🇸 PeakDragUSA.com — American Muscle & Drag Parts',
+    title: '🇺🇸 Drag Eagle USA — American Muscle & Drag Parts',
     subtitle: 'Direct from Ohio! Competition blowers, drag slicks & rare US collector cars shipped to Finland (5–9 days).',
     cta: 'Order Now',
     ctaEn: 'Order Now',
@@ -112,7 +114,7 @@ const WEBSHOP_HEADERS: Record<
     carCtaEn: 'Import Car',
   },
   de: {
-    title: '🇩🇪 AutobahnTuning.de — Motorsportteile & Raritäten',
+    title: '🇩🇪 Autobahn Tuning — Motorsportteile & Raritäten',
     subtitle: 'Deutsche Qualitäts-Renngetriebe, Turbolader & seltene Sondermodelle direkt per Spedition nach Finnland (3–5 Tage).',
     cta: 'Jetzt bestellen',
     ctaEn: 'Jetzt bestellen',
@@ -245,7 +247,7 @@ export function NettiScreen() {
   const activeTabTitle =
     site === 'webshops' ? FOREIGN_SHOP_TITLES[webshopTab][lang] : SITE_TAB_LABELS[site][lang];
 
-  // Verkkoauto.com filters
+  // Verkko Auto filters
   const [vaCountry, setVaCountry] = useState<CarCountry | 'all'>('all');
   const [vaDecade, setVaDecade] = useState<CarDecade | 0>(0);
   const [vaEngine, setVaEngine] = useState<EngineType | 'all'>('all');
@@ -462,15 +464,15 @@ export function NettiScreen() {
             }`}
           >
             <Tag className="h-3 w-3" aria-hidden="true" />
-            <span>roti.tori</span>
+            <span>Roti</span>
           </button>
           <span className="mx-0.5 text-slate-700">|</span>
           {(
             [
-              { id: 'jdm', label: '🇯🇵 JDM-Parts.jp' },
-              { id: 'usa', label: '🇺🇸 PeakDragUSA' },
-              { id: 'de', label: '🇩🇪 AutobahnTuning' },
-              { id: 'aladdin', label: '🪔 AladdinBaba' },
+              { id: 'jdm', label: '🇯🇵 JDM Parts' },
+              { id: 'usa', label: '🇺🇸 Drag Eagle USA' },
+              { id: 'de', label: '🇩🇪 Autobahn Tuning' },
+              { id: 'aladdin', label: '🪔 Aladdin Baba' },
             ] as const
           ).map((shop) => (
             <button
@@ -598,9 +600,9 @@ export function NettiScreen() {
                     </span>
                   </div>
                   <div className="mt-3 text-base font-black text-white group-hover:text-orange-300">
-                    verkkoauto.auto
+                    Verkko Auto
                   </div>
-                  <div className="font-mono text-[10px] text-slate-400">www.verkkoauto.auto</div>
+                  <div className="font-mono text-[10px] text-slate-400">xxx.xxx.xxx/xxx.xxx.xxx</div>
                   <p className="mt-1.5 text-xs text-slate-300">
                     {tx(
                       'Yksityisten käytetyt autot, projektit ja edulliset löydöt ympäri Suomen.',
@@ -630,7 +632,7 @@ export function NettiScreen() {
                   <div className="mt-3 text-base font-black text-white group-hover:text-blue-300">
                     {tx('Naamakirja Kirppis', 'Naamakirja Marketplace')}
                   </div>
-                  <div className="font-mono text-[10px] text-slate-400">naamakirja.fi/marketplace</div>
+                  <div className="font-mono text-[10px] text-slate-400">xxx.xxx.xxx/xxx.xxx.xxx</div>
                   <p className="mt-1.5 text-xs text-slate-300">
                     {tx(
                       'Lahden paikallinen autonosakirppis — käytetyt ahtimet, laatikot ja kumit.',
@@ -658,9 +660,9 @@ export function NettiScreen() {
                     </span>
                   </div>
                   <div className="mt-3 text-base font-black text-white group-hover:text-red-300">
-                    roti.tori
+                    Roti
                   </div>
-                  <div className="font-mono text-[10px] text-slate-400">www.roti.tori</div>
+                  <div className="font-mono text-[10px] text-slate-400">xxx.xxx.xxx/xxx.xxx.xxx</div>
                   <p className="mt-1.5 text-xs text-slate-300">
                     {tx(
                       'Päijät-Hämeen rompetori — halpoja löytöjä ja välillä piilotettuja kisaosia!',
@@ -690,7 +692,7 @@ export function NettiScreen() {
                   <div className="mt-3 text-base font-black text-white group-hover:text-amber-300">
                     {tx('Myy omat', 'Sell Yours')}
                   </div>
-                  <div className="font-mono text-[10px] text-slate-400">verkkoauto.auto/omat</div>
+                  <div className="font-mono text-[10px] text-slate-400">xxx.xxx.xxx/xxx.xxx.xxx</div>
                   <p className="mt-1.5 text-xs text-slate-300">
                     {tx(
                       'Laita omat autosi ja ylimääräiset viritysosat myyntiin parhaaseen hintaan.',
@@ -729,9 +731,9 @@ export function NettiScreen() {
                     </span>
                   </div>
                   <div className="mt-3 text-base font-black text-white group-hover:text-fuchsia-300">
-                    JDM-Parts.jp
+                    JDM Parts
                   </div>
-                  <div className="font-mono text-[10px] text-slate-400">jdm-parts.jp</div>
+                  <div className="font-mono text-[10px] text-slate-400">xxx.xxx.xxx/xxx.xxx.xxx</div>
                   <p className="mt-1.5 text-xs text-slate-300">
                     {tx(
                       'Harvinaiset japanilaiset tuontiautot (NISSMO, 22B, Spirit R) & JDM-osat.',
@@ -759,9 +761,9 @@ export function NettiScreen() {
                     </span>
                   </div>
                   <div className="mt-3 text-base font-black text-white group-hover:text-sky-300">
-                    PeakDragUSA.com
+                    Drag Eagle USA
                   </div>
-                  <div className="font-mono text-[10px] text-slate-400">peakdragusa.com</div>
+                  <div className="font-mono text-[10px] text-slate-400">xxx.xxx.xxx/xxx.xxx.xxx</div>
                   <p className="mt-1.5 text-xs text-slate-300">
                     {tx(
                       'Amerikkalaiset kiihdytysosat, drag-sliksit & keräilymuskelit suoraan Ohiosta.',
@@ -789,9 +791,9 @@ export function NettiScreen() {
                     </span>
                   </div>
                   <div className="mt-3 text-base font-black text-white group-hover:text-amber-300">
-                    AutobahnTuning.de
+                    Autobahn Tuning
                   </div>
-                  <div className="font-mono text-[10px] text-slate-400">autobahntuning.de</div>
+                  <div className="font-mono text-[10px] text-slate-400">xxx.xxx.xxx/xxx.xxx.xxx</div>
                   <p className="mt-1.5 text-xs text-slate-300">
                     {tx(
                       'Saksalaiset kisavaihteistot, turbot & Euro-erikoismallit pikarahdilla.',
@@ -820,9 +822,9 @@ export function NettiScreen() {
                     </span>
                   </div>
                   <div className="mt-3 text-base font-black text-white group-hover:text-orange-300">
-                    AladdinBaba.auto
+                    Aladdin Baba
                   </div>
-                  <div className="font-mono text-[10px] text-slate-400">aladdinbaba.auto</div>
+                  <div className="font-mono text-[10px] text-slate-400">xxx.xxx.xxx/xxx.xxx.xxx</div>
                   <p className="mt-1.5 text-xs text-slate-300">
                     {tx(
                       'Epäilyttävän halvat kiinalaiset ”1000 hv” turbot ja osat — omalla vastuulla!',
@@ -851,8 +853,8 @@ export function NettiScreen() {
           ) : (
             <strong className="text-amber-300">
               {tx(
-                'Sinulla ei ole vielä autoa — kurkkaa verkkoauto.auton löydöt tai tilaa tuontiauto!',
-                'You don’t own a car yet — check out verkkoauto.auto or order an import!'
+                'Sinulla ei ole vielä autoa — kurkkaa Verkko Auton löydöt tai tilaa tuontiauto!',
+                'You don’t own a car yet — check out Verkko Auto or order an import!'
               )}
             </strong>
           )}
@@ -970,7 +972,7 @@ export function NettiScreen() {
         </section>
       )}
 
-      {/* ================= SITE 2: ROTI.TORI (Tori.fi Parody) ================= */}
+      {/* ================= SITE 2: Roti (Tori.fi Parody) ================= */}
       {site === 'roti' && (
         <section className="space-y-3">
           <div className="overflow-hidden rounded-2xl border-[3px] border-slate-950 bg-white text-slate-950 shadow-[5px_5px_0_#020617]">
@@ -978,7 +980,7 @@ export function NettiScreen() {
             <div className="flex flex-wrap items-center justify-between gap-2 bg-[#e60023] px-4 py-3 text-white">
               <div className="flex items-center gap-2.5">
                 <div className="rounded-xl bg-white px-2.5 py-1 font-sans text-xl font-black tracking-tighter text-[#e60023] shadow">
-                  roti.tori
+                  Roti
                 </div>
                 <div>
                   <h1 className="text-base font-black leading-tight sm:text-lg">
@@ -1079,7 +1081,7 @@ export function NettiScreen() {
                     🇯🇵 TOKYO DIRECT
                   </span>
                   <h1 className="font-comic text-2xl tracking-wider text-slate-950 sm:text-3xl">
-                    JDM-PARTS.JP — 東京スポーツパーツ
+                    JDM Parts — 東京スポーツパーツ
                   </h1>
                 </div>
                 <span className="rounded-lg border-2 border-slate-950 bg-slate-950 px-2.5 py-1 font-mono text-[10px] font-black text-amber-300">
@@ -1137,7 +1139,7 @@ export function NettiScreen() {
                     🇺🇸 OHIO SPEED SHOP
                   </span>
                   <h1 className="font-comic text-2xl tracking-wider text-white drop-shadow-[2px_2px_0_#020617] sm:text-3xl">
-                    PEAKDRAGUSA.COM
+                    Drag Eagle USA
                   </h1>
                 </div>
                 <span className="rounded-lg border border-amber-300 bg-amber-400 px-2.5 py-1 font-mono text-[10px] font-black text-slate-950">
@@ -1200,7 +1202,7 @@ export function NettiScreen() {
                     🇩🇪 DEUTSCHE PRÄZISION
                   </span>
                   <h1 className="font-sans text-xl font-black tracking-tight text-white sm:text-2xl">
-                    AutobahnTuning<span className="text-amber-400">.de</span>
+                    Autobahn Tuning<span className="text-amber-400">.de</span>
                   </h1>
                 </div>
                 <span className="rounded-md border border-emerald-400/50 bg-emerald-950/70 px-2.5 py-1 font-mono text-[10px] font-black text-emerald-300">
@@ -1393,7 +1395,7 @@ export function NettiScreen() {
               })}
             </div>
           )}
-          {/* ALADDINBABA.AUTO (ENGLISH DISCOUNT MEGA-MALL UNDER ULKOMAILTA) */}
+          {/* Aladdin Baba (ENGLISH DISCOUNT MEGA-MALL UNDER ULKOMAILTA) */}
           {webshopTab === 'aladdin' && (
             <div className="space-y-3">
               {/* Over-the-top Orange/Red Flash Sale Header */}
@@ -1409,7 +1411,7 @@ export function NettiScreen() {
                   </span>
                 </div>
                 <h1 className="mt-1.5 font-comic text-2xl tracking-wider text-white drop-shadow sm:text-3xl">
-                  🪔 AladdinBaba.auto — Global Factory Direct Auto Parts
+                  🪔 Aladdin Baba — Global Factory Direct Auto Parts
                 </h1>
                 <p className="mt-0.5 text-xs font-bold text-orange-100">
                   Shop like a billionaire! Wholesale unbranded racing turbos, slicks &amp; NOS shipped
@@ -1462,7 +1464,7 @@ export function NettiScreen() {
             ))}
           </div>
 
-          {/* AladdinBaba Product Grid */}
+          {/* Aladdin Baba Product Grid */}
           <div className="grid gap-3 md:grid-cols-2">
             {ALADDIN_BABA_ITEMS.filter(
               (item) => aladdinCat === 'all' || item.partCategory === aladdinCat
@@ -1548,7 +1550,7 @@ export function NettiScreen() {
                       disabled={!canAfford}
                       onClick={() =>
                         orderForeignPart(
-                          'AladdinBaba.auto',
+                          'Aladdin Baba',
                           item.shortTitle,
                           item.partCategory,
                           item.partId,
@@ -1571,7 +1573,7 @@ export function NettiScreen() {
         </section>
       )}
 
-      {/* ================= SITE 4: VERKKOAUTO.AUTO (Nettiauto.com Parody) ================= */}
+      {/* ================= SITE 4: Verkko Auto (Nettiauto.com Parody) ================= */}
       {site === 'verkkoauto' && (
         <section className="space-y-3">
           <div className="overflow-hidden rounded-2xl border-[3px] border-slate-950 bg-[#1a1d24] text-white shadow-[5px_5px_0_#020617]">
@@ -1785,8 +1787,8 @@ export function NettiScreen() {
             </h1>
             <p className="text-xs font-semibold text-emerald-100">
               {tx(
-                'Myy heti pikamyynnillä (nopea raha) TAI listaa omalla pyyntihinnalla verkkoauto.autoon / Naamakirjaan / roti.toriin. Korkeammalla hinnalla voit tienata enempi, mutta epärealistiset hinnat eivät mene kaupaksi!',
-                'Quick-sell immediately for fast cash, OR list at your own asking price on verkkoauto.auto / Naamakirja / roti.tori. Higher prices earn more, but unrealistic listings won’t sell!'
+                'Myy heti pikamyynnillä (nopea raha) TAI listaa omalla pyyntihinnalla Verkko Autoon / Naamakirjaan / Rotiin. Korkeammalla hinnalla voit tienata enempi, mutta epärealistiset hinnat eivät mene kaupaksi!',
+                'Quick-sell immediately for fast cash, OR list at your own asking price on Verkko Auto / Naamakirja / Roti. Higher prices earn more, but unrealistic listings won’t sell!'
               )}
             </p>
           </div>

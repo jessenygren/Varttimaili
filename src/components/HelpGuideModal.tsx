@@ -445,7 +445,7 @@ export function HelpGuideModal() {
             lang === 'en' ? (
               <div className="space-y-2.5">
                 <div className="comic-panel p-3">
-                  <strong className="text-amber-400">verkkoauto.auto &amp; Sell Yours</strong>
+                  <strong className="text-amber-400">Verkko Auto &amp; Sell Yours</strong>
                   <p className="mt-0.5 text-xs text-slate-300">
                     Buy used cars from private sellers cheaper than dealerships, OR list your own
                     cars and spare tuning parts for instant sale or custom asking price!
@@ -459,7 +459,7 @@ export function HelpGuideModal() {
                   </p>
                 </div>
                 <div className="comic-panel p-3">
-                  <strong className="text-red-400">roti.tori (Swap Meet)</strong>
+                  <strong className="text-red-400">Roti (Swap Meet)</strong>
                   <p className="mt-0.5 text-xs text-slate-300">
                     Cheap garage-cleanout parts, 25 L E85 cans, spare NOS bottles, and quirky Focus
                     finds (like fuzzy dice &amp; 10 mm sockets).
@@ -467,7 +467,7 @@ export function HelpGuideModal() {
                 </div>
                 <div className="comic-panel p-3">
                   <strong className="text-purple-400">
-                    International Stores (🇯🇵 JDM-Parts.jp • 🇺🇸 PeakDragUSA • 🇩🇪 AutobahnTuning.de)
+                    International Stores (🇯🇵 JDM Parts • 🇺🇸 Drag Eagle USA • 🇩🇪 Autobahn Tuning)
                   </strong>
                   <p className="mt-0.5 text-xs text-slate-300">
                     Premium brand performance parts and <strong>rare exclusive import cars</strong>{' '}
@@ -475,7 +475,7 @@ export function HelpGuideModal() {
                   </p>
                 </div>
                 <div className="comic-panel border-orange-500/40 p-3">
-                  <strong className="text-orange-400">🪔 AladdinBaba.auto</strong>
+                  <strong className="text-orange-400">🪔 Aladdin Baba</strong>
                   <p className="mt-0.5 text-xs text-slate-300">
                     Budget discount webshop packed with unbranded turbos, slicks, gearboxes, and
                     nitrous kits at wild discounts! 3–4 days from EU warehouse or 5–7 days from
@@ -486,7 +486,7 @@ export function HelpGuideModal() {
             ) : (
             <div className="space-y-2.5">
               <div className="comic-panel p-3">
-                <strong className="text-amber-400">verkkoauto.auto &amp; Myy omat</strong>
+                <strong className="text-amber-400">Verkko Auto &amp; Myy omat</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
                   Osta käytettyjä autoja yksityisiltä edullisemmin kuin liikkeistä TAI myy omia
                   autojasi ja viritysosiasi pikamyynnillä tai omalla pyyntihinnalla markkinapaikalle!
@@ -501,7 +501,7 @@ export function HelpGuideModal() {
                 </p>
               </div>
               <div className="comic-panel p-3">
-                <strong className="text-red-400">roti.tori (Kirppis)</strong>
+                <strong className="text-red-400">Roti (Kirppis)</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
                   Halpoja tallityhjennysosia, 25 L E85-kanistereita, NOS-vaihtopulloja ja hauskoja
                   Fokus-löytöjä (mm. karvanopat &amp; 10mm hylsyt).
@@ -509,7 +509,7 @@ export function HelpGuideModal() {
               </div>
               <div className="comic-panel p-3">
                 <strong className="text-purple-400">
-                  Ulkomaiset merkkikaupat (🇯🇵 JDM-Parts.jp • 🇺🇸 PeakDragUSA • 🇩🇪 AutobahnTuning.de)
+                  Ulkomaiset merkkikaupat (🇯🇵 JDM Parts • 🇺🇸 Drag Eagle USA • 🇩🇪 Autobahn Tuning)
                 </strong>
                 <p className="mt-0.5 text-xs text-slate-300">
                   Kunkin maan omalla kielellä! Laatumerkkien viritysosia sekä{' '}
@@ -518,7 +518,7 @@ export function HelpGuideModal() {
                 </p>
               </div>
               <div className="comic-panel border-orange-500/40 p-3">
-                <strong className="text-orange-400">🪔 AladdinBaba.auto (EN)</strong>
+                <strong className="text-orange-400">🪔 Aladdin Baba (EN)</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
                   Englanninkielinen halpakauppa täynnä brändittömiä turboja, sliksejä, laatikoita
                   ja ilokaasusarjoja hurjilla alennuksilla! Toimitusaika 3–4 pv EU-varastosta tai
@@ -757,7 +757,7 @@ export function HelpGuideModal() {
                     osineen sekä ennätysilmoitukset kisan ja motariajon jälkeen.
                   </li>
                   <li>
-                    <strong>🪔 AladdinBaba.auto (Ulkomailta-välilehdellä):</strong> Englanninkielinen
+                    <strong>🪔 Aladdin Baba (Ulkomailta-välilehdellä):</strong> Englanninkielinen
                     halpaverkkokauppa täynnä brändittömiä viritysosia hurjilla alennuksilla sekä
                     EU-varaston (3–4 pv) ja Kiinan (5–7 pv) toimituksilla.
                   </li>

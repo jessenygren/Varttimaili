@@ -457,7 +457,7 @@ interface GameState {
   dismissRaceResult: () => void;
   dismissSeasonSummary: () => void;
 
-  // Netti: Naamakirja Marketplace, roti.fi, Foreign Webshops, verkkoauto.com
+  // Netti: Naamakirja Marketplace, roti.fi, Foreign Webshops, Verkko Auto
   buyUsedListing: (source: 'naamakirja' | 'roti', listingId: string) => boolean;
   orderForeignPart: (
     shopName: string,
@@ -3207,7 +3207,7 @@ export const useGameStore = create<GameState>()(
             id: `part_used_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
             category: item.partCategory,
             partId: item.partId,
-            boughtFrom: source === 'naamakirja' ? 'Naamakirja' : 'roti.tori',
+            boughtFrom: source === 'naamakirja' ? 'Naamakirja' : 'Roti',
           };
           triggerUiFx({
             kind: 'cash',
@@ -4315,7 +4315,7 @@ export const useGameStore = create<GameState>()(
       resetCareer: () => {
         set({
           ...createInitialState(),
-          toastMessage: 'Uusi ura aloitettu! Käy Launeen Autokaupassa tai verkkoauto.autossa.',
+          toastMessage: 'Uusi ura aloitettu! Käy Launeen Autokaupassa tai Verkko Autossa.',
         });
       },
     }),

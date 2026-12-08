@@ -92,11 +92,11 @@ export interface ForeignImportCar {
 }
 
 export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
-  // 🇯🇵 JDM-Parts.jp — Authentic Japanese (8–10 days sea/auction freight)
+  // 🇯🇵 JDM Parts — Authentic Japanese (8–10 days sea/auction freight)
   {
     id: 'imp_400r',
     shopId: 'jdm',
-    shopName: 'JDM-Parts.jp',
+    shopName: 'JDM Parts',
     countryFlag: '🇯🇵',
     modelId: 'jdm_nismo_400r',
     nativeTitle: '日産 ニスモ 400R (BCNR33 限定車)',
@@ -107,7 +107,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_22b',
     shopId: 'jdm',
-    shopName: 'JDM-Parts.jp',
+    shopName: 'JDM Parts',
     countryFlag: '🇯🇵',
     modelId: 'jdm_impreza_22b',
     nativeTitle: 'スバル インプレッサ 22B-STi バージョン',
@@ -118,7 +118,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_spirit_r',
     shopId: 'jdm',
-    shopName: 'JDM-Parts.jp',
+    shopName: 'JDM Parts',
     countryFlag: '🇯🇵',
     modelId: 'jdm_rx7_spirit_r',
     nativeTitle: 'マツダ Räksä7 スピリットR タイプA (FD3S)',
@@ -129,7 +129,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_nsxr',
     shopId: 'jdm',
-    shopName: 'JDM-Parts.jp',
+    shopName: 'JDM Parts',
     countryFlag: '🇯🇵',
     modelId: 'jdm_nsx_r_na2',
     nativeTitle: 'ホンダ Änässäks-R (NA2 チャンピオンシップホワイト)',
@@ -140,7 +140,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_2000gt',
     shopId: 'jdm',
-    shopName: 'JDM-Parts.jp',
+    shopName: 'JDM Parts',
     countryFlag: '🇯🇵',
     modelId: 'jdm_toyota_2000gt',
     nativeTitle: '★ 超希少 トヨタ 2000GT (1967年 生産351台)',
@@ -152,7 +152,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_ztune',
     shopId: 'jdm',
-    shopName: 'JDM-Parts.jp',
+    shopName: 'JDM Parts',
     countryFlag: '🇯🇵',
     modelId: 'jdm_r34_ztune',
     nativeTitle: '★ 超希少 NISSMO R34 GT-R Z-Tune (世界限定19台)',
@@ -162,11 +162,11 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
     isUltraRare: true,
   },
 
-  // 🇺🇸 PeakDragUSA.com — Authentic English (7–9 days transatlantic freight)
+  // 🇺🇸 Drag Eagle USA — Authentic English (7–9 days transatlantic freight)
   {
     id: 'imp_superbird',
     shopId: 'usa',
-    shopName: 'PeakDragUSA.com',
+    shopName: 'Drag Eagle USA',
     countryFlag: '🇺🇸',
     modelId: 'usa_superbird_70',
     nativeTitle: '1970 Plimuutti Superlintu 426 Hemppa',
@@ -177,7 +177,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_boss429',
     shopId: 'usa',
-    shopName: 'PeakDragUSA.com',
+    shopName: 'Drag Eagle USA',
     countryFlag: '🇺🇸',
     modelId: 'usa_boss_429',
     nativeTitle: '1969 Voortti Musti Pomo 429',
@@ -188,7 +188,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_copo',
     shopId: 'usa',
-    shopName: 'PeakDragUSA.com',
+    shopName: 'Drag Eagle USA',
     countryFlag: '🇺🇸',
     modelId: 'usa_copo_camaro',
     nativeTitle: '1969 Letukka COPO Kamaaro 427',
@@ -199,7 +199,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_demon',
     shopId: 'usa',
-    shopName: 'PeakDragUSA.com',
+    shopName: 'Drag Eagle USA',
     countryFlag: '🇺🇸',
     modelId: 'usa_challenger_demon',
     nativeTitle: '2018 Totke Haastaja SRT Tiimoni',
@@ -210,7 +210,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_gt40',
     shopId: 'usa',
-    shopName: 'PeakDragUSA.com',
+    shopName: 'Drag Eagle USA',
     countryFlag: '🇺🇸',
     modelId: 'usa_ford_gt40_mk2',
     nativeTitle: '★ ULTRA-RARE 1966 Voortti GeeTee40 Mk II 427 Le Maansi',
@@ -222,7 +222,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_viper_gtsr',
     shopId: 'usa',
-    shopName: 'PeakDragUSA.com',
+    shopName: 'Drag Eagle USA',
     countryFlag: '🇺🇸',
     modelId: 'usa_viper_gtsr_98',
     nativeTitle: '★ ULTRA-RARE 1998 Totke Kyykäärme GTS-R GT2 (1 of 100)',
@@ -232,11 +232,11 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
     isUltraRare: true,
   },
 
-  // 🇩🇪 AutobahnTuning.de — Authentic German (4–5 days truck + ferry)
+  // 🇩🇪 Autobahn Tuning — Authentic German (4–5 days truck + ferry)
   {
     id: 'imp_evo2',
     shopId: 'de',
-    shopName: 'AutobahnTuning.de',
+    shopName: 'Autobahn Tuning',
     countryFlag: '🇩🇪',
     modelId: 'de_190e_evo2',
     nativeTitle: 'Mersu Sataysi0 2.5-16 Evolution II',
@@ -247,7 +247,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_sportq',
     shopId: 'de',
-    shopName: 'AutobahnTuning.de',
+    shopName: 'Autobahn Tuning',
     countryFlag: '🇩🇪',
     modelId: 'de_sport_quattro',
     nativeTitle: 'Diudi Sport Kvattro S1 (Kurzer Radstand)',
@@ -258,7 +258,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_m3csl',
     shopId: 'de',
-    shopName: 'AutobahnTuning.de',
+    shopName: 'Autobahn Tuning',
     countryFlag: '🇩🇪',
     modelId: 'de_m3_csl',
     nativeTitle: 'Bemari Äm3 CSL (E46 Leichtbau)',
@@ -269,7 +269,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_959',
     shopId: 'de',
-    shopName: 'AutobahnTuning.de',
+    shopName: 'Autobahn Tuning',
     countryFlag: '🇩🇪',
     modelId: 'de_porsche_959',
     nativeTitle: 'Porsse Ysi 59 Biturbo (Allrad)',
@@ -280,7 +280,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_clk_gtr',
     shopId: 'de',
-    shopName: 'AutobahnTuning.de',
+    shopName: 'Autobahn Tuning',
     countryFlag: '🇩🇪',
     modelId: 'de_clk_gtr_98',
     nativeTitle: '★ ULTRA-RARITÄT Mersu CeeÄlKoo GTR (1 von 25)',
@@ -292,7 +292,7 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
   {
     id: 'imp_carrera_gt',
     shopId: 'de',
-    shopName: 'AutobahnTuning.de',
+    shopName: 'Autobahn Tuning',
     countryFlag: '🇩🇪',
     modelId: 'de_carrera_gt_04',
     nativeTitle: '★ ULTRA-RARITÄT Porsse Karrera GT 5.7 V10',
@@ -304,11 +304,11 @@ export const FOREIGN_IMPORT_CARS: ForeignImportCar[] = [
 ];
 
 export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
-  // 🇯🇵 JDM-Parts.jp — Authentic Japanese (5–7 days)
+  // 🇯🇵 JDM Parts — Authentic Japanese (5–7 days)
   {
     id: 'jdm_turbo_street',
     shopId: 'jdm',
-    shopName: 'JDM-Parts.jp',
+    shopName: 'JDM Parts',
     countryFlag: '🇯🇵',
     title: 'ギャレット T3 ストリートターボキット',
     specBadge: 'Katuturbo',
@@ -322,7 +322,7 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
   {
     id: 'jdm_exhaust_30',
     shopId: 'jdm',
-    shopName: 'JDM-Parts.jp',
+    shopName: 'JDM Parts',
     countryFlag: '🇯🇵',
     title: '3インチ フルチタン N1 マフラー',
     specBadge: '3" Putkisto',
@@ -336,7 +336,7 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
   {
     id: 'jdm_fiberglass',
     shopId: 'jdm',
-    shopName: 'JDM-Parts.jp',
+    shopName: 'JDM Parts',
     countryFlag: '🇯🇵',
     title: 'ドライカーボン＆FRP 軽量化ボディキット',
     specBadge: '-195 kg',
@@ -350,7 +350,7 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
   {
     id: 'jdm_semislick',
     shopId: 'jdm',
-    shopName: 'JDM-Parts.jp',
+    shopName: 'JDM Parts',
     countryFlag: '🇯🇵',
     title: 'トーヨー プロクセス R888 セミスリック (4本)',
     specBadge: 'Semisliksit',
@@ -362,11 +362,11 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     desc: '日本製ハイグリップコンパウンド。バーンアウト後の食いつきが別次元！',
   },
 
-  // 🇺🇸 PeakDragUSA.com — Authentic English (5–6 days)
+  // 🇺🇸 Drag Eagle USA — Authentic English (5–6 days)
   {
     id: 'usa_supercharger',
     shopId: 'usa',
-    shopName: 'PeakDragUSA.com',
+    shopName: 'Drag Eagle USA',
     countryFlag: '🇺🇸',
     title: 'Roots 6-71 Street Supercharger Kit',
     specBadge: 'Mek. ahdin',
@@ -380,7 +380,7 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
   {
     id: 'usa_dragslick',
     shopId: 'usa',
-    shopName: 'PeakDragUSA.com',
+    shopName: 'Drag Eagle USA',
     countryFlag: '🇺🇸',
     title: 'Huusieri Pro Drag Slicks (Rear Pair)',
     specBadge: 'Drag-sliksit',
@@ -394,7 +394,7 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
   {
     id: 'usa_nos_pro',
     shopId: 'usa',
-    shopName: 'PeakDragUSA.com',
+    shopName: 'Drag Eagle USA',
     countryFlag: '🇺🇸',
     title: 'Pro Fogger Wet Nitrous System (+160 HP)',
     specBadge: '+160 hv NOS',
@@ -408,7 +408,7 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
   {
     id: 'usa_blower_pro',
     shopId: 'usa',
-    shopName: 'PeakDragUSA.com',
+    shopName: 'Drag Eagle USA',
     countryFlag: '🇺🇸',
     title: '8-71 Pro Mod Competition Blower',
     specBadge: 'Pro Blower',
@@ -420,11 +420,11 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
     desc: 'Full-race billet supercharger assembly with red butterfly bugcatcher scoop!',
   },
 
-  // 🇩🇪 AutobahnTuning.de — Authentic German (3–4 days)
+  // 🇩🇪 Autobahn Tuning — Authentic German (3–4 days)
   {
     id: 'de_gearbox_reinf',
     shopId: 'de',
-    shopName: 'AutobahnTuning.de',
+    shopName: 'Autobahn Tuning',
     countryFlag: '🇩🇪',
     title: 'Saksi Perfformanssi Kupplung & Getriebekit',
     specBadge: 'Vahv. laatikko',
@@ -438,7 +438,7 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
   {
     id: 'de_dogbox',
     shopId: 'de',
-    shopName: 'AutobahnTuning.de',
+    shopName: 'Autobahn Tuning',
     countryFlag: '🇩🇪',
     title: 'Geradeverzahntes Renngetriebe (Dogbox)',
     specBadge: 'Kisalaatikko',
@@ -452,7 +452,7 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
   {
     id: 'de_turbo_race',
     shopId: 'de',
-    shopName: 'AutobahnTuning.de',
+    shopName: 'Autobahn Tuning',
     countryFlag: '🇩🇪',
     title: 'HX40 Billet Großer Rennturbolader',
     specBadge: 'Iso Kisaturbo',
@@ -466,7 +466,7 @@ export const FOREIGN_WEBSHOP_ITEMS: ForeignWebshopItem[] = [
   {
     id: 'de_exhaust_40',
     shopId: 'de',
-    shopName: 'AutobahnTuning.de',
+    shopName: 'Autobahn Tuning',
     countryFlag: '🇩🇪',
     title: '4-Zoll Edelstahl-Geradeausanlage (Ohne TÜV)',
     specBadge: '4" Suoraputki',
@@ -977,7 +977,7 @@ export function generateRotiListings(day: number): UsedPartListing[] {
     });
   }
 
-  // 1 mystery barn-find bargain on roti.tori!
+  // 1 mystery barn-find bargain on Roti!
   list.push(createMysteryListing(day, 'roti', 0, pick(MYSTERY_TEMPLATES)));
 
   // Fuel canister bargain

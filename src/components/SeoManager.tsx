@@ -127,9 +127,9 @@ const LOCATION_META: Record<
     titleFi: 'LAHTI-NET Selain – Käytetyt autot & Ulkomaan viritysosat | VARTTIMAILI',
     titleEn: 'LAHTI-NET Browser – Used Cars & Import Tuning Parts | VARTTIMAILI',
     descFi:
-      'Selaa verkkoauto.autoa, Naamakirja-kirppistä, roti.toria sekä JDM-Parts.jp, PeakDragUSA ja AutobahnTuning.de -verkkokauppoja.',
+      'Selaa Verkko Autoa, Naamakirja-kirppistä, Rotia sekä JDM Parts, Drag Eagle USA ja Autobahn Tuning -verkkokauppoja.',
     descEn:
-      'Browse online used car listings, local parts marketplaces, and overseas tuning stores (JDM-Parts.jp, PeakDragUSA, AutobahnTuning.de).',
+      'Browse online used car listings, local parts marketplaces, and overseas tuning stores (JDM Parts, Drag Eagle USA, Autobahn Tuning).',
   },
 };
 

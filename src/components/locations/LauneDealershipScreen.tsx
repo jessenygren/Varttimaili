@@ -417,8 +417,8 @@ export function LauneDealershipScreen({ dealershipId = 'laune' }: { dealershipId
             className="text-xs font-black text-sky-400 underline hover:text-sky-300"
           >
             {tx(
-              'Halvempia käytettyjä? Katso Verkkoauto.com →',
-              'Looking for cheaper used cars? Check verkkoauto.auto →'
+              'Halvempia käytettyjä? Katso Verkko Auto →',
+              'Looking for cheaper used cars? Check Verkko Auto →'
             )}
           </button>
         </div>

@@ -288,7 +288,7 @@ const RAW_200_CARS: RawCarTuple[] = [
   ['kk_outlaw_nova_tt', "Letukka Noova '68 Lainsuojaton TT ('68)", 1968, 'USA', 4, 380000, 'v8', 'RWD', 980, 1240, 1190, 1.46, 8000, 3, 'muscle', '#1e293b', 'Salainen Kukonkoivun finaalipalkinto! Putkirunkoinen tuplaturbo-Lainsuojaton suoraan Kukonkoivusta!', 'twin_turbo', false, true],
 
   // ===================== ULKOMAANTUONNIN ERIKOISAUTOT (IMPORT ONLY!) =====================
-  // Japani (JDM-Parts.jp)
+  // Japani (JDM Parts)
   ['jdm_nismo_400r', "NISSMO 400R GT-R ('97)", 1997, 'Japani', 4, 54000, 'i6', 'AWD', 400, 470, 1550, 1.32, 8400, 5, 'jdm_coupe', '#d97706', 'Harvinainen 99 kappaleen Japanin tuonti-NISSMO RB-X GT2 -koneella!', 'turbo_race', false, true],
   ['jdm_impreza_22b', "Subbe Imppu ('98)", 1998, 'Japani', 3, 44500, 'boxer', 'AWD', 320, 410, 1270, 1.30, 8000, 5, 'rally_sedan', '#2563eb', '400 kpl valmistettu leveäkorinen 2.2-litrainen JDM-ikoni!', 'turbo_street', false, true],
   ['jdm_rx7_spirit_r', "Matsa Räksä7 Henki-R ('02)", 2002, 'Japani', 3, 39500, 'rotary', 'RWD', 310, 340, 1270, 1.15, 8600, 5, 'jdm_coupe', '#dc2626', 'FD3S:n viimeinen ja keräillyin erikoismalli Japanista!', 'turbo_street', false, true],
@@ -298,7 +298,7 @@ const RAW_200_CARS: RawCarTuple[] = [
   ['usa_boss_429', "Voortti Musti Pomo 429 ('69)", 1969, 'USA', 4, 46500, 'v8', 'RWD', 440, 650, 1610, 1.06, 6500, 4, 'muscle', '#1e293b', 'Harvinainen 7.0L puolipallokantinen muskelilegenda!', 'na', false, true],
   ['usa_copo_camaro', "Letukka Kamaaro 427 ('69)", 1969, 'USA', 4, 48000, 'v8', 'RWD', 485, 690, 1490, 1.10, 6800, 4, 'muscle', '#dc2626', 'Tehtaan salainen kiihdytysversio 427 alumiinilohkolla!', 'na', false, true],
   ['usa_challenger_demon', "Totke Haastaja Tiimoni ('18)", 2018, 'USA', 4, 68500, 'v8', 'RWD', 840, 1044, 1940, 1.34, 6500, 6, 'muscle', '#dc2626', '840 hv tehtaan kiihdytysauto — keulii viivalta!', 'supercharger', false, true],
-  // Saksa (AutobahnTuning.de)
+  // Saksa (Autobahn Tuning)
   ['de_190e_evo2', "Mersu Sataysi0 2.5-16 Evo II ('90)", 1990, 'Saksa', 3, 36500, 'i4', 'RWD', 265, 275, 1340, 1.12, 7800, 5, 'boxy_sedan', '#1e293b', '502 kpl valmistettu DTM-homologaatio jätti-takasiivellä!', 'na', false, true],
   ['de_sport_quattro', "Diudi Sport Kvattro ('85)", 1985, 'Saksa', 4, 56000, 'i5', 'AWD', 330, 390, 1290, 1.32, 7600, 5, 'coupe', '#dc2626', 'Lyhytakselivälinen B-ryhmän katu-Kvattro suoraan Ingolstadtista!', 'turbo_race', false, true],
   ['de_m3_csl', "Bemari Äm3 ('03)", 2003, 'Saksa', 3, 39000, 'i6', 'RWD', 375, 380, 1385, 1.18, 8200, 6, 'coupe', '#64748b', 'Hiilikuitukatto, imuilmakotelo ja 110 kg kevyempi kuin vakio M3!', 'na', false, true],

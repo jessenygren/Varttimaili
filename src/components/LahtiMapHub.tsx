@@ -575,8 +575,8 @@ export function LahtiMapHub() {
           {noCarYet ? (
             <span className="rounded-lg border-2 border-slate-950 bg-amber-400 px-2.5 py-1 font-black text-slate-950 shadow-[2px_2px_0_#020617]">
               {tx(
-                'Aloita: Osta ensimmäinen auto Launeelta tai verkkoauto.autosta!',
-                'Get started: Buy your first car at Laune, Mukkula, or verkkoauto.auto!'
+                'Aloita: Osta ensimmäinen auto Launeelta tai Verkko Autosta!',
+                'Get started: Buy your first car at Laune, Mukkula, or Verkko Auto!'
               )}
             </span>
           ) : drivingBanAlcohol ? (

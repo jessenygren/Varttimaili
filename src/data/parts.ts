@@ -29,7 +29,7 @@ export interface PartOption<T extends string> {
   diameterInches?: number;
   nosHp?: number;
   gearsOverride?: number; // Overrides vehicle gear count when installed
-  aladdinOnly?: boolean; // Exclusive unbranded knockoff from AladdinBaba.auto (hidden from Kujala)
+  aladdinOnly?: boolean; // Exclusive unbranded knockoff from Aladdin Baba (hidden from Kujala)
   hiddenFailureRisk?: number; // Internal hidden breakdown multiplier/probability (never shown in UI!)
 }
 

@@ -40,7 +40,7 @@ export interface HiddenKnockoffRisk {
 }
 
 /**
- * Computes hidden failure/wear risk from cheap unbranded AladdinBaba.auto parts.
+ * Computes hidden failure/wear risk from cheap unbranded Aladdin Baba parts.
  * Intentionally NEVER surfaced in the UI — players discover the reliability downside on the strip or E75!
  */
 export function getHiddenKnockoffRisk(car: OwnedCar): HiddenKnockoffRisk {

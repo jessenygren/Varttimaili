@@ -320,14 +320,14 @@ export function LiipolaHomeScreen() {
               {lang === 'en' ? (
                 <>
                   Open <strong>LAHTI-NETTI 2000</strong>: browse <em>Naamakirja — Marketplace</em>,{' '}
-                  <em>roti.tori</em>, overseas tuning shops (<em>JDM-Parts.jp</em>,{' '}
-                  <em>PeakDragUSA</em>, <em>AutobahnTuning.de</em>), and <em>verkkoauto.auto</em>!
+                  <em>Roti</em>, overseas tuning shops (<em>JDM Parts</em>,{' '}
+                  <em>Drag Eagle USA</em>, <em>Autobahn Tuning</em>), and <em>Verkko Auto</em>!
                 </>
               ) : (
                 <>
                   Avaa <strong>LAHTI-NETTI 2000</strong>: selaa <em>Naamakirja — Marketplace</em>,{' '}
-                  <em>roti.tori</em>, ulkomaiset virityskaupat (<em>JDM-Parts.jp</em>,{' '}
-                  <em>PeakDragUSA</em>, <em>AutobahnTuning.de</em>) sekä <em>verkkoauto.auto</em>!
+                  <em>Roti</em>, ulkomaiset virityskaupat (<em>JDM Parts</em>,{' '}
+                  <em>Drag Eagle USA</em>, <em>Autobahn Tuning</em>) sekä <em>Verkko Auto</em>!
                 </>
               )}
             </p>

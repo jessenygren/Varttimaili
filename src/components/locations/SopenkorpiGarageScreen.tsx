@@ -471,8 +471,8 @@ export function SopenkorpiGarageScreen() {
             </h2>
             <p className="mt-1 text-sm text-slate-300">
               {tx(
-                'Hae ensimmäinen projektiauto Launeen Autokaupasta tai Verkkoauto.comista!',
-                'Pick up your first project car from Laune Dealership or verkkoauto.auto!'
+                'Hae ensimmäinen projektiauto Launeen Autokaupasta tai Verkko Autoista!',
+                'Pick up your first project car from Laune Dealership or Verkko Auto!'
               )}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -488,7 +488,7 @@ export function SopenkorpiGarageScreen() {
                 onClick={() => setLocation('netti')}
                 className="comic-btn min-h-[46px] rounded-xl bg-sky-400 px-5 py-2.5 text-sm font-black text-slate-950 hover:bg-sky-300"
               >
-                verkkoauto.auto →
+                Verkko Auto →
               </button>
             </div>
           </div>
@@ -739,8 +739,8 @@ export function SopenkorpiGarageScreen() {
                             </p>
                             <p className="mt-1 text-slate-400">
                               {tx(
-                                'Osta osia Kujala Tuning Shopista, Naamakirjasta, roti.torista tai ulkomailta — ne tulevat tänne varastoon asennettavaksi.',
-                                'Buy parts from Kujala Tuning Shop, Naamakirja, roti.tori, or overseas webshops — they will appear here ready to install.'
+                                'Osta osia Kujala Tuning Shopista, Naamakirjasta, Rotista tai ulkomailta — ne tulevat tänne varastoon asennettavaksi.',
+                                'Buy parts from Kujala Tuning Shop, Naamakirja, Roti, or overseas webshops — they will appear here ready to install.'
                               )}
                             </p>
                           </div>

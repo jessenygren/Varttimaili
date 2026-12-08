@@ -855,7 +855,7 @@ export function TopStatusBar() {
                   ? 'bg-cyan-300 text-slate-950 ring-2 ring-white'
                   : 'bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 text-slate-950 ring-2 ring-cyan-300/60 hover:brightness-110'
               }`}
-              title="Avaa verkkoselain — Naamakirja, roti.tori, verkkoauto & ulkomaiset verkkokaupat"
+              title="Avaa verkkoselain — Naamakirja, Roti, verkkoauto & ulkomaiset verkkokaupat"
             >
               <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Netti / Selain</span>
