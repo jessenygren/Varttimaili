@@ -6,6 +6,7 @@ import { ComicFxOverlay } from './components/ComicFxOverlay';
 import { HelpGuideModal } from './components/HelpGuideModal';
 import { LahtiMapHub } from './components/LahtiMapHub';
 import { LeaderboardModal } from './components/LeaderboardModal';
+import { MobileGameNavDock } from './components/MobileGameNavDock';
 import { MorningWakeupModal } from './components/MorningWakeupModal';
 import { SeoManager } from './components/SeoManager';
 import { SettingsModal } from './components/SettingsModal';
@@ -131,7 +132,7 @@ export default function App() {
       <DomTranslator />
       <TopStatusBar />
 
-      <main className="flex flex-1 flex-col">
+      <main className="flex flex-1 flex-col pb-[88px]">
         {currentLocation === 'map' && <LahtiMapHub />}
         {currentLocation === 'vesivehmaa' && <VesivehmaaScreen />}
         {currentLocation === 'kukonkoivu' && <KukonkoivuScreen />}
@@ -147,6 +148,9 @@ export default function App() {
         {currentLocation === 'liipola' && <LiipolaHomeScreen />}
         {currentLocation === 'netti' && <NettiScreen />}
       </main>
+
+      {/* Persistent Mobile-First Bottom Game Navigation Dock & Command Sheet */}
+      <MobileGameNavDock />
 
       {/* Modals (Native <dialog>) */}
       <CharacterCreatorModal />

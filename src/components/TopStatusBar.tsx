@@ -135,7 +135,7 @@ export function TopStatusBar() {
               <button
                 type="button"
                 onClick={() => setCalendarOpen(true)}
-                className="flex h-7 shrink-0 items-center gap-1 rounded-md border-2 border-slate-950 px-1.5 font-mono text-[10px] font-black shadow-[1.5px_1.5px_0_#020617]"
+                className="flex h-8 shrink-0 items-center gap-1 rounded-lg border-2 border-slate-950 px-2 font-mono text-[10px] font-black shadow-[1.5px_1.5px_0_#020617] active:scale-95"
                 style={{ backgroundColor: todInfo.badgeBg, color: todInfo.badgeText }}
               >
                 <span>
@@ -147,34 +147,17 @@ export function TopStatusBar() {
               </button>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1.5">
               {(timeOfDay === 'night' || drivingBanAlcohol) && (
                 <button
                   type="button"
                   onClick={() => sleepNextDay()}
-                  aria-label="Nuku aamuun"
-                  className="flex h-7 animate-pulse items-center justify-center rounded-md border-2 border-slate-950 bg-indigo-500 px-1.5 text-[10px] font-black text-white ring-1 ring-amber-300"
+                  aria-label={tx('Nuku aamuun', 'Sleep until morning')}
+                  className="flex h-8 animate-pulse items-center justify-center rounded-lg border-2 border-slate-950 bg-indigo-500 px-2 text-[10px] font-black text-white ring-1 ring-amber-300 active:scale-95"
                 >
                   <Moon className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               )}
-
-              {/* Map icon-only button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setLocation('map');
-                }}
-                aria-label="Lahden kartta"
-                className={`flex h-7 w-7 items-center justify-center rounded-md border-2 border-slate-950 shadow-[1.5px_1.5px_0_#020617] ${
-                  currentLocation === 'map'
-                    ? 'bg-emerald-400 text-slate-950'
-                    : 'bg-emerald-600 text-white'
-                }`}
-              >
-                <Map className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
 
               {/* Prominent Netti Browser pill button (mobile) */}
               <button
@@ -183,20 +166,33 @@ export function TopStatusBar() {
                   setMobileMenuOpen(false);
                   setLocation(currentLocation === 'netti' ? 'map' : 'netti');
                 }}
-                aria-label="Avaa verkkoselain (Netti)"
-                className={`relative flex h-7 items-center gap-1 rounded-md border-2 border-slate-950 px-2 text-[10px] font-black shadow-[1.5px_1.5px_0_#020617] ${
+                aria-label={tx('Avaa verkkoselain (Netti)', 'Open Web Browser')}
+                className={`relative flex h-8 items-center gap-1 rounded-lg border-2 border-slate-950 px-2.5 text-[11px] font-black shadow-[1.5px_1.5px_0_#020617] active:scale-95 ${
                   currentLocation === 'netti'
                     ? 'bg-cyan-300 text-slate-950 ring-2 ring-white'
                     : 'bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 ring-1 ring-cyan-300/70'
                 }`}
               >
                 <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Netti</span>
+                <span>{tx('Netti', 'Browser')}</span>
                 {pendingDeliveries.length > 0 && (
                   <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border border-slate-950 bg-amber-400 px-0.5 text-[9px] font-black text-slate-950">
                     {pendingDeliveries.length}
                   </span>
                 )}
+              </button>
+
+              {/* Quick Settings Button (mobile) */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setSettingsOpen(true);
+                }}
+                aria-label={tx('Asetukset', 'Settings')}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-slate-950 bg-slate-800 text-amber-300 shadow-[1.5px_1.5px_0_#020617] active:scale-95"
+              >
+                <Settings className="h-4 w-4" aria-hidden="true" />
               </button>
 
               {/* Collapse-Down Toggle Button */}
@@ -207,8 +203,12 @@ export function TopStatusBar() {
                   setClassInfoOpen(false);
                   setMobileMenuOpen((v) => !v);
                 }}
-                aria-label={mobileMenuOpen ? 'Piilota lisävalikko' : 'Avaa lisävalikko'}
-                className={`flex h-7 w-7 items-center justify-center rounded-md border-2 border-slate-950 shadow-[1.5px_1.5px_0_#020617] ${
+                aria-label={
+                  mobileMenuOpen
+                    ? tx('Piilota lisävalikko', 'Hide quick menu')
+                    : tx('Avaa lisävalikko', 'Open quick menu')
+                }
+                className={`flex h-8 w-8 items-center justify-center rounded-lg border-2 border-slate-950 shadow-[1.5px_1.5px_0_#020617] active:scale-95 ${
                   mobileMenuOpen
                     ? 'bg-amber-400 text-slate-950'
                     : 'bg-slate-800 text-slate-100'

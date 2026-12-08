@@ -1467,8 +1467,11 @@ export function LahtiMapHub() {
         </div>
       </div>
 
-      {/* Compact, Clean Quick-Tap Location Dock */}
-      <nav aria-label="Pikavalikko kohteisiin" className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+      {/* Mobile Snap-Scrolling Location Ribbon / Desktop Quick-Tap Grid */}
+      <nav
+        aria-label={tx('Pikavalikko kohteisiin', 'Quick travel destinations')}
+        className="flex snap-x snap-proximity gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:gap-1.5 sm:overflow-visible sm:pb-0"
+      >
         {pins.map((pin) => {
           const highlight =
             (noCarYet && pin.id === 'mukkula') ||
@@ -1478,7 +1481,7 @@ export function LahtiMapHub() {
               key={pin.id}
               type="button"
               onClick={() => handleOpenLocation(pin.id)}
-              className={`comic-btn flex min-h-[44px] items-center gap-2 rounded-xl px-2.5 py-1.5 text-left ${
+              className={`comic-btn flex min-h-[46px] shrink-0 snap-start items-center gap-2 rounded-xl px-3 py-1.5 text-left sm:min-w-0 sm:shrink sm:px-2.5 ${
                 highlight
                   ? 'bg-amber-400 text-slate-950'
                   : 'bg-[#1c2333] text-slate-100 hover:bg-[#252e42]'
@@ -1493,7 +1496,7 @@ export function LahtiMapHub() {
               >
                 {getLocationIcon(pin.id)}
               </span>
-              <span className="truncate text-xs font-black">{pin.shortName}</span>
+              <span className="whitespace-nowrap text-xs font-black sm:truncate">{pin.shortName}</span>
             </button>
           );
         })}
