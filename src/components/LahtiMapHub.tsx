@@ -2,32 +2,22 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
   CloudRain,
-  Flag,
   Flame,
-  Globe,
   Maximize2,
   Moon,
-  Palette,
   Sparkles,
   Sun,
-  Trophy,
-  Wrench,
   X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { getNextUpcomingEvent } from '../data/calendar';
-import { getCarModel } from '../data/cars';
-import { DIVISIONS } from '../data/divisions';
+import { getCalendarDateInfo, getNextUpcomingEvent, TIME_OF_DAY_INFO } from '../data/calendar';
 import { GARAGE_TIERS, getGarageTier, WEATHER_DATA } from '../data/world';
 import { audioEngine } from '../engine/audioEngine';
 import { computeCarSpecs } from '../engine/carSpecs';
-import { DATA_TRANSLATIONS_EN } from '../i18n/dataTranslationsEn';
 import { useI18n } from '../i18n/translations';
 import { getCarBrokenReason, useGameStore } from '../store/useGameStore';
 import { GarageTierId, LocationId, WeatherType } from '../types';
-import { CarClassBadge } from './CarClassBadge';
-import { CarSideArt } from './art/CarSideArt';
 
 interface MapPinConfig {
   id: Exclude<LocationId, 'map' | 'netti'>;
@@ -71,18 +61,13 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 2.8;
 
 export function LahtiMapHub() {
-  const { tx, lang } = useI18n();
+  const { tx } = useI18n();
   const setLocation = useGameStore((s) => s.setLocation);
   const setGarageTab = useGameStore((s) => s.setGarageTab);
   const setCalendarOpen = useGameStore((s) => s.setCalendarOpen);
-  const sleepNextDay = useGameStore((s) => s.sleepNextDay);
   const startStreetRace = useGameStore((s) => s.startStreetRace);
   const claimHarborCruising = useGameStore((s) => s.claimHarborCruising);
   const day = useGameStore((s) => s.day);
-  const seasonEndDay = useGameStore((s) => s.seasonEndDay);
-  const divisionIndex = useGameStore((s) => s.divisionIndex);
-  const raceInSeason = useGameStore((s) => s.raceInSeason);
-  const pendingDeliveries = useGameStore((s) => s.pendingDeliveries);
   const money = useGameStore((s) => s.money);
   const timeOfDay = useGameStore((s) => s.timeOfDay);
   const weather = useGameStore((s) => s.weather);
@@ -546,146 +531,21 @@ export function LahtiMapHub() {
     applyZoom(zoom + delta);
   };
 
-  const activeModelForMap = activeCar ? getCarModel(activeCar.modelId) : null;
-  const currentDivision = DIVISIONS[divisionIndex] ?? DIVISIONS[0];
-  const localizedDivisionName =
-    lang === 'en'
-      ? DATA_TRANSLATIONS_EN[currentDivision.name] ?? currentDivision.name
-      : currentDivision.name;
-  const daysLeftInSeason = Math.max(0, seasonEndDay - day);
-  const seasonProgressPct = Math.min(
-    100,
-    Math.round((raceInSeason / Math.max(1, currentDivision.racesPerSeason)) * 100)
-  );
-  const activeFuelPct =
-    activeCar && activeModelForMap
-      ? Math.round((activeCar.fuel / Math.max(1, activeModelForMap.fuelCapacity)) * 100)
-      : 0;
-  const activeCondPct = activeCar
-    ? Math.round(
-        (activeCar.condition.engine + activeCar.condition.gearbox + activeCar.condition.tires) / 3
-      )
-    : 100;
+  const dateInfo = getCalendarDateInfo(day);
+  const todInfo = TIME_OF_DAY_INFO[timeOfDay];
+  const todLabel =
+    timeOfDay === 'morning'
+      ? tx('Aamu', 'Morning')
+      : timeOfDay === 'afternoon'
+        ? tx('Päivä', 'Day')
+        : timeOfDay === 'evening'
+          ? tx('Ilta', 'Evening')
+          : tx('Yö', 'Night');
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-2.5 px-3 py-2.5 safe-bottom">
-      {/* Clean, Uncluttered Compact Info Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-300">
-          {noCarYet ? (
-            <span className="rounded-lg border-2 border-slate-950 bg-amber-400 px-2.5 py-1 font-black text-slate-950 shadow-[2px_2px_0_#020617]">
-              {tx(
-                'Aloita: Osta ensimmäinen auto Launeelta tai Verkko Autosta!',
-                'Get started: Buy your first car at Laune, Mukkula, or Verkko Auto!'
-              )}
-            </span>
-          ) : drivingBanAlcohol ? (
-            <button
-              type="button"
-              onClick={() => sleepNextDay()}
-              className="comic-btn rounded-lg bg-red-500 px-2.5 py-1 font-black text-white hover:bg-red-400"
-            >
-              {tx(
-                '🍺 Ajo-esto päällä — Paina tästä nukkuaksesi aamuun!',
-                '🍺 Driving ban active — Click here to sleep until morning!'
-              )}
-            </button>
-          ) : timeOfDay === 'night' ? (
-            <button
-              type="button"
-              onClick={() => sleepNextDay()}
-              className="comic-btn flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-1 font-black text-white hover:bg-indigo-400"
-            >
-              <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                {tx(
-                  'On yö! Mene nukkumaan — valvominen pudottaa Fokuksen 0 %:iin!',
-                  "It's night! Go to sleep — staying up drops Focus to 0%!"
-                )}
-              </span>
-            </button>
-          ) : brokenReason ? (
-            <button
-              type="button"
-              onClick={() => setLocation('kujala')}
-              className="comic-btn rounded-lg bg-red-600 px-2.5 py-1 font-black text-white hover:bg-red-500"
-            >
-              {tx('🔧 Auto on rikki! Korjaa Kujalassa →', '🔧 Car is broken! Repair at Kujala →')}
-            </button>
-          ) : activeMapEvents.length > 0 ? (
-            activeMapEvents.map((evt) => (
-              <button
-                key={evt.id}
-                type="button"
-                onClick={() => setSelectedEvent(evt)}
-                className="comic-btn flex min-h-[36px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-black text-slate-950"
-                style={{ backgroundColor: evt.accent }}
-              >
-                {evt.id === 'street_race' ? (
-                  <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                )}
-                <span>
-                  {tx('NYT KARTALLA:', 'LIVE ON MAP:')} {evt.title}!
-                </span>
-              </button>
-            ))
-          ) : hasStreetRaceTonight && (timeOfDay === 'morning' || timeOfDay === 'afternoon') ? (
-            <span className="rounded-lg border-2 border-slate-950 bg-pink-500 px-2.5 py-1 font-black text-slate-950 shadow-[2px_2px_0_#020617]">
-              {tx(
-                '📱 SMS: Yökatukisat tänään illalla keskustassa (3 lähtöä)!',
-                '📱 SMS: Night street races tonight downtown (3 runs)!'
-              )}
-            </span>
-          ) : (
-            <span className="hidden text-xs font-semibold text-slate-400 sm:inline">
-              {tx(
-                'Zoomaa karttaa tai klikkaa lukittuja talleja laajentaaksesi.',
-                'Zoom the map or click locked garages to expand.'
-              )}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Compact Event Countdown Pill */}
-          <button
-            type="button"
-            onClick={() => setCalendarOpen(true)}
-            className="comic-btn flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#1c2333] px-3 py-1 text-xs font-black text-white hover:bg-slate-800"
-          >
-            <Sparkles
-              className="h-3.5 w-3.5 shrink-0"
-              style={{ color: nextEvent.event.accentColor }}
-              aria-hidden="true"
-            />
-            <span>
-              {nextEvent.daysUntil === 0
-                ? `${tx('TÄNÄÄN:', 'TODAY:')} ${nextEvent.event.shortTitle}`
-                : `${nextEvent.daysUntil} ${tx('pv', 'd')} → ${nextEvent.event.shortTitle}`}
-            </span>
-            <Calendar className="ml-0.5 h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-          </button>
-
-          {/* Compact Weather Pill */}
-          <div className="flex min-h-[38px] items-center gap-1.5 rounded-xl border-2 border-slate-950 bg-[#1c2333] px-2.5 py-1 text-xs font-black text-white shadow-[2px_2px_0_#020617]">
-            {weather === 'sunny' && <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />}
-            {weather === 'cool_evening' && (
-              <Moon className="h-4 w-4 text-sky-300" aria-hidden="true" />
-            )}
-            {weather === 'windy_damp' && (
-              <CloudRain className="h-4 w-4 text-slate-300" aria-hidden="true" />
-            )}
-            <span>
-              {weatherLabelMap[weather]} {weatherInfo.tempC}°C
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Interactive Zoomable & Pannable Cartoon SVG Map of Lahti (fills available screen height cleanly) */}
-      <div className="comic-card relative min-h-[340px] w-full flex-1 overflow-hidden bg-[#2b6b3f] sm:min-h-[500px]">
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-2 py-2 sm:px-3 sm:py-2.5">
+      {/* Zero-Scroll Full-Viewport Interactive Map of Lahti */}
+      <div className="comic-card relative min-h-[calc(100dvh-182px)] w-full flex-1 overflow-hidden bg-[#2b6b3f] sm:min-h-[calc(100dvh-204px)]">
         <svg
           viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
           preserveAspectRatio="xMidYMid slice"
@@ -1573,201 +1433,75 @@ export function LahtiMapHub() {
             {zoom.toFixed(1)}x
           </div>
         </div>
-      </div>
 
-      {/* Mobile-Game Lobby Dashboard below the Map (Active Ride Showcase + Season Goal) */}
-      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-        {/* Card 1: Active Ride Showcase */}
-        <div className="comic-card flex flex-col justify-between gap-2.5 p-3">
-          {activeCar && activeModelForMap && activeSpecsForMap ? (
-            <>
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <CarClassBadge
-                      carClass={activeSpecsForMap.carClass}
-                      pi={activeSpecsForMap.pi}
-                      size="xs"
-                    />
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                      {tx('Aktiivinen auto', 'Active Ride')}
-                    </span>
-                  </div>
-                  <h2 className="mt-0.5 truncate font-comic text-xl tracking-wide text-white">
-                    {activeModelForMap.name}
-                  </h2>
-                </div>
-                <div className="flex shrink-0 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenLocation('sopenkorpi')}
-                    className="comic-btn flex h-9 items-center gap-1 rounded-xl bg-sky-500 px-2.5 text-[11px] font-black text-slate-950 hover:bg-sky-400"
-                  >
-                    <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{tx('Talli', 'Garage')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenLocation('detailputka')}
-                    aria-label="Detail Putka"
-                    className="comic-btn flex h-9 w-9 items-center justify-center rounded-xl bg-pink-500 text-slate-950 hover:bg-pink-400"
-                  >
-                    <Palette className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
+        {/* Floating Frosted Lake HUD over empty top-left Vesijärvi water (Date, Weather & Next Event) */}
+        <button
+          type="button"
+          onClick={() => setCalendarOpen(true)}
+          aria-label={tx('Avaa kalenteri ja päivän sää', 'Open calendar and weather')}
+          className="absolute left-2.5 top-2.5 flex max-w-[195px] flex-col gap-1 rounded-xl border-2 border-slate-950 bg-slate-950/75 px-2.5 py-1.5 text-left text-white shadow-[2px_2px_0_#020617] backdrop-blur-md transition hover:bg-slate-900/90 active:scale-95 sm:max-w-[235px] sm:px-3 sm:py-2"
+        >
+          <div className="flex items-center gap-1.5">
+            <span
+              className="rounded px-1.5 py-0.5 font-mono text-[10px] font-black leading-none"
+              style={{ backgroundColor: todInfo.badgeBg, color: todInfo.badgeText }}
+            >
+              {dateInfo.dateLabel} {todLabel}
+            </span>
+            <span className="flex items-center gap-1 font-mono text-[10px] font-black text-slate-100">
+              {weather === 'sunny' && <Sun className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />}
+              {weather === 'cool_evening' && <Moon className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />}
+              {weather === 'windy_damp' && <CloudRain className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />}
+              {weatherInfo.tempC}°C
+            </span>
+          </div>
+          <div className="flex items-center gap-1 text-[10px] font-black text-amber-200 sm:text-[11px]">
+            <Sparkles
+              className="h-3 w-3 shrink-0"
+              style={{ color: nextEvent.event.accentColor }}
+              aria-hidden="true"
+            />
+            <span className="truncate">
+              {nextEvent.daysUntil === 0
+                ? `${tx('TÄNÄÄN:', 'TODAY:')} ${nextEvent.event.shortTitle}`
+                : `${nextEvent.daysUntil} ${tx('pv', 'd')} → ${nextEvent.event.shortTitle}`}
+            </span>
+            <Calendar className="ml-auto h-3 w-3 shrink-0 text-amber-400" aria-hidden="true" />
+          </div>
+          <div className="truncate text-[9px] font-bold text-slate-300">
+            {weatherLabelMap[weather]}
+          </div>
+        </button>
 
-              <div
-                onClick={() => handleOpenLocation('sopenkorpi')}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleOpenLocation('sopenkorpi');
-                  }
-                }}
-                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-slate-950 bg-gradient-to-b from-slate-800/90 to-slate-950 px-3 py-2 transition hover:border-amber-400/60"
-              >
-                <CarSideArt
-                  modelId={activeCar.modelId}
-                  color={activeCar.color}
-                  rustLevel={activeCar.rustLevel ?? 0}
-                  customWheelStyle={activeCar.customWheelStyle}
-                  customWheelColor={activeCar.customWheelColor}
-                  liveryWrap={activeCar.liveryWrap}
-                  windowTint={activeCar.windowTint}
-                  headlightType={activeCar.headlightType}
-                  className="h-12 w-28 shrink-0 sm:h-16 sm:w-40"
-                />
-                <div className="grid flex-1 grid-cols-2 gap-1.5 text-center font-mono text-[11px]">
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/90 py-1">
-                    <div className="text-[9px] font-bold uppercase text-slate-400">
-                      {tx('Teho', 'Power')}
-                    </div>
-                    <div className="font-black text-amber-400">
-                      {activeSpecsForMap.hp} {tx('hv', 'hp')}
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/90 py-1">
-                    <div className="text-[9px] font-bold uppercase text-slate-400">
-                      {tx('Arvio 1/4m', 'Est. 1/4m')}
-                    </div>
-                    <div className="font-black text-sky-300">
-                      {activeSpecsForMap.estimatedEt.toFixed(2)}s
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/90 py-1">
-                    <div className="text-[9px] font-bold uppercase text-slate-400">
-                      {activeModelForMap.engineType === 'electric'
-                        ? tx('Akku', 'Battery')
-                        : tx('Tankki', 'Fuel')}
-                    </div>
-                    <div
-                      className={`font-black ${
-                        activeFuelPct < 20 ? 'text-red-400' : 'text-emerald-400'
-                      }`}
-                    >
-                      {activeFuelPct}%
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-slate-800 bg-slate-900/90 py-1">
-                    <div className="text-[9px] font-bold uppercase text-slate-400">
-                      {tx('Kunto', 'Cond.')}
-                    </div>
-                    <div
-                      className={`font-black ${
-                        activeCondPct < 50 ? 'text-orange-400' : 'text-emerald-300'
-                      }`}
-                    >
-                      {activeCondPct}%
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-2 py-4 text-center">
-              <p className="font-comic text-xl text-amber-400">
-                {tx('Hanki ensimmäinen autosi!', 'Get Your First Ride!')}
-              </p>
+        {/* Floating Live Map Event Pill (bottom-left, only shown when Street Race / Cruising is active!) */}
+        {(activeMapEvents.length > 0 ||
+          (hasStreetRaceTonight && (timeOfDay === 'morning' || timeOfDay === 'afternoon'))) && (
+          <div className="absolute bottom-2.5 left-2.5 flex flex-wrap gap-1.5">
+            {activeMapEvents.map((evt) => (
               <button
+                key={evt.id}
                 type="button"
-                onClick={() => handleOpenLocation('mukkula')}
-                className="comic-btn min-h-[42px] rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950"
+                onClick={() => setSelectedEvent(evt)}
+                className="comic-btn flex min-h-[36px] items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-black text-slate-950"
+                style={{ backgroundColor: evt.accent }}
               >
-                {tx('Mukkulan Jobbari →', 'Visit Mukkula Used Cars →')}
+                {evt.id === 'street_race' ? (
+                  <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>{evt.title}!</span>
               </button>
-            </div>
-          )}
-        </div>
-
-        {/* Card 2: Season Progress & Quick Goals */}
-        <div className="comic-card flex flex-col justify-between gap-2.5 p-3">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <Trophy className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                <span className="text-xs font-black uppercase tracking-wider text-amber-300">
-                  {localizedDivisionName}
+            ))}
+            {activeMapEvents.length === 0 &&
+              hasStreetRaceTonight &&
+              (timeOfDay === 'morning' || timeOfDay === 'afternoon') && (
+                <span className="rounded-lg border-2 border-slate-950 bg-pink-500/95 px-2.5 py-1 text-[10px] font-black text-slate-950 shadow-[2px_2px_0_#020617]">
+                  📱 {tx('Yökatukisat illalla!', 'Night street races tonight!')}
                 </span>
-              </div>
-              <span
-                className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-black ${
-                  daysLeftInSeason <= 3
-                    ? 'bg-red-600 text-white'
-                    : 'bg-purple-600/80 text-white'
-                }`}
-              >
-                {daysLeftInSeason} {tx('pv jäljellä', 'd left')}
-              </span>
-            </div>
-
-            <div className="mt-2">
-              <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-slate-300">
-                <span>{tx('Kauden lähdöt', 'Season Races')}</span>
-                <span className="font-mono font-black text-white">
-                  {raceInSeason} / {currentDivision.racesPerSeason}
-                </span>
-              </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-slate-950 bg-slate-900">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300"
-                  style={{ width: `${seasonProgressPct}%` }}
-                />
-              </div>
-            </div>
+              )}
           </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleOpenLocation('vesivehmaa')}
-              className="comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 px-3 py-2 text-xs font-black text-slate-950"
-            >
-              <Flag className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {activeSideBet ? tx('Aja Haaste!', 'Race Side Bet!') : tx('Vesivehmaa 402 m', 'Vesivehmaa Strip')}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                audioEngine.playUiClick('pin');
-                setLocation('netti');
-              }}
-              className="comic-btn relative flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-cyan-400 to-sky-500 px-3 py-2 text-xs font-black text-slate-950"
-            >
-              <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {pendingDeliveries.length > 0
-                  ? tx(`Toimitukset (${pendingDeliveries.length})`, `Deliveries (${pendingDeliveries.length})`)
-                  : tx('LAHTI-NET Selain', 'LAHTI-NET Web')}
-              </span>
-            </button>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Native <dialog> Modal for Clickable Map Events */}

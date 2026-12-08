@@ -55,7 +55,6 @@ export function TopStatusBar() {
   const setGuideOpen = useGameStore((s) => s.setGuideOpen);
   const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
   const openTodoList = useGameStore((s) => s.openTodoList);
-  const unlockedAchievementsCount = useGameStore((s) => s.unlockedAchievements.length);
   const { t, tx } = useI18n();
   const weather = useGameStore((s) => s.weather);
   const sleepNextDay = useGameStore((s) => s.sleepNextDay);
@@ -228,78 +227,46 @@ export function TopStatusBar() {
             </div>
           </div>
 
-          {/* Row 2: Compact Telemetry, Date, Season & Direct To-Do Strip */}
-          <div className="flex items-center justify-between gap-1.5 overflow-x-auto border-t border-slate-800/80 bg-[#121826] px-2 py-1 text-[11px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-3.5 sm:py-1.5 sm:text-xs">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  audioEngine.playUiClick('pin');
-                  setGarageTab('specs');
-                  setLocation('sopenkorpi');
-                }}
-                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/90 bg-slate-800/90 px-2 py-0.5 font-bold text-slate-100 active:scale-95"
-              >
-                <Car className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-                <span className="max-w-[115px] truncate sm:max-w-[160px]">
-                  {activeModel ? activeModel.name : tx('Ei autoa', 'No car')}
-                </span>
-                {activeSpecs && (
+          {/* Row 2: Clean Non-Overlapping Active Car + Season + To-Do Strip */}
+          <div className="flex items-center justify-between gap-1.5 border-t border-slate-800/80 bg-[#121826] px-2 py-1 text-[11px] sm:px-3.5 sm:py-1.5 sm:text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                audioEngine.playUiClick('pin');
+                setGarageTab('specs');
+                setLocation('sopenkorpi');
+              }}
+              className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-slate-700/90 bg-slate-800/90 px-2 py-0.5 font-bold text-slate-100 active:scale-95"
+            >
+              <Car className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate text-left">
+                {activeModel ? activeModel.name : tx('Ei autoa', 'No car')}
+              </span>
+              {activeSpecs && (
+                <span className="shrink-0">
                   <CarClassBadge carClass={activeSpecs.carClass} pi={activeSpecs.pi} size="xs" />
-                )}
-                {activeCar && (
-                  <span
-                    className={`font-mono text-[10px] font-black ${
-                      fuelPct < 20
-                        ? 'text-red-400'
-                        : activeModel?.engineType === 'electric'
-                          ? 'text-sky-300'
-                          : 'text-emerald-300'
-                    }`}
-                  >
-                    ⛽ {fuelPct}%
-                  </span>
-                )}
-              </button>
-
-              {brokenReason && (
-                <button
-                  type="button"
-                  onClick={() => setLocation('kujala')}
-                  className="shrink-0 rounded-lg bg-red-600 px-2 py-0.5 text-[10px] font-black text-white"
+                </span>
+              )}
+              {activeCar && (
+                <span
+                  className={`shrink-0 font-mono text-[10px] font-black ${
+                    fuelPct < 20
+                      ? 'text-red-400'
+                      : activeModel?.engineType === 'electric'
+                        ? 'text-sky-300'
+                        : 'text-emerald-300'
+                  }`}
                 >
-                  {tx('RIKKI!', 'BROKEN!')}
-                </button>
-              )}
-
-              {drivingBanAlcohol && (
-                <span className="flex shrink-0 items-center gap-0.5 rounded-lg bg-red-600 px-2 py-0.5 text-[10px] font-black text-white">
-                  <Beer className="h-3 w-3" aria-hidden="true" />
-                  {tx('Ajo-esto', 'DUI Ban')}
+                  ⛽{fuelPct}%
                 </span>
               )}
-            </div>
+            </button>
 
-            <div className="flex shrink-0 items-center gap-1.5">
-              {/* Date & Time-of-Day Pill */}
+            <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 onClick={() => setCalendarOpen(true)}
-                className="flex shrink-0 items-center gap-1 rounded-lg border border-slate-950 px-2 py-0.5 font-mono text-[10px] font-black active:scale-95"
-                style={{ backgroundColor: todInfo.badgeBg, color: todInfo.badgeText }}
-              >
-                <span>
-                  {dateInfo.dateLabel} {todLabel}
-                </span>
-                {todayEvent && (
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-red-600 ring-1 ring-white" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCalendarOpen(true)}
-                className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 font-mono text-[10px] font-black active:scale-95 ${
+                className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 font-mono text-[10px] font-black active:scale-95 ${
                   daysLeftInSeason <= 2
                     ? 'bg-red-600 text-white'
                     : daysLeftInSeason <= 5
@@ -307,7 +274,7 @@ export function TopStatusBar() {
                       : 'bg-purple-600 text-white'
                 }`}
               >
-                <Trophy className="h-3 w-3" aria-hidden="true" />
+                <Trophy className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>
                   {daysLeftInSeason}{tx('pv', 'd')} ({raceInSeason}/{division.racesPerSeason})
                 </span>
@@ -321,10 +288,10 @@ export function TopStatusBar() {
                   openTodoList();
                 }}
                 aria-label={tx('Avaa To-Do -lista', 'Open To-Do List')}
-                className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-black text-emerald-300 active:scale-95"
+                className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-2 py-1 font-mono text-[10px] font-black text-emerald-300 active:scale-95"
               >
-                <ListChecks className="h-3 w-3" aria-hidden="true" />
-                <span>To-Do ({unlockedAchievementsCount})</span>
+                <ListChecks className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>To-Do</span>
               </button>
             </div>
           </div>
