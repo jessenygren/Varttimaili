@@ -1,10 +1,10 @@
 import { CarModel, ComputedCarSpecs, DivisionDef } from '../types';
 
-export type CarClassLetter = 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'X';
+export type CarClassLetter = 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
 
 export interface CarClassRating {
   carClass: CarClassLetter;
-  pi: number; // Forza-style Performance Index (100 - 999)
+  pi: number; // Varttimaili Performance Tier within class (1 - 10)
   hpPerTon: number;
   label: string;
   colorBg: string;
@@ -12,7 +12,7 @@ export interface CarClassRating {
   colorBorder: string;
 }
 
-export const CAR_CLASS_ORDER: CarClassLetter[] = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'X'];
+export const CAR_CLASS_ORDER: CarClassLetter[] = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
 
 export const CAR_CLASS_META: Record<
   CarClassLetter,
@@ -27,67 +27,59 @@ export const CAR_CLASS_META: Record<
 > = {
   F: {
     label: 'Perusluokka',
-    minPi: 100,
-    maxPi: 299,
-    colorBg: '#64748b',
-    colorText: '#ffffff',
+    minPi: 1,
+    maxPi: 10,
+    colorBg: '#cbd5e1', // Pastel Mist
+    colorText: '#0f172a',
     colorBorder: '#94a3b8',
   },
   E: {
     label: 'Katuauto',
-    minPi: 300,
-    maxPi: 399,
-    colorBg: '#0ea5e9',
-    colorText: '#ffffff',
-    colorBorder: '#38bdf8',
+    minPi: 1,
+    maxPi: 10,
+    colorBg: '#a7f3d0', // Pastel Mint
+    colorText: '#064e3b',
+    colorBorder: '#6ee7b7',
   },
   D: {
     label: 'Virikatu',
-    minPi: 400,
-    maxPi: 499,
-    colorBg: '#10b981',
-    colorText: '#022c22',
-    colorBorder: '#34d399',
+    minPi: 1,
+    maxPi: 10,
+    colorBg: '#bae6fd', // Pastel Sky
+    colorText: '#0c4a6e',
+    colorBorder: '#7dd3fc',
   },
   C: {
     label: 'Urheiluauto',
-    minPi: 500,
-    maxPi: 599,
-    colorBg: '#eab308',
-    colorText: '#0f172a',
+    minPi: 1,
+    maxPi: 10,
+    colorBg: '#fef08a', // Pastel Butter Yellow
+    colorText: '#422006',
     colorBorder: '#fde047',
   },
   B: {
     label: 'Street Race',
-    minPi: 600,
-    maxPi: 699,
-    colorBg: '#f97316',
-    colorText: '#ffffff',
-    colorBorder: '#fb923c',
+    minPi: 1,
+    maxPi: 10,
+    colorBg: '#fed7aa', // Pastel Peach
+    colorText: '#431407',
+    colorBorder: '#fdba74',
   },
   A: {
     label: 'Superauto',
-    minPi: 700,
-    maxPi: 799,
-    colorBg: '#ef4444',
-    colorText: '#ffffff',
-    colorBorder: '#f87171',
+    minPi: 1,
+    maxPi: 10,
+    colorBg: '#fbcfe8', // Pastel Rose Pink
+    colorText: '#500724',
+    colorBorder: '#f9a8d4',
   },
   S: {
-    label: 'Hyper / Pro Mod',
-    minPi: 800,
-    maxPi: 949,
-    colorBg: '#9333ea',
-    colorText: '#ffffff',
-    colorBorder: '#c084fc',
-  },
-  X: {
-    label: 'Top Fuel / X',
-    minPi: 950,
-    maxPi: 999,
-    colorBg: '#db2777',
-    colorText: '#ffffff',
-    colorBorder: '#f472b6',
+    label: 'Hyper & Dragster',
+    minPi: 1,
+    maxPi: 10,
+    colorBg: '#ddd6fe', // Pastel Lilac
+    colorText: '#2e1065',
+    colorBorder: '#c4b5fd',
   },
 };
 
@@ -97,7 +89,7 @@ function lerpClamp(val: number, inMin: number, inMax: number, outMin: number, ou
 }
 
 /**
- * Computes Forza-style Performance Index (100..999) and Class Letter (F..X)
+ * Computes Varttimaili Car Class (F..S) and 1..10 class tier rating
  * from power-to-weight ratio (hv/tonni), grip, and NOS boost.
  */
 export function computeCarRating(params: {
@@ -117,28 +109,25 @@ export function computeCarRating(params: {
 
   if (score < 95) {
     carClass = 'F';
-    pi = lerpClamp(score, 35, 95, 110, 299);
+    pi = lerpClamp(score, 35, 95, 1, 10);
   } else if (score < 140) {
     carClass = 'E';
-    pi = lerpClamp(score, 95, 140, 300, 399);
+    pi = lerpClamp(score, 95, 140, 1, 10);
   } else if (score < 195) {
     carClass = 'D';
-    pi = lerpClamp(score, 140, 195, 400, 499);
+    pi = lerpClamp(score, 140, 195, 1, 10);
   } else if (score < 270) {
     carClass = 'C';
-    pi = lerpClamp(score, 195, 270, 500, 599);
+    pi = lerpClamp(score, 195, 270, 1, 10);
   } else if (score < 380) {
     carClass = 'B';
-    pi = lerpClamp(score, 270, 380, 600, 699);
-  } else if (score < 550) {
+    pi = lerpClamp(score, 270, 380, 1, 10);
+  } else if (score < 560) {
     carClass = 'A';
-    pi = lerpClamp(score, 380, 550, 700, 799);
-  } else if (score < 1300) {
-    carClass = 'S';
-    pi = lerpClamp(score, 550, 1300, 800, 949);
+    pi = lerpClamp(score, 380, 560, 1, 10);
   } else {
-    carClass = 'X';
-    pi = lerpClamp(score, 1300, 4500, 950, 999);
+    carClass = 'S';
+    pi = lerpClamp(score, 560, 3600, 1, 10);
   }
 
   const meta = CAR_CLASS_META[carClass];
@@ -190,7 +179,7 @@ export function checkDivisionEligibility(
 
   const parts: string[] = [];
   if (overClass && maxClass) {
-    parts.push(`luokka ${specs.carClass} (PI ${specs.pi}) ylittää rajan ${maxClass}`);
+    parts.push(`luokka ${specs.carClass} ${specs.pi}/10 ylittää rajan ${maxClass}`);
   }
   if (overHp && maxHp !== null) {
     parts.push(`teho ${specs.hp} hv ylittää rajan ${maxHp} hv`);

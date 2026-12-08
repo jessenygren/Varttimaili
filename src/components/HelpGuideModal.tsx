@@ -707,7 +707,7 @@ export function HelpGuideModal() {
                     ei voi korjata! Varikkosäädöt-modaali suoraan kisapaikoilla.
                   </li>
                   <li>
-                    <strong>⚙️ Vaihdelaatikkouudistus &amp; Forza-vaihtokäyrä:</strong> Perävälitys
+                    <strong>⚙️ Vaihdelaatikkouudistus &amp; vaihtokäyrä:</strong> Perävälitys
                     säädettävissä nyt 2.20 : 1 asti (korjaa Powerglide-huippunopeusbugin!),
                     virityslaatikoissa yksilölliset vaihdevälitykset + visuaalinen vaihtokäyrä sekä
                     Kujalan Shift Kit, laatikon ja perän vahvistuskoneistukset.
@@ -777,7 +777,7 @@ export function HelpGuideModal() {
                     sarjakuvatyylisillä kuvakorteilla (K, Q, J &amp; Dragster-Jokeri)!
                   </li>
                   <li>
-                    <strong>Forza-tyylinen autoluokitus (F–X &amp; PI) &amp; sarjarajat:</strong>{' '}
+                    <strong>Autoluokitus (F–S, 1–10) &amp; sarjarajat:</strong>{' '}
                     Divisioonakohtaiset teho- ja luokkarajat näkyvät nyt suoraan yläpalkissa;
                     korkeimmat sarjat ja katukisat ovat täysin vapaita.
                   </li>

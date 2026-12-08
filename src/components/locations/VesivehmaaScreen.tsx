@@ -155,7 +155,7 @@ export function VesivehmaaScreen() {
     if (lang !== 'en') return eligibility.reason;
     const parts: string[] = [];
     if (eligibility.overClass && div.maxClass) {
-      parts.push(`class ${specs.carClass} (PI ${specs.pi}) exceeds limit ${div.maxClass}`);
+      parts.push(`class ${specs.carClass} ${specs.pi}/10 exceeds limit ${div.maxClass}`);
     }
     if (eligibility.overHp && div.maxHp != null) {
       parts.push(`power ${specs.hp} hp exceeds limit ${div.maxHp} hp`);

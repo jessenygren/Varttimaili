@@ -443,8 +443,8 @@ export interface ComputedCarSpecs {
   wrongFuel: boolean; // true if petrol in diesel or diesel in petrol
   effectiveEngineType: EngineType;
   swappedEngineName?: string;
-  carClass: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'X';
-  pi: number; // Forza-style Performance Index (100 - 999)
+  carClass: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
+  pi: number; // Varttimaili Class Tier Rating (1 - 10)
   hpPerTon: number;
 }
 
@@ -509,7 +509,7 @@ export interface DivisionDef {
   participationPrize: number;
   seasonBonus1st: number;
   etRange: [number, number]; // [fastest, slowest] AI ET
-  maxClass?: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'X' | null; // null/undefined = open class
+  maxClass?: 'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | null; // null/undefined = open class
   maxHp?: number | null; // null/undefined = no HP cap
   rivals: Omit<AiRival, 'points' | 'wins'>[];
 }

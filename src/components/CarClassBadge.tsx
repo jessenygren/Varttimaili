@@ -8,7 +8,7 @@ interface CarClassBadgeProps {
 }
 
 /**
- * Forza-style split performance rating badge: [ B | 642 ]
+ * Original Varttimaili pastel class pill badge: ( S • 9 )
  */
 export function CarClassBadge({
   carClass,
@@ -25,29 +25,32 @@ export function CarClassBadge({
         ? 'px-2.5 py-1 text-sm'
         : 'px-2 py-0.5 text-xs';
 
-  const piSize =
+  const ratingSize =
     size === 'xs'
       ? 'px-1.5 py-0.5 text-[10px]'
       : size === 'md'
-        ? 'px-2.5 py-1 text-sm'
-        : 'px-2 py-0.5 text-xs';
+        ? 'px-2 py-1 text-xs'
+        : 'px-1.5 py-0.5 text-[11px]';
 
   return (
     <span
-      title={`Luokka ${carClass} (${meta.label}) • PI ${pi}${showHpPerTon ? ` • ${showHpPerTon} hv/t` : ''}`}
-      className="inline-flex items-stretch overflow-hidden rounded-md border-2 border-slate-950 font-mono font-black leading-none shadow-[2px_2px_0_#020617]"
+      title={`Luokka ${carClass} ${pi}/10 (${meta.label})${showHpPerTon ? ` • ${showHpPerTon} hv/t` : ''}`}
+      className="inline-flex items-center overflow-hidden rounded-full border-2 border-slate-950 bg-slate-900 font-mono font-black leading-none shadow-[2px_2px_0_#020617]"
     >
       <span
-        className={`flex items-center justify-center ${letterSize}`}
+        className={`flex items-center justify-center rounded-l-full ${letterSize}`}
         style={{ backgroundColor: meta.colorBg, color: meta.colorText }}
       >
         {carClass}
       </span>
-      <span className={`flex items-center justify-center bg-slate-100 text-slate-950 ${piSize}`}>
+      <span
+        className={`flex items-center justify-center ${ratingSize}`}
+        style={{ color: meta.colorBg }}
+      >
         {pi}
       </span>
       {showHpPerTon !== undefined && (
-        <span className="hidden items-center bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-slate-300 sm:flex">
+        <span className="hidden items-center border-l border-slate-700 bg-slate-950/80 px-2 py-0.5 text-[10px] font-bold text-slate-300 sm:flex">
           {showHpPerTon} hv/t
         </span>
       )}
