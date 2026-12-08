@@ -14,6 +14,7 @@ import {
 import { useGameStore } from '../../store/useGameStore';
 import { pickSpeechBubble } from '../../i18n/translations';
 import { MechanicalFailureType, RaceSetupPayload } from '../../types';
+import { RivalAvatar } from '../art/RivalAvatar';
 
 interface Particle {
   x: number;
@@ -1550,12 +1551,12 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
 
       ctx.restore();
 
-      // v0.7 Beta: Suomi-core Rival Speech Bubble Triggers (non-intrusive, once per situation)
+      // Rival Speech Bubble Triggers (guaranteed visible pre-launch & mid-race reactions)
       if (setup.mode !== 'test' && setup.rivalName) {
         const sp = speechStateRef.current;
         const triggerBubble = (
           situation: 'preLaunch' | 'aiWheelspin' | 'aiLeading' | 'playerOvertake' | 'aiBreakdown',
-          durationMs = 2900
+          durationMs = 3400
         ) => {
           setRivalSpeech({
             speaker: setup.rivalName,
@@ -1566,42 +1567,41 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
 
         if (!sp.shownPreLaunch && (state.phase === 'burnout' || state.phase === 'staging')) {
           sp.shownPreLaunch = true;
-          triggerBubble('preLaunch', 3200);
+          triggerBubble('preLaunch', 4000);
         } else if (
           !sp.shownAiBreakdown &&
           state.phase === 'racing' &&
           state.aiFailure !== 'none'
         ) {
           sp.shownAiBreakdown = true;
-          triggerBubble('aiBreakdown', 3400);
+          triggerBubble('aiBreakdown', 3800);
         } else if (
           !sp.shownWheelspin &&
           state.phase === 'racing' &&
-          state.aiPosM > 6 &&
-          state.aiPosM < 90 &&
-          state.aiVelMs < state.playerVelMs * 0.72 &&
-          state.playerPosM > 14
+          state.aiPosM > 5 &&
+          state.aiPosM < 85 &&
+          state.aiVelMs < state.playerVelMs * 0.8 &&
+          state.playerPosM > 15
         ) {
           sp.shownWheelspin = true;
-          triggerBubble('aiWheelspin', 2600);
+          triggerBubble('aiWheelspin', 3000);
         } else if (
           !sp.shownAiLead &&
           state.phase === 'racing' &&
-          state.aiPosM > 110 &&
-          state.aiPosM - state.playerPosM > 9
+          state.aiPosM > 70 &&
+          state.aiPosM - state.playerPosM > 3
         ) {
           sp.shownAiLead = true;
           sp.lastWasBehind = true;
-          triggerBubble('aiLeading', 2600);
+          triggerBubble('aiLeading', 3000);
         } else if (
           !sp.shownPlayerOvertake &&
           state.phase === 'racing' &&
-          state.playerPosM > 140 &&
-          state.playerPosM - state.aiPosM > 6 &&
-          (sp.lastWasBehind || state.playerPosM > 220)
+          state.playerPosM > 95 &&
+          state.playerPosM - state.aiPosM > 3
         ) {
           sp.shownPlayerOvertake = true;
-          triggerBubble('playerOvertake', 2600);
+          triggerBubble('playerOvertake', 3000);
         }
 
         if (sp.clearAt > 0 && now > sp.clearAt) {
@@ -1666,18 +1666,28 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
       {/* Fullscreen HTML5 Canvas 2D */}
       <canvas ref={canvasRef} className="block h-full w-full" />
 
-      {/* v0.7 Beta: Suomi-core Anime Rival Speech Bubble (non-blocking top-right corner) */}
+      {/* Rival Speech Bubble — positioned cleanly BELOW the top Telemetry HUD */}
       {rivalSpeech && (
         <div
-          className="pointer-events-none absolute right-3 top-28 z-20 max-w-[230px] animate-view-enter sm:right-6 sm:top-24 sm:max-w-[280px]"
+          className="pointer-events-none absolute right-3 top-[160px] z-40 max-w-[260px] animate-view-enter sm:right-6 sm:top-[146px] sm:max-w-[310px]"
           aria-live="polite"
         >
-          <div className="anime-speech-bubble px-3 py-2 text-left">
-            <div className="text-[10px] font-black uppercase tracking-wider text-red-600">
-              {rivalSpeech.speaker}
+          <div className="anime-speech-bubble flex items-center gap-2.5 px-3 py-2 text-left">
+            <div className="shrink-0">
+              <RivalAvatar
+                archetype={setup.rivalAvatar}
+                bg={setup.rivalAvatarBg}
+                seed={setup.rivalName}
+                size={34}
+              />
             </div>
-            <div className="mt-0.5 text-xs font-black leading-snug text-slate-950 sm:text-sm">
-              “{rivalSpeech.text}”
+            <div className="min-w-0">
+              <div className="truncate text-[10px] font-black uppercase tracking-wider text-red-600">
+                {rivalSpeech.speaker}
+              </div>
+              <div className="mt-0.5 text-xs font-black leading-snug text-slate-950 sm:text-sm">
+                “{rivalSpeech.text}”
+              </div>
             </div>
           </div>
         </div>
