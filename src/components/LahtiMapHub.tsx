@@ -548,7 +548,7 @@ export function LahtiMapHub() {
       <div className="comic-card relative min-h-[calc(100dvh-182px)] w-full flex-1 overflow-hidden bg-[#2b6b3f] sm:min-h-[calc(100dvh-204px)]">
         <svg
           viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
-          preserveAspectRatio="xMidYMid slice"
+          preserveAspectRatio="xMidYMid meet"
           onWheel={handleWheel}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -1396,8 +1396,8 @@ export function LahtiMapHub() {
           )}
         </svg>
 
-        {/* Floating Zoom Controls (+ / - / Reset) */}
-        <div className="absolute right-3 top-3 flex flex-col gap-1.5">
+        {/* Floating Zoom Controls (+ / - / Reset) in bottom-right so Grillikahvila is never covered */}
+        <div className="absolute bottom-2.5 right-2.5 flex flex-col gap-1.5">
           <button
             type="button"
             onClick={() => applyZoom(zoom + 0.4)}
