@@ -364,16 +364,186 @@ const EXACT_PHRASES: Record<string, string> = {
 
   // Leaderboard & Modals
   'Varttimaili Top 10 -Leaderboard': 'Varttimaili Top 10 Leaderboard',
+  'Varttimaili Leaderboard Top 10': 'Varttimaili Top 10 Leaderboard',
   'Nopein 1/4 maili': 'Fastest 1/4 Mile',
   'Huippunopeus (E75)': 'Top Speed (E75)',
+  '🚀 Huippunopeus': '🚀 Top Speed',
+  '❌ Häviöt': '❌ Losses',
   'Eniten voittoja': 'Most Wins',
+  'Auton tämänhetkiset osat & tekniikka': 'Current Installed Parts & Specs',
+  'Klikkaa autoa nähdäksesi sen ulkonäön, osat ja tilastot!': 'Click any car to view its look, parts, and stats!',
+  'Liity Leaderboardeille (vapaaehtoinen)': 'Join the Leaderboard (Optional)',
+  'Päivitä lista': 'Refresh List',
   'Pyöräytä Onnenpyörää!': 'Spin the Prize Wheel!',
+  'ONNENPYÖRÄ!': 'PRIZE WHEEL!',
+  'Palkinto voitettu!': 'Prize Won!',
   'Lunasta palkinto!': 'Claim Prize!',
   'Uusi ennätys!': 'New Personal Best!',
+  '🏆 UUSI LEADERBOARD-ENNÄTYS!': '🏆 NEW LEADERBOARD RECORD!',
   'Jatka kartalle': 'Back to Map',
+  'Palaa kartalle →': 'Back to Map →',
   'Aja uudelleen': 'Race Again',
+  'Uusi veto': 'New Run',
   'Palaa talliin': 'Return to Garage',
   'Korjaa heti': 'Repair Now',
+  'Korjaa Kujalassa →': 'Repair at Kujala →',
+  'Mittaus': 'Timing',
+  'Sinä': 'You',
+  'Päivän sää': 'Today’s Weather',
+  'Kausiaikaa': 'Season Time Left',
+  'Loppu': 'Final',
+  'Asennetut viritykset': 'Installed Upgrades',
+
+  // Netti Browser & Parody Websites
+  'Sulje selain ja palaa kartalle': 'Close browser and return to map',
+  'Sulje selain': 'Close browser',
+  'Sulje välilehti (Etusivulle)': 'Close tab (Home)',
+  'Avaa selaimen aloitussivu': 'Open browser home page',
+  'Edellinen sivu': 'Previous page',
+  'Seuraava sivu': 'Next page',
+  'Päivitä sivu': 'Reload page',
+  'Selaimen aloitussivu': 'Browser home page',
+  'Kirppisvinkki:': 'Marketplace Tip:',
+  'Halvempaa kuin Kujalassa — nopeat syövät hitaat! Kysy myyjältä "Onko vielä vapaa?"':
+    'Cheaper than Kujala — first come, first served! Always ask "Is this still available?"',
+  '📍 Lahti • 20 km säteellä • Päijät-Hämeen autonosakirppis':
+    '📍 Lahti • 20 km radius • Local Car Parts Marketplace',
+  '🔍 Hae: "halpa turbo"...': '🔍 Search: "cheap turbo"...',
+  'Päijät-Hämeen löydöt & romppeet': 'Päijät-Häme Bargains & Parts',
+  'Osta, myy & tingi — halpoja osia, E85-kanistereita ja piilotettuja kisaosia!':
+    'Buy, sell & haggle — cheap parts, E85 cans, and hidden race parts!',
+  '🛡️ RotiDiili: Käteinen kouraan, ei takuuta!': '🛡️ RotiDeal: Cash in hand, no warranty!',
+  'Suosituimmat haut:': 'Trending searches:',
+  'Suomen suurin vaihtoautohaku': 'Finland’s #1 Used Car Search',
+  'Käytettyjä rasseja suoraan yksityisiltä — halvemmalla kuin autoliikkeistä!':
+    'Used cars direct from private sellers — cheaper than dealerships!',
+  'Rahoitus alk. 19 €/kk': 'Financing from 19 €/mo',
+  '(todellinen vuosikorko 19,9 % • ei luottotietotarkistusta!)':
+    '(19.9% APR • no credit check required!)',
+  '⚠️ Tarkista ruosteet ja öljyt ennen kauppoja!': '⚠️ Always check rust and oil before buying!',
+  'Tallissa ei ole tällä hetkellä autoja.': 'There are currently no cars in your garage.',
+  'Oma pyyntihinta:': 'Asking price:',
+  'Pyyntihinta:': 'Asking price:',
+  'Suodata valmistusmaan mukaan': 'Filter by country',
+  'Suodata vuosikymmenen mukaan': 'Filter by decade',
+  '🇯🇵 Japani': '🇯🇵 Japan',
+  '🇩🇪 Saksa': '🇩🇪 Germany',
+  '🇺🇸 USA': '🇺🇸 USA',
+  '🇸🇪 Ruotsi': '🇸🇪 Sweden',
+  '🇮🇹 Italia': '🇮🇹 Italy',
+  '🇫🇷 Ranska': '🇫🇷 France',
+  '🇬🇧 Iso-Britannia': '🇬🇧 United Kingdom',
+  '🚩 Neuvostoliitto': '🚩 Soviet Union',
+  '🇰🇷 Etelä-Korea': '🇰🇷 South Korea',
+  '🇨🇳 Kiina': '🇨🇳 China',
+  '⚡ Sähkö (EV)': '⚡ Electric (EV)',
+
+  // Garage, Dealership, Kujala, Detail Putka
+  'Talli on tyhjä!': 'Your garage is empty!',
+  'Avaa Autokortti — Osat, tehot & jako someen': 'Open Car Card — Parts, Power & Share',
+  'Näyttävyys (Cruising)': 'Showiness (Cruising)',
+  'Kevennys & NOS': 'Weight & NOS',
+  'Paras loppunopeus (402 m):': 'Best Trap Speed (402 m):',
+  'Huippunopeus (E75 Motari):': 'Top Speed (Highway E75):',
+  'Voitot / Häviöt:': 'Wins / Losses:',
+  'Ajetut lähdöt yhteensä:': 'Total Runs Driven:',
+  'Laskettu teho': 'Estimated Power',
+  'Vääntö (Nm)': 'Torque (Nm)',
+  'Dynopenkin teho- ja vääntökäyrä': 'Dyno Power & Torque Curve',
+  'Kaikki tasot': 'All Tiers',
+  'Tehokkain ensin': 'Most Powerful First',
+  'Esikatseluväri:': 'Preview Color:',
+  'Ei hakua vastaavia autoja!': 'No cars match your filters!',
+  'Kokeile väljentää suodattimia.': 'Try broadening your filters.',
+  'Hae mallia...': 'Search model...',
+  'Hae automallia': 'Search car model',
+  'Ei autoa työn alla!': 'No active car selected!',
+  '⏱ Jokainen asennus / työ vie +1 jakson': '⏱ Each job takes +1 time period',
+  'Maalin kylläisyys': 'Paint Saturation',
+  'Maalin kirkkaus': 'Paint Brightness',
+  'Asennetut osat & vaikutus tehoihin': 'Installed Parts & Power Impact',
+  'Jaa virityskortti kavereille someen tai WhatsAppiin!': 'Share your build card with friends!',
+  'Kopioi tekstinä': 'Copy as Text',
+  'PNG ladattu!': 'PNG Downloaded!',
+  'Lataa PNG-kuva': 'Download PNG',
+  'Sulje autokortti': 'Close Car Card',
+
+  // Vesivehmaa, Kukonkoivu, PitTuning, E75, DragRace
+  'On yö!': 'It is nighttime!',
+  'On yö! Mene nukkumaan — valvominen pudottaa Fokuksen 0 %:iin!':
+    'It is nighttime! Go sleep — staying up drops your Focus to 0%!',
+  'AJOKELVOTON — AUTO ON RIKKI!': 'UNDRIVABLE — CAR IS BROKEN!',
+  'Sinulla ei ole vielä autoa!': 'You do not own a car yet!',
+  'Käy Launeen Autokaupassa hakemassa ensimmäinen rassi alle.':
+    'Visit Laune Dealership or Mukkula Used Cars to buy your first car.',
+  'Ei vaikuta sarjaan': 'Does not affect standings',
+  'Virallinen 402 metrin kiihdytysrata — Asikkala / Lahti':
+    'Official 402-meter drag strip — Asikkala / Lahti',
+  'Divisioonan sarjataulukko': 'Division Standings',
+  'Ei aktiivista autoa!': 'No active car!',
+  'Aja lähtö!': 'Start Heat!',
+  'LÄPÄISTY': 'COMPLETED',
+  'Teollisuusalueen 32 kuskin pudotushaasteet • Ei yleisöä, vain raaka vauhti!':
+    '32-driver industrial knockout brackets • No spectators, just raw speed!',
+  'Vaihtokäyrä (Nopeus vs. RPM)': 'Gear Shift Curve (Speed vs. RPM)',
+  '2.20 (Pitkä / Huippunopeus)': '2.20 (Tall / Top Speed)',
+  '4.80 (Lyhyt / Kiihtyvyys)': '4.80 (Short / Launch)',
+  'Komponenttien kunto & rikkoutumisriski': 'Component Condition & Failure Risk',
+  'Valitse ensin toimiva auto tallista!': 'Select a working car from your garage first!',
+  'POHJOISEEN': 'NORTHBOUND',
+  'ETELÄÄN': 'SOUTHBOUND',
+  'Poistu seuraavasta rampista': 'Exit at next ramp',
+  'AJETTU': 'DRIVEN',
+  'PIDÄ POHJASSA': 'HOLD DOWN',
+  'Ajettu matka:': 'Distance driven:',
+  'Nelostie E75 ajon statistiikka': 'Highway E75 Run Statistics',
+  '✋ NOSTA KAASU!': '✋ LIFT THROTTLE!',
+  'Keskeytä lähtö': 'Abort Run',
+  'Täydellinen vaihtoalue': 'Perfect Shift Window',
+
+  // Esso, Kilpiäinen, Liipola, Map, Calendar, CloudSave, CharacterCreator, Arcade
+  'Möysän Pikalaturi (HPC 350 kW)': 'Möysä Fast Charger (HPC 350 kW)',
+  'Tee Tuplavuoro (+300 € • Koko päivä • Fokus 0 %)': 'Work Double Shift (+300 € • Full Day • Focus 0%)',
+  'Voittobonus:': 'Win Bonus:',
+  'Legendaarinen huoltamo — Tankkaus, NOS-täyttö, sponsorit & iltakeikat':
+    'Legendary service station — Fuel, NOS refills, sponsors & work shifts',
+  'Ajo-esto (Otit olutta)!': 'DUI Ban (You drank beer)!',
+  'Ota kylmä olut': 'Have a Cold Beer',
+  'Kilpiäinen • Luhtitalon pikkupihan terassi — Sauna, kaasugrilli ja kaverit':
+    'Kilpiäinen • Backyard terrace — Sauna, gas grill & friends',
+  'Liipolan kerrostaloyksiö — Tietokone, keittiö, seinäkalenteri & sänky':
+    'Liipola studio apartment — PC, kitchen, wall calendar & bed',
+  'Zoomattava sarjakuvamainen kartta Lahden seudusta': 'Interactive map of the Lahti region',
+  'Zoomaa sisään': 'Zoom in',
+  'Zoomaa ulos': 'Zoom out',
+  'Palauta oletuszoom': 'Reset zoom',
+  'Pikavalikko kohteisiin': 'Quick travel menu',
+  'Tulevat 14 päivää': 'Next 14 Days',
+  'Paketti': 'Package',
+  'TÄNÄÄN': 'TODAY',
+  'TÄNÄÄN:': 'TODAY:',
+  'Näin pilvitallennus toimii': 'How Cloud Save Works',
+  'Tallenna pilveen nyt': 'Save to Cloud Now',
+  'Pidä avain tallessa!': 'Keep your key safe!',
+  'Näytä & kopioi avain': 'Show & Copy Key',
+  'Pilvitallennus ja palautusavain': 'Cloud Save & Recovery Key',
+  'Sulje pilvitallennus': 'Close Cloud Save',
+  'Vinkki pilvitallennuksesta': 'Cloud Save Tip',
+  'Onko sinulla jo pilvitallennusavain? Palauta vanha hahmo!':
+    'Already have a Cloud Save key? Restore your previous career!',
+  '🏆 Mukana Leaderboardeilla': '🏆 Opted into Leaderboard',
+  'Aloituskassa: 3 500 €': 'Starting Budget: 3,500 €',
+  'Liity Varttimaili Top 10 -Leaderboardeille (vapaaehtoinen)':
+    'Join the Varttimaili Top 10 Leaderboard (optional)',
+  'Sulje kuskiprofiili': 'Close Driver Profile',
+  'Esim. Matti Meikäläinen': 'e.g. Alex Driver',
+  'Arvo kuskinnimi': 'Randomize driver name',
+  'Esim. Turbo-Teppo': 'e.g. TurboAlex',
+  'SokeriPokerin ohjeet:': 'SokeriPokeri Rules:',
+  'Pienennä panosta': 'Decrease bet',
+  'Voitto': 'Win',
+  'Pysähdy Nelostien Grillikahvilaan (kahvi, lihapiirakka, lehti, juorut & hedelmäpeli)':
+    'Stop at Highway E75 Diner (coffee, meat pie, newspaper, gossip & slots)',
 };
 
 /**
@@ -418,7 +588,8 @@ const translationCache = new Map<string, string>();
  */
 export function translateToRallyEnglish(raw: string): string {
   if (!raw) return raw;
-  const trimmed = raw.trim();
+  // Normalize multi-line JSX whitespace so wrapped paragraphs match exact phrases cleanly!
+  const trimmed = raw.replace(/\s+/g, ' ').trim();
   if (!trimmed) return raw;
   if (/^[\d\s.,:;+\-–—/()%€$!?•★⚡🏆🔥🏁✓✕⚠×]+$/.test(trimmed)) return raw;
 

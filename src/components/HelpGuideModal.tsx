@@ -14,7 +14,7 @@ import { useGameStore } from '../store/useGameStore';
 type GuideTab = 'start' | 'locations' | 'shops' | 'calendar' | 'changelog';
 
 export function HelpGuideModal() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const guideOpen = useGameStore((s) => s.guideOpen);
   const hasSeenGuide = useGameStore((s) => s.hasSeenGuide);
   const hasCreatedCharacter = useGameStore((s) => s.hasCreatedCharacter);
@@ -130,6 +130,68 @@ export function HelpGuideModal() {
         {/* Tab Content */}
         <div className="mt-4 max-h-[52dvh] space-y-3 overflow-y-auto pr-1 text-xs text-slate-200 sm:text-sm">
           {tab === 'start' && (
+            lang === 'en' ? (
+              <>
+                <div className="comic-panel p-3.5">
+                  <h2 className="flex items-center gap-1.5 font-comic text-xl text-amber-400">
+                    <Trophy className="h-5 w-5" aria-hidden="true" />
+                    What is the goal of the game?
+                  </h2>
+                  <p className="mt-1">
+                    You start with a <strong>3,500 €</strong> budget in <strong>Division 5</strong>.
+                    Buy your first car, tune and dial it in, win season races at Vesivehmaa Airfield,
+                    and climb all the way to the <strong>Top Fuel SM</strong> championship! Each
+                    season has 8 races: <strong>Top 2 promote</strong> to the next division and{' '}
+                    <strong>Bottom 2 relegate</strong>. Track your progress on the home{' '}
+                    <strong>To-Do Achievement list</strong>!
+                  </p>
+                  <p className="mt-2 rounded-lg border border-amber-400/35 bg-amber-950/35 px-2.5 py-1.5 text-xs text-amber-100">
+                    <strong>Car Classes (F–X) &amp; Division Limits:</strong> Every car has a class
+                    and PI rating. Lower divisions (Div 5–2) have class and horsepower caps shown in
+                    the <strong>top bar</strong>. Div 1 Pro Mod, Top Fuel SM, street races, test
+                    runs, and side bets are completely open!
+                  </p>
+                </div>
+
+                <div className="comic-panel p-3.5">
+                  <h2 className="flex items-center gap-1.5 font-comic text-xl text-red-400">
+                    <Flag className="h-5 w-5" aria-hidden="true" />
+                    How 402-meter drag racing works
+                  </h2>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                    <li>
+                      <strong>1. Burnout (3 s):</strong> Hold <strong>GAS</strong> to warm your
+                      tires into the green grip zone (or skip it).
+                    </li>
+                    <li>
+                      <strong>2. Christmas Tree:</strong> Wait for the 3 amber lights, then floor it
+                      on <strong>GREEN</strong>! Launching early ={' '}
+                      <strong className="text-red-400">False Start (DQ)</strong>. High{' '}
+                      <strong>Driver Focus</strong> improves reaction times and shift windows!
+                    </li>
+                    <li>
+                      <strong>3. Shifting &amp; Engine Character:</strong> Low-end V8s and diesels
+                      shift earlier; high-revvers and rotaries pull to redline (check your optimal
+                      shift point on the garage <strong>Dyno Bench</strong>!). Hit{' '}
+                      <strong>SHIFT +</strong> when the shift light flashes and avoid over-boosting
+                      or bouncing off the rev limiter — your engine or gearbox can blow!
+                    </li>
+                    <li>
+                      <strong>4. Correct Fuel:</strong> Use 98E5/E85 for petrol,{' '}
+                      <strong>Diesel</strong> for diesel swaps, and <strong>Nitromethane</strong>{' '}
+                      for Top Fuel. Wrong fuel will seize your engine!
+                    </li>
+                    <li>
+                      <strong>Controls:</strong> Mobile multi-touch (right thumb GAS, left thumb
+                      SHIFT+/NOS). Desktop:{' '}
+                      <kbd className="rounded bg-slate-800 px-1">Space / W / ↑</kbd> throttle,{' '}
+                      <kbd className="rounded bg-slate-800 px-1">Shift / D / →</kbd> shift up,{' '}
+                      <kbd className="rounded bg-slate-800 px-1">N</kbd> NOS.
+                    </li>
+                  </ul>
+                </div>
+              </>
+            ) : (
             <>
               <div className="comic-panel p-3.5">
                 <h2 className="flex items-center gap-1.5 font-comic text-xl text-amber-400">
@@ -189,6 +251,7 @@ export function HelpGuideModal() {
                 </ul>
               </div>
             </>
+            )
           )}
 
           {tab === 'locations' && (
