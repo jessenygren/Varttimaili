@@ -741,17 +741,46 @@ export function NettiScreen() {
         <span className="font-mono text-[11px] text-slate-400">Päivä {day}</span>
       </div>
 
-      {/* ================= SITE 1: NAAMAKIRJA — MARKETPLACE ================= */}
+      {/* ================= SITE 1: NAAMAKIRJA — MARKETPLACE (Facebook Marketplace Parody) ================= */}
       {site === 'naamakirja' && (
         <section className="space-y-3">
-          <div className="comic-card bg-gradient-to-r from-blue-600 to-blue-800 p-4 text-white">
-            <h1 className="font-comic text-2xl tracking-wider sm:text-3xl">
-              Naamakirja — Marketplace
-            </h1>
-            <p className="text-xs font-semibold text-blue-100">
-              Päijät-Hämeen käytetyt viritysosat suoraan yksityisiltä! Halvempaa kuin Kujalassa —
-              nopeat syövät hitaat!
-            </p>
+          <div className="overflow-hidden rounded-2xl border-[3px] border-slate-950 bg-[#18191a] shadow-[5px_5px_0_#020617]">
+            {/* Classic Facebook Blue Top Navbar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#1877f2] px-4 py-2.5 text-white">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white font-sans text-2xl font-black leading-none text-[#1877f2] shadow">
+                  n
+                </div>
+                <div>
+                  <h1 className="text-lg font-black leading-none tracking-tight sm:text-xl">
+                    naamakirja <span className="font-normal text-blue-100">Marketplace</span>
+                  </h1>
+                  <div className="mt-0.5 text-[10px] font-bold text-blue-100">
+                    📍 Lahti • 20 km säteellä • Päijät-Hämeen autonosakirppis
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 text-xs font-bold">
+                <span className="hidden rounded-full bg-white/15 px-3 py-1 text-[11px] text-blue-50 sm:inline">
+                  🔍 Hae: &quot;halpa turbo&quot;...
+                </span>
+                <span className="relative rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-black">
+                  💬 4
+                </span>
+                <span className="relative rounded-full bg-red-500 px-2.5 py-1 text-[11px] font-black">
+                  🔔 9+
+                </span>
+              </div>
+            </div>
+            {/* Marketplace Tip Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-[#242526] px-4 py-2 text-[11px] text-slate-300">
+              <span>
+                💬 <strong className="text-blue-400">Kirppisvinkki:</strong> Halvempaa kuin Kujalassa — nopeat syövät hitaat! Kysy myyjältä &quot;Onko vielä vapaa?&quot;
+              </span>
+              <span className="font-mono text-[10px] font-black text-emerald-400">
+                ● {marketplaceListings.filter((i) => !i.sold).length} kohdetta vapaana
+              </span>
+            </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -805,17 +834,45 @@ export function NettiScreen() {
         </section>
       )}
 
-      {/* ================= SITE 2: ROTI.FI ================= */}
+      {/* ================= SITE 2: ROTI.TORI (Tori.fi Parody) ================= */}
       {site === 'roti' && (
         <section className="space-y-3">
-          <div className="comic-card bg-gradient-to-r from-red-600 to-rose-700 p-4 text-white">
-            <h1 className="font-comic text-2xl tracking-wider sm:text-3xl">
-              roti.tori — Päijät-Hämeen löydöt & romppeet
-            </h1>
-            <p className="text-xs font-semibold text-red-100">
-              Halpoja käytettyjä osia, E85-kanistereita, NOS-vaihtopulloja ja legendaarisia
-              karvanoppia!
-            </p>
+          <div className="overflow-hidden rounded-2xl border-[3px] border-slate-950 bg-white text-slate-950 shadow-[5px_5px_0_#020617]">
+            {/* Classic Tori.fi Red & White Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#e60023] px-4 py-3 text-white">
+              <div className="flex items-center gap-2.5">
+                <div className="rounded-xl bg-white px-2.5 py-1 font-sans text-xl font-black tracking-tighter text-[#e60023] shadow">
+                  roti.tori
+                </div>
+                <div>
+                  <h1 className="text-base font-black leading-tight sm:text-lg">
+                    Päijät-Hämeen löydöt &amp; romppeet
+                  </h1>
+                  <p className="text-[11px] font-semibold text-red-100">
+                    Osta, myy &amp; tingi — halpoja osia, E85-kanistereita ja piilotettuja kisaosia!
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-lg border border-white/40 bg-black/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider">
+                🛡️ RotiDiili: Käteinen kouraan, ei takuuta!
+              </span>
+            </div>
+            {/* Popular Tori Search Chips */}
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-200 bg-slate-100 px-4 py-2 text-[11px] font-bold text-slate-700">
+              <span className="text-slate-500">Suosituimmat haut:</span>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-black text-slate-800 shadow-sm">
+                #10mm-hylsy
+              </span>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-black text-slate-800 shadow-sm">
+                #kemppiperä
+              </span>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-black text-slate-800 shadow-sm">
+                #halpa-ahdin
+              </span>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-black text-slate-800 shadow-sm">
+                #karvanopat
+              </span>
+            </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -867,76 +924,179 @@ export function NettiScreen() {
         </section>
       )}
 
-      {/* ================= SITE 3: LOCALIZED FOREIGN IMPORT WEBSHOPS ================= */}
+      {/* ================= SITE 3: INDEPENDENT FOREIGN IMPORT WEBSHOPS ================= */}
       {site === 'webshops' && (
         <section className="space-y-3">
-          {/* Shop Selector (JDM / USA / DE / AladdinBaba.auto) */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {(
-              [
-                { id: 'jdm', label: '🇯🇵 JDM-Parts.jp', sub: 'Japani • 5–10 pv' },
-                { id: 'usa', label: '🇺🇸 PeakDragUSA', sub: 'USA • 5–9 pv' },
-                { id: 'de', label: '🇩🇪 AutobahnTuning', sub: 'Saksa • 3–5 pv' },
-                { id: 'aladdin', label: '🪔 AladdinBaba', sub: 'Halpaosat • -80%' },
-              ] as const
-            ).map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => navigateTo('webshops', s.id)}
-                className={`comic-btn flex min-h-[52px] flex-col items-center justify-center rounded-xl px-2.5 py-2 text-xs font-black ${
-                  webshopTab === s.id
-                    ? s.id === 'aladdin'
-                      ? 'bg-gradient-to-r from-orange-500 via-red-500 to-orange-500 text-white ring-2 ring-yellow-300'
-                      : 'bg-purple-500 text-white ring-2 ring-cyan-300'
-                    : s.id === 'aladdin'
-                      ? 'bg-orange-950/70 text-orange-200 hover:bg-orange-900/80'
-                      : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-                }`}
-              >
-                <span>{s.label}</span>
-                <span className="text-[10px] font-bold opacity-80">{s.sub}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Crystal-Clear Shop Header (JDM / USA / DE) with Finnish clarity + live counts */}
-          {webshopTab !== 'aladdin' && (
-            <div className="comic-card bg-gradient-to-r from-purple-900/90 via-indigo-900/90 to-slate-900 p-4 text-white">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h1 className="text-lg font-black sm:text-xl">{WEBSHOP_HEADERS[webshopTab].title}</h1>
-                  <p className="mt-1 text-xs font-semibold text-purple-100">
-                    {WEBSHOP_HEADERS[webshopTab].subtitle}
-                  </p>
+          {/* Bespoke Authentic Parody Header per Foreign Website (NO cross-site switcher!) */}
+          {webshopTab === 'jdm' && (
+            <div className="overflow-hidden rounded-2xl border-[3px] border-slate-950 bg-[#111318] text-white shadow-[5px_5px_0_#020617]">
+              {/* UpGarage / Yahoo Auctions Japan Yellow-Red-Black Racing Banner */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-4 border-red-600 bg-gradient-to-r from-[#facc15] via-[#fde047] to-[#facc15] px-4 py-2.5 text-slate-950">
+                <div className="flex items-center gap-2.5">
+                  <span className="rounded-lg border-2 border-slate-950 bg-red-600 px-2 py-0.5 font-mono text-xs font-black text-white shadow-[2px_2px_0_#020617]">
+                    🇯🇵 TOKYO DIRECT
+                  </span>
+                  <h1 className="font-comic text-2xl tracking-wider text-slate-950 sm:text-3xl">
+                    JDM-PARTS.JP — 東京スポーツパーツ
+                  </h1>
                 </div>
-                <span className="rounded-lg border border-emerald-400/50 bg-emerald-950/70 px-2.5 py-1 font-mono text-[11px] font-black text-emerald-300">
-                  Tallipaikat: {cars.length + incomingCarCount} / {currentGarage.capacity}
+                <span className="rounded-lg border-2 border-slate-950 bg-slate-950 px-2.5 py-1 font-mono text-[10px] font-black text-amber-300">
+                  ★ 100% AUTHENTIC JDM • HANKO PORT RORO
                 </span>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setWebshopView('cars')}
-                  className={`comic-btn min-h-[44px] rounded-xl px-4 py-1.5 text-xs font-black ${
-                    webshopView === 'cars'
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'bg-slate-900/80 text-slate-200 hover:bg-slate-800'
-                  }`}
-                >
-                  🚗 Tuontiautot ({activeShopCars.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setWebshopView('parts')}
-                  className={`comic-btn min-h-[44px] rounded-xl px-4 py-1.5 text-xs font-black ${
-                    webshopView === 'parts'
-                      ? 'bg-amber-400 text-slate-950'
-                      : 'bg-slate-900/80 text-slate-200 hover:bg-slate-800'
-                  }`}
-                >
-                  ⚙️ Viritysosat ({activeShopParts.length})
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-red-950/70 via-[#151822] to-[#111318] p-4">
+                <div>
+                  <p className="text-xs font-bold text-amber-200">
+                    {WEBSHOP_HEADERS.jdm.subtitle}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setWebshopView('cars')}
+                      className={`comic-btn min-h-[44px] rounded-xl px-4 py-1.5 text-xs font-black ${
+                        webshopView === 'cars'
+                          ? 'bg-amber-400 text-slate-950 ring-2 ring-red-500'
+                          : 'bg-slate-900 text-slate-200 hover:bg-slate-800'
+                      }`}
+                    >
+                      🚗 Tuontiautot ({activeShopCars.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWebshopView('parts')}
+                      className={`comic-btn min-h-[44px] rounded-xl px-4 py-1.5 text-xs font-black ${
+                        webshopView === 'parts'
+                          ? 'bg-amber-400 text-slate-950 ring-2 ring-red-500'
+                          : 'bg-slate-900 text-slate-200 hover:bg-slate-800'
+                      }`}
+                    >
+                      ⚙️ Viritysosat ({activeShopParts.length})
+                    </button>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-amber-400/40 bg-slate-950/80 px-3 py-2 text-right font-mono text-[11px]">
+                  <div className="font-black text-emerald-400">
+                    Tallipaikat: {cars.length + incomingCarCount} / {currentGarage.capacity}
+                  </div>
+                  <div className="text-[10px] text-slate-400">EMS 5–7 pv • Laivarahti 8–10 pv</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {webshopTab === 'usa' && (
+            <div className="overflow-hidden rounded-2xl border-[3px] border-slate-950 bg-[#0d1629] text-white shadow-[5px_5px_0_#020617]">
+              {/* Summit Racing / JEGS Red-White-Blue Speed Shop Banner */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-4 border-white bg-gradient-to-r from-red-700 via-red-600 to-blue-800 px-4 py-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="rounded-lg border-2 border-white bg-blue-950 px-2 py-0.5 font-mono text-xs font-black text-amber-300">
+                    🇺🇸 OHIO SPEED SHOP
+                  </span>
+                  <h1 className="font-comic text-2xl tracking-wider text-white drop-shadow-[2px_2px_0_#020617] sm:text-3xl">
+                    PEAKDRAGUSA.COM
+                  </h1>
+                </div>
+                <span className="rounded-lg border border-amber-300 bg-amber-400 px-2.5 py-1 font-mono text-[10px] font-black text-slate-950">
+                  ★ FREE STICKERS WITH EVERY ORDER • 1-800-BIG-BLOCK
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-blue-950/90 via-[#101c36] to-red-950/50 p-4">
+                <div>
+                  <p className="text-xs font-bold text-blue-100">
+                    {WEBSHOP_HEADERS.usa.subtitle}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setWebshopView('cars')}
+                      className={`comic-btn min-h-[44px] rounded-xl px-4 py-1.5 text-xs font-black ${
+                        webshopView === 'cars'
+                          ? 'bg-red-600 text-white ring-2 ring-amber-300'
+                          : 'bg-slate-900 text-slate-200 hover:bg-slate-800'
+                      }`}
+                    >
+                      🚗 Tuontiautot ({activeShopCars.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWebshopView('parts')}
+                      className={`comic-btn min-h-[44px] rounded-xl px-4 py-1.5 text-xs font-black ${
+                        webshopView === 'parts'
+                          ? 'bg-red-600 text-white ring-2 ring-amber-300'
+                          : 'bg-slate-900 text-slate-200 hover:bg-slate-800'
+                      }`}
+                    >
+                      ⚙️ Viritysosat ({activeShopParts.length})
+                    </button>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-blue-400/40 bg-slate-950/80 px-3 py-2 text-right font-mono text-[11px]">
+                  <div className="font-black text-emerald-400">
+                    Tallipaikat: {cars.length + incomingCarCount} / {currentGarage.capacity}
+                  </div>
+                  <div className="text-[10px] text-amber-300">IN STOCK • SHIPS TO FINLAND 5–9 PV</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {webshopTab === 'de' && (
+            <div className="overflow-hidden rounded-2xl border-[3px] border-slate-950 bg-[#14171c] text-white shadow-[5px_5px_0_#020617]">
+              {/* German Flag Tricolor Top Engineering Strip */}
+              <div className="grid h-2 w-full grid-cols-3">
+                <div className="bg-slate-950" />
+                <div className="bg-red-600" />
+                <div className="bg-amber-400" />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 bg-[#1e232c] px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="rounded-md border border-amber-400/60 bg-slate-950 px-2 py-0.5 font-mono text-xs font-black text-amber-400">
+                    🇩🇪 DEUTSCHE PRÄZISION
+                  </span>
+                  <h1 className="font-sans text-xl font-black tracking-tight text-white sm:text-2xl">
+                    AutobahnTuning<span className="text-amber-400">.de</span>
+                  </h1>
+                </div>
+                <span className="rounded-md border border-emerald-400/50 bg-emerald-950/70 px-2.5 py-1 font-mono text-[10px] font-black text-emerald-300">
+                  ✓ TÜV-GEPRÜFT (MEISTENS) • DHL EXPRESS 3–5 PV
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div>
+                  <p className="text-xs font-semibold text-slate-300">
+                    {WEBSHOP_HEADERS.de.subtitle}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setWebshopView('cars')}
+                      className={`comic-btn min-h-[44px] rounded-xl px-4 py-1.5 text-xs font-black ${
+                        webshopView === 'cars'
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                      }`}
+                    >
+                      🚗 Tuontiautot ({activeShopCars.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWebshopView('parts')}
+                      className={`comic-btn min-h-[44px] rounded-xl px-4 py-1.5 text-xs font-black ${
+                        webshopView === 'parts'
+                          ? 'bg-amber-400 text-slate-950'
+                          : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                      }`}
+                    >
+                      ⚙️ Viritysosat ({activeShopParts.length})
+                    </button>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-700 bg-slate-950/90 px-3 py-2 text-right font-mono text-[11px]">
+                  <div className="font-black text-emerald-400">
+                    Tallipaikat: {cars.length + incomingCarCount} / {currentGarage.capacity}
+                  </div>
+                  <div className="text-[10px] text-slate-400">Spedition München → Lahti</div>
+                </div>
               </div>
             </div>
           )}
@@ -1257,16 +1417,38 @@ export function NettiScreen() {
         </section>
       )}
 
-      {/* ================= SITE 4: VERKKOAUTO.COM ================= */}
+      {/* ================= SITE 4: VERKKOAUTO.AUTO (Nettiauto.com Parody) ================= */}
       {site === 'verkkoauto' && (
         <section className="space-y-3">
-          <div className="comic-card bg-gradient-to-r from-amber-500 to-orange-600 p-4 text-slate-950">
-            <h1 className="font-comic text-2xl tracking-wider sm:text-3xl">
-              verkkoauto.auto — Suomen suosituimmat käytetyt!
-            </h1>
-            <p className="text-xs font-bold text-slate-900">
-              Käytettyjä rasseja suoraan yksityisiltä halvemmalla kuin Launeen Autokaupasta!
-            </p>
+          <div className="overflow-hidden rounded-2xl border-[3px] border-slate-950 bg-[#1a1d24] text-white shadow-[5px_5px_0_#020617]">
+            {/* Classic Nettiauto Orange Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-[#ff6600] via-[#f97316] to-[#ea580c] px-4 py-3 text-white">
+              <div className="flex items-center gap-2.5">
+                <div className="rounded-xl bg-slate-950 px-3 py-1 font-sans text-xl font-black tracking-tight text-[#ff6600] shadow">
+                  verkko<span className="text-white">auto</span>.auto
+                </div>
+                <div>
+                  <h1 className="text-sm font-black leading-tight text-white sm:text-base">
+                    Suomen suurin vaihtoautohaku
+                  </h1>
+                  <p className="text-[11px] font-bold text-orange-100">
+                    Käytettyjä rasseja suoraan yksityisiltä — halvemmalla kuin autoliikkeistä!
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-lg border border-white/40 bg-black/25 px-2.5 py-1 font-mono text-[10px] font-black text-white">
+                ★ {filteredVerkkoauto.length} AUTOA HAUSSA
+              </span>
+            </div>
+            {/* Nettiauto Parody Financing Promo Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-[#111318] px-4 py-2 text-[11px] text-slate-300">
+              <span>
+                💳 <strong className="text-orange-400">Rahoitus alk. 19 €/kk</strong> (todellinen vuosikorko 19,9 % • ei luottotietotarkistusta!)
+              </span>
+              <span className="text-[10px] font-bold text-amber-300">
+                ⚠️ Tarkista ruosteet ja öljyt ennen kauppoja!
+              </span>
+            </div>
           </div>
 
           <div className="comic-card grid grid-cols-3 gap-2 p-3">
