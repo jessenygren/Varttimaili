@@ -92,7 +92,7 @@ export const TRANSLATIONS = {
     inStorage: 'In Storage',
     noCar: 'No Car',
     money: 'Cash',
-    focus: 'Focus',
+    focus: 'Fokke',
     day: 'Day',
 
     // Settings Modal

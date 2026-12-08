@@ -62,7 +62,7 @@ export const DIFF_PARTS: DiffOption[] = [
   },
   {
     id: 'race_spool',
-    name: 'Vahvistettu kisaperä / Voorti 9" Spool',
+    name: 'Vahvistettu kisaperä / Voortti 9" Spool',
     price: 8200,
     desc: 'Täysiverinen kiihdytysperä kromimolybdeenivetoakseleilla — kestää jopa 3 800 Nm!',
     gripBonus: 0.28,
@@ -189,7 +189,7 @@ export const ENGINE_SUB_MOD_CATALOG: {
     { id: 'stock', name: 'Vakio polttoainejärjestelmä', price: 0, desc: 'Vakiopumppu ja suuttimet.' },
     {
       id: 'high_flow_pump',
-      name: 'Valpro 450 LPH -pumppu & säädin',
+      name: 'Valpro Tehopumppu & säädin',
       price: 490,
       desc: 'Riittävä bensansyöttö katuvirityksille (+5 % hv, +6 luotettavuus).',
       hpMult: 1.05,
@@ -352,7 +352,7 @@ export const EV_MOD_CATALOG: {
     },
     {
       id: 'uncapped_discharge',
-      name: 'Rajoittamaton purkuvirta (Outlaw BMS)',
+      name: 'Rajoittamaton purkuvirta (Lainsuojaton BMS)',
       price: 10500,
       desc: 'Kaikki virtarajat pois — järjetön potku (+45 % teho), vaatii hyvän jäähdytyksen!',
       hpMult: 1.45,

@@ -1528,7 +1528,7 @@ export function SopenkorpiGarageScreen() {
                             ? tx('🔒 Ennakoiva huolto (Taso 2+)', '🔒 Preventive Service (Tier 2+)')
                             : tx(
                                 '🔧 Ennakoiva tallihuolto (+25 % kunto • 1 pv • Fokus 0 %)',
-                                '🔧 Preventive Garage Service (+25% cond. • 1 d • Focus 0%)'
+                                '🔧 Preventive Garage Service (+25% cond. • 1 d • Fokke 0%)'
                               )}
                         </button>
                       </div>

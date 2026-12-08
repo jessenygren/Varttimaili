@@ -107,7 +107,7 @@ const EXACT_PHRASES: Record<string, string> = {
   'Käytetyt': 'Used Cars',
   '32 Kuskin Haaste': '32-Driver Challenge',
   'Viritysosat, tarkkuuskoneistukset ja korjaamo — Kujala, Lahti':
-    'Performance parts, precision machining & repairs — Kujala, Lahti',
+    'Perfformanssi parts, precision machining & repairs — Kujala, Lahti',
   'Käytettyjä autoja suoraan pihalta — projektit, klassikot ja edulliset aihiot!':
     'Used cars straight from the lot — projects, classics, and budget builds!',
   'Uudet ja melko uudet (2018–2024) perusautot, sähköautot ja merkkien Premium-mallit.':
@@ -121,7 +121,7 @@ const EXACT_PHRASES: Record<string, string> = {
   'Tankkaus, kahvi, lihapiirakka, työvuorot ja kuriirikeikat Nelostielle.':
     'Fuel, coffee, meat pies, work shifts, and courier runs up Highway E75.',
   'Lomaile, sauno, grillaa ja kerää Kuskin Fokusta kisoihin.':
-    'Relax, hit the sauna, grill food, and recharge Driver Focus for races.',
+    'Relax, hit the sauna, grill food, and recharge Driver Fokke for races.',
   'Lepo, BTi-lehtihylly, saavutukset, pokaalikaappi ja New Game+ Prestige.':
     'Rest, BTi magazine shelf, achievements, trophy cabinet, and New Game+ Prestige.',
   'Maalaus, teippaukset, vanteet, ikkunatummennukset ja ajovalot.':
@@ -496,7 +496,7 @@ const EXACT_PHRASES: Record<string, string> = {
   // Vesivehmaa, Kukonkoivu, PitTuning, E75, DragRace
   'On yö!': 'It is nighttime!',
   'On yö! Mene nukkumaan — valvominen pudottaa Fokuksen 0 %:iin!':
-    'It is nighttime! Go sleep — staying up drops your Focus to 0%!',
+    'It is nighttime! Go sleep — staying up drops your Fokke to 0%!',
   'AJOKELVOTON — AUTO ON RIKKI!': 'UNDRIVABLE — CAR IS BROKEN!',
   'Sinulla ei ole vielä autoa!': 'You do not own a car yet!',
   'Käy Launeen Autokaupassa hakemassa ensimmäinen rassi alle.':
@@ -528,7 +528,7 @@ const EXACT_PHRASES: Record<string, string> = {
 
   // Esso, Kilpiäinen, Liipola, Map, Calendar, CloudSave, CharacterCreator, Arcade
   'Möysän Pikalaturi (HPC 350 kW)': 'Möysä Fast Tsaartseri (HPC 350 kW)',
-  'Tee Tuplavuoro (+300 € • Koko päivä • Fokus 0 %)': 'Work Double Shift (+300 € • Full Day • Focus 0%)',
+  'Tee Tuplavuoro (+300 € • Koko päivä • Fokus 0 %)': 'Work Double Shift (+300 € • Full Day • Fokke 0%)',
   'Voittobonus:': 'Win Bonus:',
   'Legendaarinen huoltamo — Tankkaus, NOS-täyttö, sponsorit & iltakeikat':
     'Legendary service station — Fuel, NOS refills, sponsors & work shifts',
@@ -597,7 +597,7 @@ const SAFE_TEMPLATE_RULES: Array<[RegExp, string]> = [
   [/^Matkalla Suomeen — Tulli & Rahti \((\d+)\)$/i, 'Shipping to Finland — Customs & Freight ($1)'],
   [/^Matkalla Suomeen \((\d+)\)$/i, 'In Transit ($1)'],
   [/^🚗 Tuontiautot \((\d+)\)$/i, '🚗 Import Cars ($1)'],
-  [/^⚙️ Viritysosat \((\d+)\)$/i, '⚙️ Performance Parts ($1)'],
+  [/^⚙️ Viritysosat \((\d+)\)$/i, '⚙️ Perfformanssi Parts ($1)'],
   [/^Myy omat \((\d+)\)$/i, 'Sell Yours ($1)'],
   [/^Kunto:\s*(\d+)\s*%$/i, 'Condition: $1 %'],
   [/^Varastossa\s*×(\d+)$/i, 'In storage ×$1'],
@@ -639,7 +639,7 @@ const NPC_NICKNAME_MAP: Record<string, string> = {
   Kumi: 'Rubber',
   Savu: 'Smoke',
   Jyrä: 'Steamroller',
-  Salama: 'Lightning',
+  Salama: 'Salama',
   Kuitu: 'Carbon',
   Mylly: 'Powerplant',
   Hemi: 'Hemppa',

@@ -96,7 +96,7 @@ const GTI_TAGLINES_EN: Record<number, string> = {
   8: '"Rotary screaming past 9,000 RPM — yellow lightning ready for night runs!"',
   9: '"Redblock, big turbo, and boxy style — the true northern sleeper!"',
   10: '"Anti-lag armed and full throttle off the line — this AWD beast takes no prisoners!"',
-  11: '"Intercooler peeking behind the grille — never underestimate a Liipola Laada!"',
+  11: '"Intercooler peeking behind the grille — never underestimate a Liipola Dala!"',
   12: '"Whale tail and wide fenders — a classic that turns every head at the harbor!"',
   13: '"No noise, no clutch — just 1,020 horsepower of instant electric thrust!"',
   14: '"Chrome blower towering through the hood — American muscle at its finest!"',

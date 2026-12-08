@@ -167,7 +167,7 @@ export function HelpGuideModal() {
                       <strong>2. Christmas Tree:</strong> Wait for the 3 amber lights, then floor it
                       on <strong>GREEN</strong>! Launching early ={' '}
                       <strong className="text-red-400">False Start (DQ)</strong>. High{' '}
-                      <strong>Driver Focus</strong> improves reaction times and shift windows!
+                      <strong>Driver Fokke</strong> improves reaction times and shift windows!
                     </li>
                     <li>
                       <strong>3. Shifting &amp; Engine Character:</strong> Low-end V8s and diesels

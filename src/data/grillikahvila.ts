@@ -236,7 +236,7 @@ export const GRILLIKAHVILA_GOSSIP: Array<{ speaker: string; text: string }> = [
     text: '”Lauantain kisoissa kannattaa pitää Kuskin Fokus korkealla — kunnon lihapiirakka ja kahvi ennen vetoja tekee ihmeitä reaktioajalle.”',
   },
   {
-    speaker: 'Saapas-kerhon Make',
+    speaker: 'Saappi-kerhon Make',
     text: '”Ahtialan High-End -halliin tuotiin kuulemma F40 LM ja Pro Stock -Kamaaro. Hinta on miljoonia, mutta onpahan tavoitetta!”',
   },
   {
@@ -249,7 +249,7 @@ export const GRILLIKAHVILA_GOSSIP: Array<{ speaker: string; text: string }> = [
   },
   {
     speaker: 'Sopenkorven hitsari',
-    text: '”Kujalan moottoriswappihyllylle tuli 2JZ-GTE ja LS3 V8. Jos vanhan auton kori on kevyt, niin swappi tekee siitä ihan järjettömän ohjuksen.”',
+    text: '”Kujalan moottoriswappihyllylle tuli 3.0L Suorakutonen ja 6.2L V8 V8. Jos vanhan auton kori on kevyt, niin swappi tekee siitä ihan järjettömän ohjuksen.”',
   },
   {
     speaker: 'Heinolan huoltamomies',
@@ -354,7 +354,7 @@ const NEWSPAPER_STORIES: Array<{
   {
     headline: 'MUKKULAN JOBBARISSA VANHOJEN KLASSIKOIDEN KYSYNTÄ RÄJÄHTI',
     lead: '80- ja 90-luvun takavetoiset taskuraketit sekä diesel-Mersut viedään käsistä.',
-    body: 'Autokauppiaat kertovat, että erityisesti siistikuntoiset Starletit, Ladat, Saapas 99 Turbot ja W124-dieselit kiinnostavat nyt nuoria virittäjiä. Halvimmissa yksilöissä on kuitenkin varauduttava ruostekorjauksiin.',
+    body: 'Autokauppiaat kertovat, että erityisesti siistikuntoiset Starletit, Ladat, Saappi 99 Turbot ja W124-dieselit kiinnostavat nyt nuoria virittäjiä. Halvimmissa yksilöissä on kuitenkin varauduttava ruostekorjauksiin.',
     photoUrl: '/scenes/mukkula_jobbari.jpg',
     photoCaption: 'Mukkulan häkkikaupassa piha täyttyi jälleen harvinaisista klassikoista.',
   },
@@ -456,7 +456,7 @@ const MOTORSPORT_NEWS: MotorsportNewsItem[] = [
   },
   {
     title: 'Sopenkorven tallien moottoriswappibuumi näkyy tuloslistoilla',
-    body: 'Kevyeen 80-luvun koriin istutettu 2JZ- tai LS3-tekniikka on osoittautunut myrkylliseksi yhdistelmäksi 3. ja 2. divisioonan lähdöissä.',
+    body: 'Kevyeen 80-luvun koriin istutettu 3.0L I6- tai 6.2L V8-tekniikka on osoittautunut myrkylliseksi yhdistelmäksi 3. ja 2. divisioonan lähdöissä.',
   },
   {
     title: 'Wankel-moottoreiden ulvonta valloitti Vesivehmaan yleisön',
@@ -515,7 +515,7 @@ const RANDOM_LOCAL_NEWS: Array<{ title: string; body: string }> = [
   },
   {
     title: 'Vesijärvestä nousi 11,4 kilon jättihauki',
-    body: 'Enonsaaren kupeesta uistellut kalastaja kertoo kalan taistelleen vastaan ”melkein yhtä kovaa kuin vanha lukkoperä-Volle liukkaalla”.',
+    body: 'Enonsaaren kupeesta uistellut kalastaja kertoo kalan taistelleen vastaan ”melkein yhtä kovaa kuin vanha lukkoperä-Relvo liukkaalla”.',
   },
   {
     title: 'Salpausselän mäkimontussa kaikuivat taas testiajot',
@@ -543,7 +543,7 @@ const RANDOM_LOCAL_NEWS: Array<{ title: string; body: string }> = [
   },
   {
     title: 'Orimattilassa järjestettiin vuoden hiljaisin puutarhakilpailu',
-    body: 'Kilpailun voitti 74-vuotias eläkeläinen, jonka pihassa kasvoi harvinainen jättikurpitsa — ja nurkassa kiiltävä vuoden 1978 Saapas 99.',
+    body: 'Kilpailun voitti 74-vuotias eläkeläinen, jonka pihassa kasvoi harvinainen jättikurpitsa — ja nurkassa kiiltävä vuoden 1978 Saappi 99.',
   },
   {
     title: 'Lahden rautatieasemalla junat kulkivat poikkeuksellisen täsmällisesti',
@@ -717,7 +717,7 @@ const NAPPISPALSTA_COMPLAINTS: NappisEntry[] = [
     author: 'Postin odottaja, Ahtiala',
   },
   {
-    text: 'Miksi nuo nuoret laittaa autoihin niin isot takasiivet että siinä voisi syödä pyhäpäivällisen?! Minun Laada kulki ilman siipiäkin!',
+    text: 'Miksi nuo nuoret laittaa autoihin niin isot takasiivet että siinä voisi syödä pyhäpäivällisen?! Minun Dala kulki ilman siipiäkin!',
     author: 'Aerodynamiikan vastustaja',
   },
   {
@@ -768,10 +768,10 @@ export const GRILLIKAHVILA_GOSSIP_EN: Array<{ speaker: string; text: string }> =
   },
   {
     speaker: 'Vesivehmaa Ticket Clerk',
-    text: '“Before Saturday’s races, keep your Driver Focus high — a proper meat pie and coffee before your runs works wonders for your reaction time.”',
+    text: '“Before Saturday’s races, keep your Driver Fokke high — a proper meat pie and coffee before your runs works wonders for your reaction time.”',
   },
   {
-    speaker: 'Saapas Club Make',
+    speaker: 'Saappi Club Make',
     text: '“Word is Ahtiala High-End just got an F40 LM and a Pro Stock Kamaaro. Costs millions, but it gives you something to aim for!”',
   },
   {
@@ -875,7 +875,7 @@ const NAPPISPALSTA_COMPLAINTS_EN: NappisEntry[] = [
     author: 'Laundry Owner, Möysä',
   },
   {
-    text: 'Why do young people bolt rear wings so huge onto their cars you could serve Sunday dinner on them?! My Laada ran fine without wings!',
+    text: 'Why do young people bolt rear wings so huge onto their cars you could serve Sunday dinner on them?! My Dala ran fine without wings!',
     author: 'Anti-Aerodynamics',
   },
   {

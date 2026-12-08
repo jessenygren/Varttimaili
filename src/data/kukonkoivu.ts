@@ -144,7 +144,7 @@ export const KUKONKOIVU_SERIES: KukonkoivuSeriesDef[] = [
   {
     id: 'kk_outlaw',
     tier: 4,
-    name: 'Teollisuusalueen Outlaw',
+    name: 'Teollisuusalueen Lainsuojaton',
     subtitle: 'Kukonkoivun kuningassarja — katuautojen armoton huippu',
     rulesText: 'Katuautot (ei Top Fuel / Pro Mod) • Max 1 100 hv',
     maxHp: 1100,
@@ -152,7 +152,7 @@ export const KUKONKOIVU_SERIES: KukonkoivuSeriesDef[] = [
     baseTrapAtCap: 278,
     prizeCash: 30000,
     secretCarModelId: 'kk_outlaw_nova_tt',
-    trophyName: 'Outlaw-kuningaspokaali',
+    trophyName: 'Lainsuojaton-kuningaspokaali',
     accentColor: '#facc15',
     aiCarFilter: (c) =>
       !c.rewardOnly && c.tier >= 3 && c.bodyStyle !== 'topfuel' && c.bodyStyle !== 'promod',
@@ -297,7 +297,7 @@ function buildRoundDriver(
   const isEv = car.engineType === 'electric';
   const tuningSummary = isEv
     ? [
-        seedPowerRatio > 0.92 ? 'SiC Kilpainvertteri' : 'Performance-invertteri',
+        seedPowerRatio > 0.92 ? 'SiC Kilpainvertteri' : 'Perfformanssi-invertteri',
         'Race BMS -ohjelmointi',
         seedPowerRatio > 0.9 ? 'Drag-sliksit' : 'Semisliksit',
         'Kevyt sisusta',

@@ -72,7 +72,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'turbo_street',
-    name: 'Katuturbo-sarja (Barretti T3)',
+    name: 'Katuturbo-sarja (Barretti Katuturbo)',
     price: 1950,
     desc: 'Reilu tehonlisäys keskikierroksille. Säädettävä ahtopaine tallissa.',
     hpMult: 1.32,
@@ -108,7 +108,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'twin_turbo',
-    name: 'Twin-Turbo Kit (Barretti GT28RS ×2)',
+    name: 'Twin-Turbo Kit (Barretti Tuplaturbo ×2)',
     price: 12900,
     desc: 'Kaksi nopeasti heräävää kuulalaakeriturboa — leveä tehoalue!',
     hpMult: 1.68,
@@ -126,16 +126,16 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'precision_88',
-    name: 'Presisiooni PT8891 Pro Turbo',
+    name: 'Presisiooni Pro Turbo',
     price: 26500,
-    desc: 'Jättimäinen kiihdytysturbo Outlaw- ja Pro Mod -tehoille!',
+    desc: 'Jättimäinen kiihdytysturbo Lainsuojaton- ja Pro Mod -tehoille!',
     hpMult: 2.08,
     torqueMult: 2.02,
     maxSafeBoost: 2.25,
   },
   {
     id: 'blower_pro',
-    name: 'Pro Blower (Veijanti 8-71 Remmiahdin)',
+    name: 'Pro Blower (Veijanti Remmiahdin)',
     price: 38000,
     desc: 'Täysiverinen kiihdytysahdin suoraan konepellistä läpi.',
     hpMult: 2.25,
@@ -144,7 +144,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'alibaba_turbo_t34',
-    name: 'Universal T3/T4 Super Turbo Kit (Unbranded)',
+    name: 'Universal Super Turbo Kit (Unbranded)',
     price: 590,
     desc: 'Bränditön yleismallinen T3/T4-turbosarja. Paljon ahtoa edulliseen hintaan.',
     hpMult: 1.38,
@@ -166,7 +166,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'alibaba_gt45_big',
-    name: 'GT45 1000HP Billet Monster Turbo (Unbranded)',
+    name: '1000HP Billet Monster Turbo (Unbranded)',
     price: 1890,
     desc: 'Jättimäinen bränditön GT45-kisaturbo huippukierrosten tehoille.',
     hpMult: 1.94,
@@ -284,7 +284,7 @@ export const GEARBOX_PARTS: PartOption<GearboxId>[] = [
   },
   {
     id: 'zf_gs6',
-    name: 'Bemari ZetaÄf GS6-53DZ 6-v Diesel-laatikko',
+    name: 'Bemari 6-v Diesel-laatikko',
     price: 4200,
     desc: 'Suomalaisten virittäjien suosikki! 6 vaihdetta — kestää 1 150 Nm diesel-väännön.',
     reliabilityBonus: 46,
@@ -320,7 +320,7 @@ export const GEARBOX_PARTS: PartOption<GearboxId>[] = [
   },
   {
     id: 'th400_transbrake',
-    name: 'TH400 Transbrake 3-v Automaatti',
+    name: 'Transbrake 3-v Automaatti',
     price: 11500,
     desc: 'Amerikkalainen 3-vaihteinen kiihdytysautomaatti transbrakella — kesto 2 100 Nm!',
     reliabilityBonus: 72,
@@ -369,14 +369,14 @@ export const TIRE_PARTS: PartOption<TireId>[] = [
   },
   {
     id: 'sport_radial',
-    name: 'Misse-Liini Pilotti 4S',
+    name: 'Misse-Liini Pilotti',
     price: 380,
     desc: 'Laadukas sporttikumi — huomattavasti vähemmän sutimista kuin vakiolla.',
     gripBonus: 0.12,
   },
   {
     id: 'semislick',
-    name: 'Semisliksit (Toijo Proksut R888R)',
+    name: 'Semisliksit (Toijo Proksut)',
     price: 850,
     desc: 'Huomattavasti parempi pito kuminpolton jälkeen.',
     gripBonus: 0.24,
@@ -390,28 +390,28 @@ export const TIRE_PARTS: PartOption<TireId>[] = [
   },
   {
     id: 'drag_radial',
-    name: 'Mikko Tompsoni ET Street R',
+    name: 'Mikko Tompsoni Katusliksit',
     price: 2450,
     desc: 'Katulaillinen drag-radiaali — kova pito jo 1/8-mailille asti!',
     gripBonus: 0.4,
   },
   {
     id: 'hoosier_qtp',
-    name: 'Huusieri Quick Time Pro (Bias-Ply)',
+    name: 'Huusieri Pika-Aika Pro',
     price: 3600,
     desc: 'Rypistyvä drag-kylki nielee kytkinpommit pehmeästi!',
     gripBonus: 0.49,
   },
   {
     id: 'dragslick',
-    name: 'Drag-sliksit (Huusieri Quick Time)',
+    name: 'Drag-sliksit (Huusieri Pika-Aika)',
     price: 5200,
     desc: 'Pehmeä kisakumi liimautuu Vesivehmaan asfalttiin.',
     gripBonus: 0.56,
   },
   {
     id: 'pro_slick_big',
-    name: 'Huusieri 33×16 Pro Mod Big Slicks',
+    name: 'Huusieri Pro Mod Isot Sliksit',
     price: 9800,
     desc: 'Jättimäiset kiihdytyssliksit rajuimmille yli 1000 hv lähdöille!',
     gripBonus: 0.78,
@@ -736,7 +736,7 @@ export function getPartCompatibility(
       if (!canFitBlower || isDiesel) {
         return {
           ok: false,
-          reason: 'Veijanti 8-71 Pro Blower sopii vain V8-bensa-, muskeliauto-, pickup- ja drag-koreihin!',
+          reason: 'Veijanti Pro Blower sopii vain V8-bensa-, muskeliauto-, pickup- ja drag-koreihin!',
         };
       }
     }

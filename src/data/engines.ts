@@ -17,7 +17,7 @@ export interface EngineSwapOption {
 export const ENGINE_SWAPS: EngineSwapOption[] = [
   {
     id: 'swap_tdi_pd',
-    name: 'Volkkari 1.9 TDI PD150 Superturbo-Diesel',
+    name: 'Volkkari 1.9 Superturbo-Diesel',
     price: 3800,
     engineType: 'i4',
     isDiesel: true,
@@ -30,7 +30,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_b230ft',
-    name: 'Volle B230FT Punalohko Turbo',
+    name: 'Relvo 2.3L Punalohko Turbo',
     price: 4200,
     engineType: 'i4',
     isDiesel: false,
@@ -43,7 +43,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_k20a',
-    name: 'Hontsa K20A Type-R V-Tekki',
+    name: 'Hontsa 2.0 V-Tekki',
     price: 6900,
     engineType: 'i4',
     isDiesel: false,
@@ -56,7 +56,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_om606',
-    name: 'Mersu OM606 3.0L Superturbo-Diesel',
+    name: 'Mersu 3.0L Superturbo-Diesel',
     price: 8900,
     engineType: 'i6',
     isDiesel: true,
@@ -69,7 +69,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_m50b25t',
-    name: 'Bemari M50B25 Suorakutonen Turbo',
+    name: 'Bemari 2.5L Suorakutonen Turbo',
     price: 9400,
     engineType: 'i6',
     isDiesel: false,
@@ -82,7 +82,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_2jzgte',
-    name: 'Tojota 2JZ-GTE Tuplaturbo I6',
+    name: 'Tojota 3.0L Tuplaturbo I6',
     price: 16500,
     engineType: 'i6',
     isDiesel: false,
@@ -91,11 +91,11 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
     redlineRpm: 7800,
     weightDeltaKg: 45,
     baySize: 'medium',
-    desc: 'Legendaarinen 3.0L 2JZ-GTE — vakioalakerralla hurjat tehot ja jäätävä kestävyys!',
+    desc: 'Legendaarinen 3.0L 3.0L Suorakutonen — vakioalakerralla hurjat tehot ja jäätävä kestävyys!',
   },
   {
     id: 'swap_ls3',
-    name: 'Letukka LS3 6.2L V8',
+    name: 'Letukka 6.2L V8',
     price: 18500,
     engineType: 'v8',
     isDiesel: false,
@@ -108,7 +108,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_cummins59',
-    name: 'Kumminssi 5.9L 12V Turbodiesel',
+    name: 'Kumminssi 5.9L Turbodiesel',
     price: 22500,
     engineType: 'i6',
     isDiesel: true,
@@ -134,7 +134,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_promod_hemi',
-    name: 'Pro Mod 526 cid Billet Hemppa V8',
+    name: 'Pro Mod Billet Hemppa V8',
     price: 78000,
     engineType: 'v8',
     isDiesel: false,

@@ -341,7 +341,7 @@ function buildRivalTuning(divIndex: number, baseHp: number, isEv: boolean, prest
       divIndex >= 4
         ? ['SiC 1200A kilpainvertteri', 'Custom Race BMS', 'Tri-Motor käämitys', 'Drag-sliksit']
         : divIndex >= 2
-          ? ['Performance-invertteri', 'Stage 2 BMS', 'Semisliksit', 'Sisustan kevennys']
+          ? ['Perfformanssi-invertteri', 'Stage 2 BMS', 'Semisliksit', 'Sisustan kevennys']
           : ['BMS-optimointi', 'Katurenkaat'];
     return { rivalHp, rivalTuningSummary: mods };
   }
