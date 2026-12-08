@@ -28,6 +28,8 @@ function GrillikahvilaBody() {
   const day = useGameStore((s) => s.day);
   const weather = useGameStore((s) => s.weather);
   const playerName = useGameStore((s) => s.playerName);
+  const cars = useGameStore((s) => s.cars);
+  const language = useGameStore((s) => s.language);
   const divisionIndex = useGameStore((s) => s.divisionIndex);
   const streetRaceDay = useGameStore((s) => s.streetRaceDay);
 
@@ -46,6 +48,8 @@ function GrillikahvilaBody() {
     nextEventTitle: nextEvent.event.title,
     nextEventDesc: nextEvent.event.description,
     nextEventDaysUntil: nextEvent.daysUntil,
+    playerCars: cars,
+    lang: language,
   });
   const currentGossip = GRILLIKAHVILA_GOSSIP[gossipIdx % GRILLIKAHVILA_GOSSIP.length];
 

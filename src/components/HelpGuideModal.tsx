@@ -8,11 +8,13 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import { useI18n } from '../i18n/translations';
 import { useGameStore } from '../store/useGameStore';
 
 type GuideTab = 'start' | 'locations' | 'shops' | 'calendar' | 'changelog';
 
 export function HelpGuideModal() {
+  const { tx } = useI18n();
   const guideOpen = useGameStore((s) => s.guideOpen);
   const hasSeenGuide = useGameStore((s) => s.hasSeenGuide);
   const hasCreatedCharacter = useGameStore((s) => s.hasCreatedCharacter);
@@ -377,10 +379,65 @@ export function HelpGuideModal() {
               <div className="comic-panel border-amber-400/50 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
                   <h2 className="font-comic text-2xl tracking-wide text-amber-400">
-                    📋 PÄIVITYSLISTA — v0.6 Beta
+                    📋 {tx('PÄIVITYSLISTA — v0.7 Beta', 'CHANGELOG — v0.7 Beta')}
                   </h2>
                   <span className="rounded-md border border-emerald-400/60 bg-emerald-950/70 px-2 py-0.5 font-mono text-[11px] font-black text-emerald-300">
-                    UUSIN VERSIO
+                    {tx('UUSIN VERSIO', 'LATEST VERSION')}
+                  </span>
+                </div>
+                <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-200 sm:text-sm">
+                  <li>
+                    <strong>✨ {tx('Käytettävyys edellä — UI/UX-uudistus:', 'Usability-First UI/UX Overhaul:')}</strong>{' '}
+                    {tx(
+                      'Sulavat näkymäsiirtymät, yhtenäinen yläpalkki Asetukset-ikonilla joka lokaatiossa, +/- hienosäätönapit kaikissa virityssäätimissä, Kujalan osakaupan kategoriapainikkeet + epäsopivien osien piilotus, Näyttävyys- ja EV-vertailut autokaupoissa sekä 44px mobiiliergonomia.',
+                      'Smooth view transitions, unified top bar with Settings gear in every location, +/- fine-tuning buttons next to all sliders, Kujala part category filter pills + auto-hide incompatible parts, Showiness & EV comparison cards in dealerships, and 44px mobile touch ergonomics.'
+                    )}
+                  </li>
+                  <li>
+                    <strong>🎨 {tx('Anime-estetiikan suuruudistus:', 'Full Anime Visual Overhaul:')}</strong>{' '}
+                    {tx(
+                      'Cel-shaded anime-väritys ja terävät kiillot automalleihin (ylä- ja sivumallit, diagonaaliset ikkunakiillot, sliksit, takasiivet, ahtimet, ruoste), anime-taustat (mm. uusi Sopenkorven talli ja Kukonkoivun iltasuora), pelikortit, BTi-kalenteri sekä Vesijärven heijastukset ja vuorokaudenajan valaistus kartalla.',
+                      'Initial D / Wangan Midnight cel-shaded car rendering (diagonal windshield shine, wide slicks, rear wings, hood scoops, rust), anime location scenes (including new Sopenkorpi garage & Kukonkoivu twilight straight), anime-framed playing cards & calendar, plus Vesijärvi shimmer and time-of-day map lighting.'
+                    )}
+                  </li>
+                  <li>
+                    <strong>🔥 {tx('VFX, Sää & Suomi-core puhekuplat:', 'Anime VFX, Weather & Suomi-core Speech Bubbles:')}</strong>{' '}
+                    {tx(
+                      'Anime-vauhtiviivat (speed lines) kovassa vauhdissa ja NOSilla, terävämmät siniset NOS- ja pakoputkiliekit, märän kelin lätäköt ja viistot anime-sadepisarat, säädettävä kameran tärinä sekä vastustajien Suomi-core manga-puhekuplat kisojen aikana!',
+                      'Anime speed lines at high speed & NOS, crisp blue NOS & backfire flames, wet puddles & slanted anime rain streaks, toggleable screen shake, and Suomi-core manga rival speech bubbles during drag races!'
+                    )}
+                  </li>
+                  <li>
+                    <strong>📰 {tx('Leaderboard-uutiset & tekstivariaatiot:', 'Leaderboard News & Rich Text Variations:')}</strong>{' '}
+                    {tx(
+                      'Päijät-Hämeen Sanomat uutisoi nyt suoraan Top 10 -Leaderboardin kärkiajoista, E75-tutkaennätyksistä ja voittokuninkaista! Lisäksi runsaasti uusia juoruja, Näppispalsta-valituksia ja pikkuilmoituksia.',
+                      'Päijät-Hämeen Sanomat now prints live Top 10 Leaderboard stories (fastest 402 m, E75 top speed radar records, most wins)! Plus tons of new gossip, Näppispalsta complaints, and classified ads.'
+                    )}
+                  </li>
+                  <li>
+                    <strong>⚙️ {tx('Asetukset-valikko & Rallienglanti-lokalisointi:', 'Settings Menu & Rally English Localization:')}</strong>{' '}
+                    {tx(
+                      'Uusi Asetukset-valikko (kieli: Suomi / English ”Rallienglanti”, äänenvoimakkuus 0–100 %, mykistys ja kameran tärinä) tallentuu automaattisesti ja vaihtaa kielen lennosta.',
+                      'New Settings modal (Language: Suomi / English "Rallienglanti", SFX volume 0–100%, mute, and screen shake toggle) saved automatically with instant live switching.'
+                    )}
+                  </li>
+                  <li>
+                    <strong>🛞 {tx('Rengasvaihtobugin korjaus:', 'Tire Replacement Bugfix:')}</strong>{' '}
+                    {tx(
+                      'Kuluneet tai puhjenneet renkaat (0 %) voi nyt vaihtaa yhdellä klikkauksella uusiin ehjiin renkaisiin (100 %) vaikka uusi rengas olisi samaa tyyppiä, ja vanhat loppuunkuluneet kumit poistuvat automaattisesti.',
+                      'Worn or blown tires (0%) can now be swapped in 1 click to fresh 100% tires even of the exact same tire type, and dead tires are scrapped automatically.'
+                    )}
+                  </li>
+                </ul>
+              </div>
+
+              <div className="comic-panel p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                  <h2 className="font-comic text-2xl tracking-wide text-amber-400">
+                    📋 PÄIVITYSLISTA — v0.6 Beta
+                  </h2>
+                  <span className="rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-black text-slate-400">
+                    {tx('Aiempi julkaisu', 'Previous release')}
                   </span>
                 </div>
                 <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-200 sm:text-sm">
@@ -519,7 +576,7 @@ export function HelpGuideModal() {
                   : 'bg-slate-800 text-amber-300 hover:bg-slate-700'
               }`}
             >
-              📋 Päivityslista (v0.6 Beta)
+              📋 {tx('Päivityslista (v0.7 Beta)', 'Changelog (v0.7 Beta)')}
             </button>
           </div>
           <button

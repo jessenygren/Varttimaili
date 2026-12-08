@@ -4,6 +4,7 @@ class ProceduralAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private muted = false;
+  private volume = 0.85; // 0..1 user SFX volume multiplier
 
   // Continuous engine nodes (overhauled multi-layer synthesis)
   private running = false;
@@ -56,7 +57,7 @@ class ProceduralAudioEngine {
       if (!AudioCtx) return;
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.muted ? 0 : 0.42;
+      this.masterGain.gain.value = this.muted ? 0 : 0.42 * this.volume;
       this.masterGain.connect(this.ctx.destination);
       this.noiseBuffer = this.createNoiseBuffer(this.ctx);
     }
@@ -68,7 +69,18 @@ class ProceduralAudioEngine {
   public setMuted(muted: boolean) {
     this.muted = muted;
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.42, this.ctx.currentTime, 0.03);
+      this.masterGain.gain.setTargetAtTime(
+        muted ? 0 : 0.42 * this.volume,
+        this.ctx.currentTime,
+        0.03
+      );
+    }
+  }
+
+  public setVolume(vol: number) {
+    this.volume = Math.max(0, Math.min(1, vol));
+    if (this.masterGain && this.ctx && !this.muted) {
+      this.masterGain.gain.setTargetAtTime(0.42 * this.volume, this.ctx.currentTime, 0.03);
     }
   }
 

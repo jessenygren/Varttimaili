@@ -7,6 +7,7 @@ import { useGameStore } from '../../store/useGameStore';
 import { CarCountry, CarDecade, DealershipId, Drivetrain, EngineType } from '../../types';
 import { CarClassBadge } from '../CarClassBadge';
 import { CarSideArt } from '../art/CarSideArt';
+import { useI18n } from '../../i18n/translations';
 import { LocationShell } from './LocationShell';
 
 const COUNTRIES: Array<CarCountry | 'all'> = [
@@ -96,6 +97,7 @@ const DEALERSHIP_CONFIG: Record<
 };
 
 export function LauneDealershipScreen({ dealershipId = 'laune' }: { dealershipId?: DealershipId }) {
+  const { tx } = useI18n();
   const money = useGameStore((s) => s.money);
   const cars = useGameStore((s) => s.cars);
   const garageTier = useGameStore((s) => s.garageTier);
@@ -457,22 +459,30 @@ export function LauneDealershipScreen({ dealershipId = 'laune' }: { dealershipId
 
                     <p className="text-xs text-slate-300">{model.description}</p>
 
-                    <div className="mt-3 grid grid-cols-4 gap-1.5 text-center font-mono text-xs">
+                    <div className="mt-3 grid grid-cols-5 gap-1 text-center font-mono text-xs">
                       <div className="comic-panel py-1.5">
-                        <div className="text-[10px] text-slate-400">Teho</div>
+                        <div className="text-[10px] text-slate-400">{tx('Teho', 'Power')}</div>
                         <div className="font-black text-amber-400">{model.baseHp} hv</div>
                       </div>
                       <div className="comic-panel py-1.5">
-                        <div className="text-[10px] text-slate-400">Vääntö</div>
+                        <div className="text-[10px] text-slate-400">{tx('Vääntö', 'Torque')}</div>
                         <div className="font-black text-white">{model.baseTorqueNm} Nm</div>
                       </div>
                       <div className="comic-panel py-1.5">
-                        <div className="text-[10px] text-slate-400">Paino</div>
+                        <div className="text-[10px] text-slate-400">{tx('Paino', 'Weight')}</div>
                         <div className="font-black text-slate-200">{model.baseWeightKg} kg</div>
                       </div>
                       <div className="comic-panel py-1.5">
-                        <div className="text-[10px] text-slate-400">Vaihteet</div>
-                        <div className="font-black text-sky-400">{model.gears}-v</div>
+                        <div className="text-[10px] text-slate-400">{tx('Voima', 'Power')}</div>
+                        <div className={`font-black ${model.engineType === 'electric' ? 'text-cyan-300' : 'text-sky-400'}`}>
+                          {model.engineType === 'electric' ? '⚡ EV' : `${model.gears}-v`}
+                        </div>
+                      </div>
+                      <div className="comic-panel py-1.5">
+                        <div className="text-[10px] text-slate-400">{tx('Näyttävyys', 'Show')}</div>
+                        <div className="font-black text-fuchsia-300">
+                          ★ {Math.min(100, Math.round(25 + model.tier * 13 + (model.isNew ? 10 : 0) - (model.rustLevel ?? 0) * 20))}
+                        </div>
                       </div>
                     </div>
                   </div>

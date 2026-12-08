@@ -1101,6 +1101,18 @@ export function E75HighwayCanvas() {
           windowTint: activeCar.windowTint,
           headlightType: activeCar.headlightType,
           liveryWrap: activeCar.liveryWrap,
+          hasDragSlicks:
+            activeCar.parts.tires === 'dragslick' ||
+            activeCar.parts.tires === 'pro_slick_big' ||
+            activeCar.parts.tires === 'hoosier_qtp' ||
+            activeCar.parts.tires === 'drag_radial',
+          hasSpoiler: specs.hp >= 420 || activeCar.parts.weight === 'stripped',
+          hasBlowerScoop:
+            activeCar.parts.induction === 'supercharger' ||
+            activeCar.parts.induction === 'blower_pro' ||
+            activeCar.parts.induction === 'twin_turbo' ||
+            activeCar.parts.induction === 'precision_88',
+          rustLevel: activeCar.rustLevel ?? 0,
         }
       );
 
@@ -1130,19 +1142,26 @@ export function E75HighwayCanvas() {
       }
       ctx.restore();
 
-      // Speed streaks above 180 km/h
+      // v0.7 Beta: Wangan-Midnight Anime Speed Lines above 150 km/h or NOS
       const speedKmh = s.velMs * 3.6;
-      if (speedKmh > 180) {
-        const intensity = Math.min(1, (speedKmh - 180) / 140);
+      if (speedKmh > 150 || s.nosActive) {
+        const intensity = Math.min(1, Math.max(s.nosActive ? 0.85 : 0, (speedKmh - 150) / 145));
         ctx.save();
-        ctx.strokeStyle = `rgba(226, 232, 240, ${0.12 + intensity * 0.22})`;
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 12; i++) {
-          const sx = (i * 97 + s.clock * 120) % w;
-          const sy = (i * 131 + s.posM * 18) % h;
+        ctx.strokeStyle = s.nosActive
+          ? `rgba(56, 189, 248, ${0.22 + intensity * 0.35})`
+          : `rgba(241, 245, 249, ${0.15 + intensity * 0.28})`;
+        ctx.lineWidth = s.nosActive ? 2.6 : 2;
+        for (let i = 0; i < 18; i++) {
+          // Concentrate speed lines on left & right screen edges for true anime tunnel-vision!
+          const isLeft = i % 2 === 0;
+          const edgeBand = w * 0.22;
+          const sx = isLeft
+            ? ((i * 37 + s.clock * 95) % edgeBand)
+            : w - ((i * 41 + s.clock * 95) % edgeBand);
+          const sy = (i * 113 + s.posM * 22) % h;
           ctx.beginPath();
           ctx.moveTo(sx, sy);
-          ctx.lineTo(sx, sy + 28 + intensity * 45);
+          ctx.lineTo(sx, sy + 36 + intensity * 64);
           ctx.stroke();
         }
         ctx.restore();

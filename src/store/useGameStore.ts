@@ -294,6 +294,10 @@ interface GameState {
   lastRaceResult: RaceTelemetryResult | null;
   seasonSummary: SeasonSummaryModal | null;
   muted: boolean;
+  language: 'fi' | 'en';
+  sfxVolume: number; // 0..100
+  screenShakeEnabled: boolean;
+  settingsOpen: boolean;
   lastRumor: string | null;
   activeSideBet: SideBetChallenge | null;
   activeCourierCityId: string | null;
@@ -348,6 +352,10 @@ interface GameState {
   setGuideOpen: (open: boolean) => void;
   syncAchievements: () => void;
   toggleMute: () => void;
+  setLanguage: (lang: 'fi' | 'en') => void;
+  setSfxVolume: (vol: number) => void;
+  setScreenShakeEnabled: (enabled: boolean) => void;
+  setSettingsOpen: (open: boolean) => void;
   showToast: (msg: string) => void;
   clearToast: () => void;
 
@@ -947,6 +955,10 @@ function createInitialState() {
     lastRaceResult: null as RaceTelemetryResult | null,
     seasonSummary: null as SeasonSummaryModal | null,
     muted: false,
+    language: 'fi' as 'fi' | 'en',
+    sfxVolume: 85,
+    screenShakeEnabled: true,
+    settingsOpen: false,
     lastRumor: null as string | null,
     activeSideBet: null as SideBetChallenge | null,
     activeCourierCityId: null as string | null,
@@ -1071,7 +1083,20 @@ export const useGameStore = create<GameState>()(
           };
         }),
 
-      toggleMute: () => set((s) => ({ muted: !s.muted })),
+      toggleMute: () =>
+        set((s) => {
+          const next = !s.muted;
+          audioEngine.setMuted(next);
+          return { muted: next };
+        }),
+      setLanguage: (lang) => set({ language: lang }),
+      setSfxVolume: (vol) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(vol)));
+        audioEngine.setVolume(clamped / 100);
+        set({ sfxVolume: clamped });
+      },
+      setScreenShakeEnabled: (enabled) => set({ screenShakeEnabled: enabled }),
+      setSettingsOpen: (open) => set({ settingsOpen: open }),
 
       showToast: (msg) => set({ toastMessage: msg }),
       clearToast: () => set({ toastMessage: null }),
@@ -1318,46 +1343,10 @@ export const useGameStore = create<GameState>()(
         const state = get();
         const car = state.cars.find((c) => c.instanceId === instanceId);
         if (!car) return false;
-        if (car.parts[category] === partId) return false;
 
         const model = getCarModel(car.modelId);
         const stockId = getStockPartId(category);
-        if (partId !== stockId) {
-          const compat = getPartCompatibility(model, car, category, String(partId));
-          if (!compat.ok) {
-            set({
-              toastMessage: compat.reason ?? 'Tämä viritysosa ei sovi tähän autoon!',
-            });
-            return false;
-          }
-        }
-
         const isInstallingStock = partId === stockId;
-        const invIdx = isInstallingStock
-          ? -1
-          : state.ownedParts.findIndex(
-              (p) => p.category === category && p.partId === String(partId)
-            );
-        if (!isInstallingStock && invIdx === -1) {
-          set({ toastMessage: 'Tätä osaa ei ole osavarastossasi! Osta se ensin Kujalasta tai netistä.' });
-          return false;
-        }
-
-        // Anti-exploit: worn parts (< 20% condition) cannot be installed!
-        const incomingPart = !isInstallingStock && invIdx >= 0 ? state.ownedParts[invIdx] : null;
-        const incomingCond = Math.round(incomingPart?.conditionPct ?? 100);
-        if (!isInstallingStock && incomingCond < 20) {
-          set({
-            toastMessage: `Osa on liian kulunut asennettavaksi (${incomingCond} % < 20 %)! Kunnosta osa työpöydällä (tai osta uudet renkaat).`,
-          });
-          return false;
-        }
-
-        // Remove installed part from inventory and return previous aftermarket part WITH ITS CURRENT CONDITION!
-        const nextOwnedParts = [...state.ownedParts];
-        if (!isInstallingStock && invIdx >= 0) {
-          nextOwnedParts.splice(invIdx, 1);
-        }
         const prevPartId = car.parts[category] ?? stockId;
         const prevCond =
           category === 'tires'
@@ -1368,7 +1357,109 @@ export const useGameStore = create<GameState>()(
                 ? (car.condition.diff ?? 100)
                 : (car.partConditions?.[category] ?? car.condition.engine);
 
-        if (prevPartId !== stockId) {
+        if (!isInstallingStock) {
+          const compat = getPartCompatibility(model, car, category, String(partId));
+          if (!compat.ok) {
+            set({
+              toastMessage: compat.reason ?? 'Tämä viritysosa ei sovi tähän autoon!',
+            });
+            return false;
+          }
+        }
+
+        // Pick the HEALTHIEST matching part in inventory (fixes bug where worn returned tires blocked fresh 100% ones!)
+        let invIdx = -1;
+        if (!isInstallingStock) {
+          let bestCond = -1;
+          state.ownedParts.forEach((p, idx) => {
+            if (p.category === category && p.partId === String(partId)) {
+              const cPct = Math.round(p.conditionPct ?? 100);
+              if (cPct > bestCond) {
+                bestCond = cPct;
+                invIdx = idx;
+              }
+            }
+          });
+        }
+
+        if (!isInstallingStock && invIdx === -1) {
+          set({
+            toastMessage:
+              state.language === 'en'
+                ? 'You do not have this part in storage! Buy it first from Kujala or Netti.'
+                : 'Tätä osaa ei ole osavarastossasi! Osta se ensin Kujalasta tai netistä.',
+          });
+          return false;
+        }
+
+        const incomingPart = !isInstallingStock && invIdx >= 0 ? state.ownedParts[invIdx] : null;
+        const incomingCond = Math.round(incomingPart?.conditionPct ?? 100);
+
+        // Allow replacing the SAME partId if the inventory item is healthier (fixes worn/blown tire swap bug!)
+        if (prevPartId === partId) {
+          if (isInstallingStock) {
+            // Allow replacing worn stock street tires with fresh ones (0% -> 100% for 80 €)
+            if (category === 'tires' && prevCond < 95) {
+              const freshStreetCost = 80;
+              if (state.money < freshStreetCost) {
+                set({
+                  toastMessage:
+                    state.language === 'en'
+                      ? 'Fresh stock street tires cost 80 €!'
+                      : 'Uudet vakiokaturenkaat maksavat 80 €!',
+                });
+                return false;
+              }
+              set({
+                money: state.money - freshStreetCost,
+                cars: state.cars.map((c) =>
+                  c.instanceId === car.instanceId
+                    ? {
+                        ...c,
+                        condition: { ...c.condition, tires: 100 },
+                        tuning: { ...c.tuning, tirePressureBar: 2.2, tirePressurePsi: 32 },
+                      }
+                    : c
+                ),
+                toastMessage:
+                  state.language === 'en'
+                    ? 'Fresh stock street tires installed (100 %, -80 €)!'
+                    : 'Uudet vakiokaturenkaat asennettu (100 %, -80 €)!',
+              });
+              return true;
+            }
+            return false;
+          }
+          if (incomingCond <= Math.round(prevCond)) {
+            set({
+              toastMessage:
+                state.language === 'en'
+                  ? 'Same part is already installed in equal or better condition!'
+                  : 'Sama osa on jo autossa vähintään yhtä hyvässä kunnossa!',
+            });
+            return false;
+          }
+        }
+
+        // Anti-exploit: worn parts (< 20% condition) cannot be installed!
+        if (!isInstallingStock && incomingCond < 20) {
+          set({
+            toastMessage:
+              state.language === 'en'
+                ? `Part is too worn to install (${incomingCond}% < 20%)! Repair on workbench or buy new tires.`
+                : `Osa on liian kulunut asennettavaksi (${incomingCond} % < 20 %)! Kunnosta osa työpöydällä (tai osta uudet renkaat).`,
+          });
+          return false;
+        }
+
+        // Remove installed part from inventory and return previous aftermarket part WITH ITS CURRENT CONDITION
+        // (Scrap completely dead tires < 20% automatically so they never clog inventory!)
+        const nextOwnedParts = [...state.ownedParts];
+        if (!isInstallingStock && invIdx >= 0) {
+          nextOwnedParts.splice(invIdx, 1);
+        }
+
+        if (prevPartId !== stockId && !(category === 'tires' && prevCond < 20)) {
           nextOwnedParts.push({
             id: `part_ret_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
             category,
@@ -1388,7 +1479,6 @@ export const useGameStore = create<GameState>()(
           }
         }
         if (category === 'tires') {
-          // Auto-set sensible starting bar pressure for the tire compound
           const newBar =
             partId === 'street' ? 2.2 : partId === 'semislick' || partId === 'alibaba_semislick' ? 1.6 : 1.0;
           updatedTuning.tirePressureBar = newBar;
@@ -1409,7 +1499,7 @@ export const useGameStore = create<GameState>()(
                 nosBottles: updatedNos,
                 condition:
                   category === 'tires'
-                    ? { ...c.condition, tires: isInstallingStock ? Math.min(100, c.condition.tires) : incomingCond }
+                    ? { ...c.condition, tires: isInstallingStock ? 100 : incomingCond }
                     : category === 'gearbox'
                       ? { ...c.condition, gearbox: isInstallingStock ? Math.min(100, c.condition.gearbox) : incomingCond }
                       : category === 'diff'
@@ -4249,6 +4339,9 @@ export const useGameStore = create<GameState>()(
         streetRaceDay: state.streetRaceDay,
         streetRacesLeftToday: state.streetRacesLeftToday,
         muted: state.muted,
+        language: state.language,
+        sfxVolume: state.sfxVolume,
+        screenShakeEnabled: state.screenShakeEnabled,
         hasSeenGuide: state.hasSeenGuide,
         playerName: state.playerName,
         playerNickname: state.playerNickname,
@@ -4367,6 +4460,11 @@ export const useGameStore = create<GameState>()(
           pendingWheelSpins:
             typeof persisted.pendingWheelSpins === 'number' ? persisted.pendingWheelSpins : 0,
           workbenchJobs: Array.isArray(persisted.workbenchJobs) ? persisted.workbenchJobs : [],
+          muted: Boolean(persisted.muted),
+          language: persisted.language === 'en' ? 'en' : 'fi',
+          sfxVolume: typeof persisted.sfxVolume === 'number' ? persisted.sfxVolume : 85,
+          screenShakeEnabled:
+            typeof persisted.screenShakeEnabled === 'boolean' ? persisted.screenShakeEnabled : true,
           hasCreatedCharacter:
             typeof persisted.hasCreatedCharacter === 'boolean'
               ? persisted.hasCreatedCharacter

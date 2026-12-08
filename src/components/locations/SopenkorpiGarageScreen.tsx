@@ -52,6 +52,7 @@ import { CarParts, OilGradeId, OwnedCar } from '../../types';
 import { GearShiftCurveChart, RiskBar } from '../PitTuningModal';
 import { CarSideArt } from '../art/CarSideArt';
 import { CarSpecSheetModal } from '../CarSpecSheetModal';
+import { useI18n } from '../../i18n/translations';
 import { LocationShell } from './LocationShell';
 
 interface HotspotZone {
@@ -150,6 +151,7 @@ function getHotspotIcon(cat: keyof CarParts) {
 }
 
 export function SopenkorpiGarageScreen() {
+  const { tx } = useI18n();
   const money = useGameStore((s) => s.money);
   const cars = useGameStore((s) => s.cars);
   const ownedParts = useGameStore((s) => s.ownedParts);
@@ -276,7 +278,7 @@ export function SopenkorpiGarageScreen() {
           }`}
         >
           <Wrench className="h-4 w-4" aria-hidden="true" />
-          Tiedot & Kunto
+          {tx('Autot & Huolto', 'Cars & Service')}
         </button>
         <button
           type="button"
@@ -288,7 +290,7 @@ export function SopenkorpiGarageScreen() {
           }`}
         >
           <Package className="h-4 w-4" aria-hidden="true" />
-          <span>Viritys</span>
+          <span>{tx('Viritys & Osat', 'Tuning & Parts')}</span>
           {ownedParts.length > 0 && (
             <span className="rounded-full border border-slate-950 bg-emerald-400 px-1.5 text-[10px] font-black text-slate-950">
               {ownedParts.length}
@@ -305,7 +307,7 @@ export function SopenkorpiGarageScreen() {
           }`}
         >
           <Sliders className="h-4 w-4" aria-hidden="true" />
-          Säädöt
+          {tx('Säädöt', 'Setup')}
         </button>
         <button
           type="button"
@@ -317,7 +319,7 @@ export function SopenkorpiGarageScreen() {
           }`}
         >
           <Activity className="h-4 w-4" aria-hidden="true" />
-          Dyno-penkki
+          {tx('Dyno-penkki', 'Dyno')}
         </button>
         <button
           type="button"
@@ -329,7 +331,7 @@ export function SopenkorpiGarageScreen() {
           }`}
         >
           <Building2 className="h-4 w-4" aria-hidden="true" />
-          Isompi talli
+          {tx('Isompi talli', 'Bigger Garage')}
         </button>
       </div>
 
@@ -672,6 +674,26 @@ export function SopenkorpiGarageScreen() {
                             {installableOptions.map((opt) => {
                               const isEquipped = opt.id === equippedId;
                               const qty = groupedCounts.get(opt.id) ?? 0;
+                              const bestInvCond = zoneInventory
+                                .filter((p) => p.partId === opt.id)
+                                .reduce((max, p) => Math.max(max, p.conditionPct ?? 100), -1);
+                              const currentPartCond =
+                                zone.category === 'tires'
+                                  ? activeCar.condition.tires
+                                  : zone.category === 'gearbox'
+                                    ? activeCar.condition.gearbox
+                                    : activeCar.condition.engine;
+                              const canRefreshFromInv =
+                                isEquipped && qty > 0 && bestInvCond > currentPartCond + 1;
+                              const canBuyFreshStockTires =
+                                isEquipped &&
+                                zone.category === 'tires' &&
+                                opt.id === 'street' &&
+                                activeCar.condition.tires < 95 &&
+                                qty === 0;
+                              const canInstallOrRefresh =
+                                !isEquipped || canRefreshFromInv || canBuyFreshStockTires;
+
                               const preview = simulateWithPart(activeCar, zone.category, opt.id);
 
                               const hpDiff = preview.hp - specs.hp;
@@ -696,18 +718,36 @@ export function SopenkorpiGarageScreen() {
                                         <div className="mt-0.5 text-[11px] text-slate-400">
                                           {opt.desc}
                                         </div>
+                                        {isEquipped && zone.category === 'tires' && (
+                                          <div
+                                            className={`mt-1 text-[11px] font-black ${
+                                              activeCar.condition.tires <= 15
+                                                ? 'text-red-400'
+                                                : activeCar.condition.tires < 60
+                                                  ? 'text-amber-300'
+                                                  : 'text-emerald-400'
+                                            }`}
+                                          >
+                                            {tx('Renkaiden kunto:', 'Tire condition:')}{' '}
+                                            {Math.round(activeCar.condition.tires)} %
+                                            {activeCar.condition.tires <= 5
+                                              ? tx(' (PUHJENNUT!)', ' (BLOWN!)')
+                                              : ''}
+                                          </div>
+                                        )}
                                       </div>
                                       {isEquipped ? (
                                         <span className="shrink-0 rounded-md border border-slate-950 bg-emerald-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
-                                          ASENNETTU
+                                          {tx('ASENNETTU', 'FITTED')}
+                                          {qty > 0 ? ` (+${qty})` : ''}
                                         </span>
                                       ) : opt.id === zone.stockId ? (
                                         <span className="shrink-0 rounded-md border border-slate-950 bg-slate-700 px-2 py-0.5 text-[10px] font-black text-slate-200">
-                                          VAKIO
+                                          {tx('VAKIO', 'STOCK')}
                                         </span>
                                       ) : (
                                         <span className="shrink-0 rounded-md border border-slate-950 bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-950">
-                                          VARASTOSSA ×{qty}
+                                          {tx('VARASTOSSA', 'IN STOCK')} ×{qty}
                                         </span>
                                       )}
                                     </div>
@@ -716,32 +756,32 @@ export function SopenkorpiGarageScreen() {
                                     {!isEquipped && (
                                       <div className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-950/90 p-2 font-mono text-[11px] font-bold">
                                         <div className="flex justify-between gap-1">
-                                          <span className="text-slate-400">Teho:</span>
+                                          <span className="text-slate-400">{tx('Teho:', 'Power:')}</span>
                                           <span className="text-white">
                                             {preview.hp} hv {fmtDelta(hpDiff, '')}
                                           </span>
                                         </div>
                                         <div className="flex justify-between gap-1">
-                                          <span className="text-slate-400">Vääntö:</span>
+                                          <span className="text-slate-400">{tx('Vääntö:', 'Torque:')}</span>
                                           <span className="text-white">
                                             {preview.torqueNm} Nm {fmtDelta(tqDiff, '')}
                                           </span>
                                         </div>
                                         <div className="flex justify-between gap-1">
-                                          <span className="text-slate-400">Paino:</span>
+                                          <span className="text-slate-400">{tx('Paino:', 'Weight:')}</span>
                                           <span className="text-white">
                                             {preview.weightKg} kg {fmtDelta(wtDiff, '', true)}
                                           </span>
                                         </div>
                                         <div className="flex justify-between gap-1">
-                                          <span className="text-slate-400">Pito:</span>
+                                          <span className="text-slate-400">{tx('Pito:', 'Grip:')}</span>
                                           <span className="text-white">
                                             {preview.grip.toFixed(2)}{' '}
                                             {fmtDelta(gripDiff, '', false, 2)}
                                           </span>
                                         </div>
                                         <div className="col-span-2 flex items-center justify-between border-t border-slate-800 pt-1">
-                                          <span className="text-amber-300">Arvio 402 m ET:</span>
+                                          <span className="text-amber-300">{tx('Arvio 402 m ET:', 'Est. 402 m ET:')}</span>
                                           <span className="text-xs font-black text-white">
                                             {specs.estimatedEt} s → {preview.estimatedEt} s{' '}
                                             {fmtDelta(etDiff, ' s', true, 2)}
@@ -753,7 +793,7 @@ export function SopenkorpiGarageScreen() {
 
                                   <button
                                     type="button"
-                                    disabled={isEquipped}
+                                    disabled={!canInstallOrRefresh}
                                     onClick={() =>
                                       installOwnedPart(
                                         activeCar.instanceId,
@@ -761,13 +801,27 @@ export function SopenkorpiGarageScreen() {
                                         opt.id as CarParts[typeof zone.category]
                                       )
                                     }
-                                    className="comic-btn mt-3 min-h-[42px] w-full rounded-xl bg-orange-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-orange-300 disabled:bg-slate-800 disabled:text-slate-500"
+                                    className={`comic-btn mt-3 min-h-[44px] w-full rounded-xl px-3 py-2 text-xs font-black disabled:bg-slate-800 disabled:text-slate-500 ${
+                                      canRefreshFromInv || canBuyFreshStockTires
+                                        ? 'bg-emerald-400 text-slate-950 hover:bg-emerald-300'
+                                        : 'bg-orange-400 text-slate-950 hover:bg-orange-300'
+                                    }`}
                                   >
-                                    {isEquipped
-                                      ? 'Kiinni autossa'
-                                      : opt.id === zone.stockId
-                                        ? 'Palauta vakioksi'
-                                        : 'Asenna autoon'}
+                                    {canRefreshFromInv
+                                      ? tx(
+                                          `Vaihda ehjiin (${bestInvCond} %)`,
+                                          `Swap fresh set (${bestInvCond} %)`
+                                        )
+                                      : canBuyFreshStockTires
+                                        ? tx(
+                                            'Vaihda uudet vakiorenkaat (80 €)',
+                                            'Fit fresh stock tires (80 €)'
+                                          )
+                                        : isEquipped
+                                          ? tx('Kiinni autossa', 'Fitted on car')
+                                          : opt.id === zone.stockId
+                                            ? tx('Palauta vakioksi', 'Revert to stock')
+                                            : tx('Asenna autoon', 'Install on car')}
                                   </button>
                                 </div>
                               );
@@ -1463,49 +1517,115 @@ export function SopenkorpiGarageScreen() {
                             <div>
                               <div className="mb-1 flex items-center justify-between">
                                 <label className="text-sm font-black text-cyan-300">
-                                  ⚡ Sähköteho (EV Power %)
+                                  ⚡ {tx('Sähköteho (EV Power %)', 'Electric Power (EV %)')}
                                 </label>
                                 <span className="font-mono text-sm font-black text-cyan-300">
                                   {activeCar.tuning.evPowerPct ?? 100} %
                                 </span>
                               </div>
-                              <input
-                                type="range"
-                                min={60}
-                                max={130}
-                                step={5}
-                                value={activeCar.tuning.evPowerPct ?? 100}
-                                onChange={(e) =>
-                                  updateTuning(activeCar.instanceId, {
-                                    evPowerPct: Number(e.target.value),
-                                  })
-                                }
-                                className="telemetry-slider"
-                              />
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  aria-label="-5%"
+                                  onClick={() =>
+                                    updateTuning(activeCar.instanceId, {
+                                      evPowerPct: Math.max(60, (activeCar.tuning.evPowerPct ?? 100) - 5),
+                                    })
+                                  }
+                                  className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700"
+                                >
+                                  −
+                                </button>
+                                <input
+                                  type="range"
+                                  min={60}
+                                  max={130}
+                                  step={5}
+                                  value={activeCar.tuning.evPowerPct ?? 100}
+                                  onChange={(e) =>
+                                    updateTuning(activeCar.instanceId, {
+                                      evPowerPct: Number(e.target.value),
+                                    })
+                                  }
+                                  className="telemetry-slider flex-1"
+                                />
+                                <button
+                                  type="button"
+                                  aria-label="+5%"
+                                  onClick={() =>
+                                    updateTuning(activeCar.instanceId, {
+                                      evPowerPct: Math.min(130, (activeCar.tuning.evPowerPct ?? 100) + 5),
+                                    })
+                                  }
+                                  className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700"
+                                >
+                                  +
+                                </button>
+                              </div>
                             </div>
                             <div>
                               <div className="mb-1 flex items-center justify-between">
                                 <label className="text-sm font-black text-white">
-                                  Alennusvaihteen välitys
+                                  {tx('Alennusvaihteen välitys', 'EV Reduction Ratio')}
                                 </label>
                                 <span className="font-mono text-sm font-black text-sky-400">
                                   {(activeCar.tuning.evReductionRatio ?? activeCar.tuning.finalDrive).toFixed(2)} : 1
                                 </span>
                               </div>
-                              <input
-                                type="range"
-                                min={2.2}
-                                max={4.8}
-                                step={0.05}
-                                value={activeCar.tuning.evReductionRatio ?? activeCar.tuning.finalDrive}
-                                onChange={(e) =>
-                                  updateTuning(activeCar.instanceId, {
-                                    evReductionRatio: Number(e.target.value),
-                                    finalDrive: Number(e.target.value),
-                                  })
-                                }
-                                className="telemetry-slider"
-                              />
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  aria-label="-0.05"
+                                  onClick={() => {
+                                    const next = Number(
+                                      Math.max(
+                                        2.2,
+                                        (activeCar.tuning.evReductionRatio ?? activeCar.tuning.finalDrive) - 0.05
+                                      ).toFixed(2)
+                                    );
+                                    updateTuning(activeCar.instanceId, {
+                                      evReductionRatio: next,
+                                      finalDrive: next,
+                                    });
+                                  }}
+                                  className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700"
+                                >
+                                  −
+                                </button>
+                                <input
+                                  type="range"
+                                  min={2.2}
+                                  max={4.8}
+                                  step={0.05}
+                                  value={activeCar.tuning.evReductionRatio ?? activeCar.tuning.finalDrive}
+                                  onChange={(e) =>
+                                    updateTuning(activeCar.instanceId, {
+                                      evReductionRatio: Number(e.target.value),
+                                      finalDrive: Number(e.target.value),
+                                    })
+                                  }
+                                  className="telemetry-slider flex-1"
+                                />
+                                <button
+                                  type="button"
+                                  aria-label="+0.05"
+                                  onClick={() => {
+                                    const next = Number(
+                                      Math.min(
+                                        4.8,
+                                        (activeCar.tuning.evReductionRatio ?? activeCar.tuning.finalDrive) + 0.05
+                                      ).toFixed(2)
+                                    );
+                                    updateTuning(activeCar.instanceId, {
+                                      evReductionRatio: next,
+                                      finalDrive: next,
+                                    });
+                                  }}
+                                  className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700"
+                                >
+                                  +
+                                </button>
+                              </div>
                             </div>
                           </>
                         ) : (
@@ -1513,70 +1633,124 @@ export function SopenkorpiGarageScreen() {
                             <div>
                               <div className="mb-1 flex items-center justify-between">
                                 <label htmlFor="boost-slider" className="text-sm font-black text-white">
-                                  Ahtopaine (Boost)
+                                  {tx('Ahtopaine (Boost)', 'Boost Pressure')}
                                 </label>
                                 <span className="font-mono text-sm font-black text-amber-400">
                                   {specs.hasTurbo || specs.hasSupercharger
                                     ? `${activeCar.tuning.boostBar.toFixed(2)} bar`
-                                    : 'Vapari (ei ahdinta)'}
+                                    : tx('Vapari (ei ahdinta)', 'Naturally aspirated')}
                                 </span>
                               </div>
-                              <input
-                                id="boost-slider"
-                                type="range"
-                                min={0.4}
-                                max={2.6}
-                                step={0.05}
-                                disabled={!specs.hasTurbo && !specs.hasSupercharger}
-                                value={activeCar.tuning.boostBar}
-                                onChange={(e) =>
-                                  updateTuning(activeCar.instanceId, {
-                                    boostBar: parseFloat(e.target.value),
-                                  })
-                                }
-                                className="telemetry-slider disabled:opacity-40"
-                              />
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={!specs.hasTurbo && !specs.hasSupercharger}
+                                  aria-label="-0.05 bar"
+                                  onClick={() =>
+                                    updateTuning(activeCar.instanceId, {
+                                      boostBar: Number(Math.max(0.4, activeCar.tuning.boostBar - 0.05).toFixed(2)),
+                                    })
+                                  }
+                                  className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700 disabled:opacity-40"
+                                >
+                                  −
+                                </button>
+                                <input
+                                  id="boost-slider"
+                                  type="range"
+                                  min={0.4}
+                                  max={2.6}
+                                  step={0.05}
+                                  disabled={!specs.hasTurbo && !specs.hasSupercharger}
+                                  value={activeCar.tuning.boostBar}
+                                  onChange={(e) =>
+                                    updateTuning(activeCar.instanceId, {
+                                      boostBar: parseFloat(e.target.value),
+                                    })
+                                  }
+                                  className="telemetry-slider flex-1 disabled:opacity-40"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={!specs.hasTurbo && !specs.hasSupercharger}
+                                  aria-label="+0.05 bar"
+                                  onClick={() =>
+                                    updateTuning(activeCar.instanceId, {
+                                      boostBar: Number(Math.min(2.6, activeCar.tuning.boostBar + 0.05).toFixed(2)),
+                                    })
+                                  }
+                                  className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700 disabled:opacity-40"
+                                >
+                                  +
+                                </button>
+                              </div>
                             </div>
 
                             <div>
                               <div className="mb-1 flex items-center justify-between">
                                 <label htmlFor="finaldrive-slider" className="text-sm font-black text-white">
-                                  Perävälitys (Final Drive)
+                                  {tx('Perävälitys (Final Drive)', 'Final Drive Ratio')}
                                 </label>
                                 <span className="font-mono text-sm font-black text-sky-400">
                                   {activeCar.tuning.finalDrive.toFixed(2)} : 1
                                 </span>
                               </div>
-                              <input
-                                id="finaldrive-slider"
-                                type="range"
-                                min={2.2}
-                                max={4.8}
-                                step={0.05}
-                                value={activeCar.tuning.finalDrive}
-                                onChange={(e) =>
-                                  updateTuning(activeCar.instanceId, {
-                                    finalDrive: parseFloat(e.target.value),
-                                  })
-                                }
-                                className="telemetry-slider"
-                              />
-                              <div className="flex justify-between text-[10px] text-slate-400">
-                                <span>2.20 (Pitkä / Huippunopeus)</span>
-                                <span>4.80 (Lyhyt / Kiihtyvyys)</span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  aria-label="-0.05"
+                                  onClick={() =>
+                                    updateTuning(activeCar.instanceId, {
+                                      finalDrive: Number(Math.max(2.2, activeCar.tuning.finalDrive - 0.05).toFixed(2)),
+                                    })
+                                  }
+                                  className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700"
+                                >
+                                  −
+                                </button>
+                                <input
+                                  id="finaldrive-slider"
+                                  type="range"
+                                  min={2.2}
+                                  max={4.8}
+                                  step={0.05}
+                                  value={activeCar.tuning.finalDrive}
+                                  onChange={(e) =>
+                                    updateTuning(activeCar.instanceId, {
+                                      finalDrive: parseFloat(e.target.value),
+                                    })
+                                  }
+                                  className="telemetry-slider flex-1"
+                                />
+                                <button
+                                  type="button"
+                                  aria-label="+0.05"
+                                  onClick={() =>
+                                    updateTuning(activeCar.instanceId, {
+                                      finalDrive: Number(Math.min(4.8, activeCar.tuning.finalDrive + 0.05).toFixed(2)),
+                                    })
+                                  }
+                                  className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700"
+                                >
+                                  +
+                                </button>
+                              </div>
+                              <div className="mt-1 flex justify-between text-[10px] text-slate-400">
+                                <span>{tx('2.20 (Pitkä / Huippunopeus)', '2.20 (Tall / Top speed)')}</span>
+                                <span>{tx('4.80 (Lyhyt / Kiihtyvyys)', '4.80 (Short / Launch)')}</span>
                               </div>
                             </div>
 
                             {isUpgradedGb && (
                               <div className="space-y-1.5 rounded-xl border border-sky-500/30 bg-slate-950/60 p-2.5">
                                 <div className="text-[10px] font-black uppercase text-sky-300">
-                                  Vaihteiden yksilölliset välitykset
+                                  {tx('Vaihteiden yksilölliset välitykset', 'Individual Gear Ratios')}
                                 </div>
                                 <div className="grid grid-cols-2 gap-2">
                                   {gearRatios.map((r, idx) => (
                                     <div key={idx}>
                                       <div className="flex justify-between text-[10px] font-bold">
-                                        <span>{idx + 1}. vaihde</span>
+                                        <span>{idx + 1}. {tx('vaihde', 'gear')}</span>
                                         <span className="font-mono text-sky-300">{r.toFixed(2)}</span>
                                       </div>
                                       <input
@@ -1601,26 +1775,58 @@ export function SopenkorpiGarageScreen() {
                             <div>
                               <div className="mb-1 flex items-center justify-between">
                                 <label htmlFor="launchrpm-slider" className="text-sm font-black text-white">
-                                  Lähtökierrokset (Launch Control)
+                                  {tx('Lähtökierrokset (Launch Control)', 'Launch Control RPM')}
                                 </label>
                                 <span className="font-mono text-sm font-black text-purple-400">
                                   {activeCar.tuning.launchRpm} RPM
                                 </span>
                               </div>
-                              <input
-                                id="launchrpm-slider"
-                                type="range"
-                                min={Math.max(1500, specs.idleRpm + 400)}
-                                max={Math.min(7600, Math.round(specs.redlineRpm * 0.9))}
-                                step={100}
-                                value={activeCar.tuning.launchRpm}
-                                onChange={(e) =>
-                                  updateTuning(activeCar.instanceId, {
-                                    launchRpm: parseInt(e.target.value, 10),
-                                  })
-                                }
-                                className="telemetry-slider"
-                              />
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  aria-label="-100 RPM"
+                                  onClick={() =>
+                                    updateTuning(activeCar.instanceId, {
+                                      launchRpm: Math.max(
+                                        Math.max(1500, specs.idleRpm + 400),
+                                        activeCar.tuning.launchRpm - 100
+                                      ),
+                                    })
+                                  }
+                                  className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700"
+                                >
+                                  −
+                                </button>
+                                <input
+                                  id="launchrpm-slider"
+                                  type="range"
+                                  min={Math.max(1500, specs.idleRpm + 400)}
+                                  max={Math.min(7600, Math.round(specs.redlineRpm * 0.9))}
+                                  step={100}
+                                  value={activeCar.tuning.launchRpm}
+                                  onChange={(e) =>
+                                    updateTuning(activeCar.instanceId, {
+                                      launchRpm: parseInt(e.target.value, 10),
+                                    })
+                                  }
+                                  className="telemetry-slider flex-1"
+                                />
+                                <button
+                                  type="button"
+                                  aria-label="+100 RPM"
+                                  onClick={() =>
+                                    updateTuning(activeCar.instanceId, {
+                                      launchRpm: Math.min(
+                                        Math.min(7600, Math.round(specs.redlineRpm * 0.9)),
+                                        activeCar.tuning.launchRpm + 100
+                                      ),
+                                    })
+                                  }
+                                  className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700"
+                                >
+                                  +
+                                </button>
+                              </div>
                             </div>
                           </>
                         )}
@@ -1628,7 +1834,7 @@ export function SopenkorpiGarageScreen() {
                         <div>
                           <div className="mb-1 flex items-center justify-between">
                             <label htmlFor="tirebar-slider" className="text-sm font-black text-white">
-                              Rengaspaine (bar)
+                              {tx('Rengaspaine (bar)', 'Tire Pressure (bar)')}
                             </label>
                             <span
                               className={`font-mono text-sm font-black ${
@@ -1638,28 +1844,58 @@ export function SopenkorpiGarageScreen() {
                               {specs.tirePressureBar.toFixed(2)} bar
                             </span>
                           </div>
-                          <input
-                            id="tirebar-slider"
-                            type="range"
-                            min={0.6}
-                            max={3.0}
-                            step={0.05}
-                            value={specs.tirePressureBar}
-                            onChange={(e) => {
-                              const bar = Number(e.target.value);
-                              updateTuning(activeCar.instanceId, {
-                                tirePressureBar: bar,
-                                tirePressurePsi: Math.round(bar * 14.5038),
-                              });
-                            }}
-                            className="telemetry-slider"
-                          />
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              aria-label="-0.05 bar"
+                              onClick={() => {
+                                const bar = Number(Math.max(0.6, specs.tirePressureBar - 0.05).toFixed(2));
+                                updateTuning(activeCar.instanceId, {
+                                  tirePressureBar: bar,
+                                  tirePressurePsi: Math.round(bar * 14.5038),
+                                });
+                              }}
+                              className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700"
+                            >
+                              −
+                            </button>
+                            <input
+                              id="tirebar-slider"
+                              type="range"
+                              min={0.6}
+                              max={3.0}
+                              step={0.05}
+                              value={specs.tirePressureBar}
+                              onChange={(e) => {
+                                const bar = Number(e.target.value);
+                                updateTuning(activeCar.instanceId, {
+                                  tirePressureBar: bar,
+                                  tirePressurePsi: Math.round(bar * 14.5038),
+                                });
+                              }}
+                              className="telemetry-slider flex-1"
+                            />
+                            <button
+                              type="button"
+                              aria-label="+0.05 bar"
+                              onClick={() => {
+                                const bar = Number(Math.min(3.0, specs.tirePressureBar + 0.05).toFixed(2));
+                                updateTuning(activeCar.instanceId, {
+                                  tirePressureBar: bar,
+                                  tirePressurePsi: Math.round(bar * 14.5038),
+                                });
+                              }}
+                              className="comic-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-lg font-black text-white hover:bg-slate-700"
+                            >
+                              +
+                            </button>
+                          </div>
                           <div className="mt-1 flex justify-between text-[10px] font-bold text-slate-400">
                             <span>
-                              Ihannealue: {minBar.toFixed(1)}–{maxBar.toFixed(1)} bar
+                              {tx('Ihannealue:', 'Ideal window:')} {minBar.toFixed(1)}–{maxBar.toFixed(1)} bar
                             </span>
                             <span className={inIdeal ? 'text-emerald-400' : 'text-amber-300'}>
-                              {inIdeal ? '✓ Optimaalinen' : '⚠ Epäoptimaalinen'}
+                              {inIdeal ? tx('✓ Optimaalinen', '✓ Optimal') : tx('⚠ Epäoptimaalinen', '⚠ Suboptimal')}
                             </span>
                           </div>
                         </div>

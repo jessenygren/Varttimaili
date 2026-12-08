@@ -7,6 +7,7 @@ import { HelpGuideModal } from './components/HelpGuideModal';
 import { LahtiMapHub } from './components/LahtiMapHub';
 import { LeaderboardModal } from './components/LeaderboardModal';
 import { MorningWakeupModal } from './components/MorningWakeupModal';
+import { SettingsModal } from './components/SettingsModal';
 import { SmsNotificationModal } from './components/SmsNotificationModal';
 import { TitleSplashScreen } from './components/TitleSplashScreen';
 import { TopStatusBar } from './components/TopStatusBar';
@@ -39,6 +40,7 @@ export default function App() {
   const toastMessage = useGameStore((s) => s.toastMessage);
   const clearToast = useGameStore((s) => s.clearToast);
   const muted = useGameStore((s) => s.muted);
+  const sfxVolume = useGameStore((s) => s.sfxVolume);
   const day = useGameStore((s) => s.day);
   const money = useGameStore((s) => s.money);
   const carsCount = useGameStore((s) => s.cars.length);
@@ -66,6 +68,7 @@ export default function App() {
   // Mobile Audio Requirement: Unlock & resume AudioContext on first user touch/click
   useEffect(() => {
     audioEngine.setMuted(muted);
+    audioEngine.setVolume(sfxVolume / 100);
     const unlockOnce = () => {
       audioEngine.unlock();
     };
@@ -75,7 +78,7 @@ export default function App() {
       window.removeEventListener('pointerdown', unlockOnce);
       window.removeEventListener('keydown', unlockOnce);
     };
-  }, [muted]);
+  }, [muted, sfxVolume]);
 
   // Auto-dismiss toast messages
   useEffect(() => {
@@ -131,6 +134,7 @@ export default function App() {
       <TimeSlipModal />
       <SeasonSummaryModal />
       <WheelSpinModal />
+      <SettingsModal />
 
       {/* Kukonkoivu Track Unlock Modal (at 2. Div) */}
       {kukonkoivuUnlockModalOpen && (

@@ -4,6 +4,10 @@ export interface TopDownCosmetics {
   windowTint?: WindowTintId;
   headlightType?: HeadlightTypeId;
   liveryWrap?: LiveryWrapId;
+  hasDragSlicks?: boolean;
+  hasSpoiler?: boolean;
+  hasBlowerScoop?: boolean;
+  rustLevel?: number;
 }
 
 function shadeHex(hex: string, amount: number): string {
@@ -133,14 +137,19 @@ export function drawTopDownCarModel(
                 ? 68
                 : 74;
 
-  // 3D Metallic studio paint gradient (cylindrical highlight across car width)
+  // v0.7 Beta: Crisp Anime 3-Band Cel-Shading Paint Gradient (Initial D / Wangan Midnight)
   const makeBodyGrad = (halfW: number) => {
     const g = ctx.createLinearGradient(-halfW, 0, halfW, 0);
-    g.addColorStop(0, shadeHex(color, -45));
-    g.addColorStop(0.28, color);
-    g.addColorStop(0.48, shadeHex(color, 36));
-    g.addColorStop(0.72, color);
-    g.addColorStop(1, shadeHex(color, -48));
+    g.addColorStop(0, shadeHex(color, -52));
+    g.addColorStop(0.22, shadeHex(color, -48));
+    g.addColorStop(0.24, color);
+    g.addColorStop(0.44, color);
+    g.addColorStop(0.46, shadeHex(color, 44));
+    g.addColorStop(0.58, shadeHex(color, 42));
+    g.addColorStop(0.60, color);
+    g.addColorStop(0.80, color);
+    g.addColorStop(0.82, shadeHex(color, -46));
+    g.addColorStop(1, shadeHex(color, -56));
     return g;
   };
   const bodyGrad = makeBodyGrad(w / 2);
@@ -201,22 +210,44 @@ export function drawTopDownCarModel(
   ctx.roundRect(-w / 2 + 4, -h / 2 + 5, w, h, isBeetle || isRoadster ? 14 : 8);
   ctx.fill();
 
-  // Exhaust flames at rear (bottom of car)
+  // Exhaust flames at rear (bottom of car) — v0.7 Anime cel-shaded flames & glowing blue NOS
   if ((flames || nosActive) && !isEvFastback) {
-    const flameLen = nosActive ? 38 : 22;
+    const flameLen = nosActive ? 46 : 26;
     const grad = ctx.createLinearGradient(0, h / 2, 0, h / 2 + flameLen);
-    grad.addColorStop(0, nosActive ? '#38bdf8' : '#fef08a');
-    grad.addColorStop(0.5, nosActive ? '#60a5fa' : '#f97316');
-    grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    if (nosActive) {
+      grad.addColorStop(0, '#e0f2fe');
+      grad.addColorStop(0.35, '#38bdf8');
+      grad.addColorStop(0.75, '#2563eb');
+      grad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+    } else {
+      grad.addColorStop(0, '#fef9c3');
+      grad.addColorStop(0.4, '#facc15');
+      grad.addColorStop(0.78, '#f97316');
+      grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+    }
+    ctx.save();
+    ctx.shadowColor = nosActive ? '#38bdf8' : '#fb923c';
+    ctx.shadowBlur = nosActive ? 14 : 8;
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(-w * 0.3, h / 2 - 2);
-    ctx.lineTo(-w * 0.16, h / 2 + flameLen);
+    ctx.moveTo(-w * 0.31, h / 2 - 2);
+    ctx.lineTo(-w * 0.17, h / 2 + flameLen);
     ctx.lineTo(-w * 0.04, h / 2 - 2);
     ctx.moveTo(w * 0.04, h / 2 - 2);
-    ctx.lineTo(w * 0.16, h / 2 + flameLen);
-    ctx.lineTo(w * 0.3, h / 2 - 2);
+    ctx.lineTo(w * 0.17, h / 2 + flameLen);
+    ctx.lineTo(w * 0.31, h / 2 - 2);
     ctx.fill();
+    // Bright anime inner core
+    ctx.fillStyle = nosActive ? '#f0f9ff' : '#fefce8';
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.24, h / 2 - 1);
+    ctx.lineTo(-w * 0.17, h / 2 + flameLen * 0.55);
+    ctx.lineTo(-w * 0.1, h / 2 - 1);
+    ctx.moveTo(w * 0.1, h / 2 - 1);
+    ctx.lineTo(w * 0.17, h / 2 + flameLen * 0.55);
+    ctx.lineTo(w * 0.24, h / 2 - 1);
+    ctx.fill();
+    ctx.restore();
   }
 
   // 1. TOP FUEL DRAGSTER
@@ -749,11 +780,85 @@ export function drawTopDownCarModel(
     ctx.fill();
   }
 
-  // Headlights & Taillights
+  // v0.7 Beta: Anime Side Mirrors, Diagonal Windshield Shine & Visual Tuning/Wear Cues
+  // Side mirrors
+  ctx.fillStyle = shadeHex(color, -18);
+  ctx.strokeStyle = '#020617';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2 - 3.5, -h * 0.18, 4, 5.5, 1.5);
+  ctx.roundRect(w / 2 - 0.5, -h * 0.18, 4, 5.5, 1.5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Classic anime diagonal windshield shine streaks
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.24, -h * 0.12);
+  ctx.lineTo(-w * 0.06, -h * 0.24);
+  ctx.moveTo(-w * 0.12, -h * 0.10);
+  ctx.lineTo(w * 0.04, -h * 0.21);
+  ctx.stroke();
+  ctx.restore();
+
+  // Wide rear drag slicks protruding slightly from rear arches
+  if (cosmetics?.hasDragSlicks) {
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#020617';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-w / 2 - 3.5, h / 2 - 22, 4.5, 15);
+    ctx.strokeRect(-w / 2 - 3.5, h / 2 - 22, 4.5, 15);
+    ctx.fillRect(w / 2 - 1, h / 2 - 22, 4.5, 15);
+    ctx.strokeRect(w / 2 - 1, h / 2 - 22, 4.5, 15);
+  }
+
+  // Hood blower / supercharger scoop on high-boost builds
+  if (cosmetics?.hasBlowerScoop && !isEvFastback && !isMidEngine) {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.strokeStyle = '#020617';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-5.5, -h / 2 + 8, 11, 13, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(-4, -h / 2 + 7, 8, 2.5);
+  }
+
+  // Rear racing wing / drag spoiler
+  if (cosmetics?.hasSpoiler) {
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#020617';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-w / 2 - 2, h / 2 - 7.5, w + 4, 5, 1.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.fillRect(-w / 2 - 2, h / 2 - 8, 2.5, 6);
+    ctx.fillRect(w / 2 - 0.5, h / 2 - 8, 2.5, 6);
+  }
+
+  // Rust / wear patches on rough condition cars
+  if ((cosmetics?.rustLevel ?? 0) > 0.25) {
+    ctx.fillStyle = `rgba(146, 64, 14, ${Math.min(0.65, (cosmetics?.rustLevel ?? 0) * 0.7)})`;
+    ctx.beginPath();
+    ctx.ellipse(-w * 0.22, -h * 0.3, 4.5, 3, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(w * 0.25, h * 0.26, 5, 3.2, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Headlights & Glowing Taillights
   ctx.fillStyle = isEvFastback ? '#e0f2fe' : '#fef08a';
   ctx.fillRect(-w / 2 + 3, -h / 2 + 1, 7, 3);
   ctx.fillRect(w / 2 - 10, -h / 2 + 1, 7, 3);
 
+  ctx.save();
+  ctx.shadowColor = '#ef4444';
+  ctx.shadowBlur = 7;
   ctx.fillStyle = '#ef4444';
   if (isEvFastback) {
     // Sleek full-width rear LED lightbar
@@ -762,6 +867,7 @@ export function drawTopDownCarModel(
     ctx.fillRect(-w / 2 + 3, h / 2 - 4, 7, 3);
     ctx.fillRect(w / 2 - 10, h / 2 - 4, 7, 3);
   }
+  ctx.restore();
 
   ctx.restore();
 }

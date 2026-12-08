@@ -1,4 +1,5 @@
-import { WeatherType } from '../types';
+import { OwnedCar, WeatherType } from '../types';
+import { buildLeaderboardTop10 } from './leaderboard';
 import { WEATHER_DATA } from './world';
 
 export type SlotSymbolId =
@@ -257,6 +258,30 @@ export const GRILLIKAHVILA_GOSSIP: Array<{ speaker: string; text: string }> = [
   {
     speaker: 'Detail Putkan maalari',
     text: '”Nyt saa vanteet, lasien tummennukset, kusivalot ja kisaraidat samalla käynnillä! Tummalla maalillakin ääriviivat piirtyy terävästi.”',
+  },
+  {
+    speaker: 'Kukonkoivun yövahti',
+    text: '”Teollisuusalueen suora on taas kuumana iltaisin! 32 kuskia, ei yleisöä, pelkkää kuminkäryä ja paukkuvia hukkaportteja.”',
+  },
+  {
+    speaker: 'Sähkö-Seppo (Model S)',
+    text: '”Bensamiehet nauraa äänettömälle autolle niin kauan kunnes näkevät takavalot 60 jalan kohdalla. Muista vaan katsoa invertterin lämpöjä!”',
+  },
+  {
+    speaker: 'Kemppi-Kake',
+    text: '”Hitsasin taas yhen lukkoperän Sopenkorvessa. Kääntyminen parkkipaikalla kirskuu ku mikäkin, mutta viivalta lähtee molemmat pyörät tasan!”',
+  },
+  {
+    speaker: 'Rengas-Rane',
+    text: '”Älä koskaan lähde tyhjillä tai 0 % sliksirämillä viivalle! Jos rengas pamahtaa 200 km/h vauhdissa, niin siinä ei auta edes kädet ristissä.”',
+  },
+  {
+    speaker: 'Kujalan sorvari',
+    text: '”Kevyt vauhtipyörä ja billet-alakerta maksaa hunajaa, mutta kun kone kiertää 9 000 rpm ilman että kiertokanki kurkkaa lohkosta, se on sen arvoista.”',
+  },
+  {
+    speaker: 'Möysän Esson vakioasiakas',
+    text: '”Päijät-Hämeen Sanomat julkaisee nykyään suoraan Top 10 -Leaderboardin ennätykset! Koko Lahti tietää heti kuka ajoi kovimman ajan.”',
   },
   {
     speaker: 'Sopenkorven Pena',
@@ -683,6 +708,26 @@ const NAPPISPALSTA_COMPLAINTS: NappisEntry[] = [
     text: 'Sopenkorven hallilta kuului rälläkän ääni vielä kello 21.05! Minulla on herätys kello viisi bingoon!',
     author: 'Unirytmi pilalla',
   },
+  {
+    text: 'Hollolan Kukonkoivussa paukkuu pakoputket myöhään illalla niin että perunatkin tärisee kellarissa! Eikö niillä ole omia töitä?!',
+    author: 'Hollolan hiljainen kansalainen',
+  },
+  {
+    text: 'Joku teki rengasburnoutin suoraan minun postilaatikon kohdalla! Nyt koko kirje haisee palaneelta kumilta!',
+    author: 'Postin odottaja, Ahtiala',
+  },
+  {
+    text: 'Miksi nuo nuoret laittaa autoihin niin isot takasiivet että siinä voisi syödä pyhäpäivällisen?! Minun Lada kulki ilman siipiäkin!',
+    author: 'Aerodynamiikan vastustaja',
+  },
+  {
+    text: 'Kuulin että joku ajoi Nelostiellä yli kolmeasataa! Minun Corolla alkaa täristä jo kahdeksassakympissä!',
+    author: 'Tarkka nopeusvahti',
+  },
+  {
+    text: 'Taas oli Kujalan pihalla jonoa kuin leipäjonossa 90-luvulla! Kaikki kuulemma jonottaa ”Kemppi-lukkoa” — mikä ihmeen hitsauskone se on?!',
+    author: 'Ihmettelevä veronmaksaja',
+  },
 ];
 
 const CLASSIFIED_ADS = [
@@ -698,6 +743,10 @@ const CLASSIFIED_ADS = [
   'PALVELUT: Kujalan Virityspaja — moottoriswapit, koneistukset ja kolarikorjaukset ammattitaidolla.',
   'OSTETAAN: Leimallinen talvipulkka max 800 €. Takaveto plussaa, ei haittaa jos vähän pörisee!',
   'MYYDÄÄN: Iso kasa 90-luvun BTi-autolehtiä vuosilta 1994–1999. Keräilijälle!',
+  'MYYDÄÄN: Käytetyt drag-sliksit, pintaa ”vielä yhteen lähtöön”. Ei palautusoikeutta!',
+  'PALVELUT: Hitsaan perän lukkoon vartissa Sopenkorvessa. Ota oma kalja mukaan!',
+  'OSTETAAN: Rikkoutunut turboahdin koristeeksi olohuoneen kirjahyllyyn. Vaimo ei vielä tiedä.',
+  'VAIHDETAAN: Melkein täysi ilokaasupullo kahteen laatikkoon Karjalaa tai hyvään hitsausmaskiin.',
 ];
 
 export function getDailyNewspaper(
@@ -710,15 +759,74 @@ export function getDailyNewspaper(
     nextEventTitle?: string;
     nextEventDesc?: string;
     nextEventDaysUntil?: number;
+    playerCars?: OwnedCar[];
+    lang?: 'fi' | 'en';
   }
 ): DailyNewspaper {
+  const isEn = options?.lang === 'en';
   const story = NEWSPAPER_STORIES[(day - 1) % NEWSPAPER_STORIES.length];
   const ad = CLASSIFIED_ADS[(day - 1) % CLASSIFIED_ADS.length];
   const weatherInfo = WEATHER_DATA[weather];
   const rumor = GRILLIKAHVILA_GOSSIP[(day * 3) % GRILLIKAHVILA_GOSSIP.length];
 
-  // Pick 2 distinct motorsport racing news items for the day
-  const m1 = MOTORSPORT_NEWS[(day * 2) % MOTORSPORT_NEWS.length];
+  // v0.7 Beta: Live Leaderboard News injected into Päijät-Hämeen Sanomat!
+  const lbOpts = {
+    sharedEntries: [],
+    playerCars: options?.playerCars ?? [],
+    playerNickname: playerName,
+    playerAvatar: 'lippalakki_takapiiska' as const,
+    playerAvatarBg: '#1e293b',
+    leaderboardOptIn: true,
+  };
+  const topEt = buildLeaderboardTop10('quarter_mile', lbOpts)[0];
+  const topSpeed = buildLeaderboardTop10('top_speed', lbOpts)[0];
+  const topWins = buildLeaderboardTop10('most_wins', lbOpts)[0];
+
+  const lbStories: MotorsportNewsItem[] = [];
+  if (topEt && topEt.bestEt !== null) {
+    lbStories.push(
+      isEn
+        ? {
+            title: `LEADERBOARD #1: ${topEt.driverNickname} clocks ${topEt.bestEt.toFixed(3)} s on 402 m!`,
+            body: `Vesivehmaa timing booth is still smoking! ${topEt.driverNickname} holds the fastest quarter mile in Päijät-Häme with ${topEt.carName} (${topEt.bestEt.toFixed(3)} s). Up in the ass of Timo, nobody can catch that!`,
+          }
+        : {
+            title: `LEADERBOARD #1: ${topEt.driverNickname} tykitti ${topEt.bestEt.toFixed(3)} s varttimaililla!`,
+            body: `Vesivehmaan ajanottokoppi savuaa vieläkin! ${topEt.driverNickname} pitää hallussaan Päijät-Hämeen kovinta 402 metrin kärkiaikaa autollaan ${topEt.carName} (${topEt.bestEt.toFixed(3)} s). Haastajat kuulemma ruuvaavat jo ahtoja lisää Kujalassa.`,
+          }
+    );
+  }
+  if (topSpeed) {
+    lbStories.push(
+      isEn
+        ? {
+            title: `E75 RADAR RECORD: ${topSpeed.driverNickname} hits ${Math.round(topSpeed.topSpeedKmh)} km/h!`,
+            body: `Police radar on Nelostie E75 nearly melted when ${topSpeed.driverNickname} blasted past in ${topSpeed.carName} at ${Math.round(topSpeed.topSpeedKmh)} km/h. Top speed crown stays firmly in Lahti!`,
+          }
+        : {
+            title: `E75 TUTKAENNÄTYS: ${topSpeed.driverNickname} kellotti ${Math.round(topSpeed.topSpeedKmh)} km/h!`,
+            body: `Nelostien nopeusnäyttötaulu meni jumiin kun ${topSpeed.driverNickname} pyyhkäisi ohi autolla ${topSpeed.carName} hurjaa ${Math.round(topSpeed.topSpeedKmh)} km/h vauhtia. Huippunopeuslistan ykköspaikka on kovassa kurssissa!`,
+          }
+    );
+  }
+  if (topWins) {
+    lbStories.push(
+      isEn
+        ? {
+            title: `MOST WINS KING: ${topWins.driverNickname} dominates with ${topWins.wins} victories!`,
+            body: `From Vesivehmaa to Kukonkoivu, ${topWins.driverNickname} (${topWins.carName}) has racked up ${topWins.wins} drag race wins on the shared Leaderboard. Local bettors refuse to bet against them anymore.`,
+          }
+        : {
+            title: `VOITTOTILASTON KUNINGAS: ${topWins.driverNickname} jo ${topWins.wins} voittoa!`,
+            body: `${topWins.driverNickname} ja ${topWins.carName} dominoivat Päijät-Hämeen voittotilastoa uskomattomalla ${topWins.wins} voiton putkella. Möysän Esson kahvipöydissä ei enää uskalleta lyödä vetoa vastaan.`,
+          }
+    );
+  }
+
+  const lbHeadlineItem = lbStories.length > 0 ? lbStories[day % lbStories.length] : null;
+
+  // Pick 2 distinct motorsport racing news items for the day (1st is live Leaderboard news!)
+  const m1 = lbHeadlineItem ?? MOTORSPORT_NEWS[(day * 2) % MOTORSPORT_NEWS.length];
   const m2 = MOTORSPORT_NEWS[(day * 2 + 5) % MOTORSPORT_NEWS.length];
 
   // Pick 2 distinct random local news items for the day
@@ -734,31 +842,52 @@ export function getDailyNewspaper(
   ];
 
   const daysUntil = options?.nextEventDaysUntil ?? 0;
-  const eventTiming =
-    daysUntil === 0 ? 'TÄNÄÄN!' : daysUntil === 1 ? 'Huomenna' : `${daysUntil} päivän päästä`;
+  const eventTiming = isEn
+    ? daysUntil === 0
+      ? 'TODAY!'
+      : daysUntil === 1
+        ? 'Tomorrow'
+        : `In ${daysUntil} days`
+    : daysUntil === 0
+      ? 'TÄNÄÄN!'
+      : daysUntil === 1
+        ? 'Huomenna'
+        : `${daysUntil} päivän päästä`;
 
   return {
-    dateLabel: `Päivä ${day} • Päijät-Häme`,
-    edition: `N:o ${100 + day} • Irtonumero ilmainen kahvilan asiakkaille`,
+    dateLabel: isEn ? `Day ${day} • Päijät-Häme` : `Päivä ${day} • Päijät-Häme`,
+    edition: isEn
+      ? `No. ${100 + day} • Free copy for Grillikahvila coffee drinkers`
+      : `N:o ${100 + day} • Irtonumero ilmainen kahvilan asiakkaille`,
     mainHeadline: story.headline,
     mainLead: story.lead,
     mainBody: story.body,
     photoUrl: story.photoUrl,
     photoCaption: story.photoCaption,
     streetRaceAlert: options?.hasStreetRaceTonight
-      ? '⚡ PIKAUUTINEN: Keskustassa huhutaan tänä yönä laittomista katukisoista! Kaikki autot ja teholuokat sallittu.'
+      ? isEn
+        ? '⚡ BREAKING NEWS: Illegal street races rumoured in Lahti center tonight! All cars & classes allowed, no police (hopefully)!'
+        : '⚡ PIKAUUTINEN: Keskustassa huhutaan tänä yönä laittomista katukisoista! Kaikki autot ja teholuokat sallittu.'
       : null,
     localEventTitle: options?.nextEventTitle
       ? `${options.nextEventTitle} (${eventTiming})`
-      : 'Lahden seudun harrastekokoontuminen',
+      : isEn
+        ? 'Lahti area car meet'
+        : 'Lahden seudun harrastekokoontuminen',
     localEventText:
       options?.nextEventDesc ??
-      'Paikalliset autoharrastajat kokoontuvat iltaisin Vesijärven satamaan ja Möysän Essolle.',
+      (isEn
+        ? 'Local car enthusiasts gather at Vesijärvi harbour and Möysän Esso every evening.'
+        : 'Paikalliset autoharrastajat kokoontuvat iltaisin Vesijärven satamaan ja Möysän Essolle.'),
     motorsportNews: [m1, m2],
     randomNews: [n1, n2],
     nappisEntries,
-    trafficNote: `Sää Nelostiellä: ${weatherInfo.label} (${weatherInfo.tempC} °C). ${weatherInfo.shortDesc}`,
-    pitRumor: `Varikkopoiminta (${divisionName}): ${playerName} on nähty ahkerasti Lahden alueella — ${rumor.text}`,
+    trafficNote: isEn
+      ? `Weather on Nelostie E75: ${weatherInfo.label} (${weatherInfo.tempC} °C). ${weatherInfo.shortDesc}`
+      : `Sää Nelostiellä: ${weatherInfo.label} (${weatherInfo.tempC} °C). ${weatherInfo.shortDesc}`,
+    pitRumor: isEn
+      ? `Pit lane gossip (${divisionName}): ${playerName} has been spotted wrenching around Lahti — ${rumor.text}`
+      : `Varikkopoiminta (${divisionName}): ${playerName} on nähty ahkerasti Lahden alueella — ${rumor.text}`,
     classifiedAd: ad,
   };
 }

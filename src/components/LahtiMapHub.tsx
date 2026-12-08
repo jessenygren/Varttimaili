@@ -625,10 +625,14 @@ export function LahtiMapHub() {
             strokeLinecap="round"
             opacity="0.65"
           />
-          <g fill="none" stroke="#bae6fd" strokeWidth="2.2" strokeLinecap="round" opacity="0.65">
+          <g fill="none" stroke="#bae6fd" strokeWidth="2.4" strokeLinecap="round" opacity="0.78">
             <path d="M 48 78 Q 60 72 72 78 T 96 78" />
             <path d="M 155 112 Q 168 105 180 112 T 205 112" />
             <path d="M 70 220 Q 82 214 94 220 T 118 220" />
+            {/* v0.7 Anime Water Cel-Shimmer Highlights */}
+            <path d="M 210 52 L 246 52" stroke="#e0f2fe" strokeWidth="3" opacity="0.55" />
+            <path d="M 32 142 L 76 142" stroke="#e0f2fe" strokeWidth="2.6" opacity="0.5" />
+            <path d="M 162 246 L 204 246" stroke="#e0f2fe" strokeWidth="2.6" opacity="0.5" />
           </g>
           <text
             x="92"
@@ -1348,12 +1352,15 @@ export function LahtiMapHub() {
             </g>
           ))}
 
-          {/* Subtle Evening / Night Tint */}
+          {/* Dynamic Anime Time-of-Day Lighting Tint */}
+          {timeOfDay === 'morning' && (
+            <rect width="800" height="600" fill="#fef08a" fillOpacity="0.07" pointerEvents="none" />
+          )}
           {timeOfDay === 'evening' && (
-            <rect width="800" height="600" fill="#f97316" fillOpacity="0.12" pointerEvents="none" />
+            <rect width="800" height="600" fill="#f97316" fillOpacity="0.16" pointerEvents="none" />
           )}
           {timeOfDay === 'night' && (
-            <rect width="800" height="600" fill="#0f172a" fillOpacity="0.44" pointerEvents="none" />
+            <rect width="800" height="600" fill="#0f172a" fillOpacity="0.46" pointerEvents="none" />
           )}
         </svg>
 

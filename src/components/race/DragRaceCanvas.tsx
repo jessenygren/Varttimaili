@@ -12,6 +12,7 @@ import {
   stepRacePhysics,
 } from '../../engine/dragPhysics';
 import { useGameStore } from '../../store/useGameStore';
+import { pickSpeechBubble } from '../../i18n/translations';
 import { MechanicalFailureType, RaceSetupPayload } from '../../types';
 
 interface Particle {
@@ -70,6 +71,8 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
   const timeOfDay = useGameStore((s) => s.timeOfDay);
   const fokus = useGameStore((s) => s.fiilis);
   const muted = useGameStore((s) => s.muted);
+  const screenShakeEnabled = useGameStore((s) => s.screenShakeEnabled);
+  const language = useGameStore((s) => s.language);
   const completeRace = useGameStore((s) => s.completeRace);
 
   const activeCar = cars.find((c) => c.instanceId === activeCarId)!;
@@ -87,6 +90,18 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
   const burnoutRubberRef = useRef(0);
   const lastSkidPosRef = useRef(0);
   const finishedDispatchedRef = useRef(false);
+
+  // v0.7 Beta: Suomi-core Rival Speech Bubble state & cooldown refs
+  const [rivalSpeech, setRivalSpeech] = useState<{ text: string; speaker: string } | null>(null);
+  const speechStateRef = useRef({
+    shownPreLaunch: false,
+    shownWheelspin: false,
+    shownAiLead: false,
+    shownPlayerOvertake: false,
+    shownAiBreakdown: false,
+    lastWasBehind: false,
+    clearAt: 0,
+  });
 
   // Control refs (multi-touch + keyboard)
   const controlsRef = useRef({
@@ -322,13 +337,15 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
       const h = canvas.clientHeight;
       const pxPerMeter = 13.5;
 
-      // Subtle camera shake at high speed / launch / failure
+      // Subtle camera shake at high speed / launch / failure (respects Settings -> screenShakeEnabled)
       let shakeX = 0;
       let shakeY = 0;
-      if (state.phase === 'racing') {
-        const speedShake = Math.min(2.6, (state.playerVelMs / 75) * 2.2);
-        const spinShake = state.playerWheelspin * 2.4;
-        const amp = speedShake + spinShake;
+      if (screenShakeEnabled && state.phase === 'racing') {
+        const speedShake = Math.min(2.8, (state.playerVelMs / 72) * 2.3);
+        const spinShake = state.playerWheelspin * 2.5;
+        const nosShake = state.playerNosActive ? 1.8 : 0;
+        const failShake = state.playerFailure !== 'none' && state.playerFailureTimer < 0.7 ? 5.2 : 0;
+        const amp = speedShake + spinShake + nosShake + failShake;
         shakeX = (Math.random() - 0.5) * amp;
         shakeY = (Math.random() - 0.5) * amp;
       }
@@ -1244,7 +1261,12 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           setup.rivalCarModelId,
           setup.rivalBodyStyle,
           state.aiFailure === 'none' && state.aiVelMs > 45 && Math.random() < 0.15,
-          false
+          false,
+          {
+            hasDragSlicks: (setup.rivalHp ?? 200) > 420,
+            hasSpoiler: (setup.rivalHp ?? 200) > 520,
+            hasBlowerScoop: (setup.rivalHp ?? 200) > 680 && rivalModel.engineType !== 'electric',
+          }
         );
         ctx.restore();
       }
@@ -1266,6 +1288,18 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           windowTint: activeCar.windowTint,
           headlightType: activeCar.headlightType,
           liveryWrap: activeCar.liveryWrap,
+          hasDragSlicks:
+            activeCar.parts.tires === 'dragslick' ||
+            activeCar.parts.tires === 'pro_slick_big' ||
+            activeCar.parts.tires === 'hoosier_qtp' ||
+            activeCar.parts.tires === 'drag_radial',
+          hasSpoiler: specs.hp >= 420 || activeCar.parts.weight === 'stripped',
+          hasBlowerScoop:
+            activeCar.parts.induction === 'supercharger' ||
+            activeCar.parts.induction === 'blower_pro' ||
+            activeCar.parts.induction === 'twin_turbo' ||
+            activeCar.parts.induction === 'precision_88',
+          rustLevel: activeCar.rustLevel ?? 0,
         }
       );
       if (state.playerFailure === 'ev_inverter' && state.playerFailureTimer < 0.45) {
@@ -1474,24 +1508,107 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
         ctx.restore();
       }
 
-      // Weather atmospheric overlay
+      // v0.7 Beta: Anime Weather & Time-of-Day Atmospheric Overlay
       if (weather === 'windy_damp') {
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
-        ctx.lineWidth = 1;
+        // Glossy wet asphalt reflection puddles scrolling past
+        ctx.save();
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.11)';
+        for (let p = 0; p < 6; p++) {
+          const py = ((p * 173 + camPosM * pxPerMeter) % (h + 120)) - 60;
+          const px = w * 0.5 + (p % 2 === 0 ? -42 : 44);
+          ctx.beginPath();
+          ctx.ellipse(px, py, 24 + (p % 3) * 8, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Crisp slanted anime rain streaks
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.34)';
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        for (let i = 0; i < 28; i++) {
-          const rx = ((i * 97 + now * 0.25) % (w + 60)) - 30;
-          const ry = (i * 61 + now * 0.65) % h;
+        for (let i = 0; i < 42; i++) {
+          const rx = ((i * 83 + now * 0.28) % (w + 80)) - 40;
+          const ry = (i * 53 + now * 0.82) % h;
           ctx.moveTo(rx, ry);
-          ctx.lineTo(rx - 8, ry + 18);
+          ctx.lineTo(rx - 10, ry + 24);
         }
         ctx.stroke();
-      } else if (weather === 'cool_evening') {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.restore();
+      } else if (weather === 'cool_evening' || timeOfDay === 'evening') {
+        // Wangan twilight warm-indigo anime tint
+        const duskGrad = ctx.createLinearGradient(0, 0, 0, h);
+        duskGrad.addColorStop(0, 'rgba(30, 27, 75, 0.28)');
+        duskGrad.addColorStop(1, 'rgba(124, 45, 18, 0.12)');
+        ctx.fillStyle = duskGrad;
+        ctx.fillRect(0, 0, w, h);
+      } else if (timeOfDay === 'morning') {
+        // Fresh crisp Finnish morning anime sunlight tint
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.06)';
+        ctx.fillRect(0, 0, w, h);
+      } else if (timeOfDay === 'night') {
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.34)';
         ctx.fillRect(0, 0, w, h);
       }
 
       ctx.restore();
+
+      // v0.7 Beta: Suomi-core Rival Speech Bubble Triggers (non-intrusive, once per situation)
+      if (setup.mode !== 'test' && setup.rivalName) {
+        const sp = speechStateRef.current;
+        const triggerBubble = (
+          situation: 'preLaunch' | 'aiWheelspin' | 'aiLeading' | 'playerOvertake' | 'aiBreakdown',
+          durationMs = 2900
+        ) => {
+          setRivalSpeech({
+            speaker: setup.rivalName,
+            text: pickSpeechBubble(situation, language),
+          });
+          sp.clearAt = now + durationMs;
+        };
+
+        if (!sp.shownPreLaunch && (state.phase === 'burnout' || state.phase === 'staging')) {
+          sp.shownPreLaunch = true;
+          triggerBubble('preLaunch', 3200);
+        } else if (
+          !sp.shownAiBreakdown &&
+          state.phase === 'racing' &&
+          state.aiFailure !== 'none'
+        ) {
+          sp.shownAiBreakdown = true;
+          triggerBubble('aiBreakdown', 3400);
+        } else if (
+          !sp.shownWheelspin &&
+          state.phase === 'racing' &&
+          state.aiPosM > 6 &&
+          state.aiPosM < 90 &&
+          state.aiVelMs < state.playerVelMs * 0.72 &&
+          state.playerPosM > 14
+        ) {
+          sp.shownWheelspin = true;
+          triggerBubble('aiWheelspin', 2600);
+        } else if (
+          !sp.shownAiLead &&
+          state.phase === 'racing' &&
+          state.aiPosM > 110 &&
+          state.aiPosM - state.playerPosM > 9
+        ) {
+          sp.shownAiLead = true;
+          sp.lastWasBehind = true;
+          triggerBubble('aiLeading', 2600);
+        } else if (
+          !sp.shownPlayerOvertake &&
+          state.phase === 'racing' &&
+          state.playerPosM > 140 &&
+          state.playerPosM - state.aiPosM > 6 &&
+          (sp.lastWasBehind || state.playerPosM > 220)
+        ) {
+          sp.shownPlayerOvertake = true;
+          triggerBubble('playerOvertake', 2600);
+        }
+
+        if (sp.clearAt > 0 && now > sp.clearAt) {
+          sp.clearAt = 0;
+          setRivalSpeech(null);
+        }
+      }
 
       // Throttle React HUD updates to ~24 Hz for silky smooth performance
       hudTick += frameDt;
@@ -1548,6 +1665,23 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
     <div className="relative h-dvh w-full overflow-hidden bg-[#090d16] select-none touch-none">
       {/* Fullscreen HTML5 Canvas 2D */}
       <canvas ref={canvasRef} className="block h-full w-full" />
+
+      {/* v0.7 Beta: Suomi-core Anime Rival Speech Bubble (non-blocking top-right corner) */}
+      {rivalSpeech && (
+        <div
+          className="pointer-events-none absolute right-3 top-28 z-20 max-w-[230px] animate-view-enter sm:right-6 sm:top-24 sm:max-w-[280px]"
+          aria-live="polite"
+        >
+          <div className="anime-speech-bubble px-3 py-2 text-left">
+            <div className="text-[10px] font-black uppercase tracking-wider text-red-600">
+              {rivalSpeech.speaker}
+            </div>
+            <div className="mt-0.5 text-xs font-black leading-snug text-slate-950 sm:text-sm">
+              “{rivalSpeech.text}”
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Top Compact Telemetry HUD */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 p-2.5 safe-top">

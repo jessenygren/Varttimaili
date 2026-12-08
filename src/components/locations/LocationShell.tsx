@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Settings } from 'lucide-react';
+import { useI18n } from '../../i18n/translations';
 import { useGameStore } from '../../store/useGameStore';
 
 interface LocationShellProps {
@@ -18,27 +19,47 @@ export function LocationShell({
   children,
 }: LocationShellProps) {
   const setLocation = useGameStore((s) => s.setLocation);
+  const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
+  const { t } = useI18n();
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 py-3 safe-bottom">
-      {/* Illustrated Comic-Book Location Header Banner */}
+    <div className="animate-view-enter mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-3 py-3 safe-bottom">
+      {/* Unified Anime Cel-Shaded Location Header Banner */}
       <div className="comic-card relative overflow-hidden">
-        <div className="relative h-40 w-full sm:h-52">
+        <div className="relative h-36 w-full sm:h-48">
           <img
             src={sceneImage}
             alt={title}
-            className="h-full w-full object-cover object-center"
+            className="anime-scene-img h-full w-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f17] via-[#0b0f17]/40 to-transparent" />
+          {/* Subtle anime cel diagonal light sheen */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-20"
+            style={{
+              background:
+                'linear-gradient(125deg, rgba(255,255,255,0.28) 0%, transparent 28%, transparent 72%, rgba(56,189,248,0.2) 100%)',
+            }}
+          />
 
-          {/* Floating Back to Map Comic Button */}
+          {/* Top Floating Controls: Back to Map + Settings */}
           <button
             type="button"
             onClick={() => setLocation('map')}
             className="comic-btn absolute left-3 top-3 flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-2 text-sm font-black text-slate-950 hover:bg-amber-300"
           >
             <ArrowLeft className="h-4 w-4 stroke-[3]" aria-hidden="true" />
-            <span>Takaisin kartalle</span>
+            <span>{t('backToMap')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            aria-label={t('settings')}
+            title={t('settings')}
+            className="comic-btn absolute right-3 top-3 flex h-[44px] w-[44px] items-center justify-center rounded-xl bg-slate-900/90 text-amber-300 hover:bg-slate-800 hover:text-white"
+          >
+            <Settings className="h-5 w-5" aria-hidden="true" />
           </button>
 
           {/* Bottom Title Plaque */}

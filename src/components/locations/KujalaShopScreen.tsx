@@ -26,9 +26,11 @@ import {
   useGameStore,
 } from '../../store/useGameStore';
 import { CarParts } from '../../types';
+import { useI18n } from '../../i18n/translations';
 import { LocationShell } from './LocationShell';
 
 export function KujalaShopScreen() {
+  const { tx } = useI18n();
   const money = useGameStore((s) => s.money);
   const day = useGameStore((s) => s.day);
   const cars = useGameStore((s) => s.cars);
@@ -54,6 +56,10 @@ export function KujalaShopScreen() {
           ? 'engines'
           : 'parts'
   );
+  const [partFilter, setPartFilter] = useState<
+    'all' | 'engine' | 'drivetrain' | 'tires' | 'weight'
+  >('all');
+  const [hideIncompatible, setHideIncompatible] = useState<boolean>(true);
 
   useEffect(() => {
     if (kujalaTab === 'repair') setTab('repair');
@@ -72,14 +78,21 @@ export function KujalaShopScreen() {
   ) => {
     if (!activeCar || !activeModel) return null;
     const equippedId = activeCar.parts[category];
+    const visibleOptions = options.filter((opt) => {
+      if (opt.price <= 0 || opt.aladdinOnly) return false;
+      if (hideIncompatible) {
+        const compat = getPartCompatibility(activeModel, activeCar, category, String(opt.id));
+        if (!compat.ok) return false;
+      }
+      return true;
+    });
+    if (visibleOptions.length === 0) return null;
 
     return (
       <section key={category} className="comic-card p-4">
         <h3 className="font-comic text-xl tracking-wide text-purple-300">{title}</h3>
         <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {options
-            .filter((opt) => opt.price > 0 && !opt.aladdinOnly)
-            .map((opt) => {
+          {visibleOptions.map((opt) => {
               const isEquipped = equippedId === opt.id;
               const inStockCount = ownedParts.filter(
                 (p) => p.category === category && p.partId === String(opt.id)
@@ -336,16 +349,78 @@ export function KujalaShopScreen() {
                   </button>
                 </div>
               )}
-              {renderPartCategory('Moottori / Ahdin', 'induction', INDUCTION_PARTS)}
-              {renderPartCategory('Pakoputkisto (Vaikuttaa myös ääneen!)', 'exhaust', EXHAUST_PARTS)}
-              {renderPartCategory('Vaihdelaatikko & Kytkin', 'gearbox', GEARBOX_PARTS)}
-              {renderPartCategory('Perä & Tasauspyörästö (Diff)', 'diff', DIFF_PARTS as unknown as PartOption<NonNullable<CarParts['diff']>>[])}
-              {renderPartCategory('Renkaat', 'tires', TIRE_PARTS)}
-              {renderPartCategory('Kevennys', 'weight', WEIGHT_PARTS)}
-              {renderPartCategory('Ilokaasu (NOS)', 'nos', NOS_PARTS)}
+              {/* v0.7 Beta: Clean Category Filter Pills + Hide Incompatible Toggle */}
+              <div className="comic-panel flex flex-wrap items-center justify-between gap-2 p-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      ['all', tx('Kaikki', 'All')],
+                      [
+                        'engine',
+                        activeModel.engineType === 'electric'
+                          ? tx('⚡ Sähkö / EV', '⚡ Electric / EV')
+                          : tx('Moottori & Ahdin', 'Engine & Boost'),
+                      ],
+                      ['drivetrain', tx('Vaihteisto & Perä', 'Gearbox & Diff')],
+                      ['tires', tx('Renkaat', 'Tires')],
+                      ['weight', tx('Kevennys', 'Weight')],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setPartFilter(id)}
+                      className={`comic-btn min-h-[44px] rounded-xl px-3 py-1.5 text-xs font-black transition ${
+                        partFilter === id
+                          ? 'bg-purple-500 text-white'
+                          : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setHideIncompatible((v) => !v)}
+                  className={`comic-btn min-h-[44px] rounded-xl px-3 py-1.5 text-xs font-black ${
+                    hideIncompatible
+                      ? 'bg-emerald-500 text-slate-950'
+                      : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  {hideIncompatible
+                    ? tx('✓ Vain sopivat osat', '✓ Compatible only')
+                    : tx('Näytä kaikki osat', 'Showing all parts')}
+                </button>
+              </div>
+
+              {(partFilter === 'all' || partFilter === 'engine') &&
+                renderPartCategory(tx('Moottori / Ahdin', 'Engine / Boost'), 'induction', INDUCTION_PARTS)}
+              {(partFilter === 'all' || partFilter === 'engine') &&
+                renderPartCategory(
+                  tx('Pakoputkisto (Vaikuttaa myös ääneen!)', 'Exhaust (Changes sound too!)'),
+                  'exhaust',
+                  EXHAUST_PARTS
+                )}
+              {(partFilter === 'all' || partFilter === 'drivetrain') &&
+                renderPartCategory(tx('Vaihdelaatikko & Kytkin', 'Gearbox & Clutch'), 'gearbox', GEARBOX_PARTS)}
+              {(partFilter === 'all' || partFilter === 'drivetrain') &&
+                renderPartCategory(
+                  tx('Perä & Tasauspyörästö (Diff)', 'Rear End & Diff'),
+                  'diff',
+                  DIFF_PARTS as unknown as PartOption<NonNullable<CarParts['diff']>>[]
+                )}
+              {(partFilter === 'all' || partFilter === 'tires') &&
+                renderPartCategory(tx('Renkaat', 'Tires'), 'tires', TIRE_PARTS)}
+              {(partFilter === 'all' || partFilter === 'weight') &&
+                renderPartCategory(tx('Kevennys', 'Weight Reduction'), 'weight', WEIGHT_PARTS)}
+              {(partFilter === 'all' || partFilter === 'engine') &&
+                renderPartCategory(tx('Ilokaasu (NOS)', 'Nitrous (NOS)'), 'nos', NOS_PARTS)}
 
               {/* Modulaariset lisäviritysosat (ostetaan varastoon, asennetaan tallin slotteihin!) */}
-              {activeModel.engineType === 'electric' ? (
+              {(partFilter === 'all' || partFilter === 'engine') &&
+                (activeModel.engineType === 'electric' ? (
                 <section className="comic-card p-4">
                   <h3 className="font-comic text-xl tracking-wide text-cyan-300">
                     ⚡ Sähköauton (EV) modulaariset osat (Invertteri, BMS, Moottori, Akku)
@@ -460,9 +535,10 @@ export function KujalaShopScreen() {
                     )}
                   </div>
                 </section>
-              )}
+              ))}
 
               {/* Ostettavat kevennysosat (Kuppipenkki, Konepelti, Lexan-lasit, Putkikeula) */}
+              {(partFilter === 'all' || partFilter === 'weight') && (
               <section className="comic-card p-4">
                 <h3 className="font-comic text-xl tracking-wide text-sky-300">
                   🪶 Kevyet koriosat & sisustan kilpaosat
@@ -513,6 +589,7 @@ export function KujalaShopScreen() {
                   })}
                 </div>
               </section>
+              )}
             </div>
           )}
 

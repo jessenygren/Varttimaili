@@ -11,6 +11,7 @@ import {
   Map,
   Moon,
   RotateCcw,
+  Settings,
   Trophy,
   Volume2,
   VolumeX,
@@ -23,6 +24,7 @@ import { WEATHER_DATA } from '../data/world';
 import { audioEngine } from '../engine/audioEngine';
 import { checkDivisionEligibility } from '../engine/carRating';
 import { computeCarSpecs } from '../engine/carSpecs';
+import { useI18n } from '../i18n/translations';
 import { getCarBrokenReason, useGameStore } from '../store/useGameStore';
 import { CarClassBadge } from './CarClassBadge';
 import { RivalAvatar } from './art/RivalAvatar';
@@ -52,6 +54,8 @@ export function TopStatusBar() {
   const setGarageTab = useGameStore((s) => s.setGarageTab);
   const setCalendarOpen = useGameStore((s) => s.setCalendarOpen);
   const setGuideOpen = useGameStore((s) => s.setGuideOpen);
+  const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
+  const { t, tx } = useI18n();
   const weather = useGameStore((s) => s.weather);
   const sleepNextDay = useGameStore((s) => s.sleepNextDay);
   const [focusInfoOpen, setFocusInfoOpen] = useState(false);
@@ -371,28 +375,40 @@ export function TopStatusBar() {
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
+                    setSettingsOpen(true);
+                  }}
+                  className="comic-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-2.5 py-1.5 font-black text-slate-950"
+                >
+                  <Settings className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('settings')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
                     setGuideOpen(true);
                   }}
-                  className="comic-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-2.5 py-1.5 font-black text-amber-300"
+                  className="comic-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-2.5 py-1.5 font-black text-amber-300"
                 >
                   <HelpCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>Ohjeet &amp; Patch</span>
+                  <span>{tx('Ohjeet & Patch', 'Guide & Patch')}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleToggleMute}
-                  className="comic-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-2.5 py-1.5 font-black text-slate-200"
+                  className="comic-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-2.5 py-1.5 font-black text-slate-200"
                 >
                   {muted ? (
                     <>
                       <VolumeX className="h-4 w-4 text-red-400" aria-hidden="true" />
-                      <span>Äänet pois</span>
+                      <span>{tx('Äänet pois', 'Sound off')}</span>
                     </>
                   ) : (
                     <>
                       <Volume2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                      <span>Äänet päällä</span>
+                      <span>{tx('Äänet päällä', 'Sound on')}</span>
                     </>
                   )}
                 </button>
@@ -403,10 +419,10 @@ export function TopStatusBar() {
                     setMobileMenuOpen(false);
                     resetDialogRef.current?.showModal();
                   }}
-                  className="comic-btn flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-red-950/80 px-2.5 py-1.5 font-black text-red-300"
+                  className="comic-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-red-950/80 px-2.5 py-1.5 font-black text-red-300"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  <span>Uusi ura</span>
+                  <span>{tx('Uusi ura', 'New Career')}</span>
                 </button>
               </div>
             </div>
@@ -794,10 +810,10 @@ export function TopStatusBar() {
                   ? 'bg-emerald-400 text-slate-950'
                   : 'bg-emerald-600 text-white hover:bg-emerald-500'
               }`}
-              title="Palaa Lahden kartalle"
+              title={t('backToMap')}
             >
               <Map className="h-4 w-4" aria-hidden="true" />
-              <span>Kartta</span>
+              <span>{t('map')}</span>
             </button>
 
             {/* Netti / Puhelin shortcut button */}
@@ -812,7 +828,7 @@ export function TopStatusBar() {
               title="Naamakirja, roti.tori, verkkoauto.auto & verkkokaupat"
             >
               <Globe className="h-4 w-4" aria-hidden="true" />
-              <span>Netti</span>
+              <span>{t('netti')}</span>
               {pendingDeliveries.length > 0 && (
                 <span className="rounded-full bg-amber-400 px-1.5 text-[10px] font-black text-slate-950">
                   {pendingDeliveries.length}
@@ -820,12 +836,26 @@ export function TopStatusBar() {
               )}
             </button>
 
+            {/* Settings button */}
+            <button
+              type="button"
+              onClick={() => {
+                audioEngine.playUiClick('button');
+                setSettingsOpen(true);
+              }}
+              aria-label={t('settings')}
+              title={t('settings')}
+              className="comic-btn flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800 text-amber-300 hover:bg-amber-400 hover:text-slate-950"
+            >
+              <Settings className="h-4 w-4" aria-hidden="true" />
+            </button>
+
             {/* Help / Guide button */}
             <button
               type="button"
               onClick={() => setGuideOpen(true)}
-              aria-label="Avaa peliohjeet"
-              title="Peliohjeet"
+              aria-label={t('guide')}
+              title={t('guide')}
               className="comic-btn flex h-9 w-9 items-center justify-center rounded-xl bg-slate-800 text-amber-300 hover:bg-amber-400 hover:text-slate-950"
             >
               <HelpCircle className="h-4 w-4" aria-hidden="true" />
