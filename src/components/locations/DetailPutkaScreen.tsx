@@ -11,6 +11,7 @@ import {
   SunDim,
 } from 'lucide-react';
 import { getCarModel, PAINT_COLORS } from '../../data/cars';
+import { DATA_TRANSLATIONS_EN } from '../../i18n/dataTranslationsEn';
 import { useGameStore } from '../../store/useGameStore';
 import { useI18n } from '../../i18n/translations';
 import { CustomWheelStyleId, HeadlightTypeId, LiveryWrapId, WindowTintId } from '../../types';
@@ -85,18 +86,20 @@ function hexToHsl(hex: string): { h: number; s: number; l: number } {
 const WHEEL_OPTIONS: Array<{
   id: CustomWheelStyleId;
   name: string;
+  nameEn: string;
   desc: string;
+  descEn: string;
   price: number;
 }> = [
-  { id: 'stock', name: 'Vakiovanteet', desc: 'Alkuperäiset mallikohtaiset vanteet', price: 80 },
-  { id: 'steel', name: 'Peltivanteet / Retro', desc: 'Klassiset peltivanteet pölykapseleilla', price: 180 },
-  { id: 'alloy', name: '5-puolaiset Kevytmetallit', desc: 'Urheilulliset 5-puolaiset aluvanteet', price: 380 },
-  { id: 'inca', name: 'Retro 3-puolaiset Turbiinit', desc: 'Ikoninen 80-luvun kolmipuolainen tyyli', price: 490 },
-  { id: 'muscle', name: 'Jenkki-Cragar + Valkotekstit', desc: 'Kromivanteet valkotekstirenkailla', price: 590 },
-  { id: 'ev_aero', name: 'Modernit Aero-vanteet', desc: 'Uuden sukupolven aerodynaamiset vanteet', price: 620 },
-  { id: 'bbs', name: 'BBS Mesh / Hunajakenno', desc: 'Klassiset monipuolaiset kisavanteet', price: 650 },
-  { id: 'fuchs', name: 'Klassiset Fuchs-vanteet', desc: 'Legendaariset taotut terälehtivanteet', price: 720 },
-  { id: 'slick', name: 'Hoosier Drag-sliksit', desc: 'Paksut kiihdytyssliksit keltaisella tekstillä', price: 850 },
+  { id: 'stock', name: 'Vakiovanteet', nameEn: 'Stock Wheels', desc: 'Alkuperäiset mallikohtaiset vanteet', descEn: 'Original factory model-specific wheels', price: 80 },
+  { id: 'steel', name: 'Peltivanteet / Retro', nameEn: 'Retro Steelies', desc: 'Klassiset peltivanteet pölykapseleilla', descEn: 'Classic steel wheels with hubcaps', price: 180 },
+  { id: 'alloy', name: '5-puolaiset Kevytmetallit', nameEn: '5-Spoke Alloys', desc: 'Urheilulliset 5-puolaiset aluvanteet', descEn: 'Sporty 5-spoke aluminum wheels', price: 380 },
+  { id: 'inca', name: 'Retro 3-puolaiset Turbiinit', nameEn: 'Retro 3-Spoke Turbines', desc: 'Ikoninen 80-luvun kolmipuolainen tyyli', descEn: 'Iconic 80s 3-spoke turbine style', price: 490 },
+  { id: 'muscle', name: 'Jenkki-Cragar + Valkotekstit', nameEn: 'Cragar Muscle + White Letters', desc: 'Kromivanteet valkotekstirenkailla', descEn: 'Chrome muscle rims with raised white-letter tires', price: 590 },
+  { id: 'ev_aero', name: 'Modernit Aero-vanteet', nameEn: 'Modern Aero Wheels', desc: 'Uuden sukupolven aerodynaamiset vanteet', descEn: 'Next-gen aerodynamic EV wheels', price: 620 },
+  { id: 'bbs', name: 'BBS Mesh / Hunajakenno', nameEn: 'BBS Mesh / Honeycomb', desc: 'Klassiset monipuolaiset kisavanteet', descEn: 'Classic multi-spoke mesh race wheels', price: 650 },
+  { id: 'fuchs', name: 'Klassiset Fuchs-vanteet', nameEn: 'Classic Fuchs Wheels', desc: 'Legendaariset taotut terälehtivanteet', descEn: 'Legendary forged petal-spoke wheels', price: 720 },
+  { id: 'slick', name: 'Hoosier Drag-sliksit', nameEn: 'Hoosier Drag Slicks', desc: 'Paksut kiihdytyssliksit keltaisella tekstillä', descEn: 'Meaty drag slicks with yellow sidewall lettering', price: 850 },
 ];
 
 const RIM_COLOR_OPTIONS: Array<{ name: string; hex: string }> = [
@@ -111,46 +114,53 @@ const RIM_COLOR_OPTIONS: Array<{ name: string; hex: string }> = [
 const WRAP_OPTIONS: Array<{
   id: LiveryWrapId;
   name: string;
+  nameEn: string;
   desc: string;
+  descEn: string;
   price: number;
   swatch: string;
 }> = [
-  { id: 'none', name: 'Ei teippausta (Poisto)', desc: 'Puhdas alkuperäinen maalipinta', price: 50, swatch: '#334155' },
-  { id: 'racing_stripes', name: 'Kisaraidat', desc: 'Klassinen valko-keltainen vauhtiraita kyljessä', price: 350, swatch: '#facc15' },
-  { id: 'rally_stripe', name: 'Ralliraidat (Tri-Color)', desc: 'Sini-puna-taivaansiniset vinot ralliraidat', price: 420, swatch: '#38bdf8' },
-  { id: 'two_tone_black', name: 'Kaksivärinen musta helma', desc: 'Sporttinen kiiltomusta alaosa', price: 450, swatch: '#0f172a' },
-  { id: 'side_flames', name: 'Liekkiteippaus', desc: 'Kuumat oranssinkeltaiset hot-rod-liekit!', price: 480, swatch: '#f97316' },
-  { id: 'carbon_hood', name: 'Hiilikuitukonepelti-teippi', desc: 'Tumma kuituteippaus konepellille', price: 550, swatch: '#1e293b' },
+  { id: 'none', name: 'Ei teippausta (Poisto)', nameEn: 'No Wrap (Remove)', desc: 'Puhdas alkuperäinen maalipinta', descEn: 'Clean bare paint finish', price: 50, swatch: '#334155' },
+  { id: 'racing_stripes', name: 'Kisaraidat', nameEn: 'Racing Stripes', desc: 'Klassinen valko-keltainen vauhtiraita kyljessä', descEn: 'Classic white-and-yellow side speed stripe', price: 350, swatch: '#facc15' },
+  { id: 'rally_stripe', name: 'Ralliraidat (Tri-Color)', nameEn: 'Tri-Color Rally Stripes', desc: 'Sini-puna-taivaansiniset vinot ralliraidat', descEn: 'Angled blue, red & sky-blue motorsport stripes', price: 420, swatch: '#38bdf8' },
+  { id: 'two_tone_black', name: 'Kaksivärinen musta helma', nameEn: 'Two-Tone Gloss Black Skirt', desc: 'Sporttinen kiiltomusta alaosa', descEn: 'Sporty gloss black lower body accent', price: 450, swatch: '#0f172a' },
+  { id: 'side_flames', name: 'Liekkiteippaus', nameEn: 'Hot-Rod Side Flames', desc: 'Kuumat oranssinkeltaiset hot-rod-liekit!', descEn: 'Blazing orange-yellow hot-rod flames!', price: 480, swatch: '#f97316' },
+  { id: 'carbon_hood', name: 'Hiilikuitukonepelti-teippi', nameEn: 'Carbon Fiber Hood Wrap', desc: 'Tumma kuituteippaus konepellille', descEn: 'Dark carbon-weave hood vinyl wrap', price: 550, swatch: '#1e293b' },
 ];
 
 const TINT_OPTIONS: Array<{
   id: WindowTintId;
   name: string;
+  nameEn: string;
   desc: string;
+  descEn: string;
   price: number;
   swatch: string;
 }> = [
-  { id: 'none', name: 'Kirkkaat vakiolasit', desc: 'Kalvojen poisto — alkuperäinen kirkkaus', price: 50, swatch: '#7dd3fc' },
-  { id: 'light', name: 'Kevyt tummennus (35 %)', desc: 'Tyylikäs mieto savukalvo', price: 180, swatch: '#334155' },
-  { id: 'dark', name: 'Tumma tummennus (15 %)', desc: 'Kunnon yksityisyyslasit kadulle', price: 240, swatch: '#0f172a' },
-  { id: 'limo', name: 'Jätesäkki / Limo (5 %)', desc: 'Sysimustat lasit — ei näy sisälle!', price: 320, swatch: '#020617' },
+  { id: 'none', name: 'Kirkkaat vakiolasit', nameEn: 'Clear Stock Glass', desc: 'Kalvojen poisto — alkuperäinen kirkkaus', descEn: 'Tint removal — original clear glass', price: 50, swatch: '#7dd3fc' },
+  { id: 'light', name: 'Kevyt tummennus (35 %)', nameEn: 'Light Tint (35%)', desc: 'Tyylikäs mieto savukalvo', descEn: 'Subtle, clean smoked tint film', price: 180, swatch: '#334155' },
+  { id: 'dark', name: 'Tumma tummennus (15 %)', nameEn: 'Dark Tint (15%)', desc: 'Kunnon yksityisyyslasit kadulle', descEn: 'Deep street privacy tint', price: 240, swatch: '#0f172a' },
+  { id: 'limo', name: 'Jätesäkki / Limo (5 %)', nameEn: 'Limo Black (5%)', desc: 'Sysimustat lasit — ei näy sisälle!', descEn: 'Pitch-black windows — zero visibility inside!', price: 320, swatch: '#020617' },
 ];
 
 const HEADLIGHT_OPTIONS: Array<{
   id: HeadlightTypeId;
   name: string;
+  nameEn: string;
   desc: string;
+  descEn: string;
   price: number;
   swatch: string;
 }> = [
-  { id: 'halogen', name: 'Vakio Halogeeni', desc: 'Perinteinen lämmin hehkulamppuvalo', price: 80, swatch: '#fef08a' },
-  { id: 'kusivalot', name: 'Kusivalot (3000K)', desc: 'Klassiset keltaiset ralli- & ranskalaisvalot!', price: 140, swatch: '#eab308' },
-  { id: 'xenon', name: 'Xenon (6000K)', desc: 'Jäätävän sinertävä ja pitkälle kantava keila', price: 220, swatch: '#38bdf8' },
-  { id: 'led', name: 'Kirkas LED (8000K)', desc: 'Huippukirkas valkoinen päivänvalokeila', price: 290, swatch: '#ffffff' },
+  { id: 'halogen', name: 'Vakio Halogeeni', nameEn: 'Stock Halogen', desc: 'Perinteinen lämmin hehkulamppuvalo', descEn: 'Traditional warm halogen beam', price: 80, swatch: '#fef08a' },
+  { id: 'kusivalot', name: 'Kusivalot (3000K)', nameEn: 'JDM Yellow (3000K)', desc: 'Klassiset keltaiset ralli- & ranskalaisvalot!', descEn: 'Classic yellow rally & French-style headlights!', price: 140, swatch: '#eab308' },
+  { id: 'xenon', name: 'Xenon (6000K)', nameEn: 'Xenon HID (6000K)', desc: 'Jäätävän sinertävä ja pitkälle kantava keila', descEn: 'Crisp ice-blue long-range beam', price: 220, swatch: '#38bdf8' },
+  { id: 'led', name: 'Kirkas LED (8000K)', nameEn: 'Bright LED (8000K)', desc: 'Huippukirkas valkoinen päivänvalokeila', descEn: 'Ultra-bright white daylight beam', price: 290, swatch: '#ffffff' },
 ];
 
 export function DetailPutkaScreen() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
+  const trData = (s: string) => (lang === 'en' ? (DATA_TRANSLATIONS_EN[s] ?? s) : s);
   const money = useGameStore((s) => s.money);
   const cars = useGameStore((s) => s.cars);
   const activeCarId = useGameStore((s) => s.activeCarId);
@@ -221,16 +231,21 @@ export function DetailPutkaScreen() {
       {!activeCar || !activeModel ? (
         <div className="comic-card p-6 text-center">
           <Car className="mx-auto h-10 w-10 text-pink-400" aria-hidden="true" />
-          <h2 className="mt-2 font-comic text-2xl text-white">Ei autoa maalauskopissa!</h2>
+          <h2 className="mt-2 font-comic text-2xl text-white">
+            {tx('Ei autoa maalauskopissa!', 'No Car in the Paint Booth!')}
+          </h2>
           <p className="mt-1 text-xs text-slate-300">
-            Hae ensin auto autokaupasta tai Verkkoautosta, niin laitetaan pinta kuntoon.
+            {tx(
+              'Hae ensin auto autokaupasta tai Verkkoautosta, niin laitetaan pinta kuntoon.',
+              'Buy a car from the dealership or verkkoauto.auto first, then bring it in for detailing.'
+            )}
           </p>
           <button
             type="button"
             onClick={() => setLocation('laune')}
             className="comic-btn mt-4 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-950"
           >
-            Launeen Autokauppaan →
+            {tx('Launeen Autokauppaan →', 'Go to Laune Dealership →')}
           </button>
         </div>
       ) : (
@@ -262,19 +277,28 @@ export function DetailPutkaScreen() {
                 <span className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200">
                   {tx('Vanteet:', 'Wheels:')}{' '}
                   <strong className="text-pink-300">
-                    {WHEEL_OPTIONS.find((w) => w.id === (previewWheel ?? activeCar.customWheelStyle ?? 'stock'))?.name}
+                    {(() => {
+                      const opt = WHEEL_OPTIONS.find((w) => w.id === (previewWheel ?? activeCar.customWheelStyle ?? 'stock'));
+                      return opt ? (lang === 'en' ? opt.nameEn : opt.name) : '';
+                    })()}
                   </strong>
                 </span>
                 <span className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200">
                   {tx('Teippi:', 'Wrap:')}{' '}
                   <strong className="text-amber-300">
-                    {WRAP_OPTIONS.find((w) => w.id === (previewWrap ?? activeCar.liveryWrap ?? 'none'))?.name}
+                    {(() => {
+                      const opt = WRAP_OPTIONS.find((w) => w.id === (previewWrap ?? activeCar.liveryWrap ?? 'none'));
+                      return opt ? (lang === 'en' ? opt.nameEn : opt.name) : '';
+                    })()}
                   </strong>
                 </span>
                 <span className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200">
                   {tx('Valot:', 'Lights:')}{' '}
                   <strong className="text-yellow-300">
-                    {HEADLIGHT_OPTIONS.find((h) => h.id === (previewLight ?? activeCar.headlightType ?? 'halogen'))?.name}
+                    {(() => {
+                      const opt = HEADLIGHT_OPTIONS.find((h) => h.id === (previewLight ?? activeCar.headlightType ?? 'halogen'));
+                      return opt ? (lang === 'en' ? opt.nameEn : opt.name) : '';
+                    })()}
                   </strong>
                 </span>
               </div>
@@ -296,8 +320,10 @@ export function DetailPutkaScreen() {
 
             {(activeCar.rustLevel ?? 0) > 0.12 && (
               <div className="rounded-xl border border-amber-500/40 bg-amber-950/50 px-3 py-2 text-xs font-bold text-amber-200">
-                💡 Autossa näkyy ruostetta! Ylimaalaus (250 €) poistaa ruosteet kokonaan ja palauttaa
-                kiillon.
+                {tx(
+                  '💡 Autossa näkyy ruostetta! Ylimaalaus (250 €) poistaa ruosteet kokonaan ja palauttaa kiillon.',
+                  '💡 Rust spotted on the bodywork! A full respray (250 €) removes all rust and restores the shine.'
+                )}
               </div>
             )}
           </div>
@@ -314,7 +340,7 @@ export function DetailPutkaScreen() {
               }`}
             >
               <Paintbrush className="h-4 w-4" aria-hidden="true" />
-              <span>Maalaus</span>
+              <span>{tx('Maalaus', 'Paint')}</span>
             </button>
             <button
               type="button"
@@ -326,7 +352,7 @@ export function DetailPutkaScreen() {
               }`}
             >
               <CircleDot className="h-4 w-4" aria-hidden="true" />
-              <span>Vanteet</span>
+              <span>{tx('Vanteet', 'Wheels')}</span>
             </button>
             <button
               type="button"
@@ -338,7 +364,7 @@ export function DetailPutkaScreen() {
               }`}
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span>Teippaukset</span>
+              <span>{tx('Teippaukset', 'Wraps')}</span>
             </button>
             <button
               type="button"
@@ -350,7 +376,7 @@ export function DetailPutkaScreen() {
               }`}
             >
               <SunDim className="h-4 w-4" aria-hidden="true" />
-              <span>Tummennus</span>
+              <span>{tx('Tummennus', 'Window Tint')}</span>
             </button>
             <button
               type="button"
@@ -362,7 +388,7 @@ export function DetailPutkaScreen() {
               }`}
             >
               <Lightbulb className="h-4 w-4" aria-hidden="true" />
-              <span>Ajovalot</span>
+              <span>{tx('Ajovalot', 'Headlights')}</span>
             </button>
           </div>
 
@@ -402,7 +428,7 @@ export function DetailPutkaScreen() {
                       max={360}
                       value={hue}
                       onChange={(e) => setHue(Number(e.target.value))}
-                      aria-label="Maalin sävy"
+                      aria-label={tx('Maalin sävy', 'Paint hue')}
                       className="h-3 w-full cursor-pointer appearance-none rounded-full border border-slate-950"
                       style={{
                         background:
@@ -423,7 +449,7 @@ export function DetailPutkaScreen() {
                       max={100}
                       value={sat}
                       onChange={(e) => setSat(Number(e.target.value))}
-                      aria-label="Maalin kylläisyys"
+                      aria-label={tx('Maalin kylläisyys', 'Paint saturation')}
                       className="h-3 w-full cursor-pointer appearance-none rounded-full border border-slate-950"
                       style={{
                         background: `linear-gradient(to right, ${hslToHex(hue, 0, light)}, ${hslToHex(hue, 100, light)})`,
@@ -443,7 +469,7 @@ export function DetailPutkaScreen() {
                       max={92}
                       value={light}
                       onChange={(e) => setLight(Number(e.target.value))}
-                      aria-label="Maalin kirkkaus"
+                      aria-label={tx('Maalin kirkkaus', 'Paint lightness')}
                       className="h-3 w-full cursor-pointer appearance-none rounded-full border border-slate-950"
                       style={{
                         background: `linear-gradient(to right, #0f172a, ${hslToHex(hue, sat, 50)}, #f8fafc)`,
@@ -458,7 +484,10 @@ export function DetailPutkaScreen() {
                   onClick={() => paintCar(activeCar.instanceId, customHex)}
                   className="comic-btn mt-4 min-h-[48px] w-full rounded-xl bg-pink-400 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-pink-300 disabled:bg-slate-800 disabled:text-slate-500"
                 >
-                  🎨 Maalaa auto tällä sävyllä ({customHex.toUpperCase()} • 250 €)
+                  {tx(
+                    `🎨 Maalaa auto tällä sävyllä (${customHex.toUpperCase()} • 250 €)`,
+                    `🎨 Paint Car This Color (${customHex.toUpperCase()} • 250 €)`
+                  )}
                 </button>
               </div>
 
@@ -467,7 +496,7 @@ export function DetailPutkaScreen() {
                 <div className="comic-card p-4">
                   <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-300">
                     <Clock className="h-4 w-4" aria-hidden="true" />
-                    <span>Viimeksi käytetyt maalit</span>
+                    <span>{tx('Viimeksi käytetyt maalit', 'Recently Used Paints')}</span>
                   </div>
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     {recentPaintColors.map((hex) => (
@@ -475,7 +504,7 @@ export function DetailPutkaScreen() {
                         key={hex}
                         type="button"
                         onClick={() => loadHexIntoSliders(hex)}
-                        title={`Valitse viimeksi käytetty sävy ${hex}`}
+                        title={tx(`Valitse viimeksi käytetty sävy ${hex}`, `Select recently used color ${hex}`)}
                         className={`comic-btn flex items-center gap-2 rounded-xl bg-slate-900 px-2.5 py-1.5 text-xs font-mono font-bold text-slate-200 hover:bg-slate-800 ${
                           customHex.toLowerCase() === hex.toLowerCase() ? 'ring-2 ring-pink-400' : ''
                         }`}
@@ -494,11 +523,13 @@ export function DetailPutkaScreen() {
               {/* Classic Preset Colors */}
               <div className="comic-card p-4">
                 <h3 className="font-comic text-lg tracking-wide text-slate-200">
-                  Valmiit värisävyt (Presetit)
+                  {tx('Valmiit värisävyt (Presetit)', 'Paint Presets')}
                 </h3>
                 <p className="text-[11px] text-slate-400">
-                  Klikkaa presettiä esikatsellaksesi ja hienosäädä halutessasi yllä olevilla
-                  liukusäätimillä.
+                  {tx(
+                    'Klikkaa presettiä esikatsellaksesi ja hienosäädä halutessasi yllä olevilla liukusäätimillä.',
+                    'Click any preset to preview and fine-tune with the sliders above.'
+                  )}
                 </p>
                 <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
                   {PAINT_COLORS.map((p) => {
@@ -518,7 +549,7 @@ export function DetailPutkaScreen() {
                         >
                           {isSelected && <Check className="h-4 w-4 text-white drop-shadow" />}
                         </span>
-                        <span className="text-[11px] font-black text-slate-200">{p.name}</span>
+                        <span className="text-[11px] font-black text-slate-200">{trData(p.name)}</span>
                       </button>
                     );
                   })}
@@ -533,7 +564,7 @@ export function DetailPutkaScreen() {
               {/* Rim Color Picker */}
               <div className="comic-card p-4">
                 <div className="text-xs font-black uppercase tracking-wider text-emerald-300">
-                  Vanteiden väri (esikatselu yllä)
+                  {tx('Vanteiden väri (esikatselu yllä)', 'Rim Color (live preview above)')}
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {RIM_COLOR_OPTIONS.map((rc) => (
@@ -549,7 +580,7 @@ export function DetailPutkaScreen() {
                         className="h-4 w-4 rounded-full border-2 border-slate-950"
                         style={{ backgroundColor: rc.hex }}
                       />
-                      <span>{rc.name}</span>
+                      <span>{trData(rc.name)}</span>
                     </button>
                   ))}
                 </div>
@@ -561,16 +592,17 @@ export function DetailPutkaScreen() {
                   const isCurrent =
                     (activeCar.customWheelStyle ?? 'stock') === w.id &&
                     (activeCar.customWheelColor ?? '#e2e8f0') === selectedRimColor;
+                  const label = lang === 'en' ? w.nameEn : w.name;
                   return (
                     <div key={w.id} className="comic-card flex flex-col justify-between p-4">
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-comic text-lg tracking-wide text-white">{w.name}</h3>
+                          <h3 className="font-comic text-lg tracking-wide text-white">{label}</h3>
                           <span className="font-mono text-sm font-black text-emerald-400">
                             {w.price} €
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-slate-300">{w.desc}</p>
+                        <p className="mt-1 text-xs text-slate-300">{lang === 'en' ? w.descEn : w.desc}</p>
                       </div>
                       <div className="mt-3 flex gap-2">
                         <button
@@ -583,7 +615,7 @@ export function DetailPutkaScreen() {
                           }`}
                         >
                           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Esikatsele</span>
+                          <span>{tx('Esikatsele', 'Preview')}</span>
                         </button>
                         <button
                           type="button"
@@ -596,13 +628,13 @@ export function DetailPutkaScreen() {
                                 customWheelColor: w.id === 'stock' ? undefined : selectedRimColor,
                               },
                               w.price,
-                              w.name
+                              label
                             );
                             if (ok) setPreviewWheel(null);
                           }}
                           className="comic-btn min-h-[42px] flex-1 rounded-xl bg-emerald-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-emerald-300 disabled:bg-slate-800 disabled:text-slate-500"
                         >
-                          {isCurrent ? '✓ Asennettu' : `Osta (${w.price} €)`}
+                          {isCurrent ? tx('✓ Asennettu', '✓ Installed') : tx(`Osta (${w.price} €)`, `Buy (${w.price} €)`)}
                         </button>
                       </div>
                     </div>
@@ -617,6 +649,7 @@ export function DetailPutkaScreen() {
             <div className="grid gap-3 sm:grid-cols-2">
               {WRAP_OPTIONS.map((opt) => {
                 const isCurrent = (activeCar.liveryWrap ?? 'none') === opt.id;
+                const label = lang === 'en' ? opt.nameEn : opt.name;
                 return (
                   <div key={opt.id} className="comic-card flex flex-col justify-between p-4">
                     <div>
@@ -627,14 +660,14 @@ export function DetailPutkaScreen() {
                             style={{ backgroundColor: opt.swatch }}
                           />
                           <h3 className="font-comic text-lg tracking-wide text-white">
-                            {opt.name}
+                            {label}
                           </h3>
                         </div>
                         <span className="font-mono text-sm font-black text-emerald-400">
                           {opt.price} €
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-300">{opt.desc}</p>
+                      <p className="mt-1 text-xs text-slate-300">{lang === 'en' ? opt.descEn : opt.desc}</p>
                     </div>
                     <div className="mt-3 flex gap-2">
                       <button
@@ -647,7 +680,7 @@ export function DetailPutkaScreen() {
                         }`}
                       >
                         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Esikatsele</span>
+                        <span>{tx('Esikatsele', 'Preview')}</span>
                       </button>
                       <button
                         type="button"
@@ -657,13 +690,13 @@ export function DetailPutkaScreen() {
                             activeCar.instanceId,
                             { liveryWrap: opt.id },
                             opt.price,
-                            opt.name
+                            label
                           );
                           if (ok) setPreviewWrap(null);
                         }}
                         className="comic-btn min-h-[42px] flex-1 rounded-xl bg-amber-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-amber-300 disabled:bg-slate-800 disabled:text-slate-500"
                       >
-                        {isCurrent ? '✓ Asennettu' : `Asenna (${opt.price} €)`}
+                        {isCurrent ? tx('✓ Asennettu', '✓ Installed') : tx(`Asenna (${opt.price} €)`, `Install (${opt.price} €)`)}
                       </button>
                     </div>
                   </div>
@@ -677,6 +710,7 @@ export function DetailPutkaScreen() {
             <div className="grid gap-3 sm:grid-cols-2">
               {TINT_OPTIONS.map((opt) => {
                 const isCurrent = (activeCar.windowTint ?? 'none') === opt.id;
+                const label = lang === 'en' ? opt.nameEn : opt.name;
                 return (
                   <div key={opt.id} className="comic-card flex flex-col justify-between p-4">
                     <div>
@@ -687,14 +721,14 @@ export function DetailPutkaScreen() {
                             style={{ backgroundColor: opt.swatch }}
                           />
                           <h3 className="font-comic text-lg tracking-wide text-white">
-                            {opt.name}
+                            {label}
                           </h3>
                         </div>
                         <span className="font-mono text-sm font-black text-emerald-400">
                           {opt.price} €
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-300">{opt.desc}</p>
+                      <p className="mt-1 text-xs text-slate-300">{lang === 'en' ? opt.descEn : opt.desc}</p>
                     </div>
                     <div className="mt-3 flex gap-2">
                       <button
@@ -707,7 +741,7 @@ export function DetailPutkaScreen() {
                         }`}
                       >
                         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Esikatsele</span>
+                        <span>{tx('Esikatsele', 'Preview')}</span>
                       </button>
                       <button
                         type="button"
@@ -717,13 +751,15 @@ export function DetailPutkaScreen() {
                             activeCar.instanceId,
                             { windowTint: opt.id },
                             opt.price,
-                            opt.name
+                            label
                           );
                           if (ok) setPreviewTint(null);
                         }}
                         className="comic-btn min-h-[42px] flex-1 rounded-xl bg-sky-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-sky-300 disabled:bg-slate-800 disabled:text-slate-500"
                       >
-                        {isCurrent ? '✓ Asennettu' : `Asenna kalvot (${opt.price} €)`}
+                        {isCurrent
+                          ? tx('✓ Asennettu', '✓ Installed')
+                          : tx(`Asenna kalvot (${opt.price} €)`, `Install Tint (${opt.price} €)`)}
                       </button>
                     </div>
                   </div>
@@ -737,6 +773,7 @@ export function DetailPutkaScreen() {
             <div className="grid gap-3 sm:grid-cols-2">
               {HEADLIGHT_OPTIONS.map((opt) => {
                 const isCurrent = (activeCar.headlightType ?? 'halogen') === opt.id;
+                const label = lang === 'en' ? opt.nameEn : opt.name;
                 return (
                   <div key={opt.id} className="comic-card flex flex-col justify-between p-4">
                     <div>
@@ -747,14 +784,14 @@ export function DetailPutkaScreen() {
                             style={{ backgroundColor: opt.swatch }}
                           />
                           <h3 className="font-comic text-lg tracking-wide text-white">
-                            {opt.name}
+                            {label}
                           </h3>
                         </div>
                         <span className="font-mono text-sm font-black text-emerald-400">
                           {opt.price} €
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-300">{opt.desc}</p>
+                      <p className="mt-1 text-xs text-slate-300">{lang === 'en' ? opt.descEn : opt.desc}</p>
                     </div>
                     <div className="mt-3 flex gap-2">
                       <button
@@ -767,7 +804,7 @@ export function DetailPutkaScreen() {
                         }`}
                       >
                         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Esikatsele</span>
+                        <span>{tx('Esikatsele', 'Preview')}</span>
                       </button>
                       <button
                         type="button"
@@ -777,13 +814,15 @@ export function DetailPutkaScreen() {
                             activeCar.instanceId,
                             { headlightType: opt.id },
                             opt.price,
-                            opt.name
+                            label
                           );
                           if (ok) setPreviewLight(null);
                         }}
                         className="comic-btn min-h-[42px] flex-1 rounded-xl bg-yellow-300 px-3 py-2 text-xs font-black text-slate-950 hover:bg-yellow-200 disabled:bg-slate-800 disabled:text-slate-500"
                       >
-                        {isCurrent ? '✓ Asennettu' : `Vaihda valot (${opt.price} €)`}
+                        {isCurrent
+                          ? tx('✓ Asennettu', '✓ Installed')
+                          : tx(`Vaihda valot (${opt.price} €)`, `Install Lights (${opt.price} €)`)}
                       </button>
                     </div>
                   </div>

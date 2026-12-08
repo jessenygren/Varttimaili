@@ -14,7 +14,30 @@ import {
 } from '../../data/ruplapotti';
 import { audioEngine } from '../../engine/audioEngine';
 import { triggerUiFx } from '../../engine/uiFx';
+import { useI18n } from '../../i18n/translations';
 import { useGameStore } from '../../store/useGameStore';
+
+const COMBO_LABEL_EN: Record<string, string> = {
+  '3x_star': '3× Star',
+  '3x_melon': '3× Melon',
+  '3x_grape': '3× Grape',
+  '3x_pear': '3× Pear',
+  '3x_orange': '3× Orange',
+  '3x_lemon': '3× Lemon',
+  '3x_cherry': '3× Cherry',
+  '2x_star': '2× Star',
+  '2x_cherry': '2× Cherry',
+};
+
+const SYMBOL_NAME_EN: Record<RuplaSymbolId, string> = {
+  star: 'Star',
+  melon: 'Melon',
+  grape: 'Grape',
+  pear: 'Pear',
+  orange: 'Orange',
+  lemon: 'Lemon',
+  cherry: 'Cherry',
+};
 
 type Grid3x3 = [
   [RuplaSymbolId, RuplaSymbolId, RuplaSymbolId],
@@ -28,35 +51,41 @@ const INITIAL_GRID: Grid3x3 = [
   ['orange', 'star', 'cherry'],
 ];
 
-const LINE_BUTTON_STYLES: Array<{ lines: number; label: string; colorClass: string }> = [
+const LINE_BUTTON_STYLES: Array<{ lines: number; labelFi: string; labelEn: string; colorClass: string }> = [
   {
     lines: 1,
-    label: '1 LINJA',
+    labelFi: '1 LINJA',
+    labelEn: '1 LINE',
     colorClass: 'from-sky-400 to-blue-600 border-blue-900 text-white shadow-blue-500/40',
   },
   {
     lines: 2,
-    label: '2 LINJAA',
+    labelFi: '2 LINJAA',
+    labelEn: '2 LINES',
     colorClass: 'from-emerald-400 to-green-600 border-green-900 text-white shadow-green-500/40',
   },
   {
     lines: 3,
-    label: '3 LINJAA',
+    labelFi: '3 LINJAA',
+    labelEn: '3 LINES',
     colorClass: 'from-orange-400 to-orange-600 border-orange-950 text-white shadow-orange-500/40',
   },
   {
     lines: 4,
-    label: '4 LINJAA',
+    labelFi: '4 LINJAA',
+    labelEn: '4 LINES',
     colorClass: 'from-yellow-300 to-amber-500 border-amber-900 text-slate-950 shadow-amber-400/40',
   },
   {
     lines: 5,
-    label: '5 LINJAA',
+    labelFi: '5 LINJAA',
+    labelEn: '5 LINES',
     colorClass: 'from-blue-400 to-indigo-600 border-indigo-950 text-white shadow-indigo-500/40',
   },
 ];
 
 export function RuplapottiMachine() {
+  const { tx, lang } = useI18n();
   const money = useGameStore((s) => s.money);
 
   const [activeLines, setActiveLines] = useState<number>(5);
@@ -72,9 +101,14 @@ export function RuplapottiMachine() {
   const [bankedWin, setBankedWin] = useState<number>(0);
   const [doubleMode, setDoubleMode] = useState(false);
   const [coinText, setCoinText] = useState<string | null>(null);
-  const [statusMsg, setStatusMsg] = useState<string>(
-    'Valitse linjapanos (2–20 € / linja, päävoitto jopa 10 000 €) ja paina KÄYNNISTÄ!'
-  );
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const displayStatusMsg =
+    statusMsg ??
+    tx(
+      'Valitse linjapanos (2–20 € / linja, päävoitto jopa 10 000 €) ja paina KÄYNNISTÄ!',
+      'Choose your line stake (2–20 € / line, jackpot up to 10,000 €) and press SPIN!'
+    );
 
   const pendingBankRef = useRef<number>(0);
   const timersRef = useRef<number[]>([]);
@@ -109,7 +143,12 @@ export function RuplapottiMachine() {
     useGameStore.setState((st) => ({ money: st.money + payout }));
     if (!silent) {
       audioEngine.playCashRegisterSfx();
-      setStatusMsg(`💰 Voitonmaksu: +${payout.toLocaleString('fi-FI')} € maksettu lompakkoon!`);
+      setStatusMsg(
+        tx(
+          `💰 Voitonmaksu: +${payout.toLocaleString('fi-FI')} € maksettu lompakkoon!`,
+          `💰 Payout: +${payout.toLocaleString('en-US')} € added to your wallet!`
+        )
+      );
     }
   };
 
@@ -123,7 +162,12 @@ export function RuplapottiMachine() {
 
     const currentMoney = useGameStore.getState().money;
     if (currentMoney < totalBet) {
-      setStatusMsg(`Ei tarpeeksi rahaa (${totalBet} €). Vähennä linjoja tai hae lisää rahaa!`);
+      setStatusMsg(
+        tx(
+          `Ei tarpeeksi rahaa (${totalBet} €). Vähennä linjoja tai hae lisää rahaa!`,
+          `Not enough cash (${totalBet} €). Reduce lines or earn more money!`
+        )
+      );
       return;
     }
 
@@ -139,7 +183,12 @@ export function RuplapottiMachine() {
     setCoinText(null);
     setLastResult(null);
     setSpinningCols([true, true, true]);
-    setStatusMsg(`🎰 ${activeLines} linjaa pelissä (${totalBet} €)...`);
+    setStatusMsg(
+      tx(
+        `🎰 ${activeLines} linjaa pelissä (${totalBet} €)...`,
+        `🎰 Spinning ${activeLines} ${activeLines === 1 ? 'line' : 'lines'} (${totalBet} €)...`
+      )
+    );
 
     const randSym = (): RuplaSymbolId =>
       RUPLA_REEL_STRIP[Math.floor(Math.random() * RUPLA_REEL_STRIP.length)];
@@ -202,21 +251,34 @@ export function RuplapottiMachine() {
           triggerUiFx({
             kind: 'cash',
             title: `🌟 RUPLAPOTTI +${result.totalWinEur} €!`,
-            subtitle: '3× TÄHTI PÄÄVOITTO!',
+            subtitle: tx('3× TÄHTI PÄÄVOITTO!', '3× STAR JACKPOT!'),
           });
           setStatusMsg(
-            `🌟 PÄÄVOITTO ${result.totalWinEur.toLocaleString('fi-FI')} €! Paina VOITONMAKSU!`
+            tx(
+              `🌟 PÄÄVOITTO ${result.totalWinEur.toLocaleString('fi-FI')} €! Paina VOITONMAKSU!`,
+              `🌟 JACKPOT ${result.totalWinEur.toLocaleString('en-US')} €! Press COLLECT!`
+            )
           );
         } else {
           audioEngine.playCashRegisterSfx();
-          const labels = result.lineWins.map((w) => `L${w.lineId}: ${w.label}`).join(' • ');
+          const labels = result.lineWins
+            .map((w) => `L${w.lineId}: ${lang === 'en' ? (COMBO_LABEL_EN[w.comboKey] ?? w.label) : w.label}`)
+            .join(' • ');
           setStatusMsg(
-            `🎉 VOITTO ${result.totalWinEur} € (${labels}) — Paina VOITONMAKSU tai TUPLAUS!`
+            tx(
+              `🎉 VOITTO ${result.totalWinEur} € (${labels}) — Paina VOITONMAKSU tai TUPLAUS!`,
+              `🎉 WIN ${result.totalWinEur} € (${labels}) — Press COLLECT or DOUBLE!`
+            )
           );
         }
       } else {
         pendingBankRef.current = 0;
-        setStatusMsg('Ei osumaa tällä kierroksella — paina KÄYNNISTÄ!');
+        setStatusMsg(
+          tx(
+            'Ei osumaa tällä kierroksella — paina KÄYNNISTÄ!',
+            'No hit this spin — press SPIN to try again!'
+          )
+        );
       }
     }, 1100);
 
@@ -228,27 +290,43 @@ export function RuplapottiMachine() {
     audioEngine.playShiftClunk(false);
     const flip: 'kruuna' | 'klaava' = Math.random() < 0.5 ? 'kruuna' : 'klaava';
     const won = flip === choice;
-    const flipLabel = flip === 'kruuna' ? '👑 KRUUNA' : '🍒 KLAAVA';
+    const flipLabel =
+      flip === 'kruuna' ? tx('👑 KRUUNA', '👑 HEADS') : tx('🍒 KLAAVA', '🍒 TAILS');
 
     if (won) {
       const doubled = Math.min(RUPLA_MAX_WIN_EUR, bankedWin * 2);
       setBankedWin(doubled);
       pendingBankRef.current = doubled;
       useGameStore.getState().unlockAchievements(['sokeripokeri_double']);
-      setCoinText(`${flipLabel} — TUPLAUS ONNISTUI!`);
+      setCoinText(tx(`${flipLabel} — TUPLAUS ONNISTUI!`, `${flipLabel} — DOUBLED!`));
       audioEngine.playCashRegisterSfx();
       if (doubled >= RUPLA_MAX_WIN_EUR) {
         setDoubleMode(false);
-        setStatusMsg(`🌟 MAKSIMITUPLAUS 10 000 €! Paina VOITONMAKSU!`);
+        setStatusMsg(
+          tx(
+            `🌟 MAKSIMITUPLAUS 10 000 €! Paina VOITONMAKSU!`,
+            `🌟 MAX DOUBLE 10,000 €! Press COLLECT!`
+          )
+        );
       } else {
-        setStatusMsg(`🔥 TUPLATTU ${doubled.toLocaleString('fi-FI')} €! Voit tuplata uudelleen tai ottaa VOITONMAKSUN.`);
+        setStatusMsg(
+          tx(
+            `🔥 TUPLATTU ${doubled.toLocaleString('fi-FI')} €! Voit tuplata uudelleen tai ottaa VOITONMAKSUN.`,
+            `🔥 DOUBLED TO ${doubled.toLocaleString('en-US')} €! Double again or press COLLECT.`
+          )
+        );
       }
     } else {
       setBankedWin(0);
       pendingBankRef.current = 0;
       setDoubleMode(false);
-      setCoinText(`${flipLabel} — Huti!`);
-      setStatusMsg(`Tuplaus meni huti (${flipLabel}). Paina KÄYNNISTÄ uuteen peliin!`);
+      setCoinText(tx(`${flipLabel} — Huti!`, `${flipLabel} — Miss!`));
+      setStatusMsg(
+        tx(
+          `Tuplaus meni huti (${flipLabel}). Paina KÄYNNISTÄ uuteen peliin!`,
+          `Double missed (${flipLabel}). Press SPIN for a new game!`
+        )
+      );
     }
   };
 
@@ -267,7 +345,7 @@ export function RuplapottiMachine() {
                 RUPLAPOTTI
               </span>
               <span className="text-[10px] font-black uppercase tracking-widest text-amber-200/90">
-                Päijät-Pelit • 5 Linjaa
+                {tx('Päijät-Pelit • 5 Linjaa', 'Päijät-Pelit • 5 Lines')}
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -292,7 +370,7 @@ export function RuplapottiMachine() {
                 ))}
               </div>
               <span className="rounded border border-amber-300/60 bg-red-950/80 px-2 py-0.5 font-mono text-[10px] font-black text-amber-300">
-                PÄÄVOITTO {currentMaxJackpot.toLocaleString('fi-FI')} €
+                {tx('PÄÄVOITTO', 'JACKPOT')} {currentMaxJackpot.toLocaleString('fi-FI')} €
               </span>
               <span className="rounded border border-emerald-400/50 bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] font-black text-emerald-300">
                 RTP {RUPLA_THEORETICAL_RTP.toFixed(0)} %
@@ -384,7 +462,7 @@ export function RuplapottiMachine() {
                                 isColSpinning ? 'animate-pulse' : ''
                               }`}
                               role="img"
-                              aria-label={sym.name}
+                              aria-label={lang === 'en' ? SYMBOL_NAME_EN[sym.id] : sym.name}
                             >
                               {sym.emoji}
                             </span>
@@ -425,14 +503,18 @@ export function RuplapottiMachine() {
             <div className="flex w-24 flex-col justify-between rounded-xl border-2 border-red-950 bg-red-950/75 p-2 text-center sm:w-28">
               <div>
                 <div className="text-[9px] font-black uppercase tracking-wider text-amber-300/80">
-                  Panos
+                  {tx('Panos', 'Bet')}
                 </div>
                 <div className="font-mono text-lg font-black text-white">{totalBet} €</div>
-                <div className="text-[9px] font-bold text-red-200">{activeLines} / 5 linjaa</div>
+                <div className="text-[9px] font-bold text-red-200">
+                  {activeLines} / 5 {tx('linjaa', 'lines')}
+                </div>
               </div>
 
               <div className="my-1 rounded-lg border border-amber-400/50 bg-black/50 p-1.5">
-                <div className="text-[9px] font-black uppercase text-amber-300">Voitto</div>
+                <div className="text-[9px] font-black uppercase text-amber-300">
+                  {tx('Voitto', 'Win')}
+                </div>
                 <div
                   className={`font-mono text-lg font-black ${
                     bankedWin > 0 ? 'animate-pulse text-yellow-300' : 'text-slate-500'
@@ -445,17 +527,17 @@ export function RuplapottiMachine() {
               <div className="rounded-lg border border-amber-400/40 bg-amber-500/15 p-1 text-[9px] font-black text-amber-200">
                 {doubleMode ? (
                   <span className="animate-pulse text-yellow-300">
-                    TUPLAUS!
+                    {tx('TUPLAUS!', 'DOUBLE!')}
                     <br />
-                    Valitse kolikko
+                    {tx('Valitse kolikko', 'Pick a side')}
                   </span>
                 ) : coinText ? (
                   <span>{coinText}</span>
                 ) : (
                   <span>
-                    👑 KRUUNA
+                    {tx('👑 KRUUNA', '👑 HEADS')}
                     <br />
-                    🍒 KLAAVA
+                    {tx('🍒 KLAAVA', '🍒 TAILS')}
                   </span>
                 )}
               </div>
@@ -464,7 +546,7 @@ export function RuplapottiMachine() {
 
           {/* Digital LED Status Ticker Strip */}
           <div className="mt-2.5 rounded-lg border-2 border-zinc-950 bg-zinc-950 px-3 py-1.5 text-center font-mono text-xs font-black text-amber-300 shadow-inner">
-            {statusMsg}
+            {displayStatusMsg}
           </div>
         </div>
 
@@ -480,8 +562,8 @@ export function RuplapottiMachine() {
                 bankedWin > 0 && !isSpinning ? 'animate-pulse ring-2 ring-yellow-300' : ''
               }`}
             >
-              <div>VOITON-</div>
-              <div>MAKSU</div>
+              <div>{tx('VOITON-', 'COLLECT')}</div>
+              <div>{tx('MAKSU', 'WIN')}</div>
             </button>
 
             {LINE_BUTTON_STYLES.map((btn) => {
@@ -499,7 +581,7 @@ export function RuplapottiMachine() {
                     selected ? 'ring-2 ring-white brightness-110' : 'opacity-75 hover:opacity-100'
                   }`}
                 >
-                  <div>{btn.label}</div>
+                  <div>{lang === 'en' ? btn.labelEn : btn.labelFi}</div>
                   <div className="font-mono text-[11px]">{btn.lines * lineStake} €</div>
                 </button>
               );
@@ -516,7 +598,10 @@ export function RuplapottiMachine() {
                 setDoubleMode(true);
                 setCoinText(null);
                 setStatusMsg(
-                  `🪙 TUPLAUS (${bankedWin} € → ${Math.min(RUPLA_MAX_WIN_EUR, bankedWin * 2)} €): Paina KRUUNA tai KLAAVA!`
+                  tx(
+                    `🪙 TUPLAUS (${bankedWin} € → ${Math.min(RUPLA_MAX_WIN_EUR, bankedWin * 2)} €): Paina KRUUNA tai KLAAVA!`,
+                    `🪙 DOUBLE (${bankedWin} € → ${Math.min(RUPLA_MAX_WIN_EUR, bankedWin * 2)} €): Press HEADS or TAILS!`
+                  )
                 );
               }}
               className={`rounded-lg border-b-4 border-amber-900 bg-gradient-to-b from-yellow-300 to-amber-500 px-2 py-2.5 text-xs font-black uppercase text-slate-950 shadow-md transition active:translate-y-0.5 active:border-b-2 disabled:opacity-40 ${
@@ -525,7 +610,7 @@ export function RuplapottiMachine() {
                   : ''
               }`}
             >
-              TUPLAUS
+              {tx('TUPLAUS', 'DOUBLE')}
             </button>
 
             <button
@@ -536,7 +621,7 @@ export function RuplapottiMachine() {
                 doubleMode ? 'animate-pulse ring-2 ring-yellow-200' : ''
               }`}
             >
-              👑 KRUUNA
+              {tx('👑 KRUUNA', '👑 HEADS')}
             </button>
 
             <button
@@ -547,7 +632,7 @@ export function RuplapottiMachine() {
                 doubleMode ? 'animate-pulse ring-2 ring-yellow-200' : ''
               }`}
             >
-              🍒 KLAAVA
+              {tx('🍒 KLAAVA', '🍒 TAILS')}
             </button>
 
             <button
@@ -556,7 +641,9 @@ export function RuplapottiMachine() {
               onClick={handleSpin}
               className="col-span-2 rounded-lg border-b-4 border-green-950 bg-gradient-to-b from-emerald-400 via-green-500 to-green-700 px-3 py-2.5 font-comic text-xl tracking-wider text-white shadow-[0_0_18px_rgba(34,197,94,0.5)] transition hover:brightness-110 active:translate-y-0.5 active:border-b-2 disabled:opacity-45 sm:col-span-2"
             >
-              {isSpinning ? 'PYÖRII...' : `KÄYNNISTÄ (${totalBet} €)`}
+              {isSpinning
+                ? tx('PYÖRII...', 'SPINNING...')
+                : tx(`KÄYNNISTÄ (${totalBet} €)`, `SPIN (${totalBet} €)`)}
             </button>
           </div>
         </div>

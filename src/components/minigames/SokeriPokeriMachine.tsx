@@ -12,7 +12,19 @@ import {
 } from '../../data/sokeripokeri';
 import { audioEngine } from '../../engine/audioEngine';
 import { triggerUiFx } from '../../engine/uiFx';
+import { useI18n } from '../../i18n/translations';
 import { useGameStore } from '../../store/useGameStore';
+
+const POKER_HAND_EN: Record<string, string> = {
+  five_of_a_kind: 'Five of a Kind',
+  straight_flush: 'Straight Flush',
+  four_of_a_kind: 'Four of a Kind',
+  full_house: 'Full House',
+  flush: 'Flush',
+  straight: 'Straight',
+  three_of_a_kind: 'Three of a Kind',
+  two_pair: 'Two Pair',
+};
 
 type PokerPhase = 'idle' | 'hold' | 'result' | 'double';
 
@@ -97,6 +109,7 @@ const NUMBER_PIP_LAYOUTS: Record<number, Array<[number, number, boolean?]>> = {
 
 /** Shared playing card interior renderer with real pip layouts (2..10), oversized Ace, K/Q/J cars, and Dragster Joker */
 function PokerCardContent({ card, compact = false }: { card: PokerCard; compact?: boolean }) {
+  const { tx } = useI18n();
   const red = !card.isJoker && isRedSuit(card.suit);
   const colorClass = card.isJoker ? 'text-fuchsia-600' : red ? 'text-red-600' : 'text-slate-900';
   const rankLabel = getCardRankLabel(card);
@@ -127,19 +140,19 @@ function PokerCardContent({ card, compact = false }: { card: PokerCard; compact?
           {card.rank === 13 ? (
             <img
               src="/cards/card_king.jpg"
-              alt="Kuningas — Avojenkki"
+              alt={tx('Kuningas — Avojenkki', 'King — Classic Convertible')}
               className="h-full w-full object-cover object-center"
             />
           ) : card.rank === 12 ? (
             <img
               src="/cards/card_queen.jpg"
-              alt="Kuningatar — Avobemari"
+              alt={tx('Kuningatar — Avobemari', 'Queen — BMW Convertible')}
               className="h-full w-full object-cover object-center"
             />
           ) : (
             <img
               src="/cards/card_jack.jpg"
-              alt="Jätkä — Mazda MX-5"
+              alt={tx('Jätkä — Mazda MX-5', 'Jack — Mazda MX-5')}
               className="h-full w-full object-cover object-center"
             />
           )}
@@ -148,7 +161,7 @@ function PokerCardContent({ card, compact = false }: { card: PokerCard; compact?
         <div className="my-0.5 w-full flex-1 overflow-hidden rounded-md border border-fuchsia-400">
           <img
             src="/cards/card_joker.jpg"
-            alt="Jokeri — Top Fuel Dragster"
+            alt={tx('Jokeri — Top Fuel Dragster', 'Joker — Top Fuel Dragster')}
             className="h-full w-full object-cover object-center"
           />
         </div>
@@ -194,7 +207,7 @@ function PokerCardContent({ card, compact = false }: { card: PokerCard; compact?
           compact ? 'text-[11px]' : 'text-[11px] sm:text-sm'
         } ${colorClass}`}
       >
-        <span>{card.isJoker ? 'JOKERI' : rankLabel}</span>
+        <span>{card.isJoker ? tx('JOKERI', 'JOKER') : rankLabel}</span>
         {!card.isJoker && <span className="text-[9px] sm:text-xs">{suitChar}</span>}
       </div>
     </>
@@ -202,6 +215,7 @@ function PokerCardContent({ card, compact = false }: { card: PokerCard; compact?
 }
 
 export function SokeriPokeriMachine() {
+  const { tx, lang } = useI18n();
   const money = useGameStore((s) => s.money);
 
   const [betIndex, setBetIndex] = useState<number>(1); // default 2 €
@@ -213,9 +227,14 @@ export function SokeriPokeriMachine() {
   const [bankedWin, setBankedWin] = useState<number>(0);
   const [doubleCard, setDoubleCard] = useState<PokerCard | null>(null);
   const [showHelp, setShowHelp] = useState(false);
-  const [promptText, setPromptText] = useState<string>(
-    'Valitse panos (1–200 €, päävoitto jopa 10 000 €) ja paina vihreää JAKO-painiketta!'
-  );
+  const [promptText, setPromptText] = useState<string | null>(null);
+
+  const displayPrompt =
+    promptText ??
+    tx(
+      'Valitse panos (1–200 €, päävoitto jopa 10 000 €) ja paina vihreää JAKO-painiketta!',
+      'Select your bet (1–200 €, jackpot up to 10,000 €) and press the green DEAL button!'
+    );
 
   const pendingBankRef = useRef<number>(0);
   const bet = POKER_BETS[betIndex];
@@ -241,7 +260,12 @@ export function SokeriPokeriMachine() {
     useGameStore.setState((st) => ({ money: st.money + payout }));
     if (!silent) {
       audioEngine.playCashRegisterSfx();
-      setPromptText(`💰 Voitonmaksu: +${payout.toLocaleString('fi-FI')} € maksettu!`);
+      setPromptText(
+        tx(
+          `💰 Voitonmaksu: +${payout.toLocaleString('fi-FI')} € maksettu!`,
+          `💰 Payout: +${payout.toLocaleString('en-US')} € collected!`
+        )
+      );
     }
   };
 
@@ -254,7 +278,12 @@ export function SokeriPokeriMachine() {
       }
       const currentMoney = useGameStore.getState().money;
       if (currentMoney < bet) {
-        setPromptText(`Ei tarpeeksi rahaa ${bet} € panokseen! Pienennä panosta.`);
+        setPromptText(
+          tx(
+            `Ei tarpeeksi rahaa ${bet} € panokseen! Pienennä panosta.`,
+            `Not enough cash for a ${bet} € bet! Lower your bet.`
+          )
+        );
         return;
       }
 
@@ -271,7 +300,12 @@ export function SokeriPokeriMachine() {
       setEvaluation(null);
       setDoubleCard(null);
       setPhase('hold');
-      setPromptText('Valitse haluamasi kortit koskettamalla niitä tai LUKITSE-napeilla ja paina JAKO');
+      setPromptText(
+        tx(
+          'Valitse haluamasi kortit koskettamalla niitä tai LUKITSE-napeilla ja paina JAKO',
+          'Tap the cards or HOLD buttons you want to keep, then press DRAW'
+        )
+      );
       return;
     }
 
@@ -294,21 +328,28 @@ export function SokeriPokeriMachine() {
         setBankedWin(res.payoutEur);
         pendingBankRef.current = res.payoutEur;
         useGameStore.getState().unlockAchievements(['sokeripokeri_win']);
+        const localizedHandName =
+          lang === 'en' ? (POKER_HAND_EN[res.handId] ?? res.handName) : res.handName;
         if (res.multiplier >= 15) {
           triggerUiFx({
             kind: 'cash',
-            title: `🃏 ${res.handName.toUpperCase()} +${res.payoutEur} €!`,
-            subtitle: 'SokeriPokeri Iso Voitto!',
+            title: `🃏 ${localizedHandName.toUpperCase()} +${res.payoutEur} €!`,
+            subtitle: tx('SokeriPokeri Iso Voitto!', 'SokeriPokeri Big Win!'),
           });
         } else {
           audioEngine.playCashRegisterSfx();
         }
         setPromptText(
-          `🎉 ${res.handName.toUpperCase()} — VOITIT ${res.payoutEur} €! Paina VOITONMAKSU tai TUPLAUS!`
+          tx(
+            `🎉 ${localizedHandName.toUpperCase()} — VOITIT ${res.payoutEur} €! Paina VOITONMAKSU tai TUPLAUS!`,
+            `🎉 ${localizedHandName.toUpperCase()} — YOU WON ${res.payoutEur} €! Press COLLECT or DOUBLE!`
+          )
         );
       } else {
         pendingBankRef.current = 0;
-        setPromptText('Ei voittoa — paina JAKO uuteen jakoon!');
+        setPromptText(
+          tx('Ei voittoa — paina JAKO uuteen jakoon!', 'No win — press DEAL for a new hand!')
+        );
       }
     }
   };
@@ -325,7 +366,10 @@ export function SokeriPokeriMachine() {
     setDoubleCard(null);
     setPhase('double');
     setPromptText(
-      `TUPLAUS (${bankedWin} € → ${bankedWin * 2} €): Valitse PIENI (2–6) tai ISO (8–A)! Seiska häviää, Jokeri voittaa!`
+      tx(
+        `TUPLAUS (${bankedWin} € → ${bankedWin * 2} €): Valitse PIENI (2–6) tai ISO (8–A)! Seiska häviää, Jokeri voittaa!`,
+        `DOUBLE (${bankedWin} € → ${bankedWin * 2} €): Pick LOW (2–6) or HIGH (8–A)! Seven loses, Joker wins!`
+      )
     );
   };
 
@@ -345,10 +389,18 @@ export function SokeriPokeriMachine() {
       audioEngine.playCashRegisterSfx();
       if (doubled >= POKER_MAX_WIN_EUR) {
         setPhase('result');
-        setPromptText(`🌟 MAKSIMITUPLAUS 10 000 €! Paina VOITONMAKSU!`);
+        setPromptText(
+          tx(
+            `🌟 MAKSIMITUPLAUS 10 000 €! Paina VOITONMAKSU!`,
+            `🌟 MAX DOUBLE 10,000 €! Press COLLECT!`
+          )
+        );
       } else {
         setPromptText(
-          `🔥 OIKEIN! Voitto tuplattu ${doubled.toLocaleString('fi-FI')} €! Arvaa uudelleen (PIENI / ISO) tai ota VOITONMAKSU.`
+          tx(
+            `🔥 OIKEIN! Voitto tuplattu ${doubled.toLocaleString('fi-FI')} €! Arvaa uudelleen (PIENI / ISO) tai ota VOITONMAKSU.`,
+            `🔥 CORRECT! Doubled to ${doubled.toLocaleString('en-US')} €! Guess again (LOW / HIGH) or press COLLECT.`
+          )
         );
       }
     } else {
@@ -357,8 +409,14 @@ export function SokeriPokeriMachine() {
       setPhase('result');
       setPromptText(
         picked.rank === 7
-          ? '7 — Seiska vei tuplauksen! Paina JAKO uuteen peliin.'
-          : 'Väärä arvaus! Tuplaus hävitty — paina JAKO uuteen peliin.'
+          ? tx(
+              '7 — Seiska vei tuplauksen! Paina JAKO uuteen peliin.',
+              '7 — Seven busts the double! Press DEAL for a new game.'
+            )
+          : tx(
+              'Väärä arvaus! Tuplaus hävitty — paina JAKO uuteen peliin.',
+              'Wrong guess! Double lost — press DEAL for a new game.'
+            )
       );
     }
   };
@@ -380,17 +438,17 @@ export function SokeriPokeriMachine() {
                   SOKERIPOKERI
                 </div>
                 <div className="text-[10px] font-bold tracking-wider text-cyan-100/90">
-                  53 korttia • Villinä Sokeri-Jokeri!
+                  {tx('53 korttia • Villinä Sokeri-Jokeri!', '53 cards • Wild Sugar Joker!')}
                 </div>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-black">
               <span className="rounded border border-cyan-300/50 bg-slate-950/75 px-2 py-0.5 text-sky-300">
-                Viitoset: <strong className="text-yellow-300">{bet * 50} €</strong>
+                {tx('Viitoset:', 'Five of a Kind:')} <strong className="text-yellow-300">{bet * 50} €</strong>
               </span>
               <span className="rounded border border-amber-300/50 bg-slate-950/75 px-2 py-0.5 text-amber-300">
-                Saldo: {money.toLocaleString('fi-FI')} €
+                {tx('Saldo:', 'Balance:')} {money.toLocaleString('fi-FI')} €
               </span>
             </div>
           </div>
@@ -402,7 +460,7 @@ export function SokeriPokeriMachine() {
               {phase === 'double' && doubleCard ? (
                 <div className="flex flex-col items-center">
                   <div className="mb-1 text-[10px] font-black uppercase tracking-wider text-yellow-200">
-                    Tuplauskortti
+                    {tx('Tuplauskortti', 'Double Card')}
                   </div>
                   <div className="flex h-40 w-28 flex-col items-center justify-between rounded-xl border-2 border-slate-900 bg-white p-1.5 shadow-2xl">
                     <PokerCardContent card={doubleCard} compact />
@@ -439,13 +497,13 @@ export function SokeriPokeriMachine() {
                           : 'text-white'
                       }`}
                     >
-                      <span>{row.name}</span>
+                      <span>{lang === 'en' ? (POKER_HAND_EN[row.id] ?? row.name) : row.name}</span>
                       <span
                         className={`font-mono font-black ${
                           isHit ? 'text-slate-950' : 'text-yellow-300'
                         }`}
                       >
-                        {(row.multiplier * bet).toFixed(2).replace('.', ',')} €
+                        {(row.multiplier * bet).toFixed(2).replace('.', lang === 'en' ? '.' : ',')} €
                       </span>
                     </div>
                   );
@@ -478,7 +536,7 @@ export function SokeriPokeriMachine() {
                       <>
                         {isHeld && (
                           <span className="absolute -top-2.5 left-1/2 z-20 -translate-x-1/2 rounded bg-yellow-400 px-1.5 py-0.5 font-mono text-[9px] font-black uppercase text-slate-950 shadow">
-                            LUKITTU
+                            {tx('LUKITTU', 'HELD')}
                           </span>
                         )}
                         <PokerCardContent card={card} />
@@ -501,7 +559,7 @@ export function SokeriPokeriMachine() {
                         : 'border-slate-900 bg-gradient-to-b from-slate-200 to-slate-400 text-slate-900'
                     }`}
                   >
-                    {isHeld ? 'LUKITTU' : `LUKITSE ${idx + 1}`}
+                    {isHeld ? tx('LUKITTU', 'HELD') : tx(`LUKITSE ${idx + 1}`, `HOLD ${idx + 1}`)}
                   </button>
                 </div>
               );
@@ -510,18 +568,30 @@ export function SokeriPokeriMachine() {
 
           {/* Center Instruction Prompt (matches classic italic Finnish prompt line) */}
           <div className="mt-3 text-center text-xs font-bold italic text-cyan-50 drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)] sm:text-sm">
-            {promptText}
+            {displayPrompt}
           </div>
 
           {/* Optional Help Drawer */}
           {showHelp && (
             <div className="mt-2 rounded-xl border border-yellow-300/60 bg-slate-950/90 p-3 text-xs text-slate-200">
-              <strong className="text-yellow-300">SokeriPokerin ohjeet:</strong> 53 kortin pakka
-              sisältää yhden <strong>🍬 Sokeri-Jokerin</strong>, joka korvaa minkä tahansa kortin!
-              Valitse panos (1–10 €), paina <strong>JAKO</strong>, lukitse haluamasi kortit ja paina{' '}
-              <strong>JAKO</strong> uudelleen. Voiton jälkeen voit ottaa{' '}
-              <strong>VOITONMAKSUN</strong> tai kokeilla <strong>TUPLAUSTA</strong> (Pieni 2–6 / Iso
-              8–A; 7 häviää, Jokeri voittaa!).
+              {lang === 'en' ? (
+                <>
+                  <strong className="text-yellow-300">SokeriPokeri Rules:</strong> A 53-card deck
+                  including one <strong>🍬 Sugar Joker</strong> that substitutes for any card! Pick
+                  your bet (1–200 €), press <strong>DEAL</strong>, hold the cards you want to keep,
+                  and press <strong>DRAW</strong>. After a win, press <strong>COLLECT</strong> or
+                  try <strong>DOUBLE</strong> (Low 2–6 / High 8–A; 7 loses, Joker wins!).
+                </>
+              ) : (
+                <>
+                  <strong className="text-yellow-300">SokeriPokerin ohjeet:</strong> 53 kortin pakka
+                  sisältää yhden <strong>🍬 Sokeri-Jokerin</strong>, joka korvaa minkä tahansa
+                  kortin! Valitse panos (1–200 €), paina <strong>JAKO</strong>, lukitse haluamasi
+                  kortit ja paina <strong>JAKO</strong> uudelleen. Voiton jälkeen voit ottaa{' '}
+                  <strong>VOITONMAKSUN</strong> tai kokeilla <strong>TUPLAUSTA</strong> (Pieni 2–6 /
+                  Iso 8–A; 7 häviää, Jokeri voittaa!).
+                </>
+              )}
             </div>
           )}
 
@@ -535,7 +605,7 @@ export function SokeriPokeriMachine() {
                   onClick={() => collectWin(false)}
                   className="rounded-full border-b-4 border-red-950 bg-gradient-to-b from-red-500 to-red-700 px-5 py-2 text-xs font-black uppercase text-white shadow-lg transition hover:brightness-110 active:translate-y-0.5"
                 >
-                  💰 VOITONMAKSU ({bankedWin} €)
+                  💰 {tx('VOITONMAKSU', 'COLLECT')} ({bankedWin} €)
                 </button>
 
                 {phase === 'result' && bankedWin < POKER_MAX_WIN_EUR && (
@@ -544,7 +614,7 @@ export function SokeriPokeriMachine() {
                     onClick={handleStartDouble}
                     className="animate-pulse rounded-full border-b-4 border-amber-900 bg-gradient-to-b from-yellow-300 to-amber-500 px-5 py-2 text-xs font-black uppercase text-slate-950 shadow-lg transition hover:brightness-110 active:translate-y-0.5"
                   >
-                    🎲 TUPLAUS ({bankedWin} € → {Math.min(POKER_MAX_WIN_EUR, bankedWin * 2)} €)
+                    🎲 {tx('TUPLAUS', 'DOUBLE')} ({bankedWin} € → {Math.min(POKER_MAX_WIN_EUR, bankedWin * 2)} €)
                   </button>
                 )}
 
@@ -555,14 +625,14 @@ export function SokeriPokeriMachine() {
                       onClick={() => handleDoubleGuess('low')}
                       className="animate-pulse rounded-full border-b-4 border-sky-950 bg-gradient-to-b from-sky-400 to-blue-600 px-5 py-2 text-xs font-black uppercase text-white shadow-lg transition hover:brightness-110 active:translate-y-0.5"
                     >
-                      ⬇️ PIENI (2–6)
+                      ⬇️ {tx('PIENI (2–6)', 'LOW (2–6)')}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDoubleGuess('high')}
                       className="animate-pulse rounded-full border-b-4 border-orange-950 bg-gradient-to-b from-orange-400 to-orange-600 px-5 py-2 text-xs font-black uppercase text-white shadow-lg transition hover:brightness-110 active:translate-y-0.5"
                     >
-                      ⬆️ ISO (8–A)
+                      ⬆️ {tx('ISO (8–A)', 'HIGH (8–A)')}
                     </button>
                   </>
                 )}
@@ -579,7 +649,7 @@ export function SokeriPokeriMachine() {
                 }}
                 className="min-h-[48px] min-w-[100px] rounded-full border-b-4 border-amber-900 bg-gradient-to-b from-yellow-200 via-yellow-400 to-amber-500 px-5 py-2 font-comic text-lg tracking-wider text-slate-950 shadow-lg transition hover:brightness-110 active:translate-y-0.5"
               >
-                OHJEET
+                {tx('OHJEET', 'HELP')}
               </button>
 
               <div className="flex items-center gap-2">
@@ -592,7 +662,7 @@ export function SokeriPokeriMachine() {
                       audioEngine.playShiftClunk(false);
                       setBetIndex((i) => Math.max(0, i - 1));
                     }}
-                    aria-label="Pienennä panosta"
+                    aria-label={tx('Pienennä panosta', 'Decrease bet')}
                     className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/35 text-base font-black text-white hover:bg-slate-950/55 disabled:opacity-35"
                   >
                     −
@@ -600,7 +670,7 @@ export function SokeriPokeriMachine() {
                   <div className="min-w-[66px] text-center leading-tight">
                     <div className="font-mono text-sm font-black text-white">{bet} €</div>
                     <div className="text-[9px] font-black uppercase tracking-wider text-sky-100">
-                      PANOS
+                      {tx('PANOS', 'BET')}
                     </div>
                   </div>
                   <button
@@ -612,7 +682,7 @@ export function SokeriPokeriMachine() {
                       audioEngine.playShiftClunk(false);
                       setBetIndex((i) => Math.min(POKER_BETS.length - 1, i + 1));
                     }}
-                    aria-label="Kasvata panosta"
+                    aria-label={tx('Kasvata panosta', 'Increase bet')}
                     className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/35 text-base font-black text-white hover:bg-slate-950/55 disabled:opacity-35"
                   >
                     +
@@ -629,7 +699,7 @@ export function SokeriPokeriMachine() {
                   onClick={handleDealOrDraw}
                   className="min-h-[48px] min-w-[116px] rounded-full border-b-4 border-green-950 bg-gradient-to-b from-emerald-300 via-green-500 to-green-800 px-6 py-2 font-comic text-2xl tracking-wider text-white shadow-[0_0_18px_rgba(34,197,94,0.55)] transition hover:brightness-110 active:translate-y-0.5 disabled:opacity-45"
                 >
-                  JAKO
+                  {phase === 'hold' ? tx('JAKO', 'DRAW') : tx('JAKO', 'DEAL')}
                 </button>
               </div>
             </div>

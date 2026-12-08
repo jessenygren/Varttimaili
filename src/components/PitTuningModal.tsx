@@ -2,14 +2,22 @@ import { Gauge, Sliders, X, Zap } from 'lucide-react';
 import { WEATHER_DATA } from '../data/world';
 import { computeCarSpecs } from '../engine/carSpecs';
 import { computeGearShiftCurve, getBaseGearRatios } from '../engine/dragPhysics';
+import { useI18n } from '../i18n/translations';
 import { useGameStore } from '../store/useGameStore';
-import { OwnedCar } from '../types';
+import { OwnedCar, WeatherType } from '../types';
+
+const WEATHER_LABEL_EN: Record<WeatherType, string> = {
+  sunny: 'Sunny (Dry)',
+  cool_evening: 'Cool Evening',
+  windy_damp: 'Windy & Damp',
+};
 
 export function GearShiftCurveChart({
   car,
 }: {
   car: OwnedCar;
 }) {
+  const { tx } = useI18n();
   const weather = useGameStore((s) => s.weather);
   const timeOfDay = useGameStore((s) => s.timeOfDay);
   const specs = computeCarSpecs(car, WEATHER_DATA[weather], timeOfDay);
@@ -33,8 +41,10 @@ export function GearShiftCurveChart({
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
       <div className="mb-1 flex items-center justify-between text-[10px] font-black uppercase text-slate-400">
-        <span>Vaihtokäyrä (Nopeus vs. RPM)</span>
-        <span className="font-mono text-amber-300">Huiput ~{maxSpeedKmh} km/h</span>
+        <span>{tx('Vaihtokäyrä (Nopeus vs. RPM)', 'Shift Curve (Speed vs. RPM)')}</span>
+        <span className="font-mono text-amber-300">
+          {tx('Huiput', 'Top')} ~{maxSpeedKmh} km/h
+        </span>
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="h-28 w-full">
         {/* Grid lines */}
@@ -100,6 +110,7 @@ export function RiskBar({
   risk: number;
   cond: number;
 }) {
+  const { tx } = useI18n();
   const barColor =
     risk >= 65 ? 'bg-red-500' : risk >= 38 ? 'bg-amber-400' : 'bg-emerald-400';
   const textColor =
@@ -109,8 +120,12 @@ export function RiskBar({
       <div className="flex items-center justify-between text-[11px] font-bold">
         <span className="text-slate-300">{label}</span>
         <span className="font-mono">
-          <span className="text-slate-400">Kunto {Math.round(cond)}% • </span>
-          <span className={textColor}>Riski {risk}%</span>
+          <span className="text-slate-400">
+            {tx('Kunto', 'Cond.')} {Math.round(cond)}% •{' '}
+          </span>
+          <span className={textColor}>
+            {tx('Riski', 'Risk')} {risk}%
+          </span>
         </span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
@@ -127,6 +142,7 @@ export function PitTuningModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const { lang, tx } = useI18n();
   const cars = useGameStore((s) => s.cars);
   const activeCarId = useGameStore((s) => s.activeCarId);
   const weather = useGameStore((s) => s.weather);
@@ -138,6 +154,7 @@ export function PitTuningModal({
   if (!car) return null;
 
   const weatherInfo = WEATHER_DATA[weather];
+  const weatherLabel = lang === 'en' ? WEATHER_LABEL_EN[weather] : weatherInfo.label;
   const specs = computeCarSpecs(car, weatherInfo, timeOfDay);
   const isEv = specs.effectiveEngineType === 'electric';
   const isUpgradedGearbox = !isEv && car.parts.gearbox !== 'stock';
@@ -160,10 +177,11 @@ export function PitTuningModal({
             <Sliders className="h-5 w-5 text-amber-400" />
             <div>
               <h2 className="font-comic text-xl tracking-wide text-amber-300">
-                VARIKKOSÄÄDÖT (PIKASÄÄTÖ)
+                {tx('VARIKKOSÄÄDÖT (PIKASÄÄTÖ)', 'PIT SETUP (QUICK TUNE)')}
               </h2>
               <div className="text-[11px] font-bold text-slate-400">
-                {weatherInfo.label} • {specs.hp} hv • Pito {specs.grip} • Arvio ET {specs.estimatedEt} s
+                {weatherLabel} • {specs.hp} {tx('hv', 'hp')} • {tx('Pito', 'Grip')} {specs.grip} •{' '}
+                {tx('Arvio ET', 'Est. ET')} {specs.estimatedEt} s
               </div>
             </div>
           </div>
@@ -171,7 +189,7 @@ export function PitTuningModal({
             type="button"
             onClick={onClose}
             className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white"
-            aria-label="Sulje"
+            aria-label={tx('Sulje', 'Close')}
           >
             <X className="h-4 w-4" />
           </button>
@@ -181,7 +199,15 @@ export function PitTuningModal({
           {/* Tire Pressure (bar) + ideal range */}
           <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
             <div className="flex items-center justify-between text-xs font-bold">
-              <span>Rengaspaine ({specs.tireCategory === 'full_slick' ? 'Sliksit' : specs.tireCategory === 'semislick' ? 'Semisliksit' : 'Katurenkaat'})</span>
+              <span>
+                {tx('Rengaspaine', 'Tire Pressure')} (
+                {specs.tireCategory === 'full_slick'
+                  ? tx('Sliksit', 'Slicks')
+                  : specs.tireCategory === 'semislick'
+                    ? tx('Semisliksit', 'Semi-Slicks')
+                    : tx('Katurenkaat', 'Street Tires')}
+                )
+              </span>
               <span className={`font-mono font-black ${inIdealPressure ? 'text-emerald-400' : 'text-amber-300'}`}>
                 {specs.tirePressureBar.toFixed(2)} bar
               </span>
@@ -202,9 +228,13 @@ export function PitTuningModal({
               className="mt-1.5 w-full accent-amber-400"
             />
             <div className="mt-1 flex justify-between text-[10px] font-bold text-slate-400">
-              <span>Ihannealue: {minBar.toFixed(1)}–{maxBar.toFixed(1)} bar</span>
+              <span>
+                {tx('Ihannealue', 'Ideal range')}: {minBar.toFixed(1)}–{maxBar.toFixed(1)} bar
+              </span>
               <span className={inIdealPressure ? 'text-emerald-400' : 'text-amber-300'}>
-                {inIdealPressure ? '✓ Optimaalinen paine' : '⚠ Epäoptimaalinen paine'}
+                {inIdealPressure
+                  ? tx('✓ Optimaalinen paine', '✓ Optimal pressure')
+                  : tx('⚠ Epäoptimaalinen paine', '⚠ Suboptimal pressure')}
               </span>
             </div>
           </div>
@@ -215,7 +245,7 @@ export function PitTuningModal({
               <div>
                 <div className="flex justify-between text-xs font-bold">
                   <span className="flex items-center gap-1 text-cyan-300">
-                    <Zap className="h-3.5 w-3.5" /> Sähköteho (EV Power %)
+                    <Zap className="h-3.5 w-3.5" /> {tx('Sähköteho (EV Power %)', 'EV Power (%)')}
                   </span>
                   <span className="font-mono font-black text-cyan-300">
                     {car.tuning.evPowerPct ?? 100} %
@@ -235,7 +265,7 @@ export function PitTuningModal({
               </div>
               <div>
                 <div className="flex justify-between text-xs font-bold">
-                  <span>Alennusvaihteen välitys</span>
+                  <span>{tx('Alennusvaihteen välitys', 'Reduction Gear Ratio')}</span>
                   <span className="font-mono font-black text-amber-300">
                     {(car.tuning.evReductionRatio ?? car.tuning.finalDrive).toFixed(2)} : 1
                   </span>
@@ -261,7 +291,7 @@ export function PitTuningModal({
               {(specs.hasTurbo || specs.hasSupercharger) && (
                 <div>
                   <div className="flex justify-between text-xs font-bold">
-                    <span>Ahtopaine (Boost)</span>
+                    <span>{tx('Ahtopaine (Boost)', 'Boost Pressure')}</span>
                     <span className="font-mono font-black text-amber-300">
                       {car.tuning.boostBar.toFixed(2)} bar
                     </span>
@@ -282,7 +312,7 @@ export function PitTuningModal({
 
               <div>
                 <div className="flex justify-between text-xs font-bold">
-                  <span>Perävälitys (Final Drive)</span>
+                  <span>{tx('Perävälitys (Final Drive)', 'Final Drive Ratio')}</span>
                   <span className="font-mono font-black text-amber-300">
                     {car.tuning.finalDrive.toFixed(2)} : 1
                   </span>
@@ -299,21 +329,24 @@ export function PitTuningModal({
                   className="mt-1 w-full accent-amber-400"
                 />
                 <div className="flex justify-between text-[10px] text-slate-400">
-                  <span>2.20 (Pitkä / Huippunopeus)</span>
-                  <span>4.80 (Lyhyt / Kiihtyvyys)</span>
+                  <span>{tx('2.20 (Pitkä / Huippunopeus)', '2.20 (Long / Top Speed)')}</span>
+                  <span>{tx('4.80 (Lyhyt / Kiihtyvyys)', '4.80 (Short / Acceleration)')}</span>
                 </div>
               </div>
 
               {isUpgradedGearbox && (
                 <div className="space-y-1.5 border-t border-slate-800 pt-2">
                   <div className="text-[10px] font-black uppercase text-sky-300">
-                    Vaihteiden yksilölliset välitykset (Viritysvaihdelaatikko)
+                    {tx(
+                      'Vaihteiden yksilölliset välitykset (Viritysvaihdelaatikko)',
+                      'Individual Gear Ratios (Performance Gearbox)'
+                    )}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {gearRatios.map((r, idx) => (
                       <div key={idx}>
                         <div className="flex justify-between text-[10px] font-bold">
-                          <span>{idx + 1}. vaihde</span>
+                          <span>{tx(`${idx + 1}. vaihde`, `Gear ${idx + 1}`)}</span>
                           <span className="font-mono text-sky-300">{r.toFixed(2)}</span>
                         </div>
                         <input
@@ -337,7 +370,7 @@ export function PitTuningModal({
 
               <div>
                 <div className="flex justify-between text-xs font-bold">
-                  <span>Lähtökierrokset (Launch Control)</span>
+                  <span>{tx('Lähtökierrokset (Launch Control)', 'Launch RPM (Launch Control)')}</span>
                   <span className="font-mono font-black text-amber-300">
                     {car.tuning.launchRpm} RPM
                   </span>
@@ -364,22 +397,55 @@ export function PitTuningModal({
           <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
             <div className="flex items-center gap-1.5 text-[11px] font-black uppercase text-slate-300">
               <Gauge className="h-3.5 w-3.5 text-amber-400" />
-              <span>Komponenttien kunto & rikkoutumisriski</span>
+              <span>
+                {tx(
+                  'Komponenttien kunto & rikkoutumisriski',
+                  'Component Condition & Failure Risk'
+                )}
+              </span>
             </div>
             {isEv ? (
               <>
-                <RiskBar label="Korkeajänniteakku" risk={specs.evBatteryRisk ?? 6} cond={car.condition.evBattery ?? 100} />
-                <RiskBar label="Invertteri" risk={specs.evInverterRisk ?? 6} cond={car.condition.evInverter ?? 100} />
-                <RiskBar label="Sähkömoottori" risk={specs.evMotorRisk ?? 6} cond={car.condition.evMotor ?? 100} />
+                <RiskBar
+                  label={tx('Korkeajänniteakku', 'High-Voltage Battery')}
+                  risk={specs.evBatteryRisk ?? 6}
+                  cond={car.condition.evBattery ?? 100}
+                />
+                <RiskBar
+                  label={tx('Invertteri', 'Inverter')}
+                  risk={specs.evInverterRisk ?? 6}
+                  cond={car.condition.evInverter ?? 100}
+                />
+                <RiskBar
+                  label={tx('Sähkömoottori', 'Electric Motor')}
+                  risk={specs.evMotorRisk ?? 6}
+                  cond={car.condition.evMotor ?? 100}
+                />
               </>
             ) : (
               <>
-                <RiskBar label="Moottori" risk={specs.engineStressRisk} cond={car.condition.engine} />
-                <RiskBar label="Vaihdelaatikko" risk={specs.gearboxStressRisk} cond={car.condition.gearbox} />
+                <RiskBar
+                  label={tx('Moottori', 'Engine')}
+                  risk={specs.engineStressRisk}
+                  cond={car.condition.engine}
+                />
+                <RiskBar
+                  label={tx('Vaihdelaatikko', 'Gearbox')}
+                  risk={specs.gearboxStressRisk}
+                  cond={car.condition.gearbox}
+                />
               </>
             )}
-            <RiskBar label="Perä (tasauspyörästö)" risk={specs.diffStressRisk} cond={car.condition.diff ?? 100} />
-            <RiskBar label="Renkaat" risk={specs.tireStressRisk} cond={car.condition.tires} />
+            <RiskBar
+              label={tx('Perä (tasauspyörästö)', 'Differential')}
+              risk={specs.diffStressRisk}
+              cond={car.condition.diff ?? 100}
+            />
+            <RiskBar
+              label={tx('Renkaat', 'Tires')}
+              risk={specs.tireStressRisk}
+              cond={car.condition.tires}
+            />
           </div>
         </div>
 
@@ -388,7 +454,7 @@ export function PitTuningModal({
           onClick={onClose}
           className="mt-4 w-full rounded-xl bg-amber-400 py-2.5 text-sm font-black uppercase tracking-wider text-slate-950 hover:bg-amber-300"
         >
-          Tallenna & Palaa viivalle
+          {tx('Tallenna & Palaa viivalle', 'Save & Return to the Line')}
         </button>
       </div>
     </div>

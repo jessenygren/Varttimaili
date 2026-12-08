@@ -30,9 +30,11 @@ import { TimeSlipModal } from './components/race/TimeSlipModal';
 import { audioEngine } from './engine/audioEngine';
 import { getOrCreateRecoveryKey, uploadCurrentSaveToCloud } from './data/cloudSave';
 import { DomTranslator } from './i18n/DomTranslator';
+import { useI18n } from './i18n/translations';
 import { useGameStore } from './store/useGameStore';
 
 export default function App() {
+  const { tx } = useI18n();
   const currentLocation = useGameStore((s) => s.currentLocation);
   const activeRace = useGameStore((s) => s.activeRace);
   const titleScreenVisible = useGameStore((s) => s.titleScreenVisible);
@@ -160,12 +162,13 @@ export default function App() {
           <div className="w-full max-w-md rounded-2xl border-2 border-amber-400 bg-slate-900 p-5 text-center text-white shadow-2xl">
             <div className="text-3xl">🏭🏁</div>
             <h2 className="mt-1 font-comic text-2xl tracking-wider text-amber-300">
-              UUSI RATA AVATTU: KUKONKOIVUN SUORA!
+              {tx('UUSI RATA AVATTU: KUKONKOIVUN SUORA!', 'NEW TRACK UNLOCKED: KUKONKOIVU STRAIGHT!')}
             </h2>
             <p className="mt-2 text-xs font-bold leading-relaxed text-slate-300">
-              Pääsit 2. divisioonaan ja Hollolan Kukonkoivun teollisuusalueen 32 kuskin
-              haasteturnaukset ovat nyt auki kartan länsilaidalla! Voita 8 erikoissarjaa ja lunasta
-              salaiset keräilyautot talliisi!
+              {tx(
+                'Pääsit 2. divisioonaan ja Hollolan Kukonkoivun teollisuusalueen 32 kuskin haasteturnaukset ovat nyt auki kartan länsilaidalla! Voita 8 erikoissarjaa ja lunasta salaiset keräilyautot talliisi!',
+                'You reached Division 2 and the 32-driver knockout brackets at Kukonkoivu Industrial Park (Hollola) are now open on the west side of the map! Win all 8 special series to claim secret collector cars for your garage!'
+              )}
             </p>
             <div className="mt-4 flex gap-2">
               <button
@@ -173,7 +176,7 @@ export default function App() {
                 onClick={() => dismissKukonkoivuUnlockModal()}
                 className="flex-1 rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-black text-slate-200 hover:bg-slate-700"
               >
-                Myöhemmin
+                {tx('Myöhemmin', 'Later')}
               </button>
               <button
                 type="button"
@@ -183,7 +186,7 @@ export default function App() {
                 }}
                 className="flex-1 rounded-xl bg-amber-400 py-2.5 text-xs font-black uppercase text-slate-950 hover:bg-amber-300"
               >
-                Tutustu Kukonkoivuun →
+                {tx('Tutustu Kukonkoivuun →', 'Explore Kukonkoivu →')}
               </button>
             </div>
           </div>

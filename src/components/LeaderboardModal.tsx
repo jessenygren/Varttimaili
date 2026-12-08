@@ -32,6 +32,8 @@ import {
   WEIGHT_PARTS,
 } from '../data/parts';
 import { computeCarSpecs } from '../engine/carSpecs';
+import { DATA_TRANSLATIONS_EN } from '../i18n/dataTranslationsEn';
+import { useI18n } from '../i18n/translations';
 import { useGameStore } from '../store/useGameStore';
 import { CarClassBadge } from './CarClassBadge';
 import { CarSideArt } from './art/CarSideArt';
@@ -46,38 +48,47 @@ function LeaderboardCarDetailCard({
   onBack: () => void;
   onClose: () => void;
 }) {
+  const { lang, tx } = useI18n();
+  const locPart = (name: string) => (lang === 'en' ? (DATA_TRANSLATIONS_EN[name] ?? name) : name);
   const car = entry.car;
   const model = getCarModel(car.modelId);
   const specs = computeCarSpecs(car);
   const swap = getEngineSwap(car.swappedEngineId);
   const isEv = specs.effectiveEngineType === 'electric';
 
-  const inductionName =
-    INDUCTION_PARTS.find((p) => p.id === car.parts.induction)?.name ?? car.parts.induction;
-  const exhaustName =
-    EXHAUST_PARTS.find((p) => p.id === car.parts.exhaust)?.name ?? car.parts.exhaust;
-  const gearboxName =
-    GEARBOX_PARTS.find((p) => p.id === car.parts.gearbox)?.name ?? car.parts.gearbox;
-  const tiresName = TIRE_PARTS.find((p) => p.id === car.parts.tires)?.name ?? car.parts.tires;
-  const weightName =
-    WEIGHT_PARTS.find((p) => p.id === car.parts.weight)?.name ?? car.parts.weight;
-  const nosName = NOS_PARTS.find((p) => p.id === car.parts.nos)?.name ?? car.parts.nos;
+  const inductionName = locPart(
+    INDUCTION_PARTS.find((p) => p.id === car.parts.induction)?.name ?? car.parts.induction
+  );
+  const exhaustName = locPart(
+    EXHAUST_PARTS.find((p) => p.id === car.parts.exhaust)?.name ?? car.parts.exhaust
+  );
+  const gearboxName = locPart(
+    GEARBOX_PARTS.find((p) => p.id === car.parts.gearbox)?.name ?? car.parts.gearbox
+  );
+  const tiresName = locPart(
+    TIRE_PARTS.find((p) => p.id === car.parts.tires)?.name ?? car.parts.tires
+  );
+  const weightName = locPart(
+    WEIGHT_PARTS.find((p) => p.id === car.parts.weight)?.name ?? car.parts.weight
+  );
+  const nosName = locPart(NOS_PARTS.find((p) => p.id === car.parts.nos)?.name ?? car.parts.nos);
 
   const partRows: Array<{ label: string; value: string; isStock: boolean }> = [
     ...(swap
-      ? [{ label: 'Moottoriswap', value: swap.name, isStock: false }]
+      ? [{ label: tx('Moottoriswap', 'Engine Swap'), value: locPart(swap.name), isStock: false }]
       : []),
-    { label: 'Ahdin / Imu', value: inductionName, isStock: car.parts.induction === 'na' },
-    { label: 'Putkisto', value: exhaustName, isStock: car.parts.exhaust === 'pipe_20' },
-    { label: 'Vaihteisto', value: gearboxName, isStock: car.parts.gearbox === 'stock' },
-    { label: 'Renkaat', value: tiresName, isStock: car.parts.tires === 'street' },
-    { label: 'Kevennys', value: weightName, isStock: car.parts.weight === 'stock' },
-    { label: 'Ilokaasu (NOS)', value: nosName, isStock: car.parts.nos === 'none' },
+    { label: tx('Ahdin / Imu', 'Induction'), value: inductionName, isStock: car.parts.induction === 'na' },
+    { label: tx('Putkisto', 'Exhaust'), value: exhaustName, isStock: car.parts.exhaust === 'pipe_20' },
+    { label: tx('Vaihteisto', 'Gearbox'), value: gearboxName, isStock: car.parts.gearbox === 'stock' },
+    { label: tx('Renkaat', 'Tires'), value: tiresName, isStock: car.parts.tires === 'street' },
+    { label: tx('Kevennys', 'Weight'), value: weightName, isStock: car.parts.weight === 'stock' },
+    { label: tx('Ilokaasu (NOS)', 'Nitrous (NOS)'), value: nosName, isStock: car.parts.nos === 'none' },
   ];
 
   const machiningNames = car.machining
     .map((mId) => MACHINING_OPTIONS.find((m) => m.id === mId)?.name)
-    .filter((n): n is string => Boolean(n));
+    .filter((n): n is string => Boolean(n))
+    .map(locPart);
 
   return (
     <div className="space-y-4">
@@ -102,7 +113,7 @@ function LeaderboardCarDetailCard({
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="inline-flex items-center gap-1 rounded-md border border-slate-950 bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
-                Leaderboard • Autokortti
+                {tx('Leaderboard • Autokortti', 'Leaderboard • Car Card')}
               </span>
               <CarClassBadge carClass={specs.carClass} pi={specs.pi} size="xs" />
             </div>
@@ -110,11 +121,11 @@ function LeaderboardCarDetailCard({
               {model.name} ({model.year})
             </h2>
             <div className="text-[11px] font-bold text-slate-400">
-              Kuljettaja:{' '}
+              {tx('Kuljettaja', 'Driver')}:{' '}
               <span className="text-amber-300">{entry.driverNickname}</span> • {model.drivetrain} •{' '}
               {isEv
-                ? `⚡ Sähkö (${specs.gears}-v)`
-                : `${specs.gears}-v • ${FUEL_GRADES[car.fuelGrade]?.id ?? car.fuelGrade}`}
+                ? `⚡ ${tx('Sähkö', 'EV')} (${specs.gears}-${tx('v', 'spd')})`
+                : `${specs.gears}-${tx('v', 'spd')} • ${FUEL_GRADES[car.fuelGrade]?.id ?? car.fuelGrade}`}
             </div>
           </div>
         </div>
@@ -122,7 +133,7 @@ function LeaderboardCarDetailCard({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Sulje"
+          aria-label={tx('Sulje', 'Close')}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-slate-950 bg-slate-800 text-slate-300 hover:bg-red-500 hover:text-white"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -145,7 +156,7 @@ function LeaderboardCarDetailCard({
           />
           <div className="mt-2 flex flex-wrap justify-center gap-1.5 font-mono text-[11px] font-black">
             <span className="rounded-md bg-slate-800 px-2 py-0.5 text-amber-300">
-              {specs.hp} hv
+              {specs.hp} {tx('hv', 'hp')}
             </span>
             <span className="rounded-md bg-slate-800 px-2 py-0.5 text-sky-300">
               {specs.torqueNm} Nm
@@ -163,43 +174,49 @@ function LeaderboardCarDetailCard({
         <div className="grid grid-cols-2 gap-2">
           <div className="comic-panel p-2.5">
             <div className="text-[10px] font-bold uppercase text-slate-400">
-              ⏱️ Varttimaili (402 m)
+              {tx('⏱️ Varttimaili (402 m)', '⏱️ Quarter Mile (402 m)')}
             </div>
             <div className="mt-0.5 font-mono text-xl font-black text-amber-400">
               {entry.bestEt ? `${entry.bestEt.toFixed(3)} s` : '—'}
             </div>
             <div className="font-mono text-[11px] font-bold text-slate-400">
-              Loppunopeus: {car.bestTrapKmh ? `${car.bestTrapKmh} km/h` : '—'}
+              {tx('Loppunopeus', 'Trap Speed')}: {car.bestTrapKmh ? `${car.bestTrapKmh} km/h` : '—'}
             </div>
           </div>
 
           <div className="comic-panel p-2.5">
-            <div className="text-[10px] font-bold uppercase text-slate-400">🚀 Huippunopeus</div>
+            <div className="text-[10px] font-bold uppercase text-slate-400">
+              {tx('🚀 Huippunopeus', '🚀 Top Speed')}
+            </div>
             <div className="mt-0.5 font-mono text-xl font-black text-sky-400">
               {entry.topSpeedKmh > 0 ? `${entry.topSpeedKmh} km/h` : '—'}
             </div>
             <div className="font-mono text-[11px] font-bold text-slate-400">
-              Mitattu huippu
+              {tx('Mitattu huippu', 'Recorded Peak')}
             </div>
           </div>
 
           <div className="comic-panel p-2.5">
-            <div className="text-[10px] font-bold uppercase text-slate-400">🏆 Voitot</div>
+            <div className="text-[10px] font-bold uppercase text-slate-400">
+              {tx('🏆 Voitot', '🏆 Wins')}
+            </div>
             <div className="mt-0.5 font-mono text-xl font-black text-emerald-400">
               {entry.wins}
             </div>
             <div className="font-mono text-[11px] font-bold text-slate-400">
-              Voitettuja lähtöjä
+              {tx('Voitettuja lähtöjä', 'Races Won')}
             </div>
           </div>
 
           <div className="comic-panel p-2.5">
-            <div className="text-[10px] font-bold uppercase text-slate-400">❌ Häviöt</div>
+            <div className="text-[10px] font-bold uppercase text-slate-400">
+              {tx('❌ Häviöt', '❌ Losses')}
+            </div>
             <div className="mt-0.5 font-mono text-xl font-black text-rose-400">
               {entry.losses}
             </div>
             <div className="font-mono text-[11px] font-bold text-slate-400">
-              Lähdöt yht: {Math.max(car.racesRun, entry.wins + entry.losses)}
+              {tx('Lähdöt yht', 'Total Runs')}: {Math.max(car.racesRun, entry.wins + entry.losses)}
             </div>
           </div>
         </div>
@@ -209,7 +226,7 @@ function LeaderboardCarDetailCard({
       <div>
         <div className="mb-2 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-300">
           <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Auton tämänhetkiset osat &amp; tekniikka</span>
+          <span>{tx('Auton tämänhetkiset osat & tekniikka', 'Current Parts & Setup')}</span>
         </div>
         <div className="grid gap-1.5 sm:grid-cols-2">
           {partRows.map((row) => (
@@ -234,7 +251,7 @@ function LeaderboardCarDetailCard({
         {machiningNames.length > 0 && (
           <div className="mt-2 rounded-xl border-2 border-slate-950 bg-purple-950/35 px-3 py-2 text-xs">
             <div className="text-[10px] font-black uppercase tracking-wider text-purple-300">
-              Koneistukset &amp; ECU
+              {tx('Koneistukset & ECU', 'Machining & ECU')}
             </div>
             <div className="mt-0.5 font-bold text-purple-100">{machiningNames.join(' • ')}</div>
           </div>
@@ -245,6 +262,7 @@ function LeaderboardCarDetailCard({
 }
 
 export function LeaderboardModal() {
+  const { lang, tx } = useI18n();
   const leaderboardOpen = useGameStore((s) => s.leaderboardOpen);
   const setLeaderboardOpen = useGameStore((s) => s.setLeaderboardOpen);
   const leaderboardOptIn = useGameStore((s) => s.leaderboardOptIn);
@@ -321,7 +339,12 @@ export function LeaderboardModal() {
       return;
     }
     if (!nickInput.trim() || nickInput.trim().length < 2) {
-      setNickError('Anna vähintään 2 merkin lempinimi ennen liittymistä!');
+      setNickError(
+        tx(
+          'Anna vähintään 2 merkin lempinimi ennen liittymistä!',
+          'Enter a nickname of at least 2 characters before joining!'
+        )
+      );
       return;
     }
     setNickError(null);
@@ -379,7 +402,12 @@ export function LeaderboardModal() {
                     🏆 VARTTIMAILI LEADERBOARD — TOP 10
                   </h1>
                   <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-300">
-                    <span>Klikkaa autoa nähdäksesi sen ulkonäön, osat ja tilastot!</span>
+                    <span>
+                      {tx(
+                        'Klikkaa autoa nähdäksesi sen ulkonäön, osat ja tilastot!',
+                        'Click any car to view its appearance, parts, and stats!'
+                      )}
+                    </span>
                     {apiOnline === true && (
                       <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-black text-emerald-300">
                         🟢 LIVE
@@ -387,7 +415,7 @@ export function LeaderboardModal() {
                     )}
                     {apiOnline === false && (
                       <span className="rounded bg-red-500/20 px-1.5 py-0.5 font-mono text-[10px] font-black text-red-300">
-                        ⚠️ Ei yhteyttä palvelimeen
+                        {tx('⚠️ Ei yhteyttä palvelimeen', '⚠️ Server offline')}
                       </span>
                     )}
                   </div>
@@ -399,7 +427,7 @@ export function LeaderboardModal() {
                   type="button"
                   onClick={() => void refreshBoard()}
                   disabled={loading}
-                  title="Päivitä lista"
+                  title={tx('Päivitä lista', 'Refresh leaderboard')}
                   className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-slate-950 bg-slate-800 text-slate-200 hover:bg-slate-700 disabled:opacity-50"
                 >
                   <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
@@ -407,7 +435,7 @@ export function LeaderboardModal() {
                 <button
                   type="button"
                   onClick={handleClose}
-                  aria-label="Sulje Leaderboard"
+                  aria-label={tx('Sulje Leaderboard', 'Close Leaderboard')}
                   className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-slate-950 bg-slate-800 text-slate-200 hover:bg-red-500 hover:text-white"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -421,9 +449,19 @@ export function LeaderboardModal() {
                 <div className="flex items-center gap-2 text-emerald-200">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
                   <span>
-                    Olet mukana Leaderboardeilla lempinimellä{' '}
-                    <strong className="text-white">&ldquo;{playerNickname}&rdquo;</strong> (koko
-                    nimeäsi ei näytetä).
+                    {lang === 'en' ? (
+                      <>
+                        You are on the Leaderboards as{' '}
+                        <strong className="text-white">&ldquo;{playerNickname}&rdquo;</strong> (your
+                        full name is never shown).
+                      </>
+                    ) : (
+                      <>
+                        Olet mukana Leaderboardeilla lempinimellä{' '}
+                        <strong className="text-white">&ldquo;{playerNickname}&rdquo;</strong> (koko
+                        nimeäsi ei näytetä).
+                      </>
+                    )}
                   </span>
                 </div>
                 <button
@@ -431,7 +469,7 @@ export function LeaderboardModal() {
                   onClick={() => void handleLeaveLeaderboard()}
                   className="rounded-lg border border-red-500/40 bg-red-950/60 px-2.5 py-1 text-[11px] font-black text-red-200 hover:bg-red-900"
                 >
-                  Poistu listalta
+                  {tx('Poistu listalta', 'Leave Leaderboard')}
                 </button>
               </div>
             ) : (
@@ -444,7 +482,9 @@ export function LeaderboardModal() {
                       onChange={(e) => handleCheckJoin(e.target.checked)}
                       className="h-4 w-4 accent-amber-400"
                     />
-                    <span>Liity Leaderboardeille (vapaaehtoinen)</span>
+                    <span>
+                      {tx('Liity Leaderboardeille (vapaaehtoinen)', 'Join Leaderboards (optional)')}
+                    </span>
                   </label>
                   <input
                     type="text"
@@ -454,13 +494,15 @@ export function LeaderboardModal() {
                       setNickInput(e.target.value);
                       if (nickError) setNickError(null);
                     }}
-                    placeholder="Lempinimesi..."
+                    placeholder={tx('Lempinimesi...', 'Your nickname...')}
                     className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-bold text-white outline-none focus:border-amber-400"
                   />
                 </div>
                 <p className="mt-1 text-[11px] text-slate-300">
-                  Leaderboardeilla näkyy vain antamasi lempinimi (ei koko nimeäsi) sekä autojesi
-                  ennätykset.
+                  {tx(
+                    'Leaderboardeilla näkyy vain antamasi lempinimi (ei koko nimeäsi) sekä autojesi ennätykset.',
+                    'Only your nickname (never your full name) and your cars’ records are shown on the Leaderboards.'
+                  )}
                 </p>
                 {nickError && <div className="mt-1 font-bold text-red-300">⚠️ {nickError}</div>}
 
@@ -470,13 +512,27 @@ export function LeaderboardModal() {
                       <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
                       <div>
                         <div className="font-black text-amber-300">
-                          Vahvista liittyminen Leaderboardeille
+                          {tx(
+                            'Vahvista liittyminen Leaderboardeille',
+                            'Confirm Joining the Leaderboards'
+                          )}
                         </div>
                         <p className="mt-0.5 text-[11px]">
-                          Ymmärrän, että lempinimeni{' '}
-                          <strong className="text-white">&ldquo;{nickInput.trim()}&rdquo;</strong>{' '}
-                          ja autojeni tiedot tulevat kaikille näkyviksi. Koko nimeäni ei näytetä.
-                          Haluatko liittyä?
+                          {lang === 'en' ? (
+                            <>
+                              I understand that my nickname{' '}
+                              <strong className="text-white">&ldquo;{nickInput.trim()}&rdquo;</strong>{' '}
+                              and my cars’ details will be publicly visible. My full name will not
+                              be shown. Do you want to join?
+                            </>
+                          ) : (
+                            <>
+                              Ymmärrän, että lempinimeni{' '}
+                              <strong className="text-white">&ldquo;{nickInput.trim()}&rdquo;</strong>{' '}
+                              ja autojeni tiedot tulevat kaikille näkyviksi. Koko nimeäni ei näytetä.
+                              Haluatko liittyä?
+                            </>
+                          )}
                         </p>
                       </div>
                     </div>
@@ -486,14 +542,14 @@ export function LeaderboardModal() {
                         onClick={() => void handleConfirmJoin()}
                         className="comic-btn flex-1 rounded-lg bg-emerald-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-emerald-300"
                       >
-                        ✅ Kyllä, liity!
+                        {tx('✅ Kyllä, liity!', '✅ Yes, Join!')}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmJoinOpen(false)}
                         className="comic-btn flex-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-black text-slate-200 hover:bg-slate-700"
                       >
-                        ❌ Ei
+                        {tx('❌ Ei', '❌ No')}
                       </button>
                     </div>
                   </div>
@@ -513,7 +569,7 @@ export function LeaderboardModal() {
                 }`}
               >
                 <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">Nopein 1/4 maili</span>
+                <span className="truncate">{tx('Nopein 1/4 maili', 'Fastest 1/4 Mile')}</span>
               </button>
 
               <button
@@ -526,7 +582,7 @@ export function LeaderboardModal() {
                 }`}
               >
                 <Gauge className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">Huippunopeus</span>
+                <span className="truncate">{tx('Huippunopeus', 'Top Speed')}</span>
               </button>
 
               <button
@@ -539,7 +595,7 @@ export function LeaderboardModal() {
                 }`}
               >
                 <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">Eniten voittoja</span>
+                <span className="truncate">{tx('Eniten voittoja', 'Most Wins')}</span>
               </button>
             </div>
 
@@ -549,12 +605,18 @@ export function LeaderboardModal() {
                 <div className="comic-panel flex flex-col items-center justify-center gap-2 py-8 text-center">
                   <Trophy className="h-8 w-8 text-slate-500" aria-hidden="true" />
                   <div className="font-comic text-xl tracking-wide text-slate-300">
-                    Ei vielä tuloksia tässä kategoriassa
+                    {tx('Ei vielä tuloksia tässä kategoriassa', 'No results in this category yet')}
                   </div>
                   <p className="max-w-sm text-xs text-slate-400">
                     {leaderboardOptIn
-                      ? 'Aja ensimmäinen varttimaili Vesivehmaalla tai huippunopeusveto Nelostiellä — nimesi nousee heti #1-paikalle!'
-                      : 'Leaderboard on vielä tyhjä. Liity mukaan yllä olevasta valinnasta ja tee ensimmäinen virallinen ennätys!'}
+                      ? tx(
+                          'Aja ensimmäinen varttimaili Vesivehmaalla tai huippunopeusveto Nelostiellä — nimesi nousee heti #1-paikalle!',
+                          'Run your first quarter-mile at Vesivehmaa or top-speed pull on Highway E75 — your name will jump straight to #1!'
+                        )
+                      : tx(
+                          'Leaderboard on vielä tyhjä. Liity mukaan yllä olevasta valinnasta ja tee ensimmäinen virallinen ennätys!',
+                          'The leaderboard is still empty. Opt in above and set the first official record!'
+                        )}
                   </p>
                 </div>
               ) : (
@@ -573,7 +635,10 @@ export function LeaderboardModal() {
                     ? `${entry.bestEt?.toFixed(3)} s`
                     : category === 'top_speed'
                       ? `${entry.topSpeedKmh} km/h`
-                      : `${entry.wins} voittoa`;
+                      : tx(
+                          `${entry.wins} voittoa`,
+                          `${entry.wins} ${entry.wins === 1 ? 'win' : 'wins'}`
+                        );
 
                 return (
                   <button
@@ -599,7 +664,7 @@ export function LeaderboardModal() {
                         <span className="font-black text-amber-300">{entry.driverNickname}</span>
                         {entry.isPlayer && (
                           <span className="ml-1.5 rounded bg-emerald-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                            SINÄ
+                            {tx('SINÄ', 'YOU')}
                           </span>
                         )}
                       </div>
@@ -610,7 +675,7 @@ export function LeaderboardModal() {
                         {metricLabel}
                       </span>
                       <span className="hidden rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-300 sm:inline">
-                        Tiedot →
+                        {tx('Tiedot →', 'Details →')}
                       </span>
                     </div>
                   </button>

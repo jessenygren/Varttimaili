@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowUp, Trophy } from 'lucide-react';
+import { DATA_TRANSLATIONS_EN } from '../../i18n/dataTranslationsEn';
+import { useI18n } from '../../i18n/translations';
 import { useGameStore } from '../../store/useGameStore';
 
 export function SeasonSummaryModal() {
+  const { lang, tx } = useI18n();
   const summary = useGameStore((s) => s.seasonSummary);
   const lastRaceResult = useGameStore((s) => s.lastRaceResult);
   const dismissSeasonSummary = useGameStore((s) => s.dismissSeasonSummary);
@@ -23,11 +26,13 @@ export function SeasonSummaryModal() {
 
   if (!summary) return null;
 
+  const locDiv = (name: string) => (lang === 'en' ? (DATA_TRANSLATIONS_EN[name] ?? name) : name);
+
   const titleMap = {
-    champion: 'TOP FUEL SM -MESTARI!',
-    promoted: 'NOUSU YLEMPÄÄN DIVISIOONAAN!',
-    stayed: 'KAUSI PÄÄTTYI — SARJAPAIKKA SÄILYI',
-    relegated: 'PUTOAMINEN ALEMPAAN DIVISIOONAAN',
+    champion: tx('TOP FUEL SM -MESTARI!', 'TOP FUEL SM CHAMPION!'),
+    promoted: tx('NOUSU YLEMPÄÄN DIVISIOONAAN!', 'PROMOTED TO HIGHER DIVISION!'),
+    stayed: tx('KAUSI PÄÄTTYI — SARJAPAIKKA SÄILYI', 'SEASON COMPLETE — STAYED IN DIVISION'),
+    relegated: tx('PUTOAMINEN ALEMPAAN DIVISIOONAAN', 'RELEGATED TO LOWER DIVISION'),
   };
 
   return (
@@ -52,7 +57,7 @@ export function SeasonSummaryModal() {
         </div>
 
         <div className="mt-3 text-xs font-bold uppercase tracking-widest text-slate-400">
-          Kausi {summary.seasonNumber} • {summary.divisionName}
+          {tx('Kausi', 'Season')} {summary.seasonNumber} • {locDiv(summary.divisionName)}
         </div>
         <h1 id="season-summary-title" className="mt-1 text-xl font-black text-white">
           {titleMap[summary.outcome]}
@@ -60,24 +65,37 @@ export function SeasonSummaryModal() {
 
         {summary.endedByDeadline && (
           <div className="mt-3 rounded-xl border-2 border-amber-500/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200">
-            ⏳ Kauden kalenteriaika täyttyi!
+            {tx('⏳ Kauden kalenteriaika täyttyi!', '⏳ Season calendar deadline reached!')}
             {(summary.missedRaces ?? 0) > 0
-              ? ` Ajattamatta jäi ${summary.missedRaces} lähtöä (0 pistettä).`
+              ? tx(
+                  ` Ajattamatta jäi ${summary.missedRaces} lähtöä (0 pistettä).`,
+                  ` ${summary.missedRaces} ${summary.missedRaces === 1 ? 'race' : 'races'} left unrun (0 points).`
+                )
               : ''}
           </div>
         )}
 
         <p className="mt-2 text-sm text-slate-300">
-          Sijoituksesi sarjataulukossa: <strong className="text-amber-400">#{summary.finalRank}</strong>.
-          Seuraavalla kaudella ajat sarjassa:{' '}
-          <strong className="text-white">{summary.newDivisionName}</strong>.
+          {lang === 'en' ? (
+            <>
+              Your final standings rank:{' '}
+              <strong className="text-amber-400">#{summary.finalRank}</strong>. Next season you will
+              race in: <strong className="text-white">{locDiv(summary.newDivisionName)}</strong>.
+            </>
+          ) : (
+            <>
+              Sijoituksesi sarjataulukossa:{' '}
+              <strong className="text-amber-400">#{summary.finalRank}</strong>. Seuraavalla kaudella
+              ajat sarjassa: <strong className="text-white">{summary.newDivisionName}</strong>.
+            </>
+          )}
         </p>
 
         {summary.bonusMoney > 0 && (
           <div className="mt-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 py-3">
-            <div className="text-xs text-emerald-300">Kausibonus</div>
+            <div className="text-xs text-emerald-300">{tx('Kausibonus', 'Season Bonus')}</div>
             <div className="font-mono text-2xl font-black text-emerald-400">
-              +{summary.bonusMoney.toLocaleString('fi-FI')} €
+              +{summary.bonusMoney.toLocaleString(lang === 'en' ? 'en-US' : 'fi-FI')} €
             </div>
           </div>
         )}
@@ -88,7 +106,7 @@ export function SeasonSummaryModal() {
           onClick={() => dismissSeasonSummary()}
           className="mt-5 min-h-[48px] w-full rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-amber-400"
         >
-          Aloita uusi kausi!
+          {tx('Aloita uusi kausi!', 'Start New Season!')}
         </button>
       </div>
     </dialog>

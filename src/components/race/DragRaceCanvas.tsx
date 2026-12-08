@@ -12,7 +12,7 @@ import {
   stepRacePhysics,
 } from '../../engine/dragPhysics';
 import { useGameStore } from '../../store/useGameStore';
-import { pickSpeechBubble } from '../../i18n/translations';
+import { pickSpeechBubble, useI18n } from '../../i18n/translations';
 import { MechanicalFailureType, RaceSetupPayload } from '../../types';
 import { RivalAvatar } from '../art/RivalAvatar';
 
@@ -66,6 +66,7 @@ interface HudSnapshot {
 }
 
 export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
+  const { lang, tx } = useI18n();
   const cars = useGameStore((s) => s.cars);
   const activeCarId = useGameStore((s) => s.activeCarId);
   const weather = useGameStore((s) => s.weather);
@@ -775,10 +776,10 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
 
       // Distance marker boards (Start, 60ft, 201m, 402m)
       const markers = [
-        { m: 0, label: 'LÄHTÖ', color: '#f8fafc' },
+        { m: 0, label: lang === 'en' ? 'START' : 'LÄHTÖ', color: '#f8fafc' },
         { m: 18.288, label: '60 FT', color: '#38bdf8' },
         { m: 201.168, label: '201 M (1/8)', color: '#f59e0b' },
-        { m: QUARTER_MILE_M, label: 'MAALI 402 M', color: '#10b981' },
+        { m: QUARTER_MILE_M, label: lang === 'en' ? 'FINISH 402 M' : 'MAALI 402 M', color: '#10b981' },
       ];
 
       for (const mk of markers) {
@@ -1713,7 +1714,8 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
                   {hud.speedKmh} <span className="text-xs font-semibold text-slate-400">km/h</span>
                 </div>
                 <div className="mt-0.5 font-mono text-[11px] text-slate-400">
-                  {Math.round(hud.rpm)} RPM {shiftLightOn && <strong className="text-red-400">• VAIHDA!</strong>}
+                  {Math.round(hud.rpm)} RPM{' '}
+                  {shiftLightOn && <strong className="text-red-400">{tx('• VAIHDA!', '• SHIFT!')}</strong>}
                 </div>
               </div>
             </div>
@@ -1739,7 +1741,7 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
               <button
                 type="button"
                 onClick={() => useGameStore.setState({ activeRace: null })}
-                aria-label="Keskeytä lähtö"
+                aria-label={tx('Keskeytä lähtö', 'Abort race')}
                 className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-400 hover:text-white"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -1753,7 +1755,7 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
               <div
                 className="pointer-events-none absolute inset-y-0 z-10 border-x border-emerald-200/90 bg-emerald-400/35"
                 style={{ left: `${perfectLeftPct}%`, width: `${perfectWidthPct}%` }}
-                title="Täydellinen vaihtoalue"
+                title={tx('Täydellinen vaihtoalue', 'Perfect shift zone')}
               />
             )}
             <div
@@ -1774,7 +1776,7 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           {hud.perfectShiftBannerTimer > 0 && (
             <div className="mt-1.5 flex justify-center text-[11px] font-black">
               <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-500/30 px-2 py-0.5 text-emerald-200">
-                ⚡ TÄYDELLINEN VAIHTO!
+                {tx('⚡ TÄYDELLINEN VAIHTO!', '⚡ PERFECT SHIFT!')}
               </span>
             </div>
           )}
@@ -1785,7 +1787,10 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
               <div className="flex-1">
                 <div className="mb-0.5 flex justify-between text-[11px] font-bold">
                   <span className="text-amber-300">
-                    KUMINPOLTTO ({hud.burnoutTimer.toFixed(1)} s) — Pidä KAASU pohjassa!
+                    {tx(
+                      `KUMINPOLTTO (${hud.burnoutTimer.toFixed(1)} s) — Pidä KAASU pohjassa!`,
+                      `BURNOUT (${hud.burnoutTimer.toFixed(1)} s) — Hold GAS down!`
+                    )}
                   </span>
                   <span
                     className={
@@ -1819,7 +1824,7 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
                 className="pointer-events-auto flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-200 hover:bg-slate-700"
               >
                 <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
-                Ohita
+                {tx('Ohita', 'Skip')}
               </button>
             </div>
           )}
@@ -1828,15 +1833,24 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           {hud.phase === 'staging' && (
             <div className="mt-2 rounded-lg border border-amber-400/70 bg-amber-500/20 px-3 py-1.5 text-center text-xs font-black text-amber-200">
               {throttlePressed
-                ? '✋ KUMINPOLTTO VALMIS — NOSTA KAASU NYT käynnistääksesi lähtövalot!'
-                : '🚦 VIIVALLA — VALMISTAUDU LÄHTÖVALOIHIN!'}
+                ? tx(
+                    '✋ KUMINPOLTTO VALMIS — NOSTA KAASU NYT käynnistääksesi lähtövalot!',
+                    '✋ BURNOUT COMPLETE — RELEASE THROTTLE NOW to start the lights!'
+                  )
+                : tx(
+                    '🚦 VIIVALLA — VALMISTAUDU LÄHTÖVALOIHIN!',
+                    '🚦 STAGED — GET READY FOR THE LIGHTS!'
+                  )}
             </div>
           )}
 
           {/* Countdown hint */}
           {hud.phase === 'countdown' && (
             <div className="mt-2 rounded-lg border border-red-400/60 bg-red-500/20 px-3 py-1.5 text-center text-xs font-black text-amber-200">
-              🟡 ODOTA VIHREÄÄ VALOA — älä paina kaasua ennen vihreää!
+              {tx(
+                '🟡 ODOTA VIHREÄÄ VALOA — älä paina kaasua ennen vihreää!',
+                '🟡 WAIT FOR GREEN — do not press throttle early!'
+              )}
             </div>
           )}
         </div>
@@ -1846,9 +1860,14 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
       {hud.phase === 'staging' && throttlePressed && (
         <div className="pointer-events-none absolute inset-x-4 top-1/3 z-20 flex justify-center">
           <div className="rounded-2xl border-[3px] border-slate-950 bg-amber-400 px-6 py-4 text-center text-slate-950 shadow-[5px_5px_0_#020617]">
-            <div className="font-comic text-3xl tracking-wider">✋ NOSTA KAASU!</div>
+            <div className="font-comic text-3xl tracking-wider">
+              {tx('✋ NOSTA KAASU!', '✋ RELEASE THROTTLE!')}
+            </div>
             <div className="mt-1 text-xs font-black">
-              Kuminpoltto valmis — päästä kaasu irti niin lähtövalot alkavat!
+              {tx(
+                'Kuminpoltto valmis — päästä kaasu irti niin lähtövalot alkavat!',
+                'Burnout complete — lift off the throttle to trigger the starting lights!'
+              )}
             </div>
           </div>
         </div>
@@ -1860,15 +1879,28 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
           <div className="rounded-2xl border-2 border-red-500 bg-red-950/90 px-6 py-4 text-center shadow-2xl">
             <div className="text-2xl font-black tracking-wider text-red-400">
               {hud.falseStart
-                ? 'VARASLÄHTÖ! (DQ)'
+                ? tx('VARASLÄHTÖ! (DQ)', 'FALSE START! (DQ)')
                 : hud.failure === 'engine'
-                  ? 'KONERIKKO!'
-                  : 'VAIHDELAATIKKO LEVISI!'}
+                  ? tx('KONERIKKO!', 'ENGINE BLOWN!')
+                  : hud.failure === 'diff'
+                    ? tx('PERÄ HAJOSI!', 'DIFFERENTIAL BLOWN!')
+                    : hud.failure === 'tires'
+                      ? tx('RENGASRIKKO!', 'TIRE BLOWOUT!')
+                      : hud.failure === 'ev_battery'
+                        ? tx('AKKU VAURIOITUI!', 'BATTERY DAMAGED!')
+                        : hud.failure === 'ev_inverter'
+                          ? tx('INVERTTERI KÄRÄHTI!', 'INVERTER FRIED!')
+                          : hud.failure === 'ev_motor'
+                            ? tx('SÄHKÖMOOTTORI PALOI!', 'ELECTRIC MOTOR BURNED OUT!')
+                            : tx('VAIHDELAATIKKO LEVISI!', 'GEARBOX BLOWN!')}
             </div>
             <div className="mt-1 text-xs text-red-200">
               {hud.falseStart
-                ? 'Lähdit ennen vihreää valoa.'
-                : 'Konepellin alta nousee savua — auto rullaa pysähdyksiin...'}
+                ? tx('Lähdit ennen vihreää valoa.', 'You launched before the green light.')
+                : tx(
+                    'Konepellin alta nousee savua — auto rullaa pysähdyksiin...',
+                    'Smoke is pouring out — coasting to a stop...'
+                  )}
             </div>
           </div>
         </div>
@@ -1938,7 +1970,7 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
                 }}
                 className="flex h-14 w-20 items-center justify-center rounded-2xl border-2 border-slate-600 bg-slate-900/90 text-xs font-black text-slate-200 active:scale-95 active:bg-slate-700 touch-none select-none"
               >
-                VAIHDE -
+                {tx('VAIHDE -', 'SHIFT -')}
               </button>
             </div>
 
@@ -1955,7 +1987,7 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
                   : 'border-amber-500/80 bg-amber-500/20 text-amber-300 backdrop-blur-sm'
               }`}
             >
-              VAIHDE +
+              {tx('VAIHDE +', 'SHIFT +')}
             </button>
           </div>
 
@@ -1986,17 +2018,21 @@ export function DragRaceCanvas({ setup }: { setup: RaceSetupPayload }) {
                 : 'border-emerald-500/80 bg-emerald-950/80 text-emerald-300 backdrop-blur-sm'
             }`}
           >
-            <span className="text-xl">KAASU</span>
+            <span className="text-xl">{tx('KAASU', 'GAS')}</span>
             <span className="mt-1 text-[10px] font-semibold opacity-75">
-              PIDÄ POHJASSA
+              {tx('PIDÄ POHJASSA', 'HOLD DOWN')}
             </span>
           </button>
         </div>
 
         <div className="mt-1.5 hidden text-center text-[11px] text-slate-400 sm:block">
-          Näppäimistö: <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Space / W / ↑</kbd> Kaasu
-          • <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Shift / D / →</kbd> Vaihde + •{' '}
-          <kbd className="rounded bg-slate-800 px-1.5 py-0.5">S / ↓</kbd> Vaihde - •{' '}
+          {tx('Näppäimistö:', 'Keyboard:')}{' '}
+          <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Space / W / ↑</kbd>{' '}
+          {tx('Kaasu', 'Throttle')} •{' '}
+          <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Shift / D / →</kbd>{' '}
+          {tx('Vaihde +', 'Shift +')} •{' '}
+          <kbd className="rounded bg-slate-800 px-1.5 py-0.5">S / ↓</kbd>{' '}
+          {tx('Vaihde -', 'Shift -')} •{' '}
           <kbd className="rounded bg-slate-800 px-1.5 py-0.5">N</kbd> NOS
         </div>
       </div>

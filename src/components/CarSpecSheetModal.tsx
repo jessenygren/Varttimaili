@@ -12,10 +12,25 @@ import {
   WEIGHT_PARTS,
 } from '../data/parts';
 import { computeCarSpecs } from '../engine/carSpecs';
+import { DATA_TRANSLATIONS_EN } from '../i18n/dataTranslationsEn';
+import { GameLanguage, useI18n } from '../i18n/translations';
 import { useGameStore } from '../store/useGameStore';
 import { CarParts, OwnedCar } from '../types';
 import { CarSideArt } from './art/CarSideArt';
 import { RivalAvatar } from './art/RivalAvatar';
+
+const COUNTRY_NAME_EN: Record<string, string> = {
+  Japani: 'Japan',
+  Saksa: 'Germany',
+  USA: 'USA',
+  Ruotsi: 'Sweden',
+  Italia: 'Italy',
+  Ranska: 'France',
+  'Iso-Britannia': 'UK',
+  Neuvostoliitto: 'USSR',
+  'Etelä-Korea': 'South Korea',
+  Kiina: 'China',
+};
 
 interface InstalledPartImpact {
   categoryLabel: string;
@@ -50,9 +65,10 @@ function makeStockCar(car: OwnedCar): OwnedCar {
   };
 }
 
-function formatImpactChips(item: InstalledPartImpact): string[] {
+function formatImpactChips(item: InstalledPartImpact, lang: GameLanguage): string[] {
+  const hpUnit = lang === 'en' ? 'hp' : 'hv';
   const chips: string[] = [];
-  if (item.hpDelta !== 0) chips.push(`${item.hpDelta > 0 ? '+' : ''}${item.hpDelta} hv`);
+  if (item.hpDelta !== 0) chips.push(`${item.hpDelta > 0 ? '+' : ''}${item.hpDelta} ${hpUnit}`);
   if (item.torqueDelta !== 0) chips.push(`${item.torqueDelta > 0 ? '+' : ''}${item.torqueDelta} Nm`);
   if (item.weightDelta !== 0) chips.push(`${item.weightDelta > 0 ? '+' : ''}${item.weightDelta} kg`);
   if (Math.abs(item.gripDelta) >= 0.01) {
@@ -72,6 +88,9 @@ export function CarSpecSheetModal({
   car: OwnedCar;
   onClose: () => void;
 }) {
+  const { lang, tx } = useI18n();
+  const hpUnit = lang === 'en' ? 'hp' : 'hv';
+  const locPart = (name: string) => (lang === 'en' ? (DATA_TRANSLATIONS_EN[name] ?? name) : name);
   const playerName = useGameStore((s) => s.playerName);
   const playerAvatar = useGameStore((s) => s.playerAvatar);
   const playerAvatarBg = useGameStore((s) => s.playerAvatarBg);
@@ -79,6 +98,7 @@ export function CarSpecSheetModal({
   const [downloaded, setDownloaded] = useState(false);
 
   const model = getCarModel(car.modelId);
+  const countryLabel = lang === 'en' ? (COUNTRY_NAME_EN[model.country] ?? model.country) : model.country;
   const isEv = model.engineType === 'electric';
   const currentSpecs = useMemo(() => computeCarSpecs(car), [car]);
   const stockSpecs = useMemo(() => computeCarSpecs(makeStockCar(car)), [car]);
@@ -95,37 +115,41 @@ export function CarSpecSheetModal({
     }> = [
       {
         key: 'induction',
-        label: isEv ? 'Voimalinja' : 'Moottori & Ahdin',
+        label: isEv
+          ? tx('Voimalinja', 'Powertrain')
+          : tx('Moottori & Ahdin', 'Engine & Induction'),
         stockId: 'na',
         catalog: INDUCTION_PARTS,
       },
       {
         key: 'exhaust',
-        label: 'Pakoputkisto',
+        label: tx('Pakoputkisto', 'Exhaust'),
         stockId: EXHAUST_PARTS[0].id,
         catalog: EXHAUST_PARTS,
       },
       {
         key: 'gearbox',
-        label: isEv ? 'Voimansiirto' : 'Vaihdelaatikko & Kytkin',
+        label: isEv
+          ? tx('Voimansiirto', 'Drivetrain')
+          : tx('Vaihdelaatikko & Kytkin', 'Gearbox & Clutch'),
         stockId: 'stock',
         catalog: GEARBOX_PARTS,
       },
       {
         key: 'tires',
-        label: 'Renkaat',
+        label: tx('Renkaat', 'Tires'),
         stockId: 'street',
         catalog: TIRE_PARTS,
       },
       {
         key: 'weight',
-        label: 'Kevennys & Kori',
+        label: tx('Kevennys & Kori', 'Weight & Body'),
         stockId: 'stock',
         catalog: WEIGHT_PARTS,
       },
       {
         key: 'nos',
-        label: 'Ilokaasu (NOS)',
+        label: tx('Ilokaasu (NOS)', 'Nitrous (NOS)'),
         stockId: 'none',
         catalog: NOS_PARTS,
       },
@@ -140,7 +164,7 @@ export function CarSpecSheetModal({
       if (isStock) {
         rows.push({
           categoryLabel: slot.label,
-          partName: partObj.name,
+          partName: locPart(partObj.name),
           isStock: true,
           hpDelta: 0,
           torqueDelta: 0,
@@ -156,16 +180,16 @@ export function CarSpecSheetModal({
         const base = computeCarSpecs(withoutPart);
         let extraNote: string | undefined;
         if (slot.key === 'nos' && partObj.nosHp) {
-          extraNote = `NOS +${partObj.nosHp} hv`;
+          extraNote = `NOS +${partObj.nosHp} ${hpUnit}`;
         } else if (slot.key === 'gearbox' && partObj.reliabilityBonus) {
-          extraNote = `Kesto +${partObj.reliabilityBonus}%`;
+          extraNote = `${tx('Kesto', 'Durability')} +${partObj.reliabilityBonus}%`;
         } else if (slot.key === 'induction' && (currentSpecs.hasTurbo || currentSpecs.hasSupercharger)) {
-          extraNote = `Ahto ${car.tuning.boostBar.toFixed(1)} bar`;
+          extraNote = `${tx('Ahto', 'Boost')} ${car.tuning.boostBar.toFixed(1)} bar`;
         }
 
         rows.push({
           categoryLabel: slot.label,
-          partName: partObj.name,
+          partName: locPart(partObj.name),
           isStock: false,
           hpDelta: currentSpecs.hp - base.hp,
           torqueDelta: currentSpecs.torqueNm - base.torqueNm,
@@ -187,8 +211,8 @@ export function CarSpecSheetModal({
       };
       const base = computeCarSpecs(withoutM);
       rows.push({
-        categoryLabel: 'Koneistus',
-        partName: m.name,
+        categoryLabel: tx('Koneistus', 'Machining'),
+        partName: locPart(m.name),
         isStock: false,
         hpDelta: currentSpecs.hp - base.hp,
         torqueDelta: currentSpecs.torqueNm - base.torqueNm,
@@ -200,7 +224,7 @@ export function CarSpecSheetModal({
     }
 
     return rows;
-  }, [car, currentSpecs, isEv]);
+  }, [car, currentSpecs, isEv, lang]);
 
   const installedUpgradeCount = buildBreakdown.filter((r) => !r.isStock).length;
   const totalHpGain = currentSpecs.hp - stockSpecs.hp;
@@ -211,20 +235,23 @@ export function CarSpecSheetModal({
 
   const handleCopyText = async () => {
     const lines = [
-      `🏁 VARTTIMAILI — AUTOKORTTI`,
-      `🚗 ${model.name} (${model.year}) • Kuski: ${playerName}`,
-      `⚡ Teho: ${currentSpecs.hp} hv (${totalHpGain >= 0 ? '+' : ''}${totalHpGain} hv vakiosta)`,
-      `🔩 Vääntö: ${currentSpecs.torqueNm} Nm (${totalTorqueGain >= 0 ? '+' : ''}${totalTorqueGain} Nm)`,
-      `⚖️ Paino: ${currentSpecs.weightKg} kg (${totalWeightDelta >= 0 ? '+' : ''}${totalWeightDelta} kg) • Pito: ${currentSpecs.grip.toFixed(2)} G`,
-      `⏱️ Arvio 402m: ~${currentSpecs.estimatedEt} s${car.bestEt ? ` | 🏆 Paras 402m: ${car.bestEt.toFixed(3)} s (${car.bestTrapKmh ?? 0} km/h)` : ''}`,
+      tx('🏁 VARTTIMAILI — AUTOKORTTI', '🏁 VARTTIMAILI — CAR SPEC SHEET'),
+      `🚗 ${model.name} (${model.year}) • ${tx('Kuski', 'Driver')}: ${playerName}`,
+      `⚡ ${tx('Teho', 'Power')}: ${currentSpecs.hp} ${hpUnit} (${totalHpGain >= 0 ? '+' : ''}${totalHpGain} ${hpUnit} ${tx('vakiosta', 'over stock')})`,
+      `🔩 ${tx('Vääntö', 'Torque')}: ${currentSpecs.torqueNm} Nm (${totalTorqueGain >= 0 ? '+' : ''}${totalTorqueGain} Nm)`,
+      `⚖️ ${tx('Paino', 'Weight')}: ${currentSpecs.weightKg} kg (${totalWeightDelta >= 0 ? '+' : ''}${totalWeightDelta} kg) • ${tx('Pito', 'Grip')}: ${currentSpecs.grip.toFixed(2)} G`,
+      `⏱️ ${tx('Arvio 402m', 'Est. 402m')}: ~${currentSpecs.estimatedEt} s${car.bestEt ? ` | 🏆 ${tx('Paras 402m', 'Best 402m')}: ${car.bestEt.toFixed(3)} s (${car.bestTrapKmh ?? 0} km/h)` : ''}`,
       ``,
-      `🔧 ASENNETUT OSAT & VIRITYKSET:`,
+      tx('🔧 ASENNETUT OSAT & VIRITYKSET:', '🔧 INSTALLED PARTS & UPGRADES:'),
       ...buildBreakdown
         .filter((r) => !r.isStock)
-        .map((r) => `• ${r.categoryLabel}: ${r.partName} (${formatImpactChips(r).join(', ') || 'Asennettu'})`),
-      ...(installedUpgradeCount === 0 ? ['• Täysin vakio!'] : []),
+        .map(
+          (r) =>
+            `• ${r.categoryLabel}: ${r.partName} (${formatImpactChips(r, lang).join(', ') || tx('Asennettu', 'Installed')})`
+        ),
+      ...(installedUpgradeCount === 0 ? [tx('• Täysin vakio!', '• Completely stock!')] : []),
       ``,
-      `📍 Lahti • VARTTIMAILI - Kiihdytysajopeli`,
+      tx('📍 Lahti • VARTTIMAILI - Kiihdytysajopeli', '📍 Lahti • VARTTIMAILI — Drag Racing Game'),
     ];
 
     try {
@@ -281,11 +308,11 @@ export function CarSpecSheetModal({
 
     ctx.fillStyle = '#020617';
     ctx.font = '900 44px "Bangers", Impact, sans-serif';
-    ctx.fillText('VARTTIMAILI • AUTOKORTTI', 74, 108);
+    ctx.fillText(tx('VARTTIMAILI • AUTOKORTTI', 'VARTTIMAILI • SPEC SHEET'), 74, 108);
 
     ctx.textAlign = 'right';
     ctx.font = '900 24px system-ui, sans-serif';
-    ctx.fillText(`KUSKI: ${playerName.toUpperCase()}`, W - 74, 102);
+    ctx.fillText(`${tx('KUSKI', 'DRIVER')}: ${playerName.toUpperCase()}`, W - 74, 102);
     ctx.textAlign = 'left';
 
     // Car title & drivetrain badge
@@ -296,8 +323,8 @@ export function CarSpecSheetModal({
     ctx.fillStyle = '#94a3b8';
     ctx.font = '700 24px system-ui, sans-serif';
     const driveLabel = isEv
-      ? `${model.year} • ${model.drivetrain} • ⚡ Sähköauto • ${model.country}`
-      : `${model.year} • ${model.drivetrain} • ${currentSpecs.gears}-v • ${FUEL_GRADES[car.fuelGrade].id} • ${model.country}`;
+      ? `${model.year} • ${model.drivetrain} • ⚡ ${tx('Sähköauto', 'Electric EV')} • ${countryLabel}`
+      : `${model.year} • ${model.drivetrain} • ${currentSpecs.gears}-${tx('v', 'spd')} • ${FUEL_GRADES[car.fuelGrade].id} • ${countryLabel}`;
     ctx.fillText(driveLabel, 60, 250);
 
     // Stylized car showcase box
@@ -318,11 +345,13 @@ export function CarSpecSheetModal({
 
     ctx.fillStyle = '#fbbf24';
     ctx.font = '900 62px ui-monospace, monospace';
-    ctx.fillText(`${currentSpecs.hp} hv`, 290, 362);
+    ctx.fillText(`${currentSpecs.hp} ${hpUnit}`, 290, 362);
     ctx.fillStyle = '#34d399';
     ctx.font = '800 26px ui-monospace, monospace';
     ctx.fillText(
-      totalHpGain > 0 ? `+${totalHpGain} hv vakiosta (${stockSpecs.hp} hv)` : `Vakio (${stockSpecs.hp} hv)`,
+      totalHpGain > 0
+        ? `+${totalHpGain} ${hpUnit} ${tx('vakiosta', 'over stock')} (${stockSpecs.hp} ${hpUnit})`
+        : `${tx('Vakio', 'Stock')} (${stockSpecs.hp} ${hpUnit})`,
       290,
       400
     );
@@ -338,7 +367,9 @@ export function CarSpecSheetModal({
     ctx.fillStyle = '#94a3b8';
     ctx.font = '700 20px system-ui, sans-serif';
     ctx.fillText(
-      car.bestEt ? `PARAS 402 M (${car.bestTrapKmh ?? 0} km/h)` : 'ARVIOITU 402 M AIKA',
+      car.bestEt
+        ? `${tx('PARAS 402 M', 'BEST 402 M')} (${car.bestTrapKmh ?? 0} km/h)`
+        : tx('ARVIOITU 402 M AIKA', 'ESTIMATED 402 M TIME'),
       W - 92,
       392
     );
@@ -347,25 +378,25 @@ export function CarSpecSheetModal({
     // 4 Stat summary cards
     const statBoxes = [
       {
-        label: 'VÄÄNTÖ',
+        label: tx('VÄÄNTÖ', 'TORQUE'),
         val: `${currentSpecs.torqueNm} Nm`,
         sub: `${totalTorqueGain >= 0 ? '+' : ''}${totalTorqueGain} Nm`,
         color: '#f8fafc',
       },
       {
-        label: 'PAINO',
+        label: tx('PAINO', 'WEIGHT'),
         val: `${currentSpecs.weightKg} kg`,
         sub: `${totalWeightDelta >= 0 ? '+' : ''}${totalWeightDelta} kg`,
         color: '#f8fafc',
       },
       {
-        label: 'PITO',
+        label: tx('PITO', 'GRIP'),
         val: `${currentSpecs.grip.toFixed(2)} G`,
         sub: `${totalGripGain >= 0 ? '+' : ''}${totalGripGain.toFixed(2)} G`,
         color: '#34d399',
       },
       {
-        label: 'ARVIO 402M',
+        label: tx('ARVIO 402M', 'EST. 402M'),
         val: `~${currentSpecs.estimatedEt} s`,
         sub: `${totalEtGain <= 0 ? '' : '+'}${totalEtGain.toFixed(2)} s`,
         color: '#fbbf24',
@@ -398,7 +429,10 @@ export function CarSpecSheetModal({
     ctx.fillStyle = '#fbbf24';
     ctx.font = '900 28px system-ui, sans-serif';
     ctx.fillText(
-      `ASENNETUT OSAT & VAIKUTUS TEHOIHIN (${installedUpgradeCount} viritystä)`,
+      tx(
+        `ASENNETUT OSAT & VAIKUTUS TEHOIHIN (${installedUpgradeCount} viritystä)`,
+        `INSTALLED PARTS & POWER IMPACT (${installedUpgradeCount} ${installedUpgradeCount === 1 ? 'upgrade' : 'upgrades'})`
+      ),
       60,
       622
     );
@@ -419,11 +453,11 @@ export function CarSpecSheetModal({
       ctx.font = '800 21px system-ui, sans-serif';
       ctx.fillText(row.partName, 310, y + 33);
 
-      const chips = row.isStock ? ['Vakio'] : formatImpactChips(row);
+      const chips = row.isStock ? [tx('Vakio', 'Stock')] : formatImpactChips(row, lang);
       ctx.textAlign = 'right';
       ctx.fillStyle = row.isStock ? '#64748b' : '#34d399';
       ctx.font = '800 20px ui-monospace, monospace';
-      ctx.fillText(chips.join('  •  ') || 'Asennettu', W - 80, y + 33);
+      ctx.fillText(chips.join('  •  ') || tx('Asennettu', 'Installed'), W - 80, y + 33);
       ctx.textAlign = 'left';
 
       y += 62;
@@ -432,7 +466,11 @@ export function CarSpecSheetModal({
     // Footer
     ctx.fillStyle = '#64748b';
     ctx.font = '700 20px system-ui, sans-serif';
-    ctx.fillText('VARTTIMAILI — Lahden Kiihdytysajopeli', 60, H - 56);
+    ctx.fillText(
+      tx('VARTTIMAILI — Lahden Kiihdytysajopeli', 'VARTTIMAILI — Lahti Drag Racing Game'),
+      60,
+      H - 56
+    );
     ctx.textAlign = 'right';
     ctx.fillStyle = '#fbbf24';
     ctx.fillText('402 M • VESIVEHMAA / LAHTI', W - 60, H - 56);
@@ -442,7 +480,7 @@ export function CarSpecSheetModal({
     const a = document.createElement('a');
     a.href = url;
     const safeName = model.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    a.download = `varttimaili-${safeName}-autokortti.png`;
+    a.download = `varttimaili-${safeName}-${tx('autokortti', 'spec-sheet')}.png`;
     a.click();
     setDownloaded(true);
     setTimeout(() => setDownloaded(false), 2200);
@@ -453,7 +491,7 @@ export function CarSpecSheetModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label={`Autokortti: ${model.name}`}
+      aria-label={`${tx('Autokortti', 'Car Spec Sheet')}: ${model.name}`}
       onClick={onClose}
     >
       <div
@@ -472,16 +510,17 @@ export function CarSpecSheetModal({
             <div>
               <div className="inline-flex items-center gap-1 rounded-md border border-slate-950 bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-950">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
-                Varttimaili • Autokortti
+                {tx('Varttimaili • Autokortti', 'Varttimaili • Spec Sheet')}
               </div>
               <h2 className="mt-0.5 font-comic text-2xl tracking-wide text-white sm:text-3xl">
                 {model.name} ({model.year})
               </h2>
               <div className="text-[11px] font-bold text-slate-400">
-                Kuski: <span className="text-amber-300">{playerName}</span> • {model.drivetrain} •{' '}
+                {tx('Kuski', 'Driver')}: <span className="text-amber-300">{playerName}</span> •{' '}
+                {model.drivetrain} •{' '}
                 {isEv
-                  ? `⚡ Sähköauto (${currentSpecs.gears}-v)`
-                  : `${currentSpecs.gears}-v • ${FUEL_GRADES[car.fuelGrade].id}`}
+                  ? `⚡ ${tx('Sähköauto', 'Electric EV')} (${currentSpecs.gears}-${tx('v', 'spd')})`
+                  : `${currentSpecs.gears}-${tx('v', 'spd')} • ${FUEL_GRADES[car.fuelGrade].id}`}
               </div>
             </div>
           </div>
@@ -489,7 +528,7 @@ export function CarSpecSheetModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Sulje autokortti"
+            aria-label={tx('Sulje autokortti', 'Close spec sheet')}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-slate-950 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -502,39 +541,47 @@ export function CarSpecSheetModal({
             <CarSideArt modelId={car.modelId} color={car.color} className="h-24 w-56" />
             {car.bestEt ? (
               <div className="mt-2 rounded-lg border border-amber-400/50 bg-amber-500/15 px-2.5 py-1 font-mono text-xs font-black text-amber-300">
-                🏆 Paras 402m: {car.bestEt.toFixed(3)} s ({car.bestTrapKmh ?? 0} km/h)
+                🏆 {tx('Paras 402m', 'Best 402m')}: {car.bestEt.toFixed(3)} s ({car.bestTrapKmh ?? 0}{' '}
+                km/h)
               </div>
             ) : (
               <div className="mt-2 text-[11px] font-bold text-slate-400">
-                Arvioitu 402m: ~{currentSpecs.estimatedEt} s
+                {tx('Arvioitu 402m', 'Estimated 402m')}: ~{currentSpecs.estimatedEt} s
               </div>
             )}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div className="comic-panel p-2.5">
-              <div className="text-[10px] font-bold uppercase text-slate-400">Teho</div>
+              <div className="text-[10px] font-bold uppercase text-slate-400">
+                {tx('Teho', 'Power')}
+              </div>
               <div className="font-mono text-xl font-black text-amber-400">
-                {currentSpecs.hp} hv
+                {currentSpecs.hp} {hpUnit}
               </div>
               <div className="font-mono text-[11px] font-bold text-emerald-400">
-                {totalHpGain >= 0 ? `+${totalHpGain}` : totalHpGain} hv (vakio {stockSpecs.hp})
+                {totalHpGain >= 0 ? `+${totalHpGain}` : totalHpGain} {hpUnit} (
+                {tx('vakio', 'stock')} {stockSpecs.hp})
               </div>
             </div>
 
             <div className="comic-panel p-2.5">
-              <div className="text-[10px] font-bold uppercase text-slate-400">Vääntö</div>
+              <div className="text-[10px] font-bold uppercase text-slate-400">
+                {tx('Vääntö', 'Torque')}
+              </div>
               <div className="font-mono text-xl font-black text-white">
                 {currentSpecs.torqueNm} Nm
               </div>
               <div className="font-mono text-[11px] font-bold text-emerald-400">
-                {totalTorqueGain >= 0 ? `+${totalTorqueGain}` : totalTorqueGain} Nm (vakio{' '}
-                {stockSpecs.torqueNm})
+                {totalTorqueGain >= 0 ? `+${totalTorqueGain}` : totalTorqueGain} Nm (
+                {tx('vakio', 'stock')} {stockSpecs.torqueNm})
               </div>
             </div>
 
             <div className="comic-panel p-2.5">
-              <div className="text-[10px] font-bold uppercase text-slate-400">Paino</div>
+              <div className="text-[10px] font-bold uppercase text-slate-400">
+                {tx('Paino', 'Weight')}
+              </div>
               <div className="font-mono text-lg font-black text-white">
                 {currentSpecs.weightKg} kg
               </div>
@@ -548,7 +595,9 @@ export function CarSpecSheetModal({
             </div>
 
             <div className="comic-panel p-2.5">
-              <div className="text-[10px] font-bold uppercase text-slate-400">Pito & 402m</div>
+              <div className="text-[10px] font-bold uppercase text-slate-400">
+                {tx('Pito & 402m', 'Grip & 402m')}
+              </div>
               <div className="font-mono text-lg font-black text-emerald-400">
                 {currentSpecs.grip.toFixed(2)} G
               </div>
@@ -565,16 +614,19 @@ export function CarSpecSheetModal({
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-300">
               <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Asennetut osat & vaikutus tehoihin</span>
+              <span>{tx('Asennetut osat & vaikutus tehoihin', 'Installed Parts & Power Impact')}</span>
             </div>
             <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-300">
-              {installedUpgradeCount} viritystä asennettu
+              {tx(
+                `${installedUpgradeCount} viritystä asennettu`,
+                `${installedUpgradeCount} ${installedUpgradeCount === 1 ? 'upgrade' : 'upgrades'} installed`
+              )}
             </span>
           </div>
 
           <div className="space-y-1.5">
             {buildBreakdown.map((item, idx) => {
-              const chips = formatImpactChips(item);
+              const chips = formatImpactChips(item, lang);
               return (
                 <div
                   key={`${item.categoryLabel}-${item.partName}-${idx}`}
@@ -598,14 +650,14 @@ export function CarSpecSheetModal({
                   <div className="flex flex-wrap items-center justify-end gap-1.5 font-mono text-[11px] font-black">
                     {item.isStock ? (
                       <span className="rounded bg-slate-800 px-2 py-0.5 text-slate-500">
-                        Vakio
+                        {tx('Vakio', 'Stock')}
                       </span>
                     ) : chips.length > 0 ? (
                       chips.map((c) => (
                         <span
                           key={c}
                           className={`rounded-md border border-slate-950 px-2 py-0.5 ${
-                            c.includes('hv') || c.includes('NOS')
+                            c.includes('hv') || c.includes('hp') || c.includes('NOS')
                               ? 'bg-amber-400/20 text-amber-300'
                               : c.includes('Nm')
                                 ? 'bg-sky-400/20 text-sky-300'
@@ -619,7 +671,7 @@ export function CarSpecSheetModal({
                       ))
                     ) : (
                       <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-emerald-300">
-                        Asennettu
+                        {tx('Asennettu', 'Installed')}
                       </span>
                     )}
                   </div>
@@ -633,7 +685,12 @@ export function CarSpecSheetModal({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t-2 border-slate-800 pt-3">
           <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
             <Share2 className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
-            <span>Jaa virityskortti kavereille someen tai WhatsAppiin!</span>
+            <span>
+              {tx(
+                'Jaa virityskortti kavereille someen tai WhatsAppiin!',
+                'Share your build sheet with friends on social media or messaging apps!'
+              )}
+            </span>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -645,12 +702,12 @@ export function CarSpecSheetModal({
               {copied ? (
                 <>
                   <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                  <span>Kopioitu!</span>
+                  <span>{tx('Kopioitu!', 'Copied!')}</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-4 w-4 text-sky-400" aria-hidden="true" />
-                  <span>Kopioi tekstinä</span>
+                  <span>{tx('Kopioi tekstinä', 'Copy as Text')}</span>
                 </>
               )}
             </button>
@@ -663,12 +720,12 @@ export function CarSpecSheetModal({
               {downloaded ? (
                 <>
                   <Check className="h-4 w-4" aria-hidden="true" />
-                  <span>PNG ladattu!</span>
+                  <span>{tx('PNG ladattu!', 'PNG Downloaded!')}</span>
                 </>
               ) : (
                 <>
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Lataa PNG-kuva</span>
+                  <span>{tx('Lataa PNG-kuva', 'Download PNG')}</span>
                 </>
               )}
             </button>

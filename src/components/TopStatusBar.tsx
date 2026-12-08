@@ -627,22 +627,38 @@ export function TopStatusBar() {
 
                   <ul className="mt-2 space-y-1.5 text-[11px] leading-snug text-slate-300">
                     <li>
-                      <strong className="text-sky-300">Lähdön reaktioaika:</strong> Korkea Fokus
-                      terävöittää reaktioaikaa vihreään valoon (jopa{' '}
-                      <strong className="text-white">-0,045 s</strong>), väsyneenä reaktio hidastuu.
+                      <strong className="text-sky-300">
+                        {tx('Lähdön reaktioaika:', 'Launch reaction time:')}
+                      </strong>{' '}
+                      {tx(
+                        'Korkea Fokus terävöittää reaktioaikaa vihreään valoon (jopa',
+                        'High Focus sharpens your green-light reaction time (up to'
+                      )}{' '}
+                      <strong className="text-white">{tx('-0,045 s', '-0.045 s')}</strong>
+                      {tx('), väsyneenä reaktio hidastuu.', '), while fatigue slows you down.')}
                     </li>
                     <li>
-                      <strong className="text-emerald-300">Vaihtokohta:</strong> Korkea Fokus
-                      leventää kierrosmittarin vihreää vaihtoaluetta ja tekee täydellisestä
-                      vaihdosta terävämmän.
+                      <strong className="text-emerald-300">
+                        {tx('Vaihtokohta:', 'Shift window:')}
+                      </strong>{' '}
+                      {tx(
+                        'Korkea Fokus leventää kierrosmittarin vihreää vaihtoaluetta ja tekee täydellisestä vaihdosta terävämmän.',
+                        'High Focus widens the tachometer green shift window and makes perfect shifts crisper.'
+                      )}
                     </li>
                     <li>
-                      <strong className="text-red-300">Kulutus:</strong> Kaikki ajaminen (kisat,
-                      testivedot, E75-motari ja cruising) kuluttaa Fokusta.
+                      <strong className="text-red-300">{tx('Kulutus:', 'Drain:')}</strong>{' '}
+                      {tx(
+                        'Kaikki ajaminen (kisat, testivedot, E75-motari ja cruising) kuluttaa Fokusta.',
+                        'All driving (races, test runs, Highway E75, and cruising) drains Focus.'
+                      )}
                     </li>
                     <li className="text-slate-400">
-                      <strong className="text-amber-300">Palautus:</strong> Sauna, grilli, olut,
-                      nukkuminen, kahvi, ruoka ja BTi-lehti.
+                      <strong className="text-amber-300">{tx('Palautus:', 'Recovery:')}</strong>{' '}
+                      {tx(
+                        'Sauna, grilli, olut, nukkuminen, kahvi, ruoka ja BTi-lehti.',
+                        'Sauna, grill, beer, sleep, coffee, food, and BTi magazine.'
+                      )}
                     </li>
                   </ul>
                 </div>

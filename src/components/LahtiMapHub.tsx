@@ -22,8 +22,9 @@ import { getNextUpcomingEvent } from '../data/calendar';
 import { GARAGE_TIERS, getGarageTier, WEATHER_DATA } from '../data/world';
 import { audioEngine } from '../engine/audioEngine';
 import { computeCarSpecs } from '../engine/carSpecs';
+import { useI18n } from '../i18n/translations';
 import { getCarBrokenReason, useGameStore } from '../store/useGameStore';
-import { GarageTierId, LocationId } from '../types';
+import { GarageTierId, LocationId, WeatherType } from '../types';
 
 interface MapPinConfig {
   id: Exclude<LocationId, 'map' | 'netti'>;
@@ -67,6 +68,7 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 2.8;
 
 export function LahtiMapHub() {
+  const { tx } = useI18n();
   const setLocation = useGameStore((s) => s.setLocation);
   const setGarageTab = useGameStore((s) => s.setGarageTab);
   const setCalendarOpen = useGameStore((s) => s.setCalendarOpen);
@@ -167,6 +169,20 @@ export function LahtiMapHub() {
       activeCar.condition.gearbox < 40 ||
       activeCar.condition.tires < 35);
 
+  const weatherLabelMap: Record<WeatherType, string> = {
+    sunny: tx('Aurinkoinen (Kuiva)', 'Sunny (Dry)'),
+    cool_evening: tx('Viileä / Kostea', 'Cool / Damp'),
+    windy_damp: tx('Sateinen / Märkä', 'Rainy / Wet'),
+  };
+  const localizedGarageName =
+    garageTier === 'sopenkorpi'
+      ? tx('Oma Talli — Sopenkorpi', 'My Garage — Sopenkorpi')
+      : garageTier === 'saksala'
+        ? tx('Saksalan Paja', 'Saksala Workshop')
+        : garageTier === 'salpakangas'
+          ? tx('Salpakankaan Halli', 'Salpakangas Hall')
+          : tx('Jokimaan Motorsport-keskus', 'Jokimaa Motorsport Center');
+
   // Dynamic clickable Map Events (SMS-announced 1/7 chance Street Races in Lahti Center, Sunny Harbor Cruising)
   const hasStreetRaceTonight = streetRaceDay === day && streetRacesLeftToday > 0;
   const activeMapEvents: ActiveMapEvent[] = [];
@@ -174,13 +190,18 @@ export function LahtiMapHub() {
   if (hasStreetRaceTonight && (timeOfDay === 'evening' || timeOfDay === 'night')) {
     activeMapEvents.push({
       id: 'street_race',
-      title: 'Lahden Yökatukisat',
-      shortLabel: `YÖKATUKISAT (${streetRacesLeftToday}/3)`,
-      area: 'Lahden Keskusta / Aleksanterinkatu',
-      description:
+      title: tx('Lahden Yökatukisat', 'Lahti Night Street Races'),
+      shortLabel: tx(`YÖKATUKISAT (${streetRacesLeftToday}/3)`, `STREET RACE (${streetRacesLeftToday}/3)`),
+      area: tx('Lahden Keskusta / Aleksanterinkatu', 'Lahti Downtown / Aleksanterinkatu'),
+      description: tx(
         'Aamun tekstiviestissä sovitut laittomat 402 m katukisat keskustan suoralla! Aseta oma panoksesi — voittaja vie koko potin (2× panos).',
-      rewardText: `Lähtöjä jäljellä tänä yönä: ${streetRacesLeftToday} / 3`,
-      actionLabel: 'Aja yökatukisa (402 m)',
+        'Illegal 402 m street races on the downtown strip arranged via morning SMS! Set your stake — winner takes the whole pot (2× stake).'
+      ),
+      rewardText: tx(
+        `Lähtöjä jäljellä tänä yönä: ${streetRacesLeftToday} / 3`,
+        `Races remaining tonight: ${streetRacesLeftToday} / 3`
+      ),
+      actionLabel: tx('Aja yökatukisa (402 m)', 'Run Night Street Race (402 m)'),
       x: 418,
       y: 282,
       accent: '#ec4899',
@@ -194,15 +215,23 @@ export function LahtiMapHub() {
   ) {
     activeMapEvents.push({
       id: 'harbor_cruising',
-      title: 'Sataman Kesä-Cruising',
+      title: tx('Sataman Kesä-Cruising', 'Harbor Summer Cruising'),
       shortLabel: 'CRUISING!',
-      area: 'Vesijärven Matkustajasatama',
-      description:
+      area: tx('Vesijärven Matkustajasatama', 'Lake Vesijärvi Passenger Harbor'),
+      description: tx(
         'Aurinkoinen keli on kerännyt kymmeniä harrasteautoja ja yleisöä satamaan. Aja oma kalustosi riviin näytille!',
+        'Sunny weather has brought dozens of enthusiast cars and spectators to the harbor. Roll your ride into the lineup!'
+      ),
       rewardText: activeSpecsForMap
-        ? `Näyttävyys ${activeSpecsForMap.showiness}/100 → +${cruisingPreviewEur.toLocaleString('fi-FI')} € • -6 % Fokus • ⏱ +1 jakso`
-        : '+220 € yleisöpalkinto • -6 % Fokus • ⏱ +1 jakso',
-      actionLabel: 'Esittele auto satamassa',
+        ? tx(
+            `Näyttävyys ${activeSpecsForMap.showiness}/100 → +${cruisingPreviewEur.toLocaleString('fi-FI')} € • -6 % Fokus • ⏱ +1 jakso`,
+            `Showiness ${activeSpecsForMap.showiness}/100 → +${cruisingPreviewEur.toLocaleString('en-US')} € • -6% Focus • ⏱ +1 period`
+          )
+        : tx(
+            '+220 € yleisöpalkinto • -6 % Fokus • ⏱ +1 jakso',
+            '+220 € crowd prize • -6% Focus • ⏱ +1 period'
+          ),
+      actionLabel: tx('Esittele auto satamassa', 'Show Off Car at Harbor'),
       x: 286,
       y: 274,
       accent: '#eab308',
@@ -217,25 +246,37 @@ export function LahtiMapHub() {
     if (id === 'e75') {
       if (!activeCar) {
         useGameStore.setState({
-          toastMessage: 'Osta ensin auto Launeen Autokaupasta tai Netistä ennen E75-testiä!',
+          toastMessage: tx(
+            'Osta ensin auto Launeen Autokaupasta tai Netistä ennen E75-testiä!',
+            'Buy a car at Laune Dealership or online before testing on Highway E75!'
+          ),
         });
         return;
       }
       if (drivingBanAlcohol) {
         useGameStore.setState({
-          toastMessage: 'Ajo-esto päällä (otit olutta)! Nuku yö yli ennen moottoritielle lähtöä.',
+          toastMessage: tx(
+            'Ajo-esto päällä (otit olutta)! Nuku yö yli ennen moottoritielle lähtöä.',
+            'Driving ban active (you had beer)! Sleep until morning before heading onto the highway.'
+          ),
         });
         return;
       }
       if (brokenReason) {
         useGameStore.setState({
-          toastMessage: `Auto on rikki (${brokenReason})! Korjaa se ensin Kujala Tuning Shopissa.`,
+          toastMessage: tx(
+            `Auto on rikki (${brokenReason})! Korjaa se ensin Kujala Tuning Shopissa.`,
+            `Car is broken (${brokenReason})! Repair it at Kujala Tuning Shop first.`
+          ),
         });
         return;
       }
       if (activeCar.fuel < 2) {
         useGameStore.setState({
-          toastMessage: 'Tankki / akku on tyhjä! Käy ensin Möysän Essolla tankkaamassa tai lataamassa.',
+          toastMessage: tx(
+            'Tankki / akku on tyhjä! Käy ensin Möysän Essolla tankkaamassa tai lataamassa.',
+            'Tank / battery is empty! Visit Möysän Esso to refuel or recharge first.'
+          ),
         });
         return;
       }
@@ -256,17 +297,17 @@ export function LahtiMapHub() {
   const pins: MapPinConfig[] = [
     {
       id: 'vesivehmaa',
-      name: 'Vesivehmaan lentokenttä',
+      name: tx('Vesivehmaan lentokenttä', 'Vesivehmaa Airfield'),
       shortName: 'Vesivehmaa',
       x: 425,
       y: 92,
       accent: '#ef4444',
-      badgeText: activeSideBet ? 'HAASTE!' : undefined,
+      badgeText: activeSideBet ? tx('HAASTE!', 'CHALLENGE!') : undefined,
     },
     {
       id: 'e75',
-      name: 'Motari',
-      shortName: 'Motari',
+      name: tx('Motari', 'Highway E75'),
+      shortName: tx('Motari', 'Highway E75'),
       x: 625,
       y: 196,
       accent: '#10b981',
@@ -274,8 +315,8 @@ export function LahtiMapHub() {
     },
     {
       id: 'grillikahvila',
-      name: 'Grillikahvila',
-      shortName: 'Grillikahvila',
+      name: tx('Grillikahvila', 'Roadside Diner'),
+      shortName: tx('Grillikahvila', 'Roadside Diner'),
       x: 696,
       y: 44,
       accent: '#f59e0b',
@@ -283,23 +324,23 @@ export function LahtiMapHub() {
     },
     {
       id: 'kilpiainen',
-      name: 'Kilpiäisten terassi',
+      name: tx('Kilpiäisten terassi', 'Kilpiäinen Terrace'),
       shortName: 'Kilpiäinen',
       x: 245,
       y: 230,
       accent: '#f59e0b',
-      badgeText: drivingBanAlcohol ? 'Nuku yö!' : undefined,
+      badgeText: drivingBanAlcohol ? tx('Nuku yö!', 'Sleep!') : undefined,
     },
     {
       id: 'sopenkorpi',
-      name: currentGarage.name,
-      shortName: 'Oma Talli',
+      name: localizedGarageName,
+      shortName: tx('Oma Talli', 'My Garage'),
       x: 265,
       y: 385,
       accent: '#38bdf8',
       badgeText:
         unseenNewPartsCount > 0
-          ? `${cars.length}/${totalGarageCap} • 🟢 +${unseenNewPartsCount} uutta`
+          ? `${cars.length}/${totalGarageCap} • 🟢 +${unseenNewPartsCount} ${tx('uutta', 'new')}`
           : `${cars.length}/${totalGarageCap}`,
     },
     ...(kukonkoivuUnlocked
@@ -311,7 +352,7 @@ export function LahtiMapHub() {
             x: 42,
             y: 372,
             accent: '#f59e0b',
-            badgeText: '32 Kuskin Haaste',
+            badgeText: tx('32 Kuskin Haaste', '32-Driver Bracket'),
           },
         ]
       : []),
@@ -322,7 +363,7 @@ export function LahtiMapHub() {
       x: 130,
       y: 315,
       accent: '#ec4899',
-      badgeText: 'Maalaamo',
+      badgeText: tx('Maalaamo', 'Paint Shop'),
     },
     {
       id: 'moysa',
@@ -331,7 +372,7 @@ export function LahtiMapHub() {
       x: 545,
       y: 340,
       accent: '#10b981',
-      badgeText: lowFuel ? 'Tankkaa!' : undefined,
+      badgeText: lowFuel ? tx('Tankkaa!', 'Refuel!') : undefined,
     },
     {
       id: 'kujala',
@@ -340,16 +381,20 @@ export function LahtiMapHub() {
       x: 575,
       y: 482,
       accent: '#a855f7',
-      badgeText: brokenReason ? 'RIKKI! Korjaa!' : needsRepair ? 'Korjaa!' : undefined,
+      badgeText: brokenReason
+        ? tx('RIKKI! Korjaa!', 'BROKEN! Fix!')
+        : needsRepair
+          ? tx('Korjaa!', 'Repair!')
+          : undefined,
     },
     {
       id: 'mukkula',
-      name: 'Mukkulan Jobbari',
+      name: tx('Mukkulan Jobbari', 'Mukkula Used Cars'),
       shortName: 'Mukkula',
       x: 295,
       y: 148,
       accent: '#d97706',
-      badgeText: noCarYet ? 'Osta auto!' : 'Käytetyt',
+      badgeText: noCarYet ? tx('Osta auto!', 'Buy Car!') : tx('Käytetyt', 'Used Cars'),
     },
     {
       id: 'ahtiala',
@@ -362,7 +407,7 @@ export function LahtiMapHub() {
     },
     {
       id: 'laune',
-      name: 'Launeen Autokauppa',
+      name: tx('Launeen Autokauppa', 'Laune Car Dealership'),
       shortName: 'Laune',
       x: 310,
       y: 515,
@@ -371,12 +416,12 @@ export function LahtiMapHub() {
     },
     {
       id: 'liipola',
-      name: 'Kämppä – Liipola',
+      name: tx('Kämppä – Liipola', 'Home – Liipola'),
       shortName: 'Liipola',
       x: 455,
       y: 545,
       accent: '#6366f1',
-      badgeText: timeOfDay === 'night' || drivingBanAlcohol ? 'Nuku!' : undefined,
+      badgeText: timeOfDay === 'night' || drivingBanAlcohol ? tx('Nuku!', 'Sleep!') : undefined,
     },
   ];
 
@@ -477,7 +522,10 @@ export function LahtiMapHub() {
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-300">
           {noCarYet ? (
             <span className="rounded-lg border-2 border-slate-950 bg-amber-400 px-2.5 py-1 font-black text-slate-950 shadow-[2px_2px_0_#020617]">
-              Aloita: Osta ensimmäinen auto Launeelta tai verkkoauto.autosta!
+              {tx(
+                'Aloita: Osta ensimmäinen auto Launeelta tai verkkoauto.autosta!',
+                'Get started: Buy your first car at Laune, Mukkula, or verkkoauto.auto!'
+              )}
             </span>
           ) : drivingBanAlcohol ? (
             <button
@@ -485,7 +533,10 @@ export function LahtiMapHub() {
               onClick={() => sleepNextDay()}
               className="comic-btn rounded-lg bg-red-500 px-2.5 py-1 font-black text-white hover:bg-red-400"
             >
-              🍺 Ajo-esto päällä — Paina tästä nukkuaksesi aamuun!
+              {tx(
+                '🍺 Ajo-esto päällä — Paina tästä nukkuaksesi aamuun!',
+                '🍺 Driving ban active — Click here to sleep until morning!'
+              )}
             </button>
           ) : timeOfDay === 'night' ? (
             <button
@@ -494,7 +545,12 @@ export function LahtiMapHub() {
               className="comic-btn flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-1 font-black text-white hover:bg-indigo-400"
             >
               <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>On yö! Mene nukkumaan — valvominen pudottaa Fokuksen 0 %:iin!</span>
+              <span>
+                {tx(
+                  'On yö! Mene nukkumaan — valvominen pudottaa Fokuksen 0 %:iin!',
+                  "It's night! Go to sleep — staying up drops Focus to 0%!"
+                )}
+              </span>
             </button>
           ) : brokenReason ? (
             <button
@@ -502,7 +558,7 @@ export function LahtiMapHub() {
               onClick={() => setLocation('kujala')}
               className="comic-btn rounded-lg bg-red-600 px-2.5 py-1 font-black text-white hover:bg-red-500"
             >
-              🔧 Auto on rikki! Korjaa Kujalassa →
+              {tx('🔧 Auto on rikki! Korjaa Kujalassa →', '🔧 Car is broken! Repair at Kujala →')}
             </button>
           ) : activeMapEvents.length > 0 ? (
             activeMapEvents.map((evt) => (
@@ -518,16 +574,24 @@ export function LahtiMapHub() {
                 ) : (
                   <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 )}
-                <span>NYT KARTALLA: {evt.title}!</span>
+                <span>
+                  {tx('NYT KARTALLA:', 'LIVE ON MAP:')} {evt.title}!
+                </span>
               </button>
             ))
           ) : hasStreetRaceTonight && (timeOfDay === 'morning' || timeOfDay === 'afternoon') ? (
             <span className="rounded-lg border-2 border-slate-950 bg-pink-500 px-2.5 py-1 font-black text-slate-950 shadow-[2px_2px_0_#020617]">
-              📱 SMS: Yökatukisat tänään illalla keskustassa (3 lähtöä)!
+              {tx(
+                '📱 SMS: Yökatukisat tänään illalla keskustassa (3 lähtöä)!',
+                '📱 SMS: Night street races tonight downtown (3 runs)!'
+              )}
             </span>
           ) : (
             <span className="hidden text-xs font-semibold text-slate-400 sm:inline">
-              Zoomaa karttaa tai klikkaa lukittuja talleja laajentaaksesi.
+              {tx(
+                'Zoomaa karttaa tai klikkaa lukittuja talleja laajentaaksesi.',
+                'Zoom the map or click locked garages to expand.'
+              )}
             </span>
           )}
         </div>
@@ -546,8 +610,8 @@ export function LahtiMapHub() {
             />
             <span>
               {nextEvent.daysUntil === 0
-                ? `TÄNÄÄN: ${nextEvent.event.shortTitle}`
-                : `${nextEvent.daysUntil} pv → ${nextEvent.event.shortTitle}`}
+                ? `${tx('TÄNÄÄN:', 'TODAY:')} ${nextEvent.event.shortTitle}`
+                : `${nextEvent.daysUntil} ${tx('pv', 'd')} → ${nextEvent.event.shortTitle}`}
             </span>
             <Calendar className="ml-0.5 h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
           </button>
@@ -562,7 +626,7 @@ export function LahtiMapHub() {
               <CloudRain className="h-4 w-4 text-slate-300" aria-hidden="true" />
             )}
             <span>
-              {weatherInfo.label} {weatherInfo.tempC}°C
+              {weatherLabelMap[weather]} {weatherInfo.tempC}°C
             </span>
           </div>
         </div>
@@ -1253,9 +1317,9 @@ export function LahtiMapHub() {
                     style={{ paintOrder: 'stroke', stroke: '#020617', strokeWidth: 3.2 }}
                   >
                     {isActive
-                      ? `★ KÄYTÖSSÄ (${tierDef.capacity})`
+                      ? `★ ${tx('KÄYTÖSSÄ', 'ACTIVE')} (${tierDef.capacity})`
                       : isOwned
-                        ? `✓ AVATTU (${tierDef.capacity})`
+                        ? `✓ ${tx('AVATTU', 'OWNED')} (${tierDef.capacity})`
                         : `🔒 ${tierDef.price.toLocaleString('fi-FI')} €`}
                   </text>
                 </g>
@@ -1480,9 +1544,9 @@ export function LahtiMapHub() {
               {selectedEvent.id === 'street_race' && (
                 <div className="space-y-2 rounded-xl border-2 border-pink-500/40 bg-slate-900/95 p-3">
                   <div className="flex items-center justify-between text-xs font-black">
-                    <span className="text-pink-300">VALITSE PANOS:</span>
+                    <span className="text-pink-300">{tx('VALITSE PANOS:', 'CHOOSE STAKE:')}</span>
                     <span className="font-mono text-amber-300">
-                      Käteinen: {money.toLocaleString('fi-FI')} €
+                      {tx('Käteinen:', 'Cash:')} {money.toLocaleString('fi-FI')} €
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
@@ -1508,7 +1572,7 @@ export function LahtiMapHub() {
                   </div>
                   <div className="flex items-center gap-2 pt-1">
                     <label htmlFor="street-stake-input" className="text-[11px] font-bold text-slate-400">
-                      Oma panos (€):
+                      {tx('Oma panos (€):', 'Custom stake (€):')}
                     </label>
                     <input
                       id="street-stake-input"
@@ -1522,11 +1586,12 @@ export function LahtiMapHub() {
                     />
                   </div>
                   <div className="text-[11px] font-bold text-slate-300">
-                    Voitolla saat{' '}
+                    {tx('Voitolla saat', 'Win pays')}{' '}
                     <strong className="text-emerald-400">
                       +{(streetStake * 2).toLocaleString('fi-FI')} €
                     </strong>{' '}
-                    (voitto +{streetStake.toLocaleString('fi-FI')} €) • Tappiolla menetät panoksen!
+                    ({tx('voitto', 'profit')} +{streetStake.toLocaleString('fi-FI')} €) •{' '}
+                    {tx('Tappiolla menetät panoksen!', 'Lose and forfeit your stake!')}
                   </div>
                 </div>
               )}
@@ -1537,7 +1602,7 @@ export function LahtiMapHub() {
                   onClick={() => setSelectedEvent(null)}
                   className="comic-btn min-h-[44px] flex-1 rounded-xl bg-slate-800 px-3 py-2 text-xs font-black text-slate-200 hover:bg-slate-700"
                 >
-                  Peruuta
+                  {tx('Peruuta', 'Cancel')}
                 </button>
                 <button
                   type="button"
@@ -1547,7 +1612,10 @@ export function LahtiMapHub() {
                   style={{ backgroundColor: selectedEvent.accent }}
                 >
                   {selectedEvent.id === 'street_race'
-                    ? `Panosta ${streetStake.toLocaleString('fi-FI')} € & Aja!`
+                    ? tx(
+                        `Panosta ${streetStake.toLocaleString('fi-FI')} € & Aja!`,
+                        `Bet ${streetStake.toLocaleString('fi-FI')} € & Race!`
+                      )
                     : selectedEvent.actionLabel}
                 </button>
               </div>

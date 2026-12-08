@@ -119,7 +119,7 @@ const TRAFFIC_POOL = CAR_MODELS.filter(
 );
 
 export function E75HighwayCanvas() {
-  const { tx } = useI18n();
+  const { lang, tx } = useI18n();
   const cars = useGameStore((s) => s.cars);
   const activeCarId = useGameStore((s) => s.activeCarId);
   const money = useGameStore((s) => s.money);
@@ -238,13 +238,15 @@ export function E75HighwayCanvas() {
   if (!activeCar || !activeModel || !specs) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-[#0b0f17] p-6 text-center text-white">
-        <p className="text-lg font-bold">Valitse ensin toimiva auto tallista!</p>
+        <p className="text-lg font-bold">
+          {tx('Valitse ensin toimiva auto tallista!', 'Select a working car from your garage first!')}
+        </p>
         <button
           type="button"
           onClick={() => setLocation('map')}
           className="comic-btn mt-4 rounded-xl bg-amber-400 px-5 py-2.5 font-black text-slate-950"
         >
-          Palaa kartalle
+          {tx('Palaa kartalle', 'Back to Map')}
         </button>
       </div>
     );
@@ -314,8 +316,14 @@ export function E75HighwayCanvas() {
     s.fuelLeft = activeModel.fuelCapacity;
     s.refuelSpent += charge;
     s.bannerText = isEv
-      ? `⚡ PIKALADATTU LENNOSTA! Akku 100 %${charge > 0 ? ` (-${charge} €)` : ' (Hätälataus 0 €)'}`
-      : `⛽ TANKATTU LENNOSTA! Tankki täynnä${charge > 0 ? ` (-${charge} €)` : ' (Hätätankkaus 0 €)'}`;
+      ? tx(
+          `⚡ PIKALADATTU LENNOSTA! Akku 100 %${charge > 0 ? ` (-${charge} €)` : ' (Hätälataus 0 €)'}`,
+          `⚡ FAST-CHARGED ON THE FLY! Battery 100%${charge > 0 ? ` (-€${charge})` : ' (Emergency Charge €0)'}`
+        )
+      : tx(
+          `⛽ TANKATTU LENNOSTA! Tankki täynnä${charge > 0 ? ` (-${charge} €)` : ' (Hätätankkaus 0 €)'}`,
+          `⛽ REFUELED ON THE FLY! Tank full${charge > 0 ? ` (-€${charge})` : ' (Emergency Refuel €0)'}`
+        );
     s.bannerTimer = 2.6;
     audioEngine.playFuelPumpSfx();
   };
@@ -478,8 +486,14 @@ export function E75HighwayCanvas() {
               : c
           ),
           toastMessage: specs.isDiesel
-            ? '💥 MOOTTORI LEIKKASI KIINNI! Tankkasit bensaa diesel-autoon!'
-            : '💥 MOOTTORI LEIKKASI KIINNI! Tankkasit dieseliä bensa-autoon!',
+            ? tx(
+                '💥 MOOTTORI LEIKKASI KIINNI! Tankkasit bensaa diesel-autoon!',
+                '💥 ENGINE SEIZED! You put petrol in a diesel car!'
+              )
+            : tx(
+                '💥 MOOTTORI LEIKKASI KIINNI! Tankkasit dieseliä bensa-autoon!',
+                '💥 ENGINE SEIZED! You put diesel in a petrol car!'
+              ),
         }));
         useGameStore.getState().unlockAchievements(['wrong_fuel_oops']);
         finishRun(false);
@@ -526,27 +540,49 @@ export function E75HighwayCanvas() {
           if (roll < engW) {
             failType = isEv ? 'ev_battery' : 'engine';
             condField = isEv ? 'evBattery' : 'engine';
-            title = isEv ? 'AKKU / LÄMPÖKARKAAMINEN MOTARILLA!' : 'KONERIKKO MOOTTORITIELLÄ!';
+            title = isEv
+              ? tx('AKKU / LÄMPÖKARKAAMINEN MOTARILLA!', 'BATTERY THERMAL RUNAWAY ON HIGHWAY!')
+              : tx('KONERIKKO MOOTTORITIELLÄ!', 'BLOWN ENGINE ON THE HIGHWAY!');
             reason = isEv
-              ? 'Korkeajänniteakku ylikuumeni kovassa vauhdissa! Pohjan alta nousee savua ja kipinöitä.'
-              : 'Kansipahvi paloi ja moottori leikkasi kiinni! Konepellin alta puskee paksua valkoista savua.';
+              ? tx(
+                  'Korkeajänniteakku ylikuumeni kovassa vauhdissa! Pohjan alta nousee savua ja kipinöitä.',
+                  'High-voltage battery overheated at high speed! Smoke and sparks are pouring from underneath.'
+                )
+              : tx(
+                  'Kansipahvi paloi ja moottori leikkasi kiinni! Konepellin alta puskee paksua valkoista savua.',
+                  'Head gasket blew and the engine seized! Thick white smoke is pouring from under the hood.'
+                );
           } else if (roll < engW + gbW) {
             failType = isEv ? 'ev_inverter' : 'gearbox';
             condField = isEv ? 'evInverter' : 'gearbox';
-            title = isEv ? 'INVERTTERI KÄRÄHTI MOTARILLA!' : 'VAIHDELAATIKKO LEVISI MOTARILLA!';
+            title = isEv
+              ? tx('INVERTTERI KÄRÄHTI MOTARILLA!', 'INVERTER FRIED ON THE HIGHWAY!')
+              : tx('VAIHDELAATIKKO LEVISI MOTARILLA!', 'GEARBOX BLOWN ON THE HIGHWAY!');
             reason = isEv
-              ? 'Invertteri kärähti ylikuormituksessa! Sininen valokaari katkaisi vedon kokonaan.'
-              : 'Vaihdelaatikon rattaat pettivät kesken kiihdytyksen — kipinät lensivät auton alta ja veto katkesi!';
+              ? tx(
+                  'Invertteri kärähti ylikuormituksessa! Sininen valokaari katkaisi vedon kokonaan.',
+                  'Inverter shorted out under load! A blue electrical arc cut all power.'
+                )
+              : tx(
+                  'Vaihdelaatikon rattaat pettivät kesken kiihdytyksen — kipinät lensivät auton alta ja veto katkesi!',
+                  'Gearbox gears shredded under hard acceleration — sparks flew underneath and drive was lost!'
+                );
           } else if (roll < engW + gbW + diffW) {
             failType = 'diff';
             condField = 'diff';
-            title = 'PERÄ HAJOSI MOOTTORITIELLÄ!';
-            reason = 'Taka-akselin tasauspyörästö rusahti poikki kovassa väännössä ja veto katkesi!';
+            title = tx('PERÄ HAJOSI MOOTTORITIELLÄ!', 'DIFFERENTIAL BLOWN ON THE HIGHWAY!');
+            reason = tx(
+              'Taka-akselin tasauspyörästö rusahti poikki kovassa väännössä ja veto katkesi!',
+              'The rear differential snapped under heavy torque and all drive was lost!'
+            );
           } else {
             failType = 'tires';
             condField = 'tires';
-            title = 'RENGASRIKKO MOOTTORITIELLÄ!';
-            reason = 'Rengas räjähti kovassa vauhdissa ja auto alkoi heittelehtiä! Renkaita ei voi korjata — osta uudet.';
+            title = tx('RENGASRIKKO MOOTTORITIELLÄ!', 'TIRE BLOWOUT ON THE HIGHWAY!');
+            reason = tx(
+              'Rengas räjähti kovassa vauhdissa ja auto alkoi heittelehtiä! Renkaita ei voi korjata — osta uudet.',
+              'A tire blew out at high speed, sending the car fishtailing! Tires cannot be repaired — buy new ones.'
+            );
           }
 
           audioEngine.playFailureForType(failType);
@@ -763,11 +799,17 @@ export function E75HighwayCanvas() {
           // Check if this city completes the player's active courier gig!
           if (activeCourierCity && activeCourierCity.id === city.id && !s.deliveredCourierCity) {
             s.deliveredCourierCity = city;
-            s.bannerText = `📦 KURIIRIKEIKKA TOIMITETTU: ${city.name.toUpperCase()} (+${city.rewardEur.toLocaleString('fi-FI')} €)!`;
+            s.bannerText = tx(
+              `📦 KURIIRIKEIKKA TOIMITETTU: ${city.name.toUpperCase()} (+${city.rewardEur.toLocaleString('fi-FI')} €)!`,
+              `📦 COURIER JOB DELIVERED: ${city.name.toUpperCase()} (+€${city.rewardEur.toLocaleString('en-US')})!`
+            );
             s.bannerTimer = 4.2;
             audioEngine.playCashRegisterSfx();
           } else {
-            s.bannerText = `📍 SAAPUMINEN: ${city.name.toUpperCase()} (${city.distanceKm} km)!`;
+            s.bannerText = tx(
+              `📍 SAAPUMINEN: ${city.name.toUpperCase()} (${city.distanceKm} km)!`,
+              `📍 ARRIVED: ${city.name.toUpperCase()} (${city.distanceKm} km)!`
+            );
             s.bannerTimer = 3.2;
             audioEngine.playTreeBeep('green');
           }
@@ -1272,11 +1314,11 @@ export function E75HighwayCanvas() {
                 className="comic-btn absolute left-3 top-3 flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-2 text-sm font-black text-slate-950 hover:bg-amber-300"
               >
                 <ArrowLeft className="h-4 w-4 stroke-[3]" aria-hidden="true" />
-                <span>Takaisin kartalle</span>
+                <span>{tx('Takaisin kartalle', 'Back to Map')}</span>
               </button>
               <div className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-md border-2 border-slate-950 bg-emerald-500 px-2.5 py-0.5 text-xs font-black text-slate-950 shadow-[2px_2px_0_#020617]">
                 <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
-                NELOSTIE E75 • LAHTI
+                {tx('NELOSTIE E75 • LAHTI', 'HIGHWAY E75 • LAHTI')}
               </div>
             </div>
 
@@ -1298,17 +1340,19 @@ export function E75HighwayCanvas() {
                   <Package className="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
                   <div>
                     <div className="font-black text-amber-300">
-                      Aktiivinen kuriirikeikka: {activeCourierCity.name} (
-                      {activeCourierCity.distanceKm} km)
+                      {tx('Aktiivinen kuriirikeikka:', 'Active courier job:')}{' '}
+                      {activeCourierCity.name} ({activeCourierCity.distanceKm} km)
                     </div>
                     <div>
-                      Suunta:{' '}
+                      {tx('Suunta:', 'Direction:')}{' '}
                       <strong>
-                        {activeCourierCity.direction === 'north' ? '↑ Pohjoiseen' : '↓ Etelään'}
+                        {activeCourierCity.direction === 'north'
+                          ? tx('↑ Pohjoiseen', '↑ Northbound')
+                          : tx('↓ Etelään', '↓ Southbound')}
                       </strong>{' '}
-                      • Palkkio:{' '}
+                      • {tx('Palkkio:', 'Reward:')}{' '}
                       <strong className="text-emerald-400">
-                        +{activeCourierCity.rewardEur.toLocaleString('fi-FI')} €
+                        +{activeCourierCity.rewardEur.toLocaleString(lang === 'en' ? 'en-US' : 'fi-FI')} €
                       </strong>
                     </div>
                   </div>
@@ -1327,10 +1371,13 @@ export function E75HighwayCanvas() {
                 >
                   <div className="flex items-center gap-1.5 font-comic text-2xl tracking-wide">
                     <ArrowUp className="h-5 w-5" aria-hidden="true" />
-                    <span>POHJOISEEN</span>
+                    <span>{tx('POHJOISEEN', 'NORTHBOUND')}</span>
                   </div>
                   <div className="text-[11px] font-black opacity-90">
-                    Grillikahvila (22 km) → Heinola → Jyväskylä → Oulu → Rovaniemi
+                    {tx(
+                      'Grillikahvila (22 km) → Heinola → Jyväskylä → Oulu → Rovaniemi',
+                      'Highway Diner (22 km) → Heinola → Jyväskylä → Oulu → Rovaniemi'
+                    )}
                   </div>
                   <div className="mt-1 font-mono text-[11px] font-bold opacity-80">
                     {tx(
@@ -1351,7 +1398,7 @@ export function E75HighwayCanvas() {
                 >
                   <div className="flex items-center gap-1.5 font-comic text-2xl tracking-wide">
                     <ArrowDown className="h-5 w-5" aria-hidden="true" />
-                    <span>ETELÄÄN</span>
+                    <span>{tx('ETELÄÄN', 'SOUTHBOUND')}</span>
                   </div>
                   <div className="text-[11px] font-black opacity-90">
                     Järvenpää → Kerava → Vantaa → Helsinki
@@ -1396,12 +1443,12 @@ export function E75HighwayCanvas() {
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
               )}
               <span>
-                E75 {direction === 'north' ? 'POHJOINEN' : 'ETELÄ'} •{' '}
+                E75 {direction === 'north' ? tx('POHJOINEN', 'NORTH') : tx('ETELÄ', 'SOUTH')} •{' '}
                 {hud.phase === 'ramp'
-                  ? 'RAMPPI'
+                  ? tx('RAMPPI', 'ON-RAMP')
                   : hud.lane === 'left'
-                    ? 'OHITUSKAISTA'
-                    : 'OIKEA'}
+                    ? tx('OHITUSKAISTA', 'PASSING LANE')
+                    : tx('OIKEA', 'RIGHT LANE')}
               </span>
             </div>
 
@@ -1410,7 +1457,10 @@ export function E75HighwayCanvas() {
                 <button
                   type="button"
                   onClick={() => setAtGrillikahvila(true)}
-                  title="Pysähdy Nelostien Grillikahvilaan (kahvi, lihapiirakka, lehti, juorut & hedelmäpeli)"
+                  title={tx(
+                    'Pysähdy Nelostien Grillikahvilaan (kahvi, lihapiirakka, lehti, juorut & hedelmäpeli)',
+                    'Stop at Highway Diner (coffee, meat pie, magazine, rumors & slot machine)'
+                  )}
                   className={`comic-btn flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-black transition ${
                     hud.distanceKm >= 16 && hud.distanceKm <= 27
                       ? 'animate-pulse bg-amber-400 text-slate-950 ring-2 ring-white'
@@ -1418,7 +1468,7 @@ export function E75HighwayCanvas() {
                   }`}
                 >
                   <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Grillikahvila</span>
+                  <span>{tx('Grillikahvila', 'Highway Diner')}</span>
                 </button>
               )}
 
@@ -1427,8 +1477,14 @@ export function E75HighwayCanvas() {
                 onClick={handleRefuelOnTheFly}
                 title={
                   isEv
-                    ? `Pikalataa akku lennosta (${refuelUnitCost} €)`
-                    : `Tankkaa täyteen lennosta (${refuelUnitCost} €)`
+                    ? tx(
+                        `Pikalataa akku lennosta (${refuelUnitCost} €)`,
+                        `Fast-charge battery on the fly (€${refuelUnitCost})`
+                      )
+                    : tx(
+                        `Tankkaa täyteen lennosta (${refuelUnitCost} €)`,
+                        `Refuel full tank on the fly (€${refuelUnitCost})`
+                      )
                 }
                 className={`comic-btn flex min-h-[38px] items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-black transition ${
                   lowFuel
@@ -1442,7 +1498,7 @@ export function E75HighwayCanvas() {
                   <Fuel className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
                 <span>
-                  {fuelPct}% • {isEv ? 'Lataa' : 'Tankkaa'}
+                  {fuelPct}% • {isEv ? tx('Lataa', 'Charge') : tx('Tankkaa', 'Refuel')}
                 </span>
               </button>
 
@@ -1452,7 +1508,7 @@ export function E75HighwayCanvas() {
                 className="comic-btn flex min-h-[38px] items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-amber-300"
               >
                 <CornerUpRight className="h-4 w-4" aria-hidden="true" />
-                <span>Poistu seuraavasta rampista</span>
+                <span>{tx('Poistu seuraavasta rampista', 'Take Next Exit')}</span>
               </button>
             </div>
           </div>
@@ -1475,15 +1531,16 @@ export function E75HighwayCanvas() {
                     <span className="text-xs font-semibold text-slate-400">km/h</span>
                   </div>
                   <div className="mt-0.5 font-mono text-[11px] text-slate-400">
-                    Huippu: <strong className="text-amber-300">{hud.topSpeedKmh} km/h</strong> •{' '}
-                    Ohitettu: <strong className="text-emerald-400">{hud.overtakenCount}</strong>
+                    {tx('Huippu', 'Top')}: <strong className="text-amber-300">{hud.topSpeedKmh} km/h</strong> •{' '}
+                    {tx('Ohitettu', 'Passed')}:{' '}
+                    <strong className="text-emerald-400">{hud.overtakenCount}</strong>
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center gap-1.5 font-mono text-[11px]">
                 <div className="rounded-lg bg-slate-900 px-2 py-1 text-right">
-                  <div className="text-slate-400">AJETTU</div>
+                  <div className="text-slate-400">{tx('AJETTU', 'DIST')}</div>
                   <div className="font-bold text-white">{hud.distanceKm.toFixed(1)} km</div>
                 </div>
                 {hud.nextCityName && (
@@ -1504,13 +1561,13 @@ export function E75HighwayCanvas() {
               <div className="mt-1.5 flex items-center justify-between rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-200">
                 <span className="flex items-center gap-1">
                   <Package className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-                  Kuriiri → {activeCourierCity.name} (
-                  {activeCourierCity.rewardEur.toLocaleString('fi-FI')} €)
+                  {tx('Kuriiri', 'Courier')} → {activeCourierCity.name} (
+                  {activeCourierCity.rewardEur.toLocaleString(lang === 'en' ? 'en-US' : 'fi-FI')} €)
                 </span>
                 <span className="font-mono font-black text-emerald-300">
                   {hud.courierDelivered
-                    ? '✅ TOIMITETTU!'
-                    : `${Math.max(0, activeCourierCity.distanceKm - hud.distanceKm).toFixed(1)} km jäljellä`}
+                    ? tx('✅ TOIMITETTU!', '✅ DELIVERED!')
+                    : `${Math.max(0, activeCourierCity.distanceKm - hud.distanceKm).toFixed(1)} ${tx('km jäljellä', 'km left')}`}
                 </span>
               </div>
             )}
@@ -1532,11 +1589,17 @@ export function E75HighwayCanvas() {
               </div>
             ) : hud.fuelLeft <= 0.1 ? (
               <div className="mt-1.5 animate-pulse text-center text-xs font-black text-red-400">
-                ⚠️ {isEv ? 'AKKU TYHJÄ! Paina ylhäältä Lataa!' : 'POLTTOAINE LOPPUI! Paina ylhäältä Tankkaa!'}
+                ⚠️{' '}
+                {isEv
+                  ? tx('AKKU TYHJÄ! Paina ylhäältä Lataa!', 'BATTERY EMPTY! Tap Charge above!')
+                  : tx('POLTTOAINE LOPPUI! Paina ylhäältä Tankkaa!', 'OUT OF FUEL! Tap Refuel above!')}
               </div>
             ) : hud.phase === 'ramp' ? (
               <div className="mt-1.5 text-center text-[11px] font-black text-emerald-300">
-                🛣️ Kiihdytä liittymärampilta moottoritielle!
+                {tx(
+                  '🛣️ Kiihdytä liittymärampilta moottoritielle!',
+                  '🛣️ Accelerate down the on-ramp onto the highway!'
+                )}
               </div>
             ) : hud.lane === 'right' ? (
               <div
@@ -1545,12 +1608,18 @@ export function E75HighwayCanvas() {
                 }`}
               >
                 {hud.blockedAhead
-                  ? '⚠️ Hitaampi auto edessä — vaihda vasemmalle ohituskaistalle!'
-                  : '⬅️ Vaihda vasemmalle ohituskaistalle ohittaaksesi ja ajaaksesi huiput!'}
+                  ? tx(
+                      '⚠️ Hitaampi auto edessä — vaihda vasemmalle ohituskaistalle!',
+                      '⚠️ Slower traffic ahead — move to the left passing lane!'
+                    )
+                  : tx(
+                      '⬅️ Vaihda vasemmalle ohituskaistalle ohittaaksesi ja ajaaksesi huiput!',
+                      '⬅️ Move to the left passing lane to overtake and hit top speed!'
+                    )}
               </div>
             ) : (
               <div className="mt-1.5 text-center text-[11px] font-black text-sky-300">
-                🚀 Vapaa ohituskaista — anna palaa!
+                {tx('🚀 Vapaa ohituskaista — anna palaa!', '🚀 Clear passing lane — floor it!')}
               </div>
             )}
           </div>
@@ -1579,7 +1648,7 @@ export function E75HighwayCanvas() {
                   }`}
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>OHITUSKAISTA</span>
+                  <span>{tx('OHITUSKAISTA', 'PASSING LANE')}</span>
                 </button>
                 <button
                   type="button"
@@ -1596,7 +1665,7 @@ export function E75HighwayCanvas() {
                         : 'border-slate-600 bg-slate-900/85 text-slate-300'
                   }`}
                 >
-                  <span>OIKEA</span>
+                  <span>{tx('OIKEA', 'RIGHT')}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
@@ -1637,7 +1706,7 @@ export function E75HighwayCanvas() {
                   }}
                   className="flex h-14 w-16 items-center justify-center rounded-2xl border-2 border-slate-600 bg-slate-900/90 text-xs font-black text-slate-200 active:scale-95 touch-none select-none"
                 >
-                  VAIHDE -
+                  {tx('VAIHDE -', 'SHIFT -')}
                 </button>
                 <button
                   type="button"
@@ -1651,7 +1720,7 @@ export function E75HighwayCanvas() {
                       : 'border-amber-500/80 bg-amber-500/20 text-amber-300 backdrop-blur-sm'
                   }`}
                 >
-                  VAIHDE +
+                  {tx('VAIHDE +', 'SHIFT +')}
                 </button>
               </div>
             </div>
@@ -1682,17 +1751,25 @@ export function E75HighwayCanvas() {
                   : 'border-emerald-500/80 bg-emerald-950/80 text-emerald-300 backdrop-blur-sm'
               }`}
             >
-              <span className="text-lg sm:text-xl">KAASU</span>
-              <span className="mt-1 text-[10px] font-semibold opacity-75">PIDÄ POHJASSA</span>
+              <span className="text-lg sm:text-xl">{tx('KAASU', 'GAS')}</span>
+              <span className="mt-1 text-[10px] font-semibold opacity-75">
+                {tx('PIDÄ POHJASSA', 'HOLD DOWN')}
+              </span>
             </button>
           </div>
 
           <div className="mt-1.5 hidden text-center text-[11px] text-slate-400 sm:block">
-            Näppäimistö: <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Space / W / ↑</kbd>{' '}
-            Kaasu • <kbd className="rounded bg-slate-800 px-1.5 py-0.5">A / ←</kbd> Ohituskaista •{' '}
-            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">D / →</kbd> Oikea kaista •{' '}
-            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Shift / E</kbd> Vaihde + •{' '}
-            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Q / S</kbd> Vaihde - •{' '}
+            {tx('Näppäimistö:', 'Keyboard:')}{' '}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Space / W / ↑</kbd>{' '}
+            {tx('Kaasu', 'Throttle')} •{' '}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">A / ←</kbd>{' '}
+            {tx('Ohituskaista', 'Passing Lane')} •{' '}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">D / →</kbd>{' '}
+            {tx('Oikea kaista', 'Right Lane')} •{' '}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Shift / E</kbd>{' '}
+            {tx('Vaihde +', 'Shift +')} •{' '}
+            <kbd className="rounded bg-slate-800 px-1.5 py-0.5">Q / S</kbd>{' '}
+            {tx('Vaihde -', 'Shift -')} •{' '}
             <kbd className="rounded bg-slate-800 px-1.5 py-0.5">N</kbd> NOS
           </div>
         </div>
@@ -1704,7 +1781,7 @@ export function E75HighwayCanvas() {
           className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label="Nelostie E75 ajon statistiikka"
+          aria-label={tx('Nelostie E75 ajon statistiikka', 'Highway E75 Run Statistics')}
         >
           <div className="comic-card max-h-[92vh] w-full max-w-md overflow-y-auto bg-[#131a28] p-5">
             <div className="flex items-start justify-between gap-2">
@@ -1713,23 +1790,23 @@ export function E75HighwayCanvas() {
                   {summary.reachedEndOfRoad ? (
                     <>
                       <Flag className="h-3 w-3" aria-hidden="true" />
-                      Nelostie ajettu loppuun!
+                      {tx('Nelostie ajettu loppuun!', 'Highway E75 Completed!')}
                     </>
                   ) : (
-                    `E75 ${summary.direction === 'north' ? 'Pohjoinen' : 'Etelä'} • Rampista ulos`
+                    `E75 ${summary.direction === 'north' ? tx('Pohjoinen', 'North') : tx('Etelä', 'South')} • ${tx('Rampista ulos', 'Exited Highway')}`
                   )}
                 </div>
                 <h2 className="mt-1 font-comic text-3xl tracking-wide text-white">
-                  MOTARIAJON STATSIT
+                  {tx('MOTARIAJON STATSIT', 'HIGHWAY RUN STATS')}
                 </h2>
                 <p className="text-xs font-bold text-slate-400">
-                  {activeModel.name} ({specs.hp} hv)
+                  {activeModel.name} ({specs.hp} {tx('hv', 'hp')})
                 </p>
               </div>
               {summary.isNewBest && (
                 <span className="inline-flex items-center gap-1 rounded-lg border-2 border-slate-950 bg-amber-400 px-2.5 py-1 text-[11px] font-black text-slate-950">
                   <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                  ENNÄTYS!
+                  {tx('ENNÄTYS!', 'NEW BEST!')}
                 </span>
               )}
             </div>
@@ -1751,7 +1828,7 @@ export function E75HighwayCanvas() {
                 <div className="mt-3 rounded-xl border-2 border-amber-400 bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-amber-500/20 px-3.5 py-2.5 text-xs">
                   <div className="flex items-center gap-1.5 font-black uppercase tracking-wider text-amber-300">
                     <Trophy className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-                    <span>🏆 UUSI LEADERBOARD-ENNÄTYS!</span>
+                    <span>{tx('🏆 UUSI LEADERBOARD-ENNÄTYS!', '🏆 NEW LEADERBOARD RECORD!')}</span>
                   </div>
                   <ul className="mt-1 space-y-0.5 font-mono text-[11px] font-bold text-amber-100">
                     {lbAlerts.map((line) => (
@@ -1766,10 +1843,12 @@ export function E75HighwayCanvas() {
               <div className="mt-3 flex items-center justify-between rounded-xl border-2 border-emerald-400 bg-emerald-950/60 p-3 text-xs">
                 <div className="flex items-center gap-2 font-black text-emerald-200">
                   <Package className="h-5 w-5 text-emerald-400" aria-hidden="true" />
-                  <span>Kuriirikeikka: {summary.deliveredCourierCity.name}</span>
+                  <span>
+                    {tx('Kuriirikeikka:', 'Courier Job:')} {summary.deliveredCourierCity.name}
+                  </span>
                 </div>
                 <span className="font-mono text-base font-black text-amber-300">
-                  +{summary.deliveredCourierCity.rewardEur.toLocaleString('fi-FI')} €
+                  +{summary.deliveredCourierCity.rewardEur.toLocaleString(lang === 'en' ? 'en-US' : 'fi-FI')} €
                 </span>
               </div>
             )}
@@ -1778,7 +1857,9 @@ export function E75HighwayCanvas() {
             {summary.breakdownType && summary.breakdownType !== 'none' && (
               <div className="mt-3 rounded-2xl border-2 border-red-500 bg-red-950/85 p-3.5 text-left">
                 <div className="font-comic text-xl tracking-wide text-red-300">
-                  💥 {summary.breakdownTitle || 'AUTO RIKKOUTUI MOOTTORITIELLÄ!'}
+                  💥{' '}
+                  {summary.breakdownTitle ||
+                    tx('AUTO RIKKOUTUI MOOTTORITIELLÄ!', 'CAR BROKE DOWN ON THE HIGHWAY!')}
                 </div>
                 <p className="mt-1 text-xs font-bold text-red-100">{summary.breakdownReason}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -1799,7 +1880,7 @@ export function E75HighwayCanvas() {
                       }}
                       className="rounded-xl bg-red-500 px-3.5 py-2 text-xs font-black uppercase text-white hover:bg-red-400"
                     >
-                      🔧 Korjaa Kujalassa →
+                      {tx('🔧 Korjaa Kujalassa →', '🔧 Repair at Kujala →')}
                     </button>
                   ) : (
                     <button
@@ -1818,7 +1899,7 @@ export function E75HighwayCanvas() {
                       }}
                       className="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-black uppercase text-slate-950 hover:bg-amber-300"
                     >
-                      🛞 Osta uudet renkaat Kujalasta →
+                      {tx('🛞 Osta uudet renkaat Kujalasta →', '🛞 Buy New Tires at Kujala →')}
                     </button>
                   )}
                   <button
@@ -1837,7 +1918,7 @@ export function E75HighwayCanvas() {
                     }}
                     className="rounded-xl border border-slate-600 bg-slate-800 px-3.5 py-2 text-xs font-black uppercase text-white hover:bg-slate-700"
                   >
-                    🏠 Oma talli
+                    {tx('🏠 Oma talli', '🏠 My Garage')}
                   </button>
                 </div>
               </div>
@@ -1845,7 +1926,7 @@ export function E75HighwayCanvas() {
 
             <div className="mt-3 rounded-2xl border-2 border-slate-950 bg-gradient-to-br from-slate-900 to-slate-950 p-4 text-center">
               <div className="text-xs font-black uppercase tracking-widest text-slate-400">
-                Huippunopeus
+                {tx('Huippunopeus', 'Top Speed')}
               </div>
               <div className="mt-1 font-mono text-5xl font-black text-amber-400">
                 {summary.topSpeedKmh}{' '}
@@ -1856,19 +1937,19 @@ export function E75HighwayCanvas() {
             {/* Distance + Next City Card */}
             <div className="mt-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-xs">
               <div className="flex items-center justify-between font-bold">
-                <span className="text-slate-400">Ajettu matka:</span>
+                <span className="text-slate-400">{tx('Ajettu matka:', 'Distance Driven:')}</span>
                 <span className="font-mono text-white">{summary.distanceKm.toFixed(1)} km</span>
               </div>
               <div className="mt-1 flex items-center justify-between font-bold">
                 <span className="flex items-center gap-1 text-slate-400">
                   <MapPin className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-                  Seuraava kaupunki:
+                  {tx('Seuraava kaupunki:', 'Next City:')}
                 </span>
                 <span className="font-mono text-emerald-300">
                   {summary.reachedEndOfRoad
                     ? summary.direction === 'north'
-                      ? '🏁 Rovaniemi saavutettu!'
-                      : '🏁 Helsinki saavutettu!'
+                      ? tx('🏁 Rovaniemi saavutettu!', '🏁 Reached Rovaniemi!')
+                      : tx('🏁 Helsinki saavutettu!', '🏁 Reached Helsinki!')
                     : summary.nextCityName
                       ? `${summary.nextCityName} (${summary.nextCityRemainingKm.toFixed(1)} km)`
                       : '—'}
@@ -1876,7 +1957,9 @@ export function E75HighwayCanvas() {
               </div>
               {summary.passedCities.length > 0 && (
                 <div className="mt-1.5 text-[11px] text-slate-300">
-                  <span className="font-bold text-slate-400">Ohitetut kaupungit:</span>{' '}
+                  <span className="font-bold text-slate-400">
+                    {tx('Ohitetut kaupungit:', 'Cities Passed:')}
+                  </span>{' '}
                   {summary.passedCities.join(' → ')}
                 </div>
               )}
@@ -1903,23 +1986,29 @@ export function E75HighwayCanvas() {
               </div>
               <div className="comic-panel p-2.5">
                 <div className="text-[10px] font-bold uppercase text-slate-400">
-                  {summary.time0to300 !== null ? '0–300 km/h' : 'Ohitetut autot'}
+                  {summary.time0to300 !== null ? '0–300 km/h' : tx('Ohitetut autot', 'Cars Passed')}
                 </div>
                 <div className="font-mono text-lg font-black text-emerald-400">
                   {summary.time0to300 !== null
                     ? `${summary.time0to300} s`
-                    : `${summary.overtakenCount} kpl`}
+                    : lang === 'en'
+                      ? `${summary.overtakenCount}`
+                      : `${summary.overtakenCount} kpl`}
                 </div>
               </div>
             </div>
 
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 font-mono text-xs text-slate-300">
-              <span>Ohitettu: {summary.overtakenCount}</span>
               <span>
-                Kulutus: {summary.fuelUsed.toFixed(1)} {isEv ? 'kWh' : 'L'}
+                {tx('Ohitettu:', 'Passed:')} {summary.overtakenCount}
+              </span>
+              <span>
+                {tx('Kulutus:', 'Used:')} {summary.fuelUsed.toFixed(1)} {isEv ? 'kWh' : 'L'}
               </span>
               {summary.refuelSpent > 0 && (
-                <span className="text-amber-300">Tankkaukset: -{summary.refuelSpent} €</span>
+                <span className="text-amber-300">
+                  {tx('Tankkaukset:', 'Refuels:')} -{summary.refuelSpent} €
+                </span>
               )}
             </div>
 
@@ -1934,7 +2023,7 @@ export function E75HighwayCanvas() {
                 className="comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-slate-800 px-3 py-2 text-xs font-black text-white hover:bg-slate-700"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Uusi veto</span>
+                <span>{tx('Uusi veto', 'New Run')}</span>
               </button>
               <button
                 type="button"
@@ -1951,7 +2040,7 @@ export function E75HighwayCanvas() {
                 }
                 className="comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-amber-300"
               >
-                <span>Palaa kartalle →</span>
+                <span>{tx('Palaa kartalle →', 'Back to Map →')}</span>
               </button>
             </div>
           </div>

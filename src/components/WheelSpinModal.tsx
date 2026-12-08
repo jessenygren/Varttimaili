@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Gift, Sparkles, Trophy, X } from 'lucide-react';
 import { audioEngine } from '../engine/audioEngine';
+import { useI18n } from '../i18n/translations';
 import { useGameStore } from '../store/useGameStore';
 
 export interface WheelSegment {
   id: string;
   label: string;
   shortLabel: string;
+  shortLabelEn: string;
   tier: 'part' | 'cash_mid' | 'basic_car' | 'jackpot' | 'ultra_rare';
   color: string;
   weight: number;
@@ -17,6 +19,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
     id: 'part_1',
     label: 'Laatuosa varastoon!',
     shortLabel: '🔧 LAATUOSA',
+    shortLabelEn: '🔧 QUALITY PART',
     tier: 'part',
     color: '#0284c7',
     weight: 30,
@@ -25,6 +28,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
     id: 'cash_mid_1',
     label: 'Keskikokoinen rahapotti (3 500 €)',
     shortLabel: '💵 3 500 €',
+    shortLabelEn: '💵 €3,500',
     tier: 'cash_mid',
     color: '#059669',
     weight: 22,
@@ -33,6 +37,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
     id: 'part_2',
     label: 'Kilpaosa varastoon!',
     shortLabel: '⚙️ KILPAOSA',
+    shortLabelEn: '⚙️ RACE PART',
     tier: 'part',
     color: '#2563eb',
     weight: 20,
@@ -41,6 +46,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
     id: 'basic_car',
     label: 'Perusauto talliin (+1 tallipaikka!)',
     shortLabel: '🚗 PERUSAUTO',
+    shortLabelEn: '🚗 BASE CAR',
     tier: 'basic_car',
     color: '#7c3aed',
     weight: 14,
@@ -49,6 +55,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
     id: 'cash_mid_2',
     label: 'Rahapotti (5 000 €)',
     shortLabel: '💶 5 000 €',
+    shortLabelEn: '💶 €5,000',
     tier: 'cash_mid',
     color: '#16a34a',
     weight: 8,
@@ -57,6 +64,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
     id: 'jackpot',
     label: 'ISO JACKPOT (15 000 €)!',
     shortLabel: '💰 15 000 €',
+    shortLabelEn: '💰 €15,000',
     tier: 'jackpot',
     color: '#d97706',
     weight: 4.5,
@@ -65,6 +73,7 @@ export const WHEEL_SEGMENTS: WheelSegment[] = [
     id: 'ultra_rare',
     label: 'SUPERHARVINAINEN AUTO (+1 tallipaikka!)',
     shortLabel: '🌟 SUPERAUTO',
+    shortLabelEn: '🌟 SUPERCAR',
     tier: 'ultra_rare',
     color: '#dc2626',
     weight: 1.5,
@@ -82,6 +91,7 @@ function pickWeightedSegmentIndex(): number {
 }
 
 export function WheelSpinModal() {
+  const { lang, tx } = useI18n();
   const pendingWheelSpins = useGameStore((s) => s.pendingWheelSpins);
   const claimWheelSpinReward = useGameStore((s) => s.claimWheelSpinReward);
 
@@ -129,9 +139,12 @@ export function WheelSpinModal() {
           <div className="flex items-center gap-2">
             <Trophy className="h-6 w-6 text-amber-400" />
             <div>
-              <h2 className="font-comic text-2xl tracking-wider text-amber-300">ONNENPYÖRÄ!</h2>
+              <h2 className="font-comic text-2xl tracking-wider text-amber-300">
+                {tx('ONNENPYÖRÄ!', 'WHEEL OF FORTUNE!')}
+              </h2>
               <div className="text-[11px] font-bold text-slate-400">
-                Pyöräytyksiä jäljellä: <span className="text-amber-300">{pendingWheelSpins}</span>
+                {tx('Pyöräytyksiä jäljellä', 'Spins left')}:{' '}
+                <span className="text-amber-300">{pendingWheelSpins}</span>
               </div>
             </div>
           </div>
@@ -140,7 +153,7 @@ export function WheelSpinModal() {
               type="button"
               onClick={() => setWonText(null)}
               className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-300 hover:text-white"
-              aria-label="Sulje"
+              aria-label={tx('Sulje', 'Close')}
             >
               <X className="h-4 w-4" />
             </button>
@@ -187,7 +200,7 @@ export function WheelSpinModal() {
                       textAnchor="middle"
                       transform={`rotate(${midAngle}, 100, 100)`}
                     >
-                      {seg.shortLabel}
+                      {lang === 'en' ? seg.shortLabelEn : seg.shortLabel}
                     </text>
                   </g>
                 );
@@ -203,7 +216,7 @@ export function WheelSpinModal() {
         {wonText && (
           <div className="mb-3 rounded-xl border border-emerald-400/50 bg-emerald-950/60 p-3 text-center">
             <div className="flex items-center justify-center gap-1.5 text-xs font-black uppercase text-emerald-300">
-              <Sparkles className="h-4 w-4" /> Palkinto voitettu!
+              <Sparkles className="h-4 w-4" /> {tx('Palkinto voitettu!', 'Prize Won!')}
             </div>
             <div className="mt-1 text-sm font-bold text-white">{wonText}</div>
           </div>
@@ -217,7 +230,9 @@ export function WheelSpinModal() {
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 py-3 font-comic text-xl tracking-wider text-slate-950 shadow-lg transition hover:brightness-110 disabled:opacity-50"
           >
             <Gift className="h-5 w-5" />
-            {spinning ? 'PYÖRII...' : 'PYÖRÄYTÄ ONNENPYÖRÄÄ!'}
+            {spinning
+              ? tx('PYÖRII...', 'SPINNING...')
+              : tx('PYÖRÄYTÄ ONNENPYÖRÄÄ!', 'SPIN THE WHEEL!')}
           </button>
         ) : (
           <button
@@ -225,7 +240,7 @@ export function WheelSpinModal() {
             onClick={() => setWonText(null)}
             className="w-full rounded-2xl bg-emerald-500 py-3 text-sm font-black uppercase tracking-wider text-slate-950 hover:bg-emerald-400"
           >
-            Hienoa! Jatka peliä
+            {tx('Hienoa! Jatka peliä', 'Awesome! Continue')}
           </button>
         )}
       </div>

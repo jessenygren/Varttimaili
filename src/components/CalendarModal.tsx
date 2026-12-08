@@ -9,9 +9,111 @@ import {
   TIME_OF_DAY_ORDER,
 } from '../data/calendar';
 import { DIVISIONS } from '../data/divisions';
+import { DATA_TRANSLATIONS_EN } from '../i18n/dataTranslationsEn';
+import { useI18n } from '../i18n/translations';
 import { useGameStore } from '../store/useGameStore';
+import { CalendarEventDef, TimeOfDay } from '../types';
+
+const WEEKDAY_EN: Record<string, string> = {
+  Ma: 'Mon',
+  Ti: 'Tue',
+  Ke: 'Wed',
+  To: 'Thu',
+  Pe: 'Fri',
+  La: 'Sat',
+  Su: 'Sun',
+};
+
+const TOD_EN: Record<TimeOfDay, { label: string; shortDesc: string }> = {
+  morning: {
+    label: 'MORNING',
+    shortDesc: 'Fresh morning in Lahti. Shops and the runway are open!',
+  },
+  afternoon: {
+    label: 'AFTERNOON',
+    shortDesc: 'Busy afternoon — perfect time for racing and shopping.',
+  },
+  evening: {
+    label: 'EVENING',
+    shortDesc: 'Summer evening! Vesivehmaa evening runs and Kilpiäinen sauna await.',
+  },
+  night: {
+    label: 'NIGHT',
+    shortDesc: 'Late night. Browse online at Liipola or sleep until morning!',
+  },
+};
+
+const EVENT_EN: Record<
+  CalendarEventDef['type'],
+  { title: string; shortTitle: string; locationLabel: string; description: string }
+> = {
+  kujala_sale: {
+    title: 'Kujala Tuning Day (-20%)',
+    shortTitle: 'Kujala -20%',
+    locationLabel: 'Kujala Tuning Shop',
+    description: 'All tuning parts and machine shop work are 20% off all day!',
+  },
+  laune_cruising: {
+    title: 'Laune Friday Cruising',
+    shortTitle: 'Cruising +50%',
+    locationLabel: 'Kilpiäinen & Vesivehmaa',
+    description: '+50% bigger cash payouts on street challenges and a guaranteed challenge at the BBQ!',
+  },
+  vesivehmaa_gp: {
+    title: 'Vesivehmaa Sunday GP (2x €)',
+    shortTitle: 'GP 2x €',
+    locationLabel: 'Vesivehmaa Airfield',
+    description: 'Double prize money (2x €) for every season race at Vesivehmaa!',
+  },
+  esso_cheap_fuel: {
+    title: 'Möysän Esso Cheap Fuel (-35%)',
+    shortTitle: 'Esso -35%',
+    locationLabel: 'Möysän Esso',
+    description: 'All fuel grades (including E85 & Nitromethane) and NOS refills are 35% off!',
+  },
+  kilpiainen_fest: {
+    title: 'Kilpiäinen Sauna & BBQ Night',
+    shortTitle: 'Sauna Night',
+    locationLabel: 'Kilpiäinen Terrace',
+    description: 'Sauna & BBQ restore Focus to full and unlock a high-stakes street challenge!',
+  },
+  paijat_championship: {
+    title: 'Päijät-Häme Drag Festival (2x €)',
+    shortTitle: 'Drag Festival',
+    locationLabel: 'Vesivehmaa Airfield',
+    description: 'Grand finale day: double prize money (2x €) + 50% extra bonus from sponsors!',
+  },
+};
+
+const GTI_TAGLINES_EN: Record<number, string> = {
+  1: '"Big V8 rumbling and chrome gleaming — anyone brave enough for the next lane?"',
+  2: '"Boost maxed out and wrench in hand — no sleeping in the garage tonight!"',
+  3: '"Hottest starter girl at Vesivehmaa — keep your eyes on the tree, not the hood!"',
+  4: '"VTEC kicks in as the summer night warms up — see you at the harbor at sunset!"',
+  5: '"Bayside Blue glowing under studio lights — who dares challenge Godzilla on the line?"',
+  6: '"German iron and deep-dish rims — a gentleman’s rocket built for Vesivehmaa!"',
+  7: '"AWD biting the tarmac and boxer rumbling — gold wheels shining bright!"',
+  8: '"Rotary screaming past 9,000 RPM — yellow lightning ready for night runs!"',
+  9: '"Redblock, big turbo, and boxy style — the true northern sleeper!"',
+  10: '"Anti-lag armed and full throttle off the line — this AWD beast takes no prisoners!"',
+  11: '"Intercooler peeking behind the grille — never underestimate a Liipola Lada!"',
+  12: '"Whale tail and wide fenders — a classic that turns every head at the harbor!"',
+  13: '"No noise, no clutch — just 1,020 horsepower of instant electric thrust!"',
+  14: '"Chrome blower towering through the hood — American muscle at its finest!"',
+  15: '"Slammed DX with polished lips — a timeless Lahti street favorite!"',
+  16: '"Boxy fenders and gold BBS wheels — a Bavarian legend in peak form!"',
+  17: '"Quad-headlight grille and wide lips — the hottest ’80s hot hatch under the lights!"',
+  18: '"Five-cylinder turbo singing and AWD clawing — a Group B icon in Lahti!"',
+  19: '"Dark green muscle classic and chrome wheels — Bullitt spirit at Vesivehmaa!"',
+  20: '"Pearl purple drift coupe on bronze wheels — ready for midnight runs!"',
+  21: '"Orange American iron with black stripes — pure quarter-mile power!"',
+  22: '"Tall rear wing and DTM arches — a star-badged legend nobody passes easily!"',
+  23: '"Twin-turbo V8 and red supercar legend — the ultimate dream poster for the garage wall!"',
+  24: '"Nitromethane, chrome, and 400 km/h — the premier class finale of Varttimaili!"',
+};
 
 export function CalendarModal() {
+  const { lang, tx } = useI18n();
   const calendarOpen = useGameStore((s) => s.calendarOpen);
   const setCalendarOpen = useGameStore((s) => s.setCalendarOpen);
   const day = useGameStore((s) => s.day);
@@ -36,26 +138,40 @@ export function CalendarModal() {
 
   if (!calendarOpen) return null;
 
+  const locWeekday = (wd: string) => (lang === 'en' ? (WEEKDAY_EN[wd] ?? wd) : wd);
+  const locFullDate = (info: { weekday: string; dateLabel: string; fullLabel: string }) =>
+    lang === 'en' ? `${locWeekday(info.weekday)} ${info.dateLabel}` : info.fullLabel;
+  const locEvent = (ev: CalendarEventDef) =>
+    lang === 'en' ? { ...ev, ...(EVENT_EN[ev.type] ?? {}) } : ev;
+  const locTod = (slot: TimeOfDay) =>
+    lang === 'en'
+      ? { ...TIME_OF_DAY_INFO[slot], ...TOD_EN[slot] }
+      : TIME_OF_DAY_INFO[slot];
+
   const todayInfo = getCalendarDateInfo(day);
-  const todInfo = TIME_OF_DAY_INFO[timeOfDay];
-  const nextEv = getNextUpcomingEvent(day);
+  const todInfo = locTod(timeOfDay);
+  const nextEvRaw = getNextUpcomingEvent(day);
+  const nextEv = { ...nextEvRaw, event: locEvent(nextEvRaw.event) };
   const div = DIVISIONS[divisionIndex] ?? DIVISIONS[0];
+  const divShortName = lang === 'en' ? (DATA_TRANSLATIONS_EN[div.shortName] ?? div.shortName) : div.shortName;
   const endDay = seasonEndDay || day + 20;
   const endDayInfo = getCalendarDateInfo(endDay);
   const daysLeft = Math.max(0, endDay - day);
   const racesLeft = Math.max(0, div.racesPerSeason - raceInSeason);
   const currentWeek = Math.floor((day - 1) / 7) + 1;
   const gtiPage = GTI_WEEKLY_PAGES[(currentWeek - 1) % GTI_WEEKLY_PAGES.length];
+  const gtiTagline = lang === 'en' ? (GTI_TAGLINES_EN[gtiPage.week] ?? gtiPage.tagline) : gtiPage.tagline;
 
   // Build 14-day calendar window starting from today
   const days = Array.from({ length: 14 }, (_, i) => {
     const d = day + i;
+    const rawEv = getEventForDay(d);
     return {
       dayNum: d,
       isToday: i === 0,
       isSeasonEnd: d === endDay,
       dateInfo: getCalendarDateInfo(d),
-      event: getEventForDay(d),
+      event: rawEv ? locEvent(rawEv) : null,
       deliveries: pendingDeliveries.filter((p) => p.arrivesOnDay === d),
     };
   });
@@ -77,7 +193,7 @@ export function CalendarModal() {
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-center justify-center rounded-xl border-2 border-slate-950 bg-amber-400 px-3 py-1.5 text-slate-950 shadow-[3px_3px_0_#020617] -rotate-2">
               <span className="text-[10px] font-black uppercase leading-none">
-                {todayInfo.weekday}
+                {locWeekday(todayInfo.weekday)}
               </span>
               <span className="font-comic text-2xl leading-none">{todayInfo.dateLabel}</span>
             </div>
@@ -86,7 +202,7 @@ export function CalendarModal() {
                 id="calendar-modal-title"
                 className="font-comic text-2xl tracking-wider text-white sm:text-3xl"
               >
-                LAHDEN KESÄKALENTERI
+                {tx('LAHDEN KESÄKALENTERI', 'LAHTI SUMMER CALENDAR')}
               </h1>
               <div className="mt-0.5 flex items-center gap-2 text-xs font-bold text-slate-300">
                 <Clock className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
@@ -100,7 +216,7 @@ export function CalendarModal() {
           <button
             type="button"
             onClick={() => setCalendarOpen(false)}
-            aria-label="Sulje kalenteri"
+            aria-label={tx('Sulje kalenteri', 'Close calendar')}
             className="comic-btn flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-slate-200 hover:bg-red-500 hover:text-white"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -125,7 +241,7 @@ export function CalendarModal() {
           <div className="relative aspect-[16/8.2] w-full overflow-hidden">
             <img
               src={gtiPage.image}
-              alt={`${gtiPage.carTitle} & ${gtiPage.modelName} — BTi-seinäkalenteri`}
+              alt={`${gtiPage.carTitle} & ${gtiPage.modelName} — ${tx('BTi-seinäkalenteri', 'BTi wall calendar')}`}
               className="h-full w-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
@@ -136,8 +252,8 @@ export function CalendarModal() {
                 {gtiPage.badge}
               </span>
               <span className="rounded-md border-2 border-slate-950 bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase text-slate-950 shadow-[2px_2px_0_#020617]">
-                Viikko {currentWeek} • Kuva {((currentWeek - 1) % GTI_WEEKLY_PAGES.length) + 1} /{' '}
-                {GTI_WEEKLY_PAGES.length}
+                {tx('Viikko', 'Week')} {currentWeek} • {tx('Kuva', 'Photo')}{' '}
+                {((currentWeek - 1) % GTI_WEEKLY_PAGES.length) + 1} / {GTI_WEEKLY_PAGES.length}
               </span>
             </div>
 
@@ -148,7 +264,7 @@ export function CalendarModal() {
                   {gtiPage.carTitle}
                 </div>
                 <div className="mt-0.5 text-xs font-bold italic text-slate-100 drop-shadow-[1px_1px_0_#020617]">
-                  {gtiPage.tagline}
+                  {gtiTagline}
                 </div>
               </div>
               <span className="rounded-lg border-2 border-slate-950 bg-slate-950/85 px-2.5 py-1 text-[11px] font-black text-pink-300">
@@ -161,7 +277,7 @@ export function CalendarModal() {
         {/* Daily Rhythm Strip (Aamu -> Päivä -> Ilta -> Yö) */}
         <div className="mt-4 grid grid-cols-4 gap-1.5">
           {TIME_OF_DAY_ORDER.map((slot) => {
-            const info = TIME_OF_DAY_INFO[slot];
+            const info = locTod(slot);
             const active = slot === timeOfDay;
             return (
               <div
@@ -196,7 +312,10 @@ export function CalendarModal() {
             <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wide">
               <Flag className="h-4 w-4 text-red-400" aria-hidden="true" />
               <span>
-                Kausi {season} ({div.shortName}) päättyy: {endDayInfo.fullLabel}
+                {tx(
+                  `Kausi ${season} (${divShortName}) päättyy: ${locFullDate(endDayInfo)}`,
+                  `Season ${season} (${divShortName}) ends: ${locFullDate(endDayInfo)}`
+                )}
               </span>
             </div>
             <span
@@ -206,13 +325,24 @@ export function CalendarModal() {
                   : 'bg-amber-400 text-slate-950'
               }`}
             >
-              {daysLeft === 0 ? 'VIIMEINEN PÄIVÄ!' : `${daysLeft} pv jäljellä`} • {raceInSeason}/
-              {div.racesPerSeason} kisaa
+              {daysLeft === 0
+                ? tx('VIIMEINEN PÄIVÄ!', 'FINAL DAY!')
+                : tx(`${daysLeft} pv jäljellä`, `${daysLeft} d left`)}{' '}
+              • {raceInSeason}/{div.racesPerSeason} {tx('kisaa', 'races')}
             </span>
           </div>
           <p className="mt-1 text-[11px] text-slate-300">
-            Aja loput <strong>{racesLeft}</strong> kausikisaa Vesivehmaalla ennen määräpäivää —
-            ajamattomista lähdöistä jää 0 pistettä kun kausi sulkeutuu!
+            {lang === 'en' ? (
+              <>
+                Complete the remaining <strong>{racesLeft}</strong> season races at Vesivehmaa
+                before the deadline — unrun races award 0 points when the season closes!
+              </>
+            ) : (
+              <>
+                Aja loput <strong>{racesLeft}</strong> kausikisaa Vesivehmaalla ennen määräpäivää —
+                ajamattomista lähdöistä jää 0 pistettä kun kausi sulkeutuu!
+              </>
+            )}
           </p>
         </div>
 
@@ -230,11 +360,14 @@ export function CalendarModal() {
             >
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               {nextEv.daysUntil === 0
-                ? 'TÄNÄÄN KÄYNNISSÄ!'
-                : `${nextEv.daysUntil} PÄIVÄÄ TAPAHTUMAAN`}
+                ? tx('TÄNÄÄN KÄYNNISSÄ!', 'ACTIVE TODAY!')
+                : tx(
+                    `${nextEv.daysUntil} PÄIVÄÄ TAPAHTUMAAN`,
+                    `${nextEv.daysUntil} ${nextEv.daysUntil === 1 ? 'DAY' : 'DAYS'} UNTIL EVENT`
+                  )}
             </span>
             <span className="font-mono text-xs font-bold text-slate-300">
-              {getCalendarDateInfo(nextEv.targetDay).fullLabel} • {nextEv.event.locationLabel}
+              {locFullDate(getCalendarDateInfo(nextEv.targetDay))} • {nextEv.event.locationLabel}
             </span>
           </div>
           <div className="mt-1.5 font-comic text-xl tracking-wide text-white">
@@ -247,7 +380,7 @@ export function CalendarModal() {
         <div className="mt-4">
           <div className="mb-2 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-400">
             <Calendar className="h-4 w-4" aria-hidden="true" />
-            <span>Tulevat 14 päivää</span>
+            <span>{tx('Tulevat 14 päivää', 'Next 14 Days')}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-7">
@@ -270,7 +403,7 @@ export function CalendarModal() {
                       cell.dateInfo.isWeekend ? 'text-red-400' : 'text-slate-400'
                     }`}
                   >
-                    {cell.dateInfo.weekday}
+                    {locWeekday(cell.dateInfo.weekday)}
                   </span>
                   <span className="font-mono text-xs font-black text-white">
                     {cell.dateInfo.dateLabel}
@@ -280,7 +413,7 @@ export function CalendarModal() {
                 <div className="mt-1 space-y-1">
                   {cell.isSeasonEnd && (
                     <div className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-black leading-tight text-white">
-                      🏁 KAUSI PÄÄTTYY!
+                      {tx('🏁 KAUSI PÄÄTTYY!', '🏁 SEASON ENDS!')}
                     </div>
                   )}
                   {cell.event && (
@@ -295,11 +428,13 @@ export function CalendarModal() {
                   {cell.deliveries.length > 0 && (
                     <div className="flex items-center gap-1 rounded bg-emerald-500/25 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
                       <Package className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span>Paketti</span>
+                      <span>{tx('Paketti', 'Delivery')}</span>
                     </div>
                   )}
                   {cell.isToday && !cell.event && (
-                    <div className="text-[10px] font-black text-amber-400">TÄNÄÄN</div>
+                    <div className="text-[10px] font-black text-amber-400">
+                      {tx('TÄNÄÄN', 'TODAY')}
+                    </div>
                   )}
                 </div>
               </div>
@@ -313,7 +448,7 @@ export function CalendarModal() {
           onClick={() => setCalendarOpen(false)}
           className="comic-btn mt-4 min-h-[46px] w-full rounded-xl bg-amber-400 px-4 py-2 text-sm font-black text-slate-950 hover:bg-amber-300"
         >
-          Sulje kalenteri
+          {tx('Sulje kalenteri', 'Close Calendar')}
         </button>
       </div>
     </dialog>

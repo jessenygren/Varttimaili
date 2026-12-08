@@ -18,6 +18,7 @@ import {
 } from '../../data/grillikahvila';
 import { audioEngine } from '../../engine/audioEngine';
 import { triggerUiFx } from '../../engine/uiFx';
+import { DATA_TRANSLATIONS_EN } from '../../i18n/dataTranslationsEn';
 import { useI18n } from '../../i18n/translations';
 import { useGameStore } from '../../store/useGameStore';
 import { RuplapottiMachine } from '../minigames/RuplapottiMachine';
@@ -47,9 +48,10 @@ function GrillikahvilaBody() {
   const [showNewspaper, setShowNewspaper] = useState(false);
   const [cafeNote, setCafeNote] = useState<string | null>(null);
 
-  const divisionName = DIVISIONS[divisionIndex]?.name ?? '5. Divisioona';
+  const rawDivisionName = DIVISIONS[divisionIndex]?.name ?? '5. Divisioona';
+  const divisionName = lang === 'en' ? (DATA_TRANSLATIONS_EN[rawDivisionName] ?? rawDivisionName) : rawDivisionName;
   const nextEvent = getNextUpcomingEvent(day);
-  const newspaper = getDailyNewspaper(day, weather, playerName || 'Kuski', divisionName, {
+  const newspaper = getDailyNewspaper(day, weather, playerName || tx('Kuski', 'Driver'), divisionName, {
     hasStreetRaceTonight: streetRaceDay === day,
     nextEventTitle: nextEvent.event.title,
     nextEventDesc: nextEvent.event.description,
@@ -62,12 +64,17 @@ function GrillikahvilaBody() {
 
   const handleDrinkCoffee = () => {
     if (money < COFFEE_PRICE) {
-      setCafeNote('Taskunpohjalla ei riitä kolikot kahvikuppiin (3 €).');
+      setCafeNote(
+        tx(
+          'Taskunpohjalla ei riitä kolikot kahvikuppiin (3 €).',
+          'Not enough cash for a cup of coffee (3 €).'
+        )
+      );
       return;
     }
     triggerUiFx({
       kind: 'drink_coffee',
-      title: 'KAHVI +10 % FOKUS',
+      title: tx('KAHVI +10 % FOKUS', 'COFFEE +10% FOCUS'),
       subtitle: 'Nelostien Grillikahvila',
     });
     useGameStore.setState((st) => {
@@ -79,23 +86,34 @@ function GrillikahvilaBody() {
         day: st.day + dayInc,
         timeOfDay: TIME_OF_DAY_ORDER[nextIdx],
         fiilis: dayInc > 0 ? 0 : Math.min(100, st.fiilis + 10),
-        toastMessage: '☕ Kuuma suodatinkahvi nautittu Grillikahvilassa! (+10 % Fokus • ⏱ +1 jakso)',
+        toastMessage: tx(
+          '☕ Kuuma suodatinkahvi nautittu Grillikahvilassa! (+10 % Fokus • ⏱ +1 jakso)',
+          '☕ Hot filter coffee enjoyed at Grillikahvila! (+10% Focus • ⏱ +1 period)'
+        ),
       };
     });
     setCafeNote(
-      'Höyryävä suodatinkahvi maistuu taivaalliselta ikkunapöydässä Nelostien liikennettä katsellessa. (+10 % Fokus)'
+      tx(
+        'Höyryävä suodatinkahvi maistuu taivaalliselta ikkunapöydässä Nelostien liikennettä katsellessa. (+10 % Fokus)',
+        'A steaming cup of filter coffee tastes great by the window watching Highway E75 traffic roll by. (+10% Focus)'
+      )
     );
   };
 
   const handleEatLihapiirakka = () => {
     if (money < LIHIS_PRICE) {
-      setCafeNote('Rahat eivät riitä lihapiirakkaan (7 €).');
+      setCafeNote(
+        tx(
+          'Rahat eivät riitä lihapiirakkaan (7 €).',
+          'Not enough cash for a meat pie (7 €).'
+        )
+      );
       return;
     }
     triggerUiFx({
       kind: 'eat',
-      title: 'LIHAPIIRAKKA +25 %',
-      subtitle: 'Kahdella nakilla & sinapilla',
+      title: tx('LIHAPIIRAKKA +25 %', 'MEAT PIE +25% FOCUS'),
+      subtitle: tx('Kahdella nakilla & sinapilla', 'With two sausages & mustard'),
     });
     useGameStore.setState((st) => {
       const idx = TIME_OF_DAY_ORDER.indexOf(st.timeOfDay);
@@ -106,13 +124,18 @@ function GrillikahvilaBody() {
         day: st.day + dayInc,
         timeOfDay: TIME_OF_DAY_ORDER[nextIdx],
         fiilis: dayInc > 0 ? 0 : Math.min(100, st.fiilis + 25),
-        toastMessage:
+        toastMessage: tx(
           '🌭 Lihapiirakka kahdella nakilla syöty! (+25 % Fokus • ⏱ +1 jakso)',
+          '🌭 Meat pie with two sausages eaten! (+25% Focus • ⏱ +1 period)'
+        ),
       };
     });
     useGameStore.getState().unlockAchievements(['grillikahvila_regular']);
     setCafeNote(
-      'Kunnon höyryävä lihapiirakka kahdella nakilla ja sinapilla! Nyt jaksaa taas paahtaa pohjoiseen. (+25 % Fokus)'
+      tx(
+        'Kunnon höyryävä lihapiirakka kahdella nakilla ja sinapilla! Nyt jaksaa taas paahtaa pohjoiseen. (+25 % Fokus)',
+        'A piping hot meat pie loaded with two sausages and mustard! Ready to hit the highway again. (+25% Focus)'
+      )
     );
   };
 
@@ -554,10 +577,14 @@ function GrillikahvilaBody() {
  * Full-page LocationShell screen opened from the Grillikahvila map pin on LahtiMapHub.
  */
 export function GrillikahvilaScreen() {
+  const { tx } = useI18n();
   return (
     <LocationShell
       title="Nelostien Grillikahvila"
-      subtitle="E75 Pohjoinen • Pysähdyspaikka — Lämmin sisätila, kahvia, lihapiirakkaa, Ruplapotti & SokeriPokeri"
+      subtitle={tx(
+        'E75 Pohjoinen • Pysähdyspaikka — Lämmin sisätila, kahvia, lihapiirakkaa, Ruplapotti & SokeriPokeri',
+        'Highway E75 North • Rest Stop — Cozy diner, coffee, meat pies, Ruplapotti & SokeriPokeri'
+      )}
       accentColor="#f59e0b"
       sceneImage="/scenes/grillikahvila.jpg"
     >
@@ -575,6 +602,7 @@ interface GrillikahvilaModalProps {
  * Mid-drive overlay opened when pulling into the Grillikahvila rest stop while driving E75 Northbound.
  */
 export function GrillikahvilaModal({ roadKm = null, onClose }: GrillikahvilaModalProps) {
+  const { tx } = useI18n();
   const money = useGameStore((s) => s.money);
   const fiilis = useGameStore((s) => s.fiilis);
 
@@ -595,14 +623,17 @@ export function GrillikahvilaModal({ roadKm = null, onClose }: GrillikahvilaModa
             <ArrowLeft className="h-4 w-4 stroke-[3]" aria-hidden="true" />
             <span>
               {roadKm !== null
-                ? `Jatka matkaa Nelostiellä (${roadKm.toFixed(1)} km)`
-                : 'Takaisin kartalle'}
+                ? tx(
+                    `Jatka matkaa Nelostiellä (${roadKm.toFixed(1)} km)`,
+                    `Continue on Highway E75 (${roadKm.toFixed(1)} km)`
+                  )
+                : tx('Takaisin kartalle', 'Back to Map')}
             </span>
           </button>
 
           <div className="flex items-center gap-2">
             <div className="comic-panel flex items-center gap-1.5 px-3 py-1.5 text-xs font-black">
-              <span className="text-slate-400">Fokus:</span>
+              <span className="text-slate-400">{tx('Fokus:', 'Focus:')}</span>
               <span className="font-mono text-amber-400">{fiilis} %</span>
             </div>
             <div className="comic-panel flex items-center gap-1.5 px-3 py-1.5 text-xs font-black">
@@ -626,7 +657,7 @@ export function GrillikahvilaModal({ roadKm = null, onClose }: GrillikahvilaModa
               NELOSTIEN GRILLIKAHVILA
             </h1>
             <p className="text-xs font-bold text-amber-200">
-              E75 Pohjoinen • Pysähdyspaikka km 22
+              {tx('E75 Pohjoinen • Pysähdyspaikka km 22', 'Highway E75 North • Rest Stop km 22')}
             </p>
           </div>
         </div>

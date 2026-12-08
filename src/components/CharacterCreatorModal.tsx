@@ -16,11 +16,12 @@ import {
   restoreSaveFromCloud,
 } from '../data/cloudSave';
 import { generateRandomPlayerName } from '../data/rivalGenerator';
+import { useI18n } from '../i18n/translations';
 import { useGameStore } from '../store/useGameStore';
 import { AvatarArchetype } from '../types';
 import { RivalAvatar } from './art/RivalAvatar';
 
-const RANDOM_NICKNAMES = [
+const RANDOM_NICKNAMES_FI = [
   'Turbo-Teppo',
   'Kaasari',
   'Sliksi-Sami',
@@ -39,19 +40,38 @@ const RANDOM_NICKNAMES = [
   'Kytkin-Kalle',
 ];
 
-const AVATAR_OPTIONS: { id: AvatarArchetype; label: string }[] = [
-  { id: 'lippalakki_takapiiska', label: 'Lippalakki' },
-  { id: 'amis_viikset', label: 'Viikset' },
-  { id: 'jenkkiauto_tottoro', label: 'Töttörö' },
-  { id: 'koneistamo_pipo', label: 'Pipo' },
-  { id: 'naiskuski_ponnari', label: 'Ponnari' },
-  { id: 'naiskuski_aurinkolasit', label: 'Aurinkolasit' },
-  { id: 'naiskuski_kypara', label: 'Kypärä (N)' },
-  { id: 'kalastajahattu', label: 'Kalastajahattu' },
-  { id: 'turbo_nortti', label: 'Turbo-nörtti' },
-  { id: 'irokeesi_huivi', label: 'Irokeesi' },
-  { id: 'liekki_kypara', label: 'Liekkikypärä' },
-  { id: 'hitsari_parta', label: 'Hitsariparta' },
+const RANDOM_NICKNAMES_EN = [
+  'Turbo-Tom',
+  'Carb-Carl',
+  'Slick-Sam',
+  'Nitro-Nora',
+  'Rotary-Rick',
+  'Boost-Ben',
+  'Diesel-Dan',
+  'Hemi-Hank',
+  'BigBlock-Bob',
+  'Quarter-Quinn',
+  'Lada-Leo',
+  'Blower-Brad',
+  'Redline-Ray',
+  'Burnout-Bea',
+  'Wrench-Walt',
+  'Clutch-Caleb',
+];
+
+const AVATAR_OPTIONS: { id: AvatarArchetype; labelFi: string; labelEn: string }[] = [
+  { id: 'lippalakki_takapiiska', labelFi: 'Lippalakki', labelEn: 'Cap & Mullet' },
+  { id: 'amis_viikset', labelFi: 'Viikset', labelEn: 'Mustache' },
+  { id: 'jenkkiauto_tottoro', labelFi: 'Töttörö', labelEn: 'Pompadour' },
+  { id: 'koneistamo_pipo', labelFi: 'Pipo', labelEn: 'Beanie' },
+  { id: 'naiskuski_ponnari', labelFi: 'Ponnari', labelEn: 'Ponytail' },
+  { id: 'naiskuski_aurinkolasit', labelFi: 'Aurinkolasit', labelEn: 'Sunglasses' },
+  { id: 'naiskuski_kypara', labelFi: 'Kypärä (N)', labelEn: 'Helmet (F)' },
+  { id: 'kalastajahattu', labelFi: 'Kalastajahattu', labelEn: 'Bucket Hat' },
+  { id: 'turbo_nortti', labelFi: 'Turbo-nörtti', labelEn: 'Turbo Nerd' },
+  { id: 'irokeesi_huivi', labelFi: 'Irokeesi', labelEn: 'Mohawk' },
+  { id: 'liekki_kypara', labelFi: 'Liekkikypärä', labelEn: 'Flame Helmet' },
+  { id: 'hitsari_parta', labelFi: 'Hitsariparta', labelEn: 'Welder Beard' },
 ];
 
 const BG_SWATCHES = [
@@ -66,6 +86,7 @@ const BG_SWATCHES = [
 ];
 
 export function CharacterCreatorModal() {
+  const { lang, tx } = useI18n();
   const playerName = useGameStore((s) => s.playerName);
   const playerNickname = useGameStore((s) => s.playerNickname);
   const leaderboardOptIn = useGameStore((s) => s.leaderboardOptIn);
@@ -123,8 +144,9 @@ export function CharacterCreatorModal() {
 
   if (!isVisible) return null;
 
-  const previewName = nameInput.trim() || 'Kuski';
+  const previewName = nameInput.trim() || tx('Kuski', 'Driver');
   const previewNick = nicknameInput.trim();
+  const nicknamePool = lang === 'en' ? RANDOM_NICKNAMES_EN : RANDOM_NICKNAMES_FI;
 
   const handleToggleOptInCheckbox = (checked: boolean) => {
     if (!checked) {
@@ -133,7 +155,12 @@ export function CharacterCreatorModal() {
       return;
     }
     if (!previewNick) {
-      setNickError('Anna ensin pakollinen lempinimi ennen Leaderboardeille liittymistä!');
+      setNickError(
+        tx(
+          'Anna ensin pakollinen lempinimi ennen Leaderboardeille liittymistä!',
+          'Enter a required nickname first before joining the Leaderboards!'
+        )
+      );
       return;
     }
     setNickError(null);
@@ -142,7 +169,12 @@ export function CharacterCreatorModal() {
 
   const handleRestoreOldSave = async () => {
     if (!isValidRecoveryKey(restoreKeyInput)) {
-      setRestoreError('Syötä 16 merkin palautusavain muodossa XXXX-XXXX-XXXX-XXXX.');
+      setRestoreError(
+        tx(
+          'Syötä 16 merkin palautusavain muodossa XXXX-XXXX-XXXX-XXXX.',
+          'Enter a 16-character recovery key in the format XXXX-XXXX-XXXX-XXXX.'
+        )
+      );
       return;
     }
     setRestoring(true);
@@ -152,14 +184,25 @@ export function CharacterCreatorModal() {
     if (res.ok) {
       window.location.reload();
     } else {
-      setRestoreError(res.error ?? 'Tällä avaimella ei löytynyt pilvitallennusta.');
+      setRestoreError(
+        res.error ??
+          tx(
+            'Tällä avaimella ei löytynyt pilvitallennusta.',
+            'No cloud save was found for this recovery key.'
+          )
+      );
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!previewNick) {
-      setNickError('Lempinimi on pakollinen! Kirjoita tai arvo itsellesi lempinimi.');
+      setNickError(
+        tx(
+          'Lempinimi on pakollinen! Kirjoita tai arvo itsellesi lempinimi.',
+          'Nickname is required! Type one or roll a random nickname.'
+        )
+      );
       return;
     }
     setPlayerProfile(previewName, previewNick, selectedAvatar, selectedBg, optIn);
@@ -190,10 +233,15 @@ export function CharacterCreatorModal() {
                 id="character-creator-title"
                 className="font-comic text-2xl tracking-wider text-amber-400 sm:text-3xl"
               >
-                {hasCreatedCharacter ? 'MUOKKAA KUSKIPROFIILIA' : 'LUO OMA KUSKI!'}
+                {hasCreatedCharacter
+                  ? tx('MUOKKAA KUSKIPROFIILIA', 'EDIT DRIVER PROFILE')
+                  : tx('LUO OMA KUSKI!', 'CREATE YOUR DRIVER!')}
               </h1>
               <p className="text-xs font-bold text-slate-300">
-                Lahden Kiihdytysajo — Virallinen kuljettajakortti
+                {tx(
+                  'Lahden Kiihdytysajo — Virallinen kuljettajakortti',
+                  'Lahti Drag Racing — Official Driver License'
+                )}
               </p>
             </div>
           </div>
@@ -202,7 +250,7 @@ export function CharacterCreatorModal() {
             <button
               type="button"
               onClick={() => setProfileOpen(false)}
-              aria-label="Sulje kuskiprofiili"
+              aria-label={tx('Sulje kuskiprofiili', 'Close driver profile')}
               className="comic-btn flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-slate-200 hover:bg-red-500 hover:text-white"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -223,18 +271,32 @@ export function CharacterCreatorModal() {
             >
               <span className="flex items-center gap-1.5">
                 <CloudDownload className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Onko sinulla jo pilvitallennusavain? Palauta vanha hahmo!</span>
+                <span>
+                  {tx(
+                    'Onko sinulla jo pilvitallennusavain? Palauta vanha hahmo!',
+                    'Already have a cloud save key? Restore your existing driver!'
+                  )}
+                </span>
               </span>
               <span className="shrink-0 font-mono text-[11px]">
-                {restoreOpen ? 'Sulje ▲' : 'Syötä avain ▼'}
+                {restoreOpen ? tx('Sulje ▲', 'Close ▲') : tx('Syötä avain ▼', 'Enter Key ▼')}
               </span>
             </button>
 
             {restoreOpen && (
               <div className="mt-2.5 space-y-2 border-t border-sky-500/25 pt-2.5">
                 <p className="text-[11px] text-slate-300">
-                  Syötä aiemmin kopioimasi <strong>XXXX-XXXX-XXXX-XXXX</strong> -palautusavain,
-                  niin vanha kuskisi, autosi ja rahasi palautuvat heti!
+                  {lang === 'en' ? (
+                    <>
+                      Enter your previously saved <strong>XXXX-XXXX-XXXX-XXXX</strong> recovery key
+                      to immediately restore your driver, cars, and cash!
+                    </>
+                  ) : (
+                    <>
+                      Syötä aiemmin kopioimasi <strong>XXXX-XXXX-XXXX-XXXX</strong> -palautusavain,
+                      niin vanha kuskisi, autosi ja rahasi palautuvat heti!
+                    </>
+                  )}
                 </p>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
@@ -260,7 +322,7 @@ export function CharacterCreatorModal() {
                     onClick={() => void handleRestoreOldSave()}
                     className="comic-btn min-h-[42px] shrink-0 rounded-xl bg-sky-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-sky-300 disabled:opacity-60"
                   >
-                    {restoring ? 'Haetaan...' : 'Palauta hahmo'}
+                    {restoring ? tx('Haetaan...', 'Loading...') : tx('Palauta hahmo', 'Restore Driver')}
                   </button>
                 </div>
                 {restoreError && (
@@ -293,11 +355,13 @@ export function CharacterCreatorModal() {
               )}
             </div>
             <div className="text-xs font-bold text-slate-400">
-              Kotikaupunki: Lahti •{' '}
+              {tx('Kotikaupunki: Lahti', 'Hometown: Lahti')} •{' '}
               {optIn ? (
-                <span className="text-emerald-400">🏆 Mukana Leaderboardeilla</span>
+                <span className="text-emerald-400">
+                  {tx('🏆 Mukana Leaderboardeilla', '🏆 Joined Leaderboards')}
+                </span>
               ) : (
-                <span>Aloituskassa: 3 500 €</span>
+                <span>{tx('Aloituskassa: 3 500 €', 'Starting Cash: €3,500')}</span>
               )}
             </div>
           </div>
@@ -310,7 +374,7 @@ export function CharacterCreatorModal() {
               htmlFor="player-driver-name"
               className="block text-xs font-black uppercase tracking-wider text-amber-300"
             >
-              Kuskin nimi (yksityinen)
+              {tx('Kuskin nimi (yksityinen)', 'Driver Name (Private)')}
             </label>
             <div className="mt-1.5 flex gap-1.5">
               <input
@@ -319,7 +383,7 @@ export function CharacterCreatorModal() {
                 maxLength={24}
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
-                placeholder="Esim. Matti Meikäläinen"
+                placeholder={tx('Esim. Matti Meikäläinen', 'e.g. Alex Mercer')}
                 autoFocus
                 className="min-h-[42px] w-full flex-1 rounded-xl border-2 border-slate-950 bg-slate-900 px-3 py-2 text-xs font-bold text-white placeholder-slate-500 outline-none focus:border-amber-400 sm:text-sm"
               />
@@ -327,7 +391,7 @@ export function CharacterCreatorModal() {
                 type="button"
                 onClick={() => setNameInput(generateRandomPlayerName())}
                 className="comic-btn flex min-h-[42px] items-center justify-center rounded-xl bg-slate-800 px-2.5 text-amber-300 hover:bg-slate-700"
-                title="Arvo kuskinnimi"
+                title={tx('Arvo kuskinnimi', 'Roll random driver name')}
               >
                 <Dices className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -339,7 +403,8 @@ export function CharacterCreatorModal() {
               htmlFor="player-driver-nickname"
               className="block text-xs font-black uppercase tracking-wider text-amber-300"
             >
-              Lempinimi <span className="text-red-400">* (pakollinen)</span>
+              {tx('Lempinimi', 'Nickname')}{' '}
+              <span className="text-red-400">{tx('* (pakollinen)', '* (required)')}</span>
             </label>
             <div className="mt-1.5 flex gap-1.5">
               <input
@@ -352,7 +417,7 @@ export function CharacterCreatorModal() {
                   setNicknameInput(e.target.value);
                   if (nickError) setNickError(null);
                 }}
-                placeholder="Esim. Turbo-Teppo"
+                placeholder={tx('Esim. Turbo-Teppo', 'e.g. Turbo-Tom')}
                 className={`min-h-[42px] w-full flex-1 rounded-xl border-2 bg-slate-900 px-3 py-2 text-xs font-bold text-white placeholder-slate-500 outline-none sm:text-sm ${
                   nickError
                     ? 'border-red-500 focus:border-red-400'
@@ -363,12 +428,12 @@ export function CharacterCreatorModal() {
                 type="button"
                 onClick={() => {
                   setNicknameInput(
-                    RANDOM_NICKNAMES[Math.floor(Math.random() * RANDOM_NICKNAMES.length)]
+                    nicknamePool[Math.floor(Math.random() * nicknamePool.length)]
                   );
                   setNickError(null);
                 }}
                 className="comic-btn flex min-h-[42px] items-center justify-center rounded-xl bg-slate-800 px-2.5 text-amber-300 hover:bg-slate-700"
-                title="Arvo hauska lempinimi"
+                title={tx('Arvo hauska lempinimi', 'Roll random nickname')}
               >
                 <Dices className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -394,11 +459,25 @@ export function CharacterCreatorModal() {
             <div className="text-xs">
               <div className="flex items-center gap-1.5 font-black text-amber-300">
                 <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Liity Varttimaili Top 10 -Leaderboardeille (vapaaehtoinen)</span>
+                <span>
+                  {tx(
+                    'Liity Varttimaili Top 10 -Leaderboardeille (vapaaehtoinen)',
+                    'Join Varttimaili Top 10 Leaderboards (optional)'
+                  )}
+                </span>
               </div>
               <p className="mt-0.5 text-[11px] leading-snug text-slate-300">
-                Leaderboardeilla näytetään <strong>vain antamasi lempinimi</strong> (ei koko
-                nimeäsi) sekä parhaiden autojesi ajat, huippunopeudet ja voitot.
+                {lang === 'en' ? (
+                  <>
+                    Leaderboards display <strong>only your nickname</strong> (never your full name)
+                    along with your best cars’ times, trap speeds, and wins.
+                  </>
+                ) : (
+                  <>
+                    Leaderboardeilla näytetään <strong>vain antamasi lempinimi</strong> (ei koko
+                    nimeäsi) sekä parhaiden autojesi ajat, huippunopeudet ja voitot.
+                  </>
+                )}
               </p>
             </div>
           </label>
@@ -410,13 +489,27 @@ export function CharacterCreatorModal() {
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
                 <div className="text-xs text-amber-100">
                   <div className="font-black text-amber-300">
-                    Vahvista liittyminen Leaderboardeille
+                    {tx(
+                      'Vahvista liittyminen Leaderboardeille',
+                      'Confirm Joining the Leaderboards'
+                    )}
                   </div>
                   <p className="mt-1 leading-snug">
-                    Ymmärrän, että lempinimeni{' '}
-                    <strong className="text-white">&ldquo;{previewNick}&rdquo;</strong> sekä
-                    parhaiden autojeni tiedot, kuvat ja tulokset tulevat kaikille näkyviksi
-                    Leaderboardeille. Koko nimeäni ei näytetä. Haluatko liittyä?
+                    {lang === 'en' ? (
+                      <>
+                        I understand that my nickname{' '}
+                        <strong className="text-white">&ldquo;{previewNick}&rdquo;</strong> and my
+                        best cars’ details, graphics, and results will be publicly visible on the
+                        Leaderboards. My full name will not be shown. Do you want to join?
+                      </>
+                    ) : (
+                      <>
+                        Ymmärrän, että lempinimeni{' '}
+                        <strong className="text-white">&ldquo;{previewNick}&rdquo;</strong> sekä
+                        parhaiden autojeni tiedot, kuvat ja tulokset tulevat kaikille näkyviksi
+                        Leaderboardeille. Koko nimeäni ei näytetä. Haluatko liittyä?
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
@@ -429,7 +522,7 @@ export function CharacterCreatorModal() {
                   }}
                   className="comic-btn flex-1 rounded-lg bg-emerald-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-emerald-300"
                 >
-                  ✅ Kyllä, liity!
+                  {tx('✅ Kyllä, liity!', '✅ Yes, Join!')}
                 </button>
                 <button
                   type="button"
@@ -439,7 +532,7 @@ export function CharacterCreatorModal() {
                   }}
                   className="comic-btn flex-1 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-black text-slate-200 hover:bg-slate-700"
                 >
-                  ❌ Ei
+                  {tx('❌ Ei', '❌ No')}
                 </button>
               </div>
             </div>
@@ -449,7 +542,7 @@ export function CharacterCreatorModal() {
         {/* Avatar Style Picker Grid */}
         <div className="mt-4">
           <div className="text-xs font-black uppercase tracking-wider text-amber-300">
-            Valitse hahmon ulkonäkö
+            {tx('Valitse hahmon ulkonäkö', 'Choose Driver Appearance')}
           </div>
           <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
             {AVATAR_OPTIONS.map((opt) => {
@@ -472,7 +565,7 @@ export function CharacterCreatorModal() {
                     size={44}
                   />
                   <span className="w-full truncate text-center text-[10px] font-bold text-slate-200">
-                    {opt.label}
+                    {lang === 'en' ? opt.labelEn : opt.labelFi}
                   </span>
                 </button>
               );
@@ -483,7 +576,7 @@ export function CharacterCreatorModal() {
         {/* Background Color Swatches */}
         <div className="mt-4">
           <div className="text-xs font-black uppercase tracking-wider text-amber-300">
-            Kortin taustaväri
+            {tx('Kortin taustaväri', 'Card Background Color')}
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {BG_SWATCHES.map((hex) => (
@@ -491,7 +584,7 @@ export function CharacterCreatorModal() {
                 key={hex}
                 type="button"
                 onClick={() => setSelectedBg(hex)}
-                aria-label={`Valitse väri ${hex}`}
+                aria-label={`${tx('Valitse väri', 'Select color')} ${hex}`}
                 className={`flex h-9 w-9 items-center justify-center rounded-xl border-2 border-slate-950 shadow-[2px_2px_0_#020617] transition ${
                   selectedBg === hex ? 'scale-110 ring-2 ring-white' : 'opacity-80 hover:opacity-100'
                 }`}
@@ -508,7 +601,9 @@ export function CharacterCreatorModal() {
           type="submit"
           className="comic-btn mt-5 min-h-[48px] w-full rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-amber-300"
         >
-          {hasCreatedCharacter ? 'Tallenna kuskiprofiili' : 'Luo kuski & aloita ura!'}
+          {hasCreatedCharacter
+            ? tx('Tallenna kuskiprofiili', 'Save Driver Profile')
+            : tx('Luo kuski & aloita ura!', 'Create Driver & Start Career!')}
         </button>
       </form>
     </dialog>

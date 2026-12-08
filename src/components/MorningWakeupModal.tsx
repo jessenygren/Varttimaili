@@ -2,9 +2,28 @@ import { useEffect, useRef } from 'react';
 import { CloudRain, Moon, Sparkles, Sun } from 'lucide-react';
 import { getCalendarDateInfo } from '../data/calendar';
 import { WEATHER_DATA } from '../data/world';
+import { useI18n } from '../i18n/translations';
 import { useGameStore } from '../store/useGameStore';
+import { WeatherType } from '../types';
+
+const WEEKDAY_EN: Record<string, string> = {
+  Ma: 'Mon',
+  Ti: 'Tue',
+  Ke: 'Wed',
+  To: 'Thu',
+  Pe: 'Fri',
+  La: 'Sat',
+  Su: 'Sun',
+};
+
+const WEATHER_LABEL_EN: Record<WeatherType, string> = {
+  sunny: 'Sunny (Dry)',
+  cool_evening: 'Cool Evening',
+  windy_damp: 'Windy & Damp',
+};
 
 export function MorningWakeupModal() {
+  const { lang, tx } = useI18n();
   const popup = useGameStore((s) => s.morningPopup);
   const dismissMorningPopup = useGameStore((s) => s.dismissMorningPopup);
   const seasonEndDay = useGameStore((s) => s.seasonEndDay);
@@ -23,7 +42,12 @@ export function MorningWakeupModal() {
   if (!popup) return null;
 
   const dateInfo = getCalendarDateInfo(popup.day);
+  const fullDateLabel =
+    lang === 'en'
+      ? `${WEEKDAY_EN[dateInfo.weekday] ?? dateInfo.weekday} ${dateInfo.dateLabel}`
+      : dateInfo.fullLabel;
   const weatherInfo = WEATHER_DATA[popup.weather];
+  const weatherLabel = lang === 'en' ? WEATHER_LABEL_EN[popup.weather] : weatherInfo.label;
   const daysLeft = Math.max(0, (seasonEndDay || popup.day + 20) - popup.day);
 
   return (
@@ -58,13 +82,13 @@ export function MorningWakeupModal() {
         <div className="relative mx-auto h-32 w-32 overflow-hidden rounded-full border-[3.5px] border-slate-950 bg-sky-200 shadow-[4px_4px_0_#020617]">
           <img
             src="/scenes/kukko_aamu.jpg"
-            alt="Kukkokiekuu — Aamukukko"
+            alt={tx('Kukkokiekuu — Aamukukko', 'Cock-a-doodle-doo — Morning Rooster')}
             className="h-full w-full object-cover object-center"
           />
         </div>
 
         <div className="relative mt-2.5 inline-block rounded-lg border-2 border-slate-950 bg-slate-950 px-3 py-0.5 text-[11px] font-black uppercase tracking-widest text-amber-300">
-          Kukkokiekuu! • Päivä {popup.day}
+          {tx(`Kukkokiekuu! • Päivä ${popup.day}`, `Cock-a-doodle-doo! • Day ${popup.day}`)}
         </div>
 
         <h1
@@ -72,7 +96,7 @@ export function MorningWakeupModal() {
           className="relative mt-1.5 font-comic text-4xl leading-none tracking-wider text-slate-950 sm:text-5xl"
           style={{ textShadow: '2px 2px 0 rgba(255,255,255,0.65)' }}
         >
-          HUOMENTA! {dateInfo.fullLabel}
+          {tx('HUOMENTA!', 'GOOD MORNING!')} {fullDateLabel}
         </h1>
       </div>
 
@@ -87,9 +111,11 @@ export function MorningWakeupModal() {
               <CloudRain className="h-5 w-5 shrink-0 text-slate-300" />
             )}
             <div>
-              <div className="text-[10px] font-bold uppercase text-slate-400">Päivän sää</div>
+              <div className="text-[10px] font-bold uppercase text-slate-400">
+                {tx('Päivän sää', "Today's Weather")}
+              </div>
               <div className="font-black text-white">
-                {weatherInfo.label} {weatherInfo.tempC}°C
+                {weatherLabel} {weatherInfo.tempC}°C
               </div>
             </div>
           </div>
@@ -97,13 +123,17 @@ export function MorningWakeupModal() {
           <div className="comic-panel flex items-center gap-2 px-3 py-2">
             <Sparkles className="h-5 w-5 shrink-0 text-purple-400" aria-hidden="true" />
             <div>
-              <div className="text-[10px] font-bold uppercase text-slate-400">Kausiaikaa</div>
+              <div className="text-[10px] font-bold uppercase text-slate-400">
+                {tx('Kausiaikaa', 'Season Time')}
+              </div>
               <div
                 className={`font-mono font-black ${
                   daysLeft <= 3 ? 'text-red-400' : 'text-emerald-400'
                 }`}
               >
-                {daysLeft === 0 ? 'VIIM. PÄIVÄ!' : `${daysLeft} pv jäljellä`}
+                {daysLeft === 0
+                  ? tx('VIIM. PÄIVÄ!', 'FINAL DAY!')
+                  : tx(`${daysLeft} pv jäljellä`, `${daysLeft} d left`)}
               </div>
             </div>
           </div>
@@ -127,7 +157,7 @@ export function MorningWakeupModal() {
           onClick={() => dismissMorningPopup()}
           className="comic-btn min-h-[48px] w-full rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-amber-300"
         >
-          Aloita uusi päivä! ☀️
+          {tx('Aloita uusi päivä! ☀️', 'Start a New Day! ☀️')}
         </button>
       </div>
     </dialog>

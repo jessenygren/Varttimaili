@@ -26,11 +26,13 @@ import {
   useGameStore,
 } from '../../store/useGameStore';
 import { CarParts } from '../../types';
+import { DATA_TRANSLATIONS_EN } from '../../i18n/dataTranslationsEn';
 import { useI18n } from '../../i18n/translations';
 import { LocationShell } from './LocationShell';
 
 export function KujalaShopScreen() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
+  const trData = (s: string) => (lang === 'en' ? (DATA_TRANSLATIONS_EN[s] ?? s) : s);
   const money = useGameStore((s) => s.money);
   const day = useGameStore((s) => s.day);
   const cars = useGameStore((s) => s.cars);
@@ -114,10 +116,10 @@ export function KujalaShopScreen() {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <div className="text-sm font-black text-white">{opt.name}</div>
+                      <div className="text-sm font-black text-white">{trData(opt.name)}</div>
                       {inStockCount > 0 ? (
                         <span className="shrink-0 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                          Varastossa ×{inStockCount}
+                          {tx('Varastossa', 'In Stock')} ×{inStockCount}
                         </span>
                       ) : isEquipped ? (
                         <CheckCircle2
@@ -126,7 +128,7 @@ export function KujalaShopScreen() {
                         />
                       ) : null}
                     </div>
-                    <p className="mt-1 text-xs text-slate-300">{opt.desc}</p>
+                    <p className="mt-1 text-xs text-slate-300">{trData(opt.desc)}</p>
                     {!compat.ok && (
                       <p className="mt-1.5 rounded bg-red-950/70 px-2 py-1 text-[10px] font-bold text-red-300">
                         ❌ {compat.reason}
@@ -144,7 +146,7 @@ export function KujalaShopScreen() {
                       onClick={() => buyPart(category, opt.id)}
                       className="comic-btn min-h-[40px] rounded-xl bg-purple-500 px-3 py-1.5 text-xs font-black text-white hover:bg-purple-400 disabled:bg-slate-800 disabled:text-slate-500"
                     >
-                      {!compat.ok ? 'Ei sovi' : 'Osta varastoon'}
+                      {!compat.ok ? tx('Ei sovi', 'Incompatible') : tx('Osta varastoon', 'Buy to Storage')}
                     </button>
                   </div>
                 </div>
@@ -157,43 +159,59 @@ export function KujalaShopScreen() {
 
   return (
     <LocationShell
-      title="Kujala Tuning Shop & Koneistamo"
-      subtitle="Viritysosat, tarkkuuskoneistukset ja korjaamo — Kujala, Lahti"
+      title={tx('Kujala Tuning Shop & Koneistamo', 'Kujala Tuning & Machine Shop')}
+      subtitle={tx(
+        'Viritysosat, tarkkuuskoneistukset ja korjaamo — Kujala, Lahti',
+        'Performance parts, precision machining & workshop — Kujala, Lahti'
+      )}
       accentColor="#a855f7"
       sceneImage="/scenes/kujala.jpg"
     >
       {!activeCar || !activeModel ? (
         <div className="comic-card p-6 text-center">
-          <h2 className="font-comic text-2xl text-white">Ei autoa työn alla!</h2>
+          <h2 className="font-comic text-2xl text-white">
+            {tx('Ei autoa työn alla!', 'No Active Car!')}
+          </h2>
           <p className="mt-1 text-sm text-slate-300">
-            Osta ensin auto Launeen Autokaupasta, niin Kujalan pajalla alkaa tapahtua.
+            {tx(
+              'Osta ensin auto Launeen Autokaupasta, niin Kujalan pajalla alkaa tapahtua.',
+              'Buy a car from Laune Dealership first, then bring it to Kujala for upgrades.'
+            )}
           </p>
           <button
             type="button"
             onClick={() => setLocation('laune')}
             className="comic-btn mt-4 min-h-[44px] rounded-xl bg-amber-400 px-4 py-2 text-sm font-black text-slate-950"
           >
-            Launeen Autokauppaan →
+            {tx('Launeen Autokauppaan →', 'Go to Laune Dealership →')}
           </button>
         </div>
       ) : (
         <>
           <div className="comic-panel flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
             <span className="text-slate-300">
-              Työn alla: <strong className="text-amber-300">{activeModel.name}</strong> •{' '}
-              <span className="font-bold text-sky-300">⏱ Jokainen asennus / työ vie +1 jakson</span>
+              {tx('Työn alla:', 'Working on:')}{' '}
+              <strong className="text-amber-300">{activeModel.name}</strong> •{' '}
+              <span className="font-bold text-sky-300">
+                {tx(
+                  '⏱ Jokainen asennus / työ vie +1 jakson',
+                  '⏱ Each installation / job takes +1 period'
+                )}
+              </span>
             </span>
             <span className="font-mono font-bold text-slate-300">
-              Kone {Math.round(activeCar.condition.engine)}% • Laatikko{' '}
-              {Math.round(activeCar.condition.gearbox)}% • Renkaat{' '}
-              {Math.round(activeCar.condition.tires)}%
+              {tx('Kone', 'Engine')} {Math.round(activeCar.condition.engine)}% •{' '}
+              {tx('Laatikko', 'Gearbox')} {Math.round(activeCar.condition.gearbox)}% •{' '}
+              {tx('Renkaat', 'Tires')} {Math.round(activeCar.condition.tires)}%
             </span>
           </div>
 
           {magazineCoupon === 'kujala_25' && (
             <div className="comic-card bg-emerald-950/60 px-4 py-2.5 text-xs font-black text-emerald-300">
-              🎟️ AUTOLLEHDEN KUPONKI AKTIIVINEN: Saat -25 % alennuksen seuraavasta viritysosasta
-              tai koneistuksesta!
+              {tx(
+                '🎟️ AUTOLLEHDEN KUPONKI AKTIIVINEN: Saat -25 % alennuksen seuraavasta viritysosasta tai koneistuksesta!',
+                '🎟️ MAGAZINE COUPON ACTIVE: Get 25% off your next tuning part or machining job!'
+              )}
             </div>
           )}
 
@@ -208,7 +226,7 @@ export function KujalaShopScreen() {
               }`}
             >
               <Cog className="h-4 w-4" aria-hidden="true" />
-              Viritysosat
+              {tx('Viritysosat', 'Tuning Parts')}
             </button>
             <button
               type="button"
@@ -220,7 +238,7 @@ export function KujalaShopScreen() {
               }`}
             >
               <Flame className="h-4 w-4" aria-hidden="true" />
-              Moottorit (Swap)
+              {tx('Moottorit (Swap)', 'Engine Swaps')}
             </button>
             <button
               type="button"
@@ -232,7 +250,7 @@ export function KujalaShopScreen() {
               }`}
             >
               <Hammer className="h-4 w-4" aria-hidden="true" />
-              Koneistamo
+              {tx('Koneistamo', 'Machine Shop')}
             </button>
             <button
               type="button"
@@ -244,7 +262,7 @@ export function KujalaShopScreen() {
               }`}
             >
               <Wrench className="h-4 w-4" aria-hidden="true" />
-              Korjaamo
+              {tx('Korjaamo', 'Repair Shop')}
             </button>
           </div>
 
@@ -252,18 +270,19 @@ export function KujalaShopScreen() {
             <section className="comic-card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-comic text-2xl tracking-wide text-orange-400">
-                  MOOTTORINVAIHDOT (ENGINE SWAPS)
+                  {tx('MOOTTORINVAIHDOT (ENGINE SWAPS)', 'ENGINE SWAPS')}
                 </h3>
                 {activeSpecs?.swappedEngineName && (
                   <span className="rounded-md border border-slate-950 bg-emerald-400 px-2 py-0.5 text-xs font-black text-slate-950">
-                    Nokalla: {activeSpecs.swappedEngineName}
+                    {tx('Nokalla:', 'Installed:')} {trData(activeSpecs.swappedEngineName)}
                   </span>
                 )}
               </div>
               <p className="mt-1 text-xs text-slate-300">
-                Vaihda autoosi kokonaan uusi moottori — vaikka Superturbo-Diesel (OM606 / Cummins /
-                TDI) mustalla voimasavulla tai 2JZ / LS3 V8! Konehuoneen koko ja vetotapa määräävät
-                mitkä moottorit mahtuvat.
+                {tx(
+                  'Vaihda autoosi kokonaan uusi moottori — vaikka Superturbo-Diesel (OM606 / Cummins / TDI) mustalla voimasavulla tai 2JZ / LS3 V8! Konehuoneen koko ja vetotapa määräävät mitkä moottorit mahtuvat.',
+                  'Drop a completely new engine into your chassis — from a black-smoke Superturbo Diesel (OM606 / Cummins / TDI) to a 2JZ or LS3 V8! Engine bay size and drivetrain determine fitment.'
+                )}
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {ENGINE_SWAPS.map((eng) => {
@@ -283,7 +302,7 @@ export function KujalaShopScreen() {
                     >
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span className="text-sm font-black text-white">{eng.name}</span>
+                          <span className="text-sm font-black text-white">{trData(eng.name)}</span>
                           <span
                             className={`rounded px-1.5 py-0.5 text-[10px] font-black uppercase ${
                               eng.isDiesel
@@ -291,12 +310,16 @@ export function KujalaShopScreen() {
                                 : 'bg-sky-500/20 text-sky-300'
                             }`}
                           >
-                            {eng.isDiesel ? '🛢️ DIESEL • VOIMASAVU' : `⛽ ${eng.engineType.toUpperCase()}`}
+                            {eng.isDiesel
+                              ? tx('🛢️ DIESEL • VOIMASAVU', '🛢️ DIESEL • BLACK SMOKE')
+                              : `⛽ ${eng.engineType.toUpperCase()}`}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-slate-300">{eng.desc}</p>
+                        <p className="mt-1 text-xs text-slate-300">{trData(eng.desc)}</p>
                         <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px] font-bold">
-                          <span className="text-amber-400">{eng.baseHp} hv</span>
+                          <span className="text-amber-400">
+                            {eng.baseHp} {tx('hv', 'hp')}
+                          </span>
                           <span className="text-white">{eng.baseTorqueNm} Nm</span>
                           <span className="text-sky-300">{eng.redlineRpm} rpm</span>
                           <span className="text-slate-400">
@@ -319,7 +342,11 @@ export function KujalaShopScreen() {
                           onClick={() => buyEngineSwap(eng.id)}
                           className="comic-btn min-h-[40px] rounded-xl bg-orange-500 px-3.5 py-1.5 text-xs font-black text-slate-950 hover:bg-orange-400 disabled:bg-slate-800 disabled:text-slate-500"
                         >
-                          {isInstalled ? 'Asennettu ✓' : !compat.ok ? 'Ei mahdu' : 'Asenna moottori!'}
+                          {isInstalled
+                            ? tx('Asennettu ✓', 'Installed ✓')
+                            : !compat.ok
+                              ? tx('Ei mahdu', 'Won’t Fit')
+                              : tx('Asenna moottori!', 'Install Engine!')}
                         </button>
                       </div>
                     </div>
@@ -334,8 +361,10 @@ export function KujalaShopScreen() {
               {ownedParts.length > 0 && (
                 <div className="comic-panel flex flex-wrap items-center justify-between gap-2 bg-emerald-950/60 px-4 py-2.5 text-xs">
                   <span className="font-bold text-emerald-200">
-                    Ostetut osat menevät tallin osavarastoon ({ownedParts.length} osaa odottaa
-                    asennusta)!
+                    {tx(
+                      `Ostetut osat menevät tallin osavarastoon (${ownedParts.length} osaa odottaa asennusta)!`,
+                      `Purchased parts are stored in your garage inventory (${ownedParts.length} ${ownedParts.length === 1 ? 'part' : 'parts'} ready to install)!`
+                    )}
                   </span>
                   <button
                     type="button"
@@ -345,7 +374,7 @@ export function KujalaShopScreen() {
                     }}
                     className="comic-btn min-h-[36px] rounded-xl bg-amber-400 px-3 py-1 font-black text-slate-950 hover:bg-amber-300"
                   >
-                    Asenna tallissa →
+                    {tx('Asenna tallissa →', 'Install in Garage →')}
                   </button>
                 </div>
               )}
@@ -423,7 +452,10 @@ export function KujalaShopScreen() {
                 (activeModel.engineType === 'electric' ? (
                 <section className="comic-card p-4">
                   <h3 className="font-comic text-xl tracking-wide text-cyan-300">
-                    ⚡ Sähköauton (EV) modulaariset osat (Invertteri, BMS, Moottori, Akku)
+                    {tx(
+                      '⚡ Sähköauton (EV) modulaariset osat (Invertteri, BMS, Moottori, Akku)',
+                      '⚡ Electric (EV) Modular Upgrades (Inverter, BMS, Motor, Battery)'
+                    )}
                   </h3>
                   <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                     {(Object.keys(EV_MOD_CATALOG) as Array<keyof typeof EV_MOD_CATALOG>).flatMap(
@@ -448,14 +480,14 @@ export function KujalaShopScreen() {
                               >
                                 <div>
                                   <div className="flex items-start justify-between gap-2">
-                                    <div className="text-sm font-black text-white">{mod.name}</div>
+                                    <div className="text-sm font-black text-white">{trData(mod.name)}</div>
                                     {inStock > 0 && (
                                       <span className="shrink-0 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                                        Varastossa ×{inStock}
+                                        {tx('Varastossa', 'In Stock')} ×{inStock}
                                       </span>
                                     )}
                                   </div>
-                                  <p className="mt-1 text-xs text-slate-300">{mod.desc}</p>
+                                  <p className="mt-1 text-xs text-slate-300">{trData(mod.desc)}</p>
                                 </div>
                                 <div className="mt-3 flex items-center justify-between gap-2">
                                   <span className="font-mono text-sm font-black text-cyan-300">
@@ -467,7 +499,7 @@ export function KujalaShopScreen() {
                                     onClick={() => buyModularPart('ev', slot, mod.id)}
                                     className="comic-btn min-h-[38px] rounded-xl bg-cyan-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-cyan-300 disabled:bg-slate-800 disabled:text-slate-500"
                                   >
-                                    Osta varastoon
+                                    {tx('Osta varastoon', 'Buy to Storage')}
                                   </button>
                                 </div>
                               </div>
@@ -479,7 +511,10 @@ export function KujalaShopScreen() {
               ) : (
                 <section className="comic-card p-4">
                   <h3 className="font-comic text-xl tracking-wide text-amber-300">
-                    🔧 Moottorin lisäviritysosat (Imusarja, Pakosarja, Cooleri, Polttoaine, Alakerta)
+                    {tx(
+                      '🔧 Moottorin lisäviritysosat (Imusarja, Pakosarja, Cooleri, Polttoaine, Alakerta)',
+                      '🔧 Engine Sub-Upgrades (Intake, Header, Intercooler, Fuel System, Internals)'
+                    )}
                   </h3>
                   <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                     {(
@@ -507,14 +542,14 @@ export function KujalaShopScreen() {
                             >
                               <div>
                                 <div className="flex items-start justify-between gap-2">
-                                  <div className="text-sm font-black text-white">{mod.name}</div>
+                                  <div className="text-sm font-black text-white">{trData(mod.name)}</div>
                                   {inStock > 0 && (
                                     <span className="shrink-0 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950">
-                                      Varastossa ×{inStock}
+                                      {tx('Varastossa', 'In Stock')} ×{inStock}
                                     </span>
                                   )}
                                 </div>
-                                <p className="mt-1 text-xs text-slate-300">{mod.desc}</p>
+                                <p className="mt-1 text-xs text-slate-300">{trData(mod.desc)}</p>
                               </div>
                               <div className="mt-3 flex items-center justify-between gap-2">
                                 <span className="font-mono text-sm font-black text-amber-400">
@@ -526,7 +561,7 @@ export function KujalaShopScreen() {
                                   onClick={() => buyModularPart('engine', slot, mod.id)}
                                   className="comic-btn min-h-[38px] rounded-xl bg-purple-500 px-3 py-1.5 text-xs font-black text-white hover:bg-purple-400 disabled:bg-slate-800 disabled:text-slate-500"
                                 >
-                                  Osta varastoon
+                                  {tx('Osta varastoon', 'Buy to Storage')}
                                 </button>
                               </div>
                             </div>
@@ -541,7 +576,7 @@ export function KujalaShopScreen() {
               {(partFilter === 'all' || partFilter === 'weight') && (
               <section className="comic-card p-4">
                 <h3 className="font-comic text-xl tracking-wide text-sky-300">
-                  🪶 Kevyet koriosat & sisustan kilpaosat
+                  {tx('🪶 Kevyet koriosat & sisustan kilpaosat', '🪶 Lightweight Body & Race Interior Parts')}
                 </h3>
                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                   {WEIGHT_SUB_MOD_CATALOG.filter(
@@ -564,12 +599,12 @@ export function KujalaShopScreen() {
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <div className="text-sm font-black text-white">{wMod.name}</div>
+                            <div className="text-sm font-black text-white">{trData(wMod.name)}</div>
                             <span className="shrink-0 font-mono text-[11px] font-black text-emerald-300">
                               {wMod.weightDeltaKg} kg
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-slate-300">{wMod.desc}</p>
+                          <p className="mt-1 text-xs text-slate-300">{trData(wMod.desc)}</p>
                         </div>
                         <div className="mt-3 flex items-center justify-between gap-2">
                           <span className="font-mono text-sm font-black text-amber-400">
@@ -581,7 +616,7 @@ export function KujalaShopScreen() {
                             onClick={() => buyModularPart('weight', wMod.key, wMod.key)}
                             className="comic-btn min-h-[38px] rounded-xl bg-sky-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-sky-300 disabled:bg-slate-800 disabled:text-slate-500"
                           >
-                            Osta varastoon
+                            {tx('Osta varastoon', 'Buy to Storage')}
                           </button>
                         </div>
                       </div>
@@ -607,12 +642,12 @@ export function KujalaShopScreen() {
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-black text-white">{opt.name}</h3>
+                        <h3 className="text-sm font-black text-white">{trData(opt.name)}</h3>
                         {done && (
                           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
                         )}
                       </div>
-                      <p className="mt-1.5 text-xs text-slate-300">{opt.desc}</p>
+                      <p className="mt-1.5 text-xs text-slate-300">{trData(opt.desc)}</p>
                     </div>
                     <div className="mt-4 flex items-center justify-between">
                       <span className="font-mono text-base font-black text-amber-400">
@@ -624,7 +659,7 @@ export function KujalaShopScreen() {
                         onClick={() => buyMachining(opt.id)}
                         className="comic-btn min-h-[44px] rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 hover:bg-amber-300 disabled:bg-slate-800 disabled:text-slate-500"
                       >
-                        {done ? 'Tehty' : 'Tilaa koneistus'}
+                        {done ? tx('Tehty', 'Done') : tx('Tilaa koneistus', 'Order Machining')}
                       </button>
                     </div>
                   </div>
@@ -638,31 +673,50 @@ export function KujalaShopScreen() {
               {activeCar.repairReadyDay && day < activeCar.repairReadyDay && (
                 <div className="comic-card flex items-center justify-between gap-3 bg-amber-950/70 p-4 text-xs font-bold text-amber-100">
                   <span>
-                    🔧 <strong>{activeModel.name}</strong> on parhaillaan Kujalan korjaamolla! Valmis{' '}
-                    <strong className="text-amber-300">
-                      {activeCar.repairReadyDay - day} päivän kuluttua (Päivä {activeCar.repairReadyDay})
-                    </strong>
-                    .
+                    {lang === 'en' ? (
+                      <>
+                        🔧 <strong>{activeModel.name}</strong> is currently in Kujala’s repair bay!
+                        Ready in{' '}
+                        <strong className="text-amber-300">
+                          {activeCar.repairReadyDay - day}{' '}
+                          {activeCar.repairReadyDay - day === 1 ? 'day' : 'days'} (Day{' '}
+                          {activeCar.repairReadyDay})
+                        </strong>
+                        .
+                      </>
+                    ) : (
+                      <>
+                        🔧 <strong>{activeModel.name}</strong> on parhaillaan Kujalan korjaamolla!
+                        Valmis{' '}
+                        <strong className="text-amber-300">
+                          {activeCar.repairReadyDay - day} päivän kuluttua (Päivä{' '}
+                          {activeCar.repairReadyDay})
+                        </strong>
+                        .
+                      </>
+                    )}
                   </span>
                 </div>
               )}
               <div className="rounded-xl border border-amber-500/40 bg-amber-950/40 px-3.5 py-2 text-xs font-bold text-amber-200">
-                ⚡ Kujalan korjaamoajat ovat nyt -50 % nopeampia! Huom: Kuluneita renkaita ei voi
-                korjata — osta uudet renkaat Viritysosat-välilehdeltä.
+                {tx(
+                  '⚡ Kujalan korjaamoajat ovat nyt -50 % nopeampia! Huom: Kuluneita renkaita ei voi korjata — osta uudet renkaat Viritysosat-välilehdeltä.',
+                  '⚡ Kujala repair turnaround is now 50% faster! Note: Worn tires cannot be repaired — buy fresh tires from the Tuning Parts tab.'
+                )}
               </div>
               <div className="grid gap-3 md:grid-cols-3">
                 {(
                   activeModel.engineType === 'electric'
                     ? ([
-                        { key: 'evBattery', label: 'Korkeajänniteakku', val: activeCar.condition.evBattery ?? 100 },
-                        { key: 'evInverter', label: 'Invertteri', val: activeCar.condition.evInverter ?? 100 },
-                        { key: 'evMotor', label: 'Sähkömoottori', val: activeCar.condition.evMotor ?? 100 },
-                        { key: 'diff', label: 'Perä (tasauspyörästö)', val: activeCar.condition.diff ?? 100 },
+                        { key: 'evBattery', label: tx('Korkeajänniteakku', 'HV Battery'), val: activeCar.condition.evBattery ?? 100 },
+                        { key: 'evInverter', label: tx('Invertteri', 'Inverter'), val: activeCar.condition.evInverter ?? 100 },
+                        { key: 'evMotor', label: tx('Sähkömoottori', 'Electric Motor'), val: activeCar.condition.evMotor ?? 100 },
+                        { key: 'diff', label: tx('Perä (tasauspyörästö)', 'Rear End (Differential)'), val: activeCar.condition.diff ?? 100 },
                       ] as Array<{ key: RepairableComponent; label: string; val: number }>)
                     : ([
-                        { key: 'engine', label: 'Moottori', val: activeCar.condition.engine },
-                        { key: 'gearbox', label: 'Vaihdelaatikko', val: activeCar.condition.gearbox },
-                        { key: 'diff', label: 'Perä (tasauspyörästö)', val: activeCar.condition.diff ?? 100 },
+                        { key: 'engine', label: tx('Moottori', 'Engine'), val: activeCar.condition.engine },
+                        { key: 'gearbox', label: tx('Vaihdelaatikko', 'Gearbox'), val: activeCar.condition.gearbox },
+                        { key: 'diff', label: tx('Perä (tasauspyörästö)', 'Rear End (Differential)'), val: activeCar.condition.diff ?? 100 },
                       ] as Array<{ key: RepairableComponent; label: string; val: number }>)
                 ).map((item) => {
                   const cond = Math.round(item.val);
@@ -684,15 +738,18 @@ export function KujalaShopScreen() {
                         </div>
                         <p className="mt-2 text-xs text-slate-300">
                           {cond < 35
-                            ? 'Kriittinen vika! Vaatii ison korjauksen korjaamolla.'
+                            ? tx(
+                                'Kriittinen vika! Vaatii ison korjauksen korjaamolla.',
+                                'Critical damage! Requires a major shop overhaul.'
+                              )
                             : cond < 100
-                              ? 'Kulunut kisakäytössä.'
-                              : 'Täydessä iskussa!'}
+                              ? tx('Kulunut kisakäytössä.', 'Worn from racing use.')
+                              : tx('Täydessä iskussa!', 'In peak condition!')}
                         </p>
                         {cond < 100 && (
                           <div className="mt-2 rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1.5 font-mono text-[11px] font-bold text-amber-300">
-                            ⏱ Korjaamoaika: {quote.days} pv • Hinta:{' '}
-                            {quote.cost.toLocaleString('fi-FI')} €
+                            {tx('⏱ Korjaamoaika:', '⏱ Repair time:')} {quote.days} {tx('pv', 'd')} •{' '}
+                            {tx('Hinta:', 'Cost:')} {quote.cost.toLocaleString('fi-FI')} €
                           </div>
                         )}
                       </div>
@@ -704,8 +761,11 @@ export function KujalaShopScreen() {
                         className="comic-btn mt-4 min-h-[44px] w-full rounded-xl bg-emerald-400 px-3 py-2 text-xs font-black text-slate-950 hover:bg-emerald-300 disabled:bg-slate-800 disabled:text-slate-500"
                       >
                         {cond >= 100
-                          ? '100 % kunnossa'
-                          : `Vie korjaukseen (${quote.cost.toLocaleString('fi-FI')} € • ${quote.days} pv)`}
+                          ? tx('100 % kunnossa', '100% Healthy')
+                          : tx(
+                              `Vie korjaukseen (${quote.cost.toLocaleString('fi-FI')} € • ${quote.days} pv)`,
+                              `Repair (${quote.cost.toLocaleString('en-US')} € • ${quote.days} d)`
+                            )}
                       </button>
                     </div>
                   );

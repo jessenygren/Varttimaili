@@ -5,9 +5,11 @@ import {
   evaluateLeaderboardRecordAlerts,
   submitCarToSharedLeaderboard,
 } from '../../data/leaderboard';
+import { useI18n } from '../../i18n/translations';
 import { useGameStore } from '../../store/useGameStore';
 
 export function TimeSlipModal() {
+  const { lang, tx } = useI18n();
   const result = useGameStore((s) => s.lastRaceResult);
   const cars = useGameStore((s) => s.cars);
   const activeCarId = useGameStore((s) => s.activeCarId);
@@ -61,28 +63,28 @@ export function TimeSlipModal() {
   if (!result) return null;
 
   const failureTitleMap: Record<string, string> = {
-    engine: 'KONERIKKO!',
-    gearbox: 'VAIHDELAATIKKO LEVISI!',
-    diff: 'PERÄ HAJOSI!',
-    tires: 'RENGASRIKKO!',
-    ev_battery: 'AKKU VAURIOITUI!',
-    ev_inverter: 'INVERTTERI KÄRÄHTI!',
-    ev_motor: 'SÄHKÖMOOTTORI PALOI!',
+    engine: tx('KONERIKKO!', 'ENGINE BLOWN!'),
+    gearbox: tx('VAIHDELAATIKKO LEVISI!', 'GEARBOX BLOWN!'),
+    diff: tx('PERÄ HAJOSI!', 'DIFFERENTIAL BLOWN!'),
+    tires: tx('RENGASRIKKO!', 'TIRE BLOWOUT!'),
+    ev_battery: tx('AKKU VAURIOITUI!', 'BATTERY DAMAGED!'),
+    ev_inverter: tx('INVERTTERI KÄRÄHTI!', 'INVERTER FRIED!'),
+    ev_motor: tx('SÄHKÖMOOTTORI PALOI!', 'ELECTRIC MOTOR BURNED OUT!'),
   };
 
   const headline = result.falseStart
-    ? 'VARASLÄHTÖ (DQ)'
+    ? tx('VARASLÄHTÖ (DQ)', 'FALSE START (DQ)')
     : result.mechanicalFailure !== 'none'
-      ? (failureTitleMap[result.mechanicalFailure] ?? 'TEKNINEN VIKA!')
+      ? (failureTitleMap[result.mechanicalFailure] ?? tx('TEKNINEN VIKA!', 'MECHANICAL FAILURE!'))
       : result.opponentFalseStart
-        ? 'VOITTO — VASTUSTAJAN VARASLÄHTÖ!'
+        ? tx('VOITTO — VASTUSTAJAN VARASLÄHTÖ!', 'WIN — RIVAL FALSE START!')
         : result.opponentFailure && result.opponentFailure !== 'none' && result.playerWon
-          ? 'VOITTO — VASTUSTAJA HAJOSI!'
+          ? tx('VOITTO — VASTUSTAJA HAJOSI!', 'WIN — RIVAL BROKE DOWN!')
           : result.playerWon
             ? result.mode === 'kukonkoivu'
-              ? 'VOITTO KUKONKOIVULLA!'
-              : 'VOITTO VESIVEHMAALLA!'
-            : 'TAPPIO VIIVALLA';
+              ? tx('VOITTO KUKONKOIVULLA!', 'VICTORY AT KUKONKOIVU!')
+              : tx('VOITTO VESIVEHMAALLA!', 'VICTORY AT VESIVEHMAA!')
+            : tx('TAPPIO VIIVALLA', 'DEFEAT AT THE LINE');
 
   const headerColor = result.playerWon
     ? 'text-emerald-400'
@@ -106,7 +108,7 @@ export function TimeSlipModal() {
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-              Vesivehmaan lentokenttä • Aikakortti
+              {tx('Vesivehmaan lentokenttä • Aikakortti', 'Vesivehmaa Airfield • Time Slip')}
             </div>
             <h1 id="timeslip-title" className={`mt-0.5 text-xl font-black ${headerColor}`}>
               {headline}
@@ -115,7 +117,7 @@ export function TimeSlipModal() {
           {result.newRecord && (
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2.5 py-1 text-[11px] font-black text-amber-300">
               <Award className="h-3.5 w-3.5" aria-hidden="true" />
-              UUSI ENNÄTYS!
+              {tx('UUSI ENNÄTYS!', 'NEW RECORD!')}
             </span>
           )}
         </div>
@@ -125,7 +127,7 @@ export function TimeSlipModal() {
           <div className="mt-3 rounded-xl border-2 border-amber-400 bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-amber-500/20 px-3.5 py-2.5 text-xs">
             <div className="flex items-center gap-1.5 font-black uppercase tracking-wider text-amber-300">
               <Trophy className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-              <span>🏆 UUSI LEADERBOARD-ENNÄTYS!</span>
+              <span>{tx('🏆 UUSI LEADERBOARD-ENNÄTYS!', '🏆 NEW LEADERBOARD RECORD!')}</span>
             </div>
             <ul className="mt-1 space-y-0.5 font-mono text-[11px] font-bold text-amber-100">
               {leaderboardAlerts.map((line) => (
@@ -138,12 +140,18 @@ export function TimeSlipModal() {
         {/* Opponent breakdown / false start note */}
         {result.opponentFalseStart && (
           <div className="mt-3 rounded-xl border border-emerald-500/50 bg-emerald-950/60 px-3 py-2 text-xs font-bold text-emerald-200">
-            🚦 Vastustaja ({result.opponentName}) otti varaslähdön (DQ)! Automaattinen voitto sinulle!
+            {tx(
+              `🚦 Vastustaja (${result.opponentName}) otti varaslähdön (DQ)! Automaattinen voitto sinulle!`,
+              `🚦 Rival (${result.opponentName}) jumped the start (DQ)! Automatic win for you!`
+            )}
           </div>
         )}
         {!result.opponentFalseStart && result.opponentFailure && result.opponentFailure !== 'none' && (
           <div className="mt-3 rounded-xl border border-amber-500/50 bg-amber-950/60 px-3 py-2 text-xs font-bold text-amber-200">
-            💥 Vastustajan ({result.opponentName}) tekniikka petti kesken kiihdytyksen!
+            {tx(
+              `💥 Vastustajan (${result.opponentName}) tekniikka petti kesken kiihdytyksen!`,
+              `💥 Rival (${result.opponentName}) suffered a mechanical failure mid-run!`
+            )}
           </div>
         )}
 
@@ -151,11 +159,16 @@ export function TimeSlipModal() {
         {result.mechanicalFailure !== 'none' && (
           <div className="mt-3 rounded-xl border-2 border-red-500/60 bg-red-950/70 px-3 py-2.5 text-xs font-bold text-red-200">
             <div>
-              🔧 {result.failureReasonText || `${failureTitleMap[result.mechanicalFailure] ?? 'Tekninen vika'} (0 %)!`}
+              🔧{' '}
+              {(lang === 'fi' && result.failureReasonText) ||
+                `${failureTitleMap[result.mechanicalFailure] ?? tx('Tekninen vika', 'Mechanical failure')} (0 %)!`}
             </div>
             {result.mechanicalFailure === 'tires' ? (
               <div className="mt-1 text-[11px] text-amber-200">
-                Renkaita ei voi korjata — osta uudet renkaat Kujalasta ja asenna tallissa!
+                {tx(
+                  'Renkaita ei voi korjata — osta uudet renkaat Kujalasta ja asenna tallissa!',
+                  'Tires cannot be repaired — buy new tires at Kujala and install them in your garage!'
+                )}
               </div>
             ) : (
               <button
@@ -163,7 +176,7 @@ export function TimeSlipModal() {
                 onClick={() => openKujalaRepair()}
                 className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-3 py-1.5 text-[11px] font-black uppercase text-white hover:bg-red-400"
               >
-                <Wrench className="h-3.5 w-3.5" /> Korjaa Kujalassa →
+                <Wrench className="h-3.5 w-3.5" /> {tx('Korjaa Kujalassa →', 'Repair at Kujala →')}
               </button>
             )}
           </div>
@@ -172,15 +185,15 @@ export function TimeSlipModal() {
         {/* Comparison Table */}
         <div className="mt-4 overflow-hidden rounded-xl border border-slate-800 bg-slate-950 font-mono text-xs">
           <div className="grid grid-cols-3 border-b border-slate-800 bg-slate-900 px-3 py-2 text-[11px] font-bold uppercase text-slate-400">
-            <span>Mittaus</span>
-            <span className="text-right text-amber-400">Sinä</span>
+            <span>{tx('Mittaus', 'Metric')}</span>
+            <span className="text-right text-amber-400">{tx('Sinä', 'You')}</span>
             <span className="truncate text-right text-sky-400">{result.opponentName}</span>
           </div>
           <div className="divide-y divide-slate-800/70">
             <div className="grid grid-cols-3 px-3 py-2">
-              <span className="text-slate-400">Reaktio (RT)</span>
+              <span className="text-slate-400">{tx('Reaktio (RT)', 'Reaction (RT)')}</span>
               <span className="text-right font-bold text-white">
-                {result.falseStart ? 'PUNAINEN' : fmt(result.playerRt)}
+                {result.falseStart ? tx('PUNAINEN', 'RED LIGHT') : fmt(result.playerRt)}
               </span>
               <span className="text-right text-slate-300">{fmt(result.opponentRt)}</span>
             </div>
@@ -190,12 +203,12 @@ export function TimeSlipModal() {
               <span className="text-right text-slate-300">{fmt(result.opponent60ft)}</span>
             </div>
             <div className="grid grid-cols-3 px-3 py-2">
-              <span className="text-slate-400">1/8 maili</span>
+              <span className="text-slate-400">{tx('1/8 maili', '1/8 Mile')}</span>
               <span className="text-right font-bold text-white">{fmt(result.playerEighthEt)}</span>
               <span className="text-right text-slate-300">{fmt(result.opponentEighthEt)}</span>
             </div>
             <div className="grid grid-cols-3 bg-slate-900/60 px-3 py-2.5 text-sm">
-              <span className="font-bold text-slate-200">1/4 maili (ET)</span>
+              <span className="font-bold text-slate-200">{tx('1/4 maili (ET)', '1/4 Mile (ET)')}</span>
               <span className="text-right font-black text-amber-400">
                 {result.playerQuarterEt !== null ? `${result.playerQuarterEt.toFixed(3)} s` : 'DNF'}
               </span>
@@ -204,7 +217,7 @@ export function TimeSlipModal() {
               </span>
             </div>
             <div className="grid grid-cols-3 px-3 py-2">
-              <span className="text-slate-400">Loppunopeus</span>
+              <span className="text-slate-400">{tx('Loppunopeus', 'Trap Speed')}</span>
               <span className="text-right font-bold text-white">
                 {result.playerTrapKmh > 0 ? `${result.playerTrapKmh} km/h` : '—'}
               </span>
@@ -218,14 +231,15 @@ export function TimeSlipModal() {
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5">
             <div className="flex items-center gap-1 text-emerald-300">
               <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-              Palkintoraha
+              {tx('Palkintoraha', 'Prize Money')}
             </div>
             <div className="mt-0.5 font-mono text-base font-black text-emerald-400">
-              +{result.prizeMoney.toLocaleString('fi-FI')} €
+              +{result.prizeMoney.toLocaleString(lang === 'en' ? 'en-US' : 'fi-FI')} €
             </div>
             {result.sponsorMoney > 0 && (
               <div className="font-mono text-[11px] text-emerald-300">
-                Sponsori: +{result.sponsorMoney.toLocaleString('fi-FI')} €
+                {tx('Sponsori', 'Sponsor')}: +
+                {result.sponsorMoney.toLocaleString(lang === 'en' ? 'en-US' : 'fi-FI')} €
               </div>
             )}
           </div>
@@ -233,18 +247,18 @@ export function TimeSlipModal() {
           <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5">
             <div className="flex items-center gap-1 text-slate-400">
               <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-              Kulutus & Kunto
+              {tx('Kulutus & Kunto', 'Fuel & Wear')}
             </div>
             <div className="mt-0.5 font-mono text-[11px] text-slate-300">
               {isEv
-                ? `Kulutus: -${result.fuelUsed} kWh`
-                : `Polttoaine: -${result.fuelUsed} L`}
+                ? `${tx('Kulutus', 'Used')}: -${result.fuelUsed} kWh`
+                : `${tx('Polttoaine', 'Fuel')}: -${result.fuelUsed} L`}
               {!isEv && result.nosUsed > 0 ? ` • NOS -${result.nosUsed}%` : ''}
             </div>
             <div className="font-mono text-[11px] text-slate-400">
-              {isEv ? 'Sähkömoottori' : 'Kone'} -
+              {isEv ? tx('Sähkömoottori', 'Motor') : tx('Kone', 'Engine')} -
               {result.mechanicalFailure === 'engine' ? 100 : result.engineWear}% •{' '}
-              {isEv ? 'Invertteri' : 'Laatikko'} -
+              {isEv ? tx('Invertteri', 'Inverter') : tx('Laatikko', 'Gearbox')} -
               {result.mechanicalFailure === 'gearbox' ? 100 : result.gearboxWear}%
             </div>
           </div>
@@ -254,8 +268,10 @@ export function TimeSlipModal() {
           <div className="mt-3 flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">
             <Flame className="h-4 w-4 shrink-0 text-red-400" aria-hidden="true" />
             <span>
-              Vaurioitunut osa kannattaa käydä korjaamassa Kujalan korjaamolla ennen seuraavaa
-              vetoa!
+              {tx(
+                'Vaurioitunut osa kannattaa käydä korjaamassa Kujalan korjaamolla ennen seuraavaa vetoa!',
+                'Visit Kujala’s repair shop to fix the damaged component before your next run!'
+              )}
             </span>
           </div>
         )}
@@ -266,7 +282,7 @@ export function TimeSlipModal() {
           onClick={() => dismissRaceResult()}
           className="mt-5 min-h-[48px] w-full rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-black text-slate-950 transition hover:bg-amber-400 active:scale-[0.98]"
         >
-          Jatka
+          {tx('Jatka', 'Continue')}
         </button>
       </div>
     </dialog>
