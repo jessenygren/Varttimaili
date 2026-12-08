@@ -354,7 +354,7 @@ const NEWSPAPER_STORIES: Array<{
   {
     headline: 'MUKKULAN JOBBARISSA VANHOJEN KLASSIKOIDEN KYSYNTÄ RÄJÄHTI',
     lead: '80- ja 90-luvun takavetoiset taskuraketit sekä diesel-Mersut viedään käsistä.',
-    body: 'Autokauppiaat kertovat, että erityisesti siistikuntoiset Starletit, Ladat, Saappi 99 Turbot ja W124-dieselit kiinnostavat nyt nuoria virittäjiä. Halvimmissa yksilöissä on kuitenkin varauduttava ruostekorjauksiin.',
+    body: 'Autokauppiaat kertovat, että erityisesti siistikuntoiset Starletit, Ladat, Saappi Ysi9 Turbot ja W124-dieselit kiinnostavat nyt nuoria virittäjiä. Halvimmissa yksilöissä on kuitenkin varauduttava ruostekorjauksiin.',
     photoUrl: '/scenes/mukkula_jobbari.jpg',
     photoCaption: 'Mukkulan häkkikaupassa piha täyttyi jälleen harvinaisista klassikoista.',
   },
@@ -367,7 +367,7 @@ const NEWSPAPER_STORIES: Array<{
   },
   {
     headline: 'LAUNEEN AUTOKAUPASSA UUSIEN PERUSAUTOJEN SESONKIKAMPANJA',
-    lead: 'Modernit farmarit, GTI-Golf ja täyssähköinen Kiia EV6 GT vetävät yleisöä halliin.',
+    lead: 'Modernit farmarit, GTI-Golf ja täyssähköinen Kiia EeVee6 GT vetävät yleisöä halliin.',
     body: 'Uudet ja lähes uudet käyttöautot kiinnostavat myös harrastajia, jotka hakevat luotettavaa ja nopeaa arkiautoa moottoritien kuriirikeikoille.',
     photoUrl: '/scenes/laune.jpg',
     photoCaption: 'Launeen esittelyhallissa kiiltävät uudet ja lähes uudet perusautot.',
@@ -543,7 +543,7 @@ const RANDOM_LOCAL_NEWS: Array<{ title: string; body: string }> = [
   },
   {
     title: 'Orimattilassa järjestettiin vuoden hiljaisin puutarhakilpailu',
-    body: 'Kilpailun voitti 74-vuotias eläkeläinen, jonka pihassa kasvoi harvinainen jättikurpitsa — ja nurkassa kiiltävä vuoden 1978 Saappi 99.',
+    body: 'Kilpailun voitti 74-vuotias eläkeläinen, jonka pihassa kasvoi harvinainen jättikurpitsa — ja nurkassa kiiltävä vuoden 1978 Saappi Ysi9.',
   },
   {
     title: 'Lahden rautatieasemalla junat kulkivat poikkeuksellisen täsmällisesti',

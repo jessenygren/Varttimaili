@@ -85,7 +85,7 @@ export function RivalCarCardModal({
               className="h-24 w-64"
             />
             <div className="mt-1 text-center font-black text-white">
-              {rival.carName} ({model.year})
+              {model.name}
             </div>
             <div className="text-xs text-slate-400">
               {countryLabel} • {model.drivetrain} •{' '}

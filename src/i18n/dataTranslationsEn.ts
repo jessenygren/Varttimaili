@@ -95,7 +95,7 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   '3.5" Kylkiputket (Side-Exit)': '3.5" Side-Exit Exhaust',
   'Lyhyet sivuputket suoraan takapyörien eteen (-10 kg). Vain takavetoisille!':
     'Short side-exit pipes ahead of the rear wheels (-10 kg). RWD only!',
-  '3.5" Akrapovič Titaaniputkisto': '3.5" Akrapovič Titanium Exhaust',
+  '3.5" Akrapovitsi Titaaniputkisto': '3.5" Akrapovitsi Titanium Exhaust',
   'Höyhenenkevyt titaaniputki (-14 kg) ja raju yläkierrosvirtaus.':
     'Featherweight titanium system (-14 kg) with fierce high-RPM flow.',
   '4" Suoraputki / Zoomies': '4" Straight Pipe / Zoomies',

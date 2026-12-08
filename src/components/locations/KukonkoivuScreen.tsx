@@ -250,7 +250,7 @@ export function KukonkoivuScreen() {
                     </div>
                     <div className="text-base font-black text-white">{nextOpponent.name}</div>
                     <div className="text-xs font-bold text-slate-300">
-                      {nextOpponent.carName} • ~{nextOpponent.hp} {tx('hv', 'hp')} •{' '}
+                      {getCarModel(nextOpponent.carModelId).name} • ~{nextOpponent.hp} {tx('hv', 'hp')} •{' '}
                       {tx('Arvio ET', 'Est. ET')} {nextOpponent.targetEt.toFixed(2)} s
                     </div>
                   </div>

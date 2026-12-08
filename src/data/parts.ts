@@ -221,7 +221,7 @@ export const EXHAUST_PARTS: PartOption<ExhaustId>[] = [
   },
   {
     id: 'pipe_titanium',
-    name: '3.5" Akrapovič Titaaniputkisto',
+    name: '3.5" Akrapovitsi Titaaniputkisto',
     price: 7800,
     desc: 'Höyhenenkevyt titaaniputki (-14 kg) ja raju yläkierrosvirtaus.',
     hpMult: 1.18,

@@ -139,7 +139,7 @@ export function VesivehmaaScreen() {
       name: r.name,
       avatar: r.avatar ?? ('lippalakki_takapiiska' as const),
       avatarBg: r.avatarBg ?? '#38bdf8',
-      carName: r.carName,
+      carName: r.carModelId ? getCarModel(r.carModelId).name : r.carName,
       points: r.points,
       wins: r.wins,
       isPlayer: false,
@@ -500,7 +500,7 @@ export function VesivehmaaScreen() {
                         driverName: nextRival.name,
                         tagline: nextRival.tagline,
                         carModelId: nextRival.carModelId ?? 'lada_1200l',
-                        carName: nextRival.carName,
+                        carName: nextRival.carModelId ? getCarModel(nextRival.carModelId).name : nextRival.carName,
                         color: nextRival.color,
                         hp: nextRival.rivalHp ?? getCarModel(nextRival.carModelId ?? 'lada_1200l').baseHp,
                         targetEt: nextRival.targetEt,
@@ -514,7 +514,7 @@ export function VesivehmaaScreen() {
                   </button>
                 </div>
                 <div className="text-xs font-bold text-amber-300">
-                  {nextRival.carName} • ~{nextRival.targetEt.toFixed(2)} s
+                  {nextRival.carModelId ? getCarModel(nextRival.carModelId).name : nextRival.carName} • ~{nextRival.targetEt.toFixed(2)} s
                 </div>
                 <p className="mt-0.5 text-[11px] italic text-slate-300">
                   &ldquo;{nextRival.tagline}&rdquo;
