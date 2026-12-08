@@ -100,12 +100,12 @@ const LOCATION_META: Record<
       'Stop by the Highway E75 Diner for coffee, meat pies, local drag racing news, and classic slot & video poker machines.',
   },
   moysa: {
-    titleFi: 'Möysän Esso – Polttoaineet, E85, Nitrometaani & NOS | VARTTIMAILI',
-    titleEn: 'Möysän Esso – Race Fuel, E85, Nitromethane & NOS | VARTTIMAILI',
+    titleFi: 'Möysän PREsso – Polttoaineet, E85, Nitrometaani & NOS | VARTTIMAILI',
+    titleEn: 'Möysän PREsso – Race Fuel, E85, Nitromethane & NOS | VARTTIMAILI',
     descFi:
-      'Tankkaa 98E5, E85, Diesel tai Nitrometaani, lataa sähköauto, täytä NOS-pullo ja tee sponsorisopimukset Möysän Essolla.',
+      'Tankkaa 98E5, E85, Diesel tai Nitrometaani, lataa sähköauto, täytä NOS-pullo ja tee sponsorisopimukset Möysän PREssolla.',
     descEn:
-      'Fill up with 98E5, E85, Diesel, or Nitromethane, fast-charge EVs, refill NOS bottles, and sign race sponsors at Möysän Esso.',
+      'Fill up with 98E5, E85, Diesel, or Nitromethane, fast-charge EVs, refill NOS bottles, and sign race sponsors at Möysän PREsso.',
   },
   kilpiainen: {
     titleFi: 'Kilpiäisten terassi – Sauna, Grilli & Kaverihaasteet | VARTTIMAILI',

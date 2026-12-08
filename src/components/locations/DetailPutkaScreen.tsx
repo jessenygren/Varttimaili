@@ -95,11 +95,11 @@ const WHEEL_OPTIONS: Array<{
   { id: 'steel', name: 'Peltivanteet / Retro', nameEn: 'Retro Steelies', desc: 'Klassiset peltivanteet pölykapseleilla', descEn: 'Classic steel wheels with hubcaps', price: 180 },
   { id: 'alloy', name: '5-puolaiset Kevytmetallit', nameEn: '5-Spoke Alloys', desc: 'Urheilulliset 5-puolaiset aluvanteet', descEn: 'Sporty 5-spoke aluminum wheels', price: 380 },
   { id: 'inca', name: 'Retro 3-puolaiset Turbiinit', nameEn: 'Retro 3-Spoke Turbines', desc: 'Ikoninen 80-luvun kolmipuolainen tyyli', descEn: 'Iconic 80s 3-spoke turbine style', price: 490 },
-  { id: 'muscle', name: 'Jenkki-Cragar + Valkotekstit', nameEn: 'Cragar Muscle + White Letters', desc: 'Kromivanteet valkotekstirenkailla', descEn: 'Chrome muscle rims with raised white-letter tires', price: 590 },
+  { id: 'muscle', name: 'Jenkki-Krakari + Valkotekstit', nameEn: 'Krakari Muscle + White Letters', desc: 'Kromivanteet valkotekstirenkailla', descEn: 'Chrome muscle rims with raised white-letter tires', price: 590 },
   { id: 'ev_aero', name: 'Modernit Aero-vanteet', nameEn: 'Modern Aero Wheels', desc: 'Uuden sukupolven aerodynaamiset vanteet', descEn: 'Next-gen aerodynamic EV wheels', price: 620 },
-  { id: 'bbs', name: 'BBS Mesh / Hunajakenno', nameEn: 'BBS Mesh / Honeycomb', desc: 'Klassiset monipuolaiset kisavanteet', descEn: 'Classic multi-spoke mesh race wheels', price: 650 },
-  { id: 'fuchs', name: 'Klassiset Fuchs-vanteet', nameEn: 'Classic Fuchs Wheels', desc: 'Legendaariset taotut terälehtivanteet', descEn: 'Legendary forged petal-spoke wheels', price: 720 },
-  { id: 'slick', name: 'Hoosier Drag-sliksit', nameEn: 'Hoosier Drag Slicks', desc: 'Paksut kiihdytyssliksit keltaisella tekstillä', descEn: 'Meaty drag slicks with yellow sidewall lettering', price: 850 },
+  { id: 'bbs', name: 'PeePeeÄs Mesh / Hunajakenno', nameEn: 'PeePeeÄs Mesh / Honeycomb', desc: 'Klassiset monipuolaiset kisavanteet', descEn: 'Classic multi-spoke mesh race wheels', price: 650 },
+  { id: 'fuchs', name: 'Klassiset Fukssi-vanteet', nameEn: 'Classic Fukssi Wheels', desc: 'Legendaariset taotut terälehtivanteet', descEn: 'Legendary forged petal-spoke wheels', price: 720 },
+  { id: 'slick', name: 'Huusieri Drag-sliksit', nameEn: 'Huusieri Drag Slicks', desc: 'Paksut kiihdytyssliksit keltaisella tekstillä', descEn: 'Meaty drag slicks with yellow sidewall lettering', price: 850 },
 ];
 
 const RIM_COLOR_OPTIONS: Array<{ name: string; hex: string }> = [

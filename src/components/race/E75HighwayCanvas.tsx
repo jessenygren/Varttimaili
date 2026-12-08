@@ -1330,8 +1330,8 @@ export function E75HighwayCanvas() {
                 {tx('Testaa', 'Test top speed in')}{' '}
                 <strong>{activeModel.name}</strong> ({specs.hp} {tx('hv', 'hp')}){' '}
                 {tx(
-                  'huippunopeuksia tai aja Esson kuriirikeikka perille asti. Voit poistua rampista milloin tahansa ja tankata tarvittaessa lennosta!',
-                  'or deliver an Esso courier job all the way to your destination. Exit at any ramp and refuel on the fly!'
+                  'huippunopeuksia tai aja PREsson kuriirikeikka perille asti. Voit poistua rampista milloin tahansa ja tankata tarvittaessa lennosta!',
+                  'or deliver an PREsso courier job all the way to your destination. Exit at any ramp and refuel on the fly!'
                 )}
               </p>
 

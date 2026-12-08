@@ -14,7 +14,7 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   'Kirsikanpunainen': 'Cherry Red',
   'Salpausselän sininen': 'Salpausselkä Blue',
   'Kujalan musta': 'Kujala Black',
-  'Ladan beige': 'Lada Beige',
+  'Laadan beige': 'Laada Beige',
   'Vesijärven turkoosi': 'Vesijärvi Turquoise',
   'Kulta-okra': 'Gold Ochre',
   'Havu-vihreä': 'Pine Green',
@@ -43,36 +43,36 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   // ================= INDUCTION PARTS =================
   'Vapaastihengittävä (Vakio)': 'Naturally Aspirated (Stock)',
   'Luotettava vapari. Ei ahtopainetta, ei turbon viivettä.': 'Reliable stock NA setup. No boost, no turbo lag.',
-  'K&N Vapaavirtaussuodatin & Imusarja': 'K&N Cold Air Intake & Manifold',
+  'Koo&Än Vapaavirtaussuodatin & Imusarja': 'Koo&Än Cold Air Intake & Manifold',
   'Kevyt vapariviritys ja terävämpi imuääni (+10 % hv).': 'Light NA upgrade with sharper induction sound (+10% hp).',
-  'Jenvey Läppärungot (ITB)': 'Jenvey Individual Throttle Bodies (ITB)',
+  'Jenvi Läppärungot (ITB)': 'Jenvi Individual Throttle Bodies (ITB)',
   'Kilpahenkinen vapari — huima kaasuvaste ja kireä laulu (+23 % hv). Vain bensakoneille!':
     'Race-spec NA setup — razor-sharp throttle response and high-rev scream (+23% hp). Petrol only!',
-  'Mynä-Diesel 7mm Syöttöpumppu': 'Mynä-Diesel 7mm Injection Pump',
+  'Mynä-Tiisseli 7mm Syöttöpumppu': 'Mynä-Tiisseli 7mm Injection Pump',
   'Suomalaista diesel-viritysperinnettä! Syöttö tappiin, +42 % vääntöä ja kunnon musta voimasavuvana!':
     'Finnish diesel-tuning heritage! Fuel maxed out, +42% torque, and thick black smoke!',
-  'Katuturbo-sarja (Garrett T3)': 'Street Turbo Kit (Garrett T3)',
+  'Katuturbo-sarja (Barretti T3)': 'Street Turbo Kit (Barretti T3)',
   'Reilu tehonlisäys keskikierroksille. Säädettävä ahtopaine tallissa.':
     'Solid mid-range power boost. Adjustable boost pressure in your garage.',
-  'Holset HX40 Super (Superturbo)': 'Holset HX40 Super (Superturbo)',
+  'Holsetti Superi (Superturbo)': 'Holsetti Superi (Superturbo)',
   'Superturbo-dieseleiden ja isojen kutosien legenda! Hurja vääntö ja paksu voimasavu dieseleissä.':
     'Legend of Superturbo diesels and inline-sixes! Massive torque and thick diesel smoke.',
-  'Mekaaninen ahdin (Eaton Roots)': 'Eaton Roots Supercharger',
+  'Mekaaninen ahdin (Iittoni Roots)': 'Iittoni Roots Supercharger',
   'Välitön alavääntö ja upea vinkuna heti tyhjäkäynniltä.':
     'Instant low-end torque and signature supercharger whine right off idle.',
-  'Garrett GTX3582R Gen II Twin-Scroll': 'Garrett GTX3582R Gen II Twin-Scroll',
+  'Barretti TuplaSkrolli II': 'Barretti TuplaSkrolli II',
   'Huippunopeasti heräävä kuulalaakeriahdin nykyaikaisiin bensakoneisiin.':
     'Fast-spooling ball-bearing turbo for modern petrol builds.',
-  'Twin-Turbo Kit (Garrett GT28RS ×2)': 'Twin-Turbo Kit (Garrett GT28RS ×2)',
+  'Twin-Turbo Kit (Barretti GT28RS ×2)': 'Twin-Turbo Kit (Barretti GT28RS ×2)',
   'Kaksi nopeasti heräävää kuulalaakeriturboa — leveä tehoalue!':
     'Dual fast-spooling ball-bearing turbos for a wide powerband!',
-  'Iso Kisaturbo (Holset HX40 / Billet)': 'Big Race Turbo (Holset HX40 / Billet)',
+  'Iso Kisaturbo (Holsetti Superi / Billet)': 'Big Race Turbo (Holsetti Superi / Billet)',
   'Raaka yläkierrosten potku. Vaatii kestävän alakerran ja laatikon!':
     'Brutal top-end pull. Requires a strong bottom end and gearbox!',
-  'Precision PT8891 Pro Turbo': 'Precision PT8891 Pro Turbo',
+  'Presisiooni PT8891 Pro Turbo': 'Presisiooni PT8891 Pro Turbo',
   'Jättimäinen kiihdytysturbo Outlaw- ja Pro Mod -tehoille!':
     'Massive drag racing turbo built for Outlaw & Pro Mod power!',
-  'Pro Blower (Weiand 8-71 Remmiahdin)': 'Pro Blower (Weiand 8-71 Supercharger)',
+  'Pro Blower (Veijanti 8-71 Remmiahdin)': 'Pro Blower (Veijanti 8-71 Supercharger)',
   'Täysiverinen kiihdytysahdin suoraan konepellistä läpi.':
     'Full-blown drag supercharger towering right through the hood.',
   'Bränditön yleismallinen T3/T4-turbosarja. Paljon ahtoa edulliseen hintaan.':
@@ -85,9 +85,9 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   // ================= EXHAUST PARTS =================
   '2" Vakioputkisto': '2" Stock Exhaust',
   'Hiljainen ja ahdas. Kuristaa isompia tehoja.': 'Quiet and restrictive. Chokes higher power builds.',
-  '2.5" Simons Sport-putkisto': '2.5" Simons Sport Exhaust',
+  '2.5" Simppa Sport-putkisto': '2.5" Simppa Sport Exhaust',
   'Hieman syvempi murina ja parempi virtaus.': 'Deeper exhaust note and improved flow.',
-  '3" Martelius Rosteriputki': '3" Martelius Stainless Exhaust',
+  '3" Marteli Rosteriputki': '3" Marteli Stainless Exhaust',
   'Tukeva katu-uskottava pauke. Ihanteellinen turboautoille.': 'Bold street bark. Ideal for turbocharged builds.',
   '3.5" Suora Voimasavuputki (Diesel)': '3.5" Straight-Pipe Diesel Exhaust',
   'Suora nokiputki ilman pönttöjä — maksimoi mustan voimasavun ja turbon vihellyksen!':
@@ -110,28 +110,28 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   'Vakiolaatikko': 'Stock Gearbox',
   'Kestää vakiotehot (+25 % pelivara), mutta paukkuu helposti kovilla väännöillä.':
     'Handles stock power (+25% margin), but breaks easily under high torque.',
-  'Sachs Race -kytkin & Short Shifter': 'Sachs Race Clutch & Short Shifter',
+  'Saksi Race -kytkin & Short Shifter': 'Saksi Race Clutch & Short Shifter',
   'Napakampi kytkin ja lyhyemmät vaihtovälit perusvirityksiin (kesto n. 420 Nm).':
     'Firmer clutch and shorter throws for mild builds (rated ~420 Nm).',
-  'Vahvistettu kytkin & rattaat (ZF)': 'Reinforced Clutch & Gears (ZF)',
+  'Vahvistettu kytkin & rattaat (ZetaÄf)': 'Reinforced Clutch & Gears (ZetaÄf)',
   'Nopeammat vaihdot ja selvästi parempi kesto katuautoille (kesto n. 700 Nm).':
     'Faster shifts and much stronger durability for street builds (rated ~700 Nm).',
-  'BMW ZF GS6-53DZ 6-v Diesel-laatikko': 'BMW ZF GS6-53DZ 6-Speed Diesel Gearbox',
+  'Bemari ZetaÄf GS6-53DZ 6-v Diesel-laatikko': 'Bemari ZetaÄf GS6-53DZ 6-Speed Diesel Gearbox',
   'Suomalaisten virittäjien suosikki! 6 vaihdetta — kestää 1 150 Nm diesel-väännön.':
     'Tuner favorite! 6 speeds — handles up to 1,150 Nm of torque.',
-  'Samsonas 6-v Sekventiaalilaatikko': 'Samsonas 6-Speed Sequential Gearbox',
+  'Samssoni 6-v Sekventiaalilaatikko': 'Samssoni 6-Speed Sequential Gearbox',
   'Käsittämättömän nopea 6-vaihteinen keppisekventiaali koville katu- ja rata-autoille (kesto 1 450 Nm).':
     'Lightning-fast 6-speed sequential for serious street & track cars (rated 1,450 Nm).',
   'Kilpa-Kaksoiskytkin 6-v (DCT Pro)': 'Pro 6-Speed Dual-Clutch (DCT Pro)',
   'Salamannopeat 6-vaihteiset vaihdot ilman ahtopaineen laskua (kesto 1 650 Nm)!':
     'Instant 6-speed shifts with zero boost drop (rated 1,650 Nm)!',
-  'Liberty 5-v Suorakytkentä-kisalaatikko': 'Liberty 5-Speed Dog-Box Race Transmission',
+  'Lipetti 5-v Suorakytkentä-kisalaatikko': 'Lipetti 5-Speed Dog-Box Race Transmission',
   'Räjähtävä 5-vaihteinen kisalaatikko ja kestävyys aina 2 600 Nm vääntöön asti!':
     'Explosive 5-speed drag race gearbox rated up to 2,600 Nm!',
   'TH400 Transbrake 3-v Automaatti': 'TH400 Transbrake 3-Speed Auto',
   'Amerikkalainen 3-vaihteinen kiihdytysautomaatti transbrakella — kesto 2 100 Nm!':
     'American 3-speed drag automatic with transbrake — rated 2,100 Nm!',
-  'Pro Powerglide 2-v Drag-laatikko': 'Pro Powerglide 2-Speed Drag Gearbox',
+  'Pro Voimaliuku 2-v Drag-laatikko': 'Pro Voimaliuku 2-Speed Drag Gearbox',
   'Lähes tuhoutumaton 2-vaihteinen kiihdytyslaatikko isoimpiin luokkiin (kesto 4 000 Nm)!':
     'Nearly indestructible 2-speed drag transmission for top classes (rated 4,000 Nm)!',
   'Bränditön 6-lapainen sintterikytkin ja vahvistettu ratassarja (luvattu 680 Nm).':
@@ -142,22 +142,22 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   // ================= TIRE PARTS =================
   'Katurenkaat (195/65)': 'Street Tires (195/65)',
   'Edulliset ja kestävät, mutta sutii helposti lähdössä.': 'Affordable and durable, but spins easily on launch.',
-  'Michelin Pilot Sport 4S': 'Michelin Pilot Sport 4S',
+  'Misse-Liini Pilotti 4S': 'Misse-Liini Pilotti 4S',
   'Laadukas sporttikumi — huomattavasti vähemmän sutimista kuin vakiolla.':
     'High-performance sport tire — far less wheelspin than stock.',
-  'Semisliksit (Toyo Proxes R888R)': 'Semi-Slicks (Toyo Proxes R888R)',
+  'Semisliksit (Toijo Proksut R888R)': 'Semi-Slicks (Toijo Proksut R888R)',
   'Huomattavasti parempi pito kuminpolton jälkeen.': 'Significantly better grip after a proper burnout.',
-  'M&H Racemaster Katusliksit': 'M&H Racemaster Street Slicks',
+  'Äm&Hoo Kisamestari Katusliksit': 'Äm&Hoo Kisamestari Street Slicks',
   'Pehmeäkylkinen katusliksi — suosittu valinta etu- ja takavetoisiin katuautoihin.':
     'Soft-sidewall street slick — popular choice for FWD and RWD street builds.',
-  'Mickey Thompson ET Street R': 'Mickey Thompson ET Street R',
+  'Mikko Tompsoni ET Street R': 'Mikko Tompsoni ET Street R',
   'Katulaillinen drag-radiaali — kova pito jo 1/8-mailille asti!':
     'Street-legal drag radial — fierce traction all the way past the 1/8 mile!',
-  'Hoosier Quick Time Pro (Bias-Ply)': 'Hoosier Quick Time Pro (Bias-Ply)',
+  'Huusieri Quick Time Pro (Bias-Ply)': 'Huusieri Quick Time Pro (Bias-Ply)',
   'Rypistyvä drag-kylki nielee kytkinpommit pehmeästi!': 'Wrinkle-wall bias-ply absorbs hard clutch dumps smoothly!',
-  'Drag-sliksit (Hoosier Quick Time)': 'Drag Slicks (Hoosier Quick Time)',
+  'Drag-sliksit (Huusieri Quick Time)': 'Drag Slicks (Huusieri Quick Time)',
   'Pehmeä kisakumi liimautuu Vesivehmaan asfalttiin.': 'Soft race compound glues itself to the tarmac.',
-  'Hoosier 33×16 Pro Mod Big Slicks': 'Hoosier 33×16 Pro Mod Big Slicks',
+  'Huusieri 33×16 Pro Mod Big Slicks': 'Huusieri 33×16 Pro Mod Big Slicks',
   'Jättimäiset kiihdytyssliksit rajuimmille yli 1000 hv lähdöille!':
     'Massive drag slicks for brutal 1,000+ hp launches!',
   'Pehmeäseoksinen yleismallinen katusliksi-rengassarja.': 'Soft-compound universal semi-slick tire set.',
@@ -166,7 +166,7 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   // ================= WEIGHT, NOS, MACHINING, FUEL =================
   'Vakio sisusta & pellit': 'Stock Interior & Steel Body',
   'Takapenkit, äänieristeet ja vararengas paikoillaan.': 'Rear seats, sound deadening, and spare tire intact.',
-  'Sparco Kuppipenkit & takapenkki pois': 'Sparco Bucket Seats & Rear Seat Delete',
+  'Sparkko Kuppipenkit & takapenkki pois': 'Sparkko Bucket Seats & Rear Seat Delete',
   'Kevyt katukevennys — mukava vielä ajaa mutta 60 kg kevyempi.': 'Mild street diet — still drivable, 60 kg lighter.',
   'Täysi sisustan riisuminen': 'Full Interior Strip',
   'Penkit, matot, äänieristeet ja ylimääräinen rauta pois. -105 kg.': 'Seats, carpets, deadening, and excess metal removed. -105 kg.',
@@ -181,17 +181,17 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   'Kevyt yleismallinen hiilikuitu-tyylinen kevennyssarja (-180 kg).': 'Lightweight universal carbon-style weight kit (-180 kg).',
   'Ei ilokaasua': 'No Nitrous',
   'Pelkkää mekaanista voimaa.': 'Pure mechanical power.',
-  'ZEX Dry-Shot (+35 hv)': 'ZEX Dry-Shot (+35 hp)',
+  'Zeksi Dry-Shot (+35 hv)': 'Zeksi Dry-Shot (+35 hp)',
   'Turvallinen ja edullinen aloitus-ilokaasu pikkulohkoille.': 'Safe, budget-friendly starter nitrous for small blocks.',
   'NOS Wet-Kit (+65 hv)': 'NOS Wet-Kit (+65 hp)',
-  'Napista lisäpotkua suoralle. Täytettävissä Möysän Essolla.': 'Push-button boost down the straight. Refillable at Möysän Esso.',
-  'Nitrous Express Pro Fogger (+160 hv)': 'Nitrous Express Pro Fogger (+160 hp)',
+  'Napista lisäpotkua suoralle. Täytettävissä Möysän PREssolla.': 'Push-button boost down the straight. Refillable at Möysän PREsso.',
+  'Nitro-Pika Pro Fogger (+160 hv)': 'Nitro-Pika Pro Fogger (+160 hp)',
   'Raju ilokaasuruiskutus! Varovasti vakiokoneella.': 'Hard-hitting nitrous fogger! Careful on stock internals.',
   'Progressiivinen 180 hv Nitro-ohjain': 'Progressive 180 hp Nitrous Controller',
   'Syöttää ilokaasua pehmeästi pidon mukaan (+180 hv).': 'Ramps nitrous smoothly with traction (+180 hp).',
   'Dual-Stage Direct Port NOS (+260 hv)': 'Dual-Stage Direct Port NOS (+260 hp)',
   'Kaksivaiheinen suoraruiskutus-NOS — vaatii takomännät ja kylmät hermot!': 'Two-stage direct port NOS — requires forged pistons and nerves of steel!',
-  'Edullinen 150 hv yleismallinen ilokaasusarja. Täytettävissä Essolla.': 'Budget 150 hp universal nitrous kit. Refillable at Esso.',
+  'Edullinen 150 hv yleismallinen ilokaasusarja. Täytettävissä PREssolla.': 'Budget 150 hp universal nitrous kit. Refillable at PREsso.',
 
   'Kannen porttaus & kanavien kiillotus': 'Cylinder Head Porting & Polishing',
   'Parempi hengitys yläkierroksilla (+9% hv).': 'Improved top-end airflow (+9% hp).',
@@ -202,9 +202,9 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   'Kireä tyhjäkäynti ja kova ylärekisterin veto (+11% hv, +450 rpm).': 'Lumpy idle and fierce high-RPM pull (+11% hp, +450 rpm).',
   'Vauhtipyörän kevennys & tasapainotus': 'Lightweight Balanced Flywheel',
   'Kone herää nopeammin ja kiertää puhtaammin (+5% hv, +300 rpm).': 'Faster revving and smoother response (+5% hp, +300 rpm).',
-  'MaxxECU / Haltech -ohjaus & penkkisäätö': 'MaxxECU / Haltech Standalone & Dyno Tune',
+  'MaksiECU / Halttekki -ohjaus & penkkisäätö': 'MaksiECU / Halttekki Standalone & Dyno Tune',
   'Tarkka polttoaine- ja sytkäkartta (+14% hv, +350 rpm, +14 luotettavuus).':
-    'Precision fuel & ignition map (+14% hp, +350 rpm, +14 reliability).',
+    'Presisiooni fuel & ignition map (+14% hp, +350 rpm, +14 reliability).',
   'Takokampiakseli & H-profiiliveivit (Billet)': 'Forged Crankshaft & Billet H-Beam Rods',
   'Kilpatason alakerta kestää äärimmäiset ahdot ja kierrokset (+10% hv, +500 rpm)!':
     'Race-grade bottom end handles extreme boost and RPM (+10% hp, +500 rpm)!',
@@ -231,16 +231,16 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   'Avoin perä (Vakio)': 'Open Differential (Stock)',
   'Vakiomallinen avoin tasauspyörästö — yhden pyörän sutiminen ja rajallinen väännönkesto.':
     'Factory open diff — one-wheel peel and limited torque handling.',
-  'Kemppi-lukkoperä (Hitsilukko)': 'Kemppi Welded Diff (100% Lock)',
+  'Kemppiliima-lukkoperä (Hitsilukko)': 'Kemppiliima Welded Diff (100% Lock)',
   'Itse omassa tallissa hitsattu 100 % lukkoperä! Kova lähtöpito pikkurahalla, mutta kuluu nopeammin eikä kestä äärettömiä tehoja (kesto 580 Nm).':
     'DIY welded 100% locked diff! Great launch grip on a budget, wears faster (rated 580 Nm).',
   'Kitkalukko (2-Way Clutch LSD)': '2-Way Clutch-Type LSD',
   'Säädettävä levylukko katu- ja rata-ajoon — vahva lähtöpito ja hyvä kestävyys (kesto 950 Nm).':
     'Adjustable clutch LSD for street & track — strong launch grip and durability (rated 950 Nm).',
-  'Torsen-lukkoperä (Helical LSD)': 'Torsen Helical LSD',
+  'Torsseni-lukkoperä (Helical LSD)': 'Torsseni Helical LSD',
   'Huoltovapaa rataslukko koville katu- ja kilpatehoille (kesto 1 550 Nm).':
     'Maintenance-free helical LSD for serious street & race power (rated 1,550 Nm).',
-  'Vahvistettu kisaperä / Ford 9" Spool': 'Reinforced Race Rear End / Ford 9" Spool',
+  'Vahvistettu kisaperä / Voorti 9" Spool': 'Reinforced Race Rear End / Voorti 9" Spool',
   'Täysiverinen kiihdytysperä kromimolybdeenivetoakseleilla — kestää jopa 3 800 Nm!':
     'Full drag rear end with chromoly axles — rated up to 3,800 Nm!',
   'Vakio imusarja': 'Stock Intake Manifold',
@@ -268,7 +268,7 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   'Keulacooleri (FMIC Street)': 'Front-Mount Intercooler (FMIC Street)',
   'Viileämpi ahtoilma: +5 % tehoa ja +8 luotettavuutta ahdetuille.':
     'Cooler charge air: +5% power and +8 reliability for boosted engines.',
-  'Garrett Bar-and-Plate Pro Cooleri': 'Garrett Bar-and-Plate Pro Intercooler',
+  'Barretti Bar-and-Plate Pro Cooleri': 'Barretti Bar-and-Plate Pro Intercooler',
   'Massiivinen virtaus ja kova jäähdytysteho (+9 % hv, +14 luotettavuus).':
     'Massive flow and cooling efficiency (+9% hp, +14 reliability).',
   'Vesi-ilma Jäälaatikko-cooleri (Ice Box)': 'Water-to-Air Ice Box Intercooler',
@@ -333,41 +333,41 @@ export const DATA_TRANSLATIONS_EN: Record<string, string> = {
   'Esteri-Race 10W-60 / Heavy ShockProof': 'Ester-Race 10W-60 / Heavy ShockProof',
   'Täyssynteettinen kilpaöljy — huippusuoja ylikuumenemista, kulumista ja laakerivaurioita vastaan!':
     'Full-synthetic race oil — maximum protection against heat, wear, and bearing failure!',
-  'Kera-X1 / RVS-Suoja Pro (Keraaminen käsittely)': 'Kera-X1 / RVS Pro (Ceramic Treatment)',
+  'Kera-X1 / ÄrVeeÄs-Suoja Pro (Keraaminen käsittely)': 'Kera-X1 / ÄrVeeÄs Pro (Ceramic Treatment)',
   'Keraaminen kitkanvähennys- ja metallipintakäsittely. Suojaa kulumiselta ja laakerivaurioilta 8 kisan ajan!':
     'Ceramic anti-friction metal treatment. Protects against wear and bearing damage for 8 races!',
 
   // ================= ENGINE SWAPS =================
-  'VW 1.9 TDI PD150 Superturbo-Diesel': 'VW 1.9 TDI PD150 Superturbo Diesel',
+  'Volkkari 1.9 TDI PD150 Superturbo-Diesel': 'Volkkari 1.9 TDI PD150 Superturbo Diesel',
   'Pumppusuutin-TDI kestää järjettömiä vääntöjä ja puskee kunnon mustaa voimasavua!':
     'Pumpe-Düse TDI handles absurd torque and rolls thick black diesel smoke!',
-  'Volvo B230FT Punalohko Turbo': 'Volvo B230FT Redblock Turbo',
+  'Volle B230FT Punalohko Turbo': 'Volle B230FT Redblock Turbo',
   'Ruotsalaista valurautaa — kestää melkein mitä vain ja mahtuu pieniinkin koreihin.':
     'Swedish cast iron — virtually indestructible and fits compact engine bays.',
-  'Honda K20A Type-R VTEC': 'Honda K20A Type-R VTEC',
+  'Hontsa K20A Type-R V-Tekki': 'Hontsa K20A Type-R V-Tekki',
   'Kevyt alumiininen 8800 rpm kierroskone! Täydellinen kevyisiin koreihin.':
     'Lightweight aluminum 8,800 rpm screamer! Perfect for light chassis.',
-  'Mercedes-Benz OM606 3.0L Superturbo-Diesel': 'Mercedes-Benz OM606 3.0L Superturbo Diesel',
+  'Mersu OM606 3.0L Superturbo-Diesel': 'Mersu OM606 3.0L Superturbo Diesel',
   'Suomen kuuluisin Superturbo-diesel! 7mm Mynä-pumpulla täysi mustan savun voimalaitos.':
     'Finland’s most famous Superturbo diesel! Absolute torque monster with a 7mm pump.',
-  'BMW M50B25 Suorakutonen Turbo': 'BMW M50B25 Inline-6 Turbo',
+  'Bemari M50B25 Suorakutonen Turbo': 'Bemari M50B25 Inline-6 Turbo',
   'Lahden katuiltojen klassikko — valurautalohko ja upea kuusisylinterinen laulu.':
     'Street racing classic — iron block and glorious inline-six soundtrack.',
-  'Toyota 2JZ-GTE Tuplaturbo I6': 'Toyota 2JZ-GTE Twin-Turbo I6',
+  'Tojota 2JZ-GTE Tuplaturbo I6': 'Tojota 2JZ-GTE Twin-Turbo I6',
   'Legendaarinen 3.0L 2JZ-GTE — vakioalakerralla hurjat tehot ja jäätävä kestävyys!':
     'Legendary 3.0L 2JZ-GTE — massive power and bulletproof durability even on stock internals!',
-  'Chevrolet LS3 6.2L V8': 'Chevrolet LS3 6.2L V8',
+  'Letukka LS3 6.2L V8': 'Letukka LS3 6.2L V8',
   'Kompakti alumiini-V8 jättimäisellä alaväännöllä. Kaikkien swap-rakentajien unelma!':
     'Compact aluminum V8 with huge low-end torque. Every swap builder’s dream!',
-  'Cummins 5.9L 12V Turbodiesel': 'Cummins 5.9L 12V Turbodiesel',
+  'Kumminssi 5.9L 12V Turbodiesel': 'Kumminssi 5.9L 12V Turbodiesel',
   '1180 Nm kuorma-autodiesel! Peittää koko Vesivehmaan kiitotien paksulla mustalla voimasavulla!':
     '1,180 Nm heavy-duty truck diesel! Blankets the entire strip in thick black smoke!',
-  'Dodge Hellcat 6.2L Remmiahdettu V8': 'Dodge Hellcat 6.2L Supercharged V8',
+  'Totke Helvetinkissa 6.2L Remmiahdettu V8': 'Totke Helvetinkissa 6.2L Supercharged V8',
   '717 hv mekaanisesti ahdettu jenkkihirviö — vaatii tilavan konehuoneen.':
     '717 hp supercharged American monster — requires a spacious engine bay.',
-  'Pro Mod 526 cid Billet Hemi V8': 'Pro Mod 526 cid Billet Hemi V8',
-  'Täysiverinen billet-alumiininen kiihdytys-Hemi! Vain isoihin takaveto- ja drag-koreihin.':
-    'Full billet-aluminum drag Hemi! Large RWD and drag chassis only.',
+  'Pro Mod 526 cid Billet Hemppa V8': 'Pro Mod 526 cid Billet Hemppa V8',
+  'Täysiverinen billet-alumiininen kiihdytys-Hemppa! Vain isoihin takaveto- ja drag-koreihin.':
+    'Full billet-aluminum drag Hemppa! Large RWD and drag chassis only.',
 
   // ================= DIVISIONS =================
   '5. Divisioona — Katuautot': 'Division 5 — Street Cars',

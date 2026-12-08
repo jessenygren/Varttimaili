@@ -280,8 +280,8 @@ export function KujalaShopScreen() {
               </div>
               <p className="mt-1 text-xs text-slate-300">
                 {tx(
-                  'Vaihda autoosi kokonaan uusi moottori — vaikka Superturbo-Diesel (OM606 / Cummins / TDI) mustalla voimasavulla tai 2JZ / LS3 V8! Konehuoneen koko ja vetotapa määräävät mitkä moottorit mahtuvat.',
-                  'Drop a completely new engine into your chassis — from a black-smoke Superturbo Diesel (OM606 / Cummins / TDI) to a 2JZ or LS3 V8! Engine bay size and drivetrain determine fitment.'
+                  'Vaihda autoosi kokonaan uusi moottori — vaikka Superturbo-Diesel (OM606 / Kumminssi / TDI) mustalla voimasavulla tai 2JZ / LS3 V8! Konehuoneen koko ja vetotapa määräävät mitkä moottorit mahtuvat.',
+                  'Drop a completely new engine into your chassis — from a black-smoke Superturbo Diesel (OM606 / Kumminssi / TDI) to a 2JZ or LS3 V8! Engine bay size and drivetrain determine fitment.'
                 )}
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">

@@ -5,7 +5,7 @@ export const PAINT_COLORS = [
   { name: 'Kirsikanpunainen', hex: '#dc2626' },
   { name: 'Salpausselän sininen', hex: '#2563eb' },
   { name: 'Kujalan musta', hex: '#1e293b' },
-  { name: 'Ladan beige', hex: '#d6c3a5' },
+  { name: 'Laadan beige', hex: '#d6c3a5' },
   { name: 'Vesijärven turkoosi', hex: '#0d9488' },
   { name: 'Kulta-okra', hex: '#d97706' },
   { name: 'Havu-vihreä', hex: '#15803d' },

@@ -17,7 +17,7 @@ export interface EngineSwapOption {
 export const ENGINE_SWAPS: EngineSwapOption[] = [
   {
     id: 'swap_tdi_pd',
-    name: 'VW 1.9 TDI PD150 Superturbo-Diesel',
+    name: 'Volkkari 1.9 TDI PD150 Superturbo-Diesel',
     price: 3800,
     engineType: 'i4',
     isDiesel: true,
@@ -30,7 +30,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_b230ft',
-    name: 'Volvo B230FT Punalohko Turbo',
+    name: 'Volle B230FT Punalohko Turbo',
     price: 4200,
     engineType: 'i4',
     isDiesel: false,
@@ -43,7 +43,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_k20a',
-    name: 'Honda K20A Type-R VTEC',
+    name: 'Hontsa K20A Type-R V-Tekki',
     price: 6900,
     engineType: 'i4',
     isDiesel: false,
@@ -56,7 +56,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_om606',
-    name: 'Mercedes-Benz OM606 3.0L Superturbo-Diesel',
+    name: 'Mersu OM606 3.0L Superturbo-Diesel',
     price: 8900,
     engineType: 'i6',
     isDiesel: true,
@@ -69,7 +69,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_m50b25t',
-    name: 'BMW M50B25 Suorakutonen Turbo',
+    name: 'Bemari M50B25 Suorakutonen Turbo',
     price: 9400,
     engineType: 'i6',
     isDiesel: false,
@@ -82,7 +82,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_2jzgte',
-    name: 'Toyota 2JZ-GTE Tuplaturbo I6',
+    name: 'Tojota 2JZ-GTE Tuplaturbo I6',
     price: 16500,
     engineType: 'i6',
     isDiesel: false,
@@ -95,7 +95,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_ls3',
-    name: 'Chevrolet LS3 6.2L V8',
+    name: 'Letukka LS3 6.2L V8',
     price: 18500,
     engineType: 'v8',
     isDiesel: false,
@@ -108,7 +108,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_cummins59',
-    name: 'Cummins 5.9L 12V Turbodiesel',
+    name: 'Kumminssi 5.9L 12V Turbodiesel',
     price: 22500,
     engineType: 'i6',
     isDiesel: true,
@@ -121,7 +121,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_hellcat',
-    name: 'Dodge Hellcat 6.2L Remmiahdettu V8',
+    name: 'Totke Helvetinkissa 6.2L Remmiahdettu V8',
     price: 34000,
     engineType: 'v8',
     isDiesel: false,
@@ -134,7 +134,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
   },
   {
     id: 'swap_promod_hemi',
-    name: 'Pro Mod 526 cid Billet Hemi V8',
+    name: 'Pro Mod 526 cid Billet Hemppa V8',
     price: 78000,
     engineType: 'v8',
     isDiesel: false,
@@ -143,7 +143,7 @@ export const ENGINE_SWAPS: EngineSwapOption[] = [
     redlineRpm: 8400,
     weightDeltaKg: 95,
     baySize: 'large',
-    desc: 'Täysiverinen billet-alumiininen kiihdytys-Hemi! Vain isoihin takaveto- ja drag-koreihin.',
+    desc: 'Täysiverinen billet-alumiininen kiihdytys-Hemppa! Vain isoihin takaveto- ja drag-koreihin.',
   },
 ];
 
@@ -196,7 +196,7 @@ export function getEngineSwapCompatibility(
   if (engine.id === 'swap_promod_hemi' && model.drivetrain === 'FWD') {
     return {
       ok: false,
-      reason: '1250 hv Pro Mod Hemiä ei voi asentaa etuvetoiseen autoon!',
+      reason: '1250 hv Pro Mod Hemppaä ei voi asentaa etuvetoiseen autoon!',
     };
   }
 

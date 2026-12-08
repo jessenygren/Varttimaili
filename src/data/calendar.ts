@@ -114,9 +114,9 @@ export const CALENDAR_EVENTS: CalendarEventDef[] = [
   {
     cycleDay: 10,
     type: 'esso_cheap_fuel',
-    title: 'Möysän Esson Halpa Bensa (-35 %)',
-    shortTitle: 'Esso -35%',
-    locationLabel: 'Möysän Esso',
+    title: 'Möysän PREsson Halpa Bensa (-35 %)',
+    shortTitle: 'PREsso -35%',
+    locationLabel: 'Möysän PREsso',
     description: 'Kaikki polttoaineet (myös E85 & Nitrometaani) ja NOS-täytöt -35 %!',
     accentColor: '#10b981',
   },

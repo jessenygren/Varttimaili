@@ -45,7 +45,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'cold_air_intake',
-    name: 'K&N Vapaavirtaussuodatin & Imusarja',
+    name: 'Koo&Än Vapaavirtaussuodatin & Imusarja',
     price: 220,
     desc: 'Kevyt vapariviritys ja terävämpi imuääni (+10 % hv).',
     hpMult: 1.1,
@@ -54,7 +54,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'itb_throttle',
-    name: 'Jenvey Läppärungot (ITB)',
+    name: 'Jenvi Läppärungot (ITB)',
     price: 3400,
     desc: 'Kilpahenkinen vapari — huima kaasuvaste ja kireä laulu (+23 % hv). Vain bensakoneille!',
     hpMult: 1.23,
@@ -63,7 +63,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'diesel_pump_7mm',
-    name: 'Mynä-Diesel 7mm Syöttöpumppu',
+    name: 'Mynä-Tiisseli 7mm Syöttöpumppu',
     price: 1850,
     desc: 'Suomalaista diesel-viritysperinnettä! Syöttö tappiin, +42 % vääntöä ja kunnon musta voimasavuvana!',
     hpMult: 1.38,
@@ -72,7 +72,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'turbo_street',
-    name: 'Katuturbo-sarja (Garrett T3)',
+    name: 'Katuturbo-sarja (Barretti T3)',
     price: 1950,
     desc: 'Reilu tehonlisäys keskikierroksille. Säädettävä ahtopaine tallissa.',
     hpMult: 1.32,
@@ -81,7 +81,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'holset_hx40',
-    name: 'Holset HX40 Super (Superturbo)',
+    name: 'Holsetti Superi (Superturbo)',
     price: 4600,
     desc: 'Superturbo-dieseleiden ja isojen kutosien legenda! Hurja vääntö ja paksu voimasavu dieseleissä.',
     hpMult: 1.62,
@@ -90,7 +90,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'supercharger',
-    name: 'Mekaaninen ahdin (Eaton Roots)',
+    name: 'Mekaaninen ahdin (Iittoni Roots)',
     price: 6800,
     desc: 'Välitön alavääntö ja upea vinkuna heti tyhjäkäynniltä.',
     hpMult: 1.52,
@@ -99,7 +99,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'twin_scroll_gtx',
-    name: 'Garrett GTX3582R Gen II Twin-Scroll',
+    name: 'Barretti TuplaSkrolli II',
     price: 9800,
     desc: 'Huippunopeasti heräävä kuulalaakeriahdin nykyaikaisiin bensakoneisiin.',
     hpMult: 1.66,
@@ -108,7 +108,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'twin_turbo',
-    name: 'Twin-Turbo Kit (Garrett GT28RS ×2)',
+    name: 'Twin-Turbo Kit (Barretti GT28RS ×2)',
     price: 12900,
     desc: 'Kaksi nopeasti heräävää kuulalaakeriturboa — leveä tehoalue!',
     hpMult: 1.68,
@@ -117,7 +117,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'turbo_race',
-    name: 'Iso Kisaturbo (Holset HX40 / Billet)',
+    name: 'Iso Kisaturbo (Holsetti Superi / Billet)',
     price: 16500,
     desc: 'Raaka yläkierrosten potku. Vaatii kestävän alakerran ja laatikon!',
     hpMult: 1.85,
@@ -126,7 +126,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'precision_88',
-    name: 'Precision PT8891 Pro Turbo',
+    name: 'Presisiooni PT8891 Pro Turbo',
     price: 26500,
     desc: 'Jättimäinen kiihdytysturbo Outlaw- ja Pro Mod -tehoille!',
     hpMult: 2.08,
@@ -135,7 +135,7 @@ export const INDUCTION_PARTS: PartOption<ForcedInductionId>[] = [
   },
   {
     id: 'blower_pro',
-    name: 'Pro Blower (Weiand 8-71 Remmiahdin)',
+    name: 'Pro Blower (Veijanti 8-71 Remmiahdin)',
     price: 38000,
     desc: 'Täysiverinen kiihdytysahdin suoraan konepellistä läpi.',
     hpMult: 2.25,
@@ -188,7 +188,7 @@ export const EXHAUST_PARTS: PartOption<ExhaustId>[] = [
   },
   {
     id: 'pipe_25',
-    name: '2.5" Simons Sport-putkisto',
+    name: '2.5" Simppa Sport-putkisto',
     price: 320,
     desc: 'Hieman syvempi murina ja parempi virtaus.',
     hpMult: 1.06,
@@ -196,7 +196,7 @@ export const EXHAUST_PARTS: PartOption<ExhaustId>[] = [
   },
   {
     id: 'pipe_30',
-    name: '3" Martelius Rosteriputki',
+    name: '3" Marteli Rosteriputki',
     price: 890,
     desc: 'Tukeva katu-uskottava pauke. Ihanteellinen turboautoille.',
     hpMult: 1.13,
@@ -268,7 +268,7 @@ export const GEARBOX_PARTS: PartOption<GearboxId>[] = [
   },
   {
     id: 'sport_clutch',
-    name: 'Sachs Race -kytkin & Short Shifter',
+    name: 'Saksi Race -kytkin & Short Shifter',
     price: 680,
     desc: 'Napakampi kytkin ja lyhyemmät vaihtovälit perusvirityksiin (kesto n. 420 Nm).',
     reliabilityBonus: 14,
@@ -276,7 +276,7 @@ export const GEARBOX_PARTS: PartOption<GearboxId>[] = [
   },
   {
     id: 'reinforced',
-    name: 'Vahvistettu kytkin & rattaat (ZF)',
+    name: 'Vahvistettu kytkin & rattaat (ZetaÄf)',
     price: 1950,
     desc: 'Nopeammat vaihdot ja selvästi parempi kesto katuautoille (kesto n. 700 Nm).',
     reliabilityBonus: 28,
@@ -284,7 +284,7 @@ export const GEARBOX_PARTS: PartOption<GearboxId>[] = [
   },
   {
     id: 'zf_gs6',
-    name: 'BMW ZF GS6-53DZ 6-v Diesel-laatikko',
+    name: 'Bemari ZetaÄf GS6-53DZ 6-v Diesel-laatikko',
     price: 4200,
     desc: 'Suomalaisten virittäjien suosikki! 6 vaihdetta — kestää 1 150 Nm diesel-väännön.',
     reliabilityBonus: 46,
@@ -293,7 +293,7 @@ export const GEARBOX_PARTS: PartOption<GearboxId>[] = [
   },
   {
     id: 'sequential_6',
-    name: 'Samsonas 6-v Sekventiaalilaatikko',
+    name: 'Samssoni 6-v Sekventiaalilaatikko',
     price: 18500,
     desc: 'Käsittämättömän nopea 6-vaihteinen keppisekventiaali koville katu- ja rata-autoille (kesto 1 450 Nm).',
     reliabilityBonus: 44,
@@ -311,7 +311,7 @@ export const GEARBOX_PARTS: PartOption<GearboxId>[] = [
   },
   {
     id: 'race_dogbox',
-    name: 'Liberty 5-v Suorakytkentä-kisalaatikko',
+    name: 'Lipetti 5-v Suorakytkentä-kisalaatikko',
     price: 24500,
     desc: 'Räjähtävä 5-vaihteinen kisalaatikko ja kestävyys aina 2 600 Nm vääntöön asti!',
     reliabilityBonus: 58,
@@ -329,7 +329,7 @@ export const GEARBOX_PARTS: PartOption<GearboxId>[] = [
   },
   {
     id: 'powerglide_pro',
-    name: 'Pro Powerglide 2-v Drag-laatikko',
+    name: 'Pro Voimaliuku 2-v Drag-laatikko',
     price: 29000,
     desc: 'Lähes tuhoutumaton 2-vaihteinen kiihdytyslaatikko isoimpiin luokkiin (kesto 4 000 Nm)!',
     reliabilityBonus: 80,
@@ -369,49 +369,49 @@ export const TIRE_PARTS: PartOption<TireId>[] = [
   },
   {
     id: 'sport_radial',
-    name: 'Michelin Pilot Sport 4S',
+    name: 'Misse-Liini Pilotti 4S',
     price: 380,
     desc: 'Laadukas sporttikumi — huomattavasti vähemmän sutimista kuin vakiolla.',
     gripBonus: 0.12,
   },
   {
     id: 'semislick',
-    name: 'Semisliksit (Toyo Proxes R888R)',
+    name: 'Semisliksit (Toijo Proksut R888R)',
     price: 850,
     desc: 'Huomattavasti parempi pito kuminpolton jälkeen.',
     gripBonus: 0.24,
   },
   {
     id: 'mh_racemaster',
-    name: 'M&H Racemaster Katusliksit',
+    name: 'Äm&Hoo Kisamestari Katusliksit',
     price: 1550,
     desc: 'Pehmeäkylkinen katusliksi — suosittu valinta etu- ja takavetoisiin katuautoihin.',
     gripBonus: 0.33,
   },
   {
     id: 'drag_radial',
-    name: 'Mickey Thompson ET Street R',
+    name: 'Mikko Tompsoni ET Street R',
     price: 2450,
     desc: 'Katulaillinen drag-radiaali — kova pito jo 1/8-mailille asti!',
     gripBonus: 0.4,
   },
   {
     id: 'hoosier_qtp',
-    name: 'Hoosier Quick Time Pro (Bias-Ply)',
+    name: 'Huusieri Quick Time Pro (Bias-Ply)',
     price: 3600,
     desc: 'Rypistyvä drag-kylki nielee kytkinpommit pehmeästi!',
     gripBonus: 0.49,
   },
   {
     id: 'dragslick',
-    name: 'Drag-sliksit (Hoosier Quick Time)',
+    name: 'Drag-sliksit (Huusieri Quick Time)',
     price: 5200,
     desc: 'Pehmeä kisakumi liimautuu Vesivehmaan asfalttiin.',
     gripBonus: 0.56,
   },
   {
     id: 'pro_slick_big',
-    name: 'Hoosier 33×16 Pro Mod Big Slicks',
+    name: 'Huusieri 33×16 Pro Mod Big Slicks',
     price: 9800,
     desc: 'Jättimäiset kiihdytyssliksit rajuimmille yli 1000 hv lähdöille!',
     gripBonus: 0.78,
@@ -446,7 +446,7 @@ export const WEIGHT_PARTS: PartOption<WeightReductionId>[] = [
   },
   {
     id: 'bucket_seats',
-    name: 'Sparco Kuppipenkit & takapenkki pois',
+    name: 'Sparkko Kuppipenkit & takapenkki pois',
     price: 320,
     desc: 'Kevyt katukevennys — mukava vielä ajaa mutta 60 kg kevyempi.',
     weightDeltaKg: -60,
@@ -507,7 +507,7 @@ export const NOS_PARTS: PartOption<NosId>[] = [
   },
   {
     id: 'dry_35',
-    name: 'ZEX Dry-Shot (+35 hv)',
+    name: 'Zeksi Dry-Shot (+35 hv)',
     price: 520,
     desc: 'Turvallinen ja edullinen aloitus-ilokaasu pikkulohkoille.',
     nosHp: 35,
@@ -516,12 +516,12 @@ export const NOS_PARTS: PartOption<NosId>[] = [
     id: 'wet_50',
     name: 'NOS Wet-Kit (+65 hv)',
     price: 1250,
-    desc: 'Napista lisäpotkua suoralle. Täytettävissä Möysän Essolla.',
+    desc: 'Napista lisäpotkua suoralle. Täytettävissä Möysän PREssolla.',
     nosHp: 65,
   },
   {
     id: 'pro_120',
-    name: 'Nitrous Express Pro Fogger (+160 hv)',
+    name: 'Nitro-Pika Pro Fogger (+160 hv)',
     price: 4900,
     desc: 'Raju ilokaasuruiskutus! Varovasti vakiokoneella.',
     nosHp: 160,
@@ -544,7 +544,7 @@ export const NOS_PARTS: PartOption<NosId>[] = [
     id: 'alibaba_nos_150',
     name: 'Super Turbo Nitrous 150HP Boost Kit (Unbranded)',
     price: 890,
-    desc: 'Edullinen 150 hv yleismallinen ilokaasusarja. Täytettävissä Essolla.',
+    desc: 'Edullinen 150 hv yleismallinen ilokaasusarja. Täytettävissä PREssolla.',
     nosHp: 150,
     aladdinOnly: true,
     hiddenFailureRisk: 0.3,
@@ -605,7 +605,7 @@ export const MACHINING_OPTIONS: MachiningOption[] = [
   },
   {
     id: 'ecu_standalone',
-    name: 'MaxxECU / Haltech -ohjaus & penkkisäätö',
+    name: 'MaksiECU / Halttekki -ohjaus & penkkisäätö',
     price: 3600,
     desc: 'Tarkka polttoaine- ja sytkäkartta (+14% hv, +350 rpm, +14 luotettavuus).',
     hpMult: 1.14,
@@ -736,12 +736,12 @@ export function getPartCompatibility(
       if (!canFitBlower || isDiesel) {
         return {
           ok: false,
-          reason: 'Weiand 8-71 Pro Blower sopii vain V8-bensa-, muskeliauto-, pickup- ja drag-koreihin!',
+          reason: 'Veijanti 8-71 Pro Blower sopii vain V8-bensa-, muskeliauto-, pickup- ja drag-koreihin!',
         };
       }
     }
     if (partId === 'supercharger' && isDiesel) {
-      return { ok: false, reason: 'Roots-remmiahdin ei käy tähän diesel-koneeseen — valitse Holset tai Mynä-pumppu!' };
+      return { ok: false, reason: 'Roots-remmiahdin ei käy tähän diesel-koneeseen — valitse Holsetti tai Mynä-pumppu!' };
     }
     if (partId === 'precision_88' && model.baseWeightKg < 950 && !swap) {
       return { ok: false, reason: 'Jättimäinen PT8891-ahdin ei mahdu näin pieneen konehuoneeseen!' };
@@ -764,10 +764,10 @@ export function getPartCompatibility(
   // Gearbox compatibility
   if (category === 'gearbox') {
     if ((partId === 'powerglide_pro' || partId === 'th400_transbrake') && model.drivetrain === 'FWD') {
-      return { ok: false, reason: 'Amerikkalainen drag-automaatti (Powerglide/TH400) ei mahdu etuvetoiseen autoon!' };
+      return { ok: false, reason: 'Amerikkalainen drag-automaatti (Voimaliuku/TH400) ei mahdu etuvetoiseen autoon!' };
     }
     if (partId === 'zf_gs6' && model.drivetrain === 'FWD') {
-      return { ok: false, reason: 'Pitkittäinen BMW ZF -laatikko sopii vain takaveto- ja nelivetoautoihin!' };
+      return { ok: false, reason: 'Pitkittäinen Bemari ZetaÄf -laatikko sopii vain takaveto- ja nelivetoautoihin!' };
     }
   }
 

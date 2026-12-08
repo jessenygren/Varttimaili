@@ -164,7 +164,7 @@ export function MoysaEssoScreen() {
 
   return (
     <LocationShell
-      title="Möysän Esso"
+      title="Möysän PREsso"
       subtitle={tx(
         'Legendaarinen huoltamo — Tankkaus, NOS-täyttö, sponsorit & iltakeikat',
         'Legendary service station — Fuel, NOS refills, sponsors & side jobs'
@@ -189,7 +189,7 @@ export function MoysaEssoScreen() {
               <>
                 <Zap className="h-5 w-5 text-sky-400" aria-hidden="true" />
                 <span className="text-sky-400">
-                  {tx('Möysän Pikalaturi (HPC 350 kW)', 'Möysä Fast Charger (HPC 350 kW)')}
+                  {tx('Möysän Pikalaturi (HPC 350 kW)', 'Möysä Fast Tsaartseri (HPC 350 kW)')}
                 </span>
               </>
             ) : (
@@ -408,7 +408,7 @@ export function MoysaEssoScreen() {
           <div>
             <h2 className="flex items-center gap-2 font-comic text-xl tracking-wide text-amber-400">
               <Wrench className="h-5 w-5" aria-hidden="true" />
-              {tx('Esson iltavuoro / Renkaanvaihtokeikka', 'Esso Evening Shift / Tire-Change Gig')}
+              {tx('PREsson iltavuoro / Renkaanvaihtokeikka', 'PREsso Evening Shift / Tire-Change Gig')}
             </h2>
             <p className="mt-1 text-xs text-slate-200">
               {lang === 'en' ? (
@@ -448,8 +448,8 @@ export function MoysaEssoScreen() {
             <h2 className="flex items-center gap-2 font-comic text-xl tracking-wide text-emerald-400">
               <Package className="h-5 w-5" aria-hidden="true" />
               {tx(
-                'Esson ilmoitustaulu — Viikon kuriirikeikat (1 / viikko)',
-                'Esso Notice Board — Weekly Courier Jobs (1 / week)'
+                'PREsson ilmoitustaulu — Viikon kuriirikeikat (1 / viikko)',
+                'PREsso Notice Board — Weekly Courier Jobs (1 / week)'
               )}
             </h2>
             <p className="text-xs text-slate-300">
@@ -567,7 +567,7 @@ export function MoysaEssoScreen() {
           <div>
             <h2 className="flex items-center gap-2 font-comic text-xl tracking-wide text-amber-400">
               <Handshake className="h-5 w-5" aria-hidden="true" />
-              {tx('Esson baari & Ilmoitustaulu — Sponsorit', 'Esso Diner & Notice Board — Sponsors')}
+              {tx('PREsson baari & Ilmoitustaulu — Sponsorit', 'PREsso Diner & Notice Board — Sponsors')}
             </h2>
             <p className="text-xs text-slate-300">
               {tx(

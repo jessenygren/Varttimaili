@@ -2017,7 +2017,7 @@ export const useGameStore = create<GameState>()(
               ? ` ⚠️ Kausi päättyy ${daysLeft === 0 ? 'TÄNÄÄN' : `${daysLeft} pv päästä`}!`
               : '';
           const summaryLines: string[] = [
-            'Tuplavuoro Möysän Essolla valmis: +300 € palkkaa! (Koko päivä, Fokus 0 %)',
+            'Tuplavuoro Möysän PREssolla valmis: +300 € palkkaa! (Koko päivä, Fokus 0 %)',
           ];
           if (nextEv) summaryLines.push(`TÄNÄÄN TAPAHTUMA: ${nextEv.title}!`);
           if (delivery.arrivedNames.length > 0) {
@@ -2068,7 +2068,7 @@ export const useGameStore = create<GameState>()(
             marketplaceListings: generateMarketplaceListings(nextDay),
             rotiListings: generateRotiListings(nextDay),
             verkkoautoListings: generateVerkkoautoListings(nextDay),
-            toastMessage: `Tuplavuoro Essolla (+300 €, Fokus 0 %).${warnMsg}${saleMsg}${pkgMsg}${wbMsg}`,
+            toastMessage: `Tuplavuoro PREssolla (+300 €, Fokus 0 %).${warnMsg}${saleMsg}${pkgMsg}${wbMsg}`,
           };
         });
       },
@@ -2366,7 +2366,7 @@ export const useGameStore = create<GameState>()(
           rewardText = '🎟️ KUPONKI LÖYTYI: -25 % alennus seuraavasta osasta tai koneistuksesta Kujalassa!';
         } else if (roll < 0.64) {
           nextCoupon = 'free_fuel';
-          rewardText = '⛽ KUPONKI LÖYTYI: Ilmainen tankkaus (myös E85 / Nitro!) Möysän Essolla!';
+          rewardText = '⛽ KUPONKI LÖYTYI: Ilmainen tankkaus (myös E85 / Nitro!) Möysän PREssolla!';
         } else if (roll < 0.85) {
           const bigBet = generateSideBet(state.divisionIndex);
           bigBet.stake = Math.round((bigBet.stake * 1.5) / 50) * 50;
@@ -2413,8 +2413,8 @@ export const useGameStore = create<GameState>()(
           const isEv = getCarModel(car.modelId).engineType === 'electric';
           set({
             toastMessage: isEv
-              ? 'Akku on lopussa! Käy pikalataamassa Möysän Essolla.'
-              : 'Bensa on lopussa! Käy tankkaamassa Möysän Essolla.',
+              ? 'Akku on lopussa! Käy pikalataamassa Möysän PREssolla.'
+              : 'Bensa on lopussa! Käy tankkaamassa Möysän PREssolla.',
           });
           return false;
         }
@@ -2470,8 +2470,8 @@ export const useGameStore = create<GameState>()(
           const isEv = getCarModel(car.modelId).engineType === 'electric';
           set({
             toastMessage: isEv
-              ? 'Akku tyhjä! Pikalataa Möysän Essolla.'
-              : 'Tankki tyhjä! Tankkaa Möysän Essolla.',
+              ? 'Akku tyhjä! Pikalataa Möysän PREssolla.'
+              : 'Tankki tyhjä! Tankkaa Möysän PREssolla.',
           });
           return false;
         }
@@ -2518,8 +2518,8 @@ export const useGameStore = create<GameState>()(
           const isEv = getCarModel(car.modelId).engineType === 'electric';
           set({
             toastMessage: isEv
-              ? 'Pikalataa ensin Möysän Essolla!'
-              : 'Tankkaa ensin Möysän Essolla!',
+              ? 'Pikalataa ensin Möysän PREssolla!'
+              : 'Tankkaa ensin Möysän PREssolla!',
           });
           return false;
         }
@@ -2571,8 +2571,8 @@ export const useGameStore = create<GameState>()(
           const isEv = getCarModel(car.modelId).engineType === 'electric';
           set({
             toastMessage: isEv
-              ? 'Pikalataa ensin Möysän Essolla!'
-              : 'Tankkaa ensin Möysän Essolla!',
+              ? 'Pikalataa ensin Möysän PREssolla!'
+              : 'Tankkaa ensin Möysän PREssolla!',
           });
           return false;
         }
@@ -4161,7 +4161,7 @@ export const useGameStore = create<GameState>()(
         const car = state.cars.find((c) => c.instanceId === state.activeCarId);
         if (!car) return false;
         if (car.fuel < 4) {
-          set({ toastMessage: 'Tankki/akku lopussa! Käy ensin Möysän Essolla.' });
+          set({ toastMessage: 'Tankki/akku lopussa! Käy ensin Möysän PREssolla.' });
           return false;
         }
         const broken = getCarBrokenReason(car, state.day);
@@ -4264,10 +4264,10 @@ export const useGameStore = create<GameState>()(
 
         if (tier === 'part') {
           const qualityPool: Array<{ cat: keyof CarParts; id: string; name: string }> = [
-            { cat: 'induction', id: 'twin_scroll_gtx', name: 'Garrett GTX Twin-Scroll Turbo' },
+            { cat: 'induction', id: 'twin_scroll_gtx', name: 'Barretti GTX Twin-Scroll Turbo' },
             { cat: 'gearbox', id: 'sequential_6', name: '6-v Sekventiaalilaatikko' },
-            { cat: 'tires', id: 'dragslick', name: 'Hoosier Drag-sliksit' },
-            { cat: 'diff', id: 'torsen', name: 'Torsen-lukkoperä' },
+            { cat: 'tires', id: 'dragslick', name: 'Huusieri Drag-sliksit' },
+            { cat: 'diff', id: 'torsen', name: 'Torsseni-lukkoperä' },
             { cat: 'exhaust', id: 'pipe_35_diesel', name: '3.5" Rosteriputkisto' },
           ];
           const picked = qualityPool[Math.floor(Math.random() * qualityPool.length)];

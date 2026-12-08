@@ -734,8 +734,8 @@ export function NettiScreen() {
                   <div className="font-mono text-[10px] text-slate-400">jdm-parts.jp</div>
                   <p className="mt-1.5 text-xs text-slate-300">
                     {tx(
-                      'Harvinaiset japanilaiset tuontiautot (NISMO, 22B, Spirit R) & JDM-osat.',
-                      'Rare Japanese import cars (NISMO, 22B, Spirit R) & authentic JDM parts.'
+                      'Harvinaiset japanilaiset tuontiautot (NISSMO, 22B, Spirit R) & JDM-osat.',
+                      'Rare Japanese import cars (NISSMO, 22B, Spirit R) & authentic JDM parts.'
                     )}
                   </p>
                 </div>

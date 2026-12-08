@@ -163,7 +163,7 @@ export function MobileGameNavDock() {
         : lowFuel
           ? {
               label: tx('TANKKAA', 'FUEL'),
-              sub: 'Esso',
+              sub: 'PREsso',
               icon: Fuel,
               gradient: 'from-emerald-400 via-green-500 to-emerald-600',
               active: currentLocation === 'moysa',
@@ -511,7 +511,7 @@ export function MobileGameNavDock() {
               </h3>
               <div className="grid grid-cols-3 gap-2">
                 <SheetTile
-                  label="Möysän Esso"
+                  label="Möysän PREsso"
                   sub={tx('Bensa, NOS & Työ', 'Fuel, NOS & Jobs')}
                   icon={<Fuel className="h-5 w-5" />}
                   accent="#10b981"

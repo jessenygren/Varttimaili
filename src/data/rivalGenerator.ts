@@ -40,7 +40,7 @@ export const SURNAMES = [
 export const NICKNAMES = [
   'Ahdin', 'Kardaani', 'Rajoitin', 'Sliksi', 'Bensa', 'Turbo', 'Sora', 'Nitro', 'Blower',
   'Kaasari', 'Paine', 'Liekit', 'Kytkin', 'Mäntä', 'Nokka', 'Välitys', 'Suoraputki',
-  'Kumi', 'Savu', 'Jyrä', 'Salama', 'Kuitu', 'Mylly', 'Hemi', 'Vauhti', 'Sopenkorpi',
+  'Kumi', 'Savu', 'Jyrä', 'Salama', 'Kuitu', 'Mylly', 'Hemppa', 'Vauhti', 'Sopenkorpi',
   'Lahti', 'Hollola', 'Mukkula', 'Nastola', 'Renkomäki', 'Vesivehmaa',
   // Hilarious & stereotypical Finnish tuning-culture nicknames
   'Kansipahvi', 'Nippuside', 'Rälläkkä', 'Sivuluisu', 'Hitsauslanka', 'Karvanoppa',
@@ -57,7 +57,7 @@ const TAGLINES = [
   'Hitsasi tasauspyörästön jumiin perjantai-iltana ja tuli suoraan viivalle.',
   'Läppäri apukuskin penkillä ja 17 mittaria kojetaulussa.',
   'Jos kierroslukumittari ei hakkaa punaiselle, ei edes vaihda.',
-  'Sääti kaasarin korvakuulolta Möysän Esson pihassa.',
+  'Sääti kaasarin korvakuulolta Möysän PREsson pihassa.',
   'Haisee viinabensalle ja palaneelle kumille ympäri vuoden.',
   'Rakensi pakosarjan itse yövuoron jälkeen ja ahtaa rajusti.',
   'Laskee jokaisen gramman — jopa avaimenperä jäi varikolle.',
@@ -74,7 +74,7 @@ const TAGLINES = [
   'Katsastusmies itki viime keväänä, mutta suoralla kulkee kuin raketti!',
   'Sahasi jouset poikki rälläkällä ja kutsuu sitä rata-alustaksi.',
   'Unohti 10 mm hylsyn moottoritilaan — antaa kuulemma lisäpitoa.',
-  'Ainoa huoltokirja on Möysän Esson kahvikuittipino hanskalokerossa.',
+  'Ainoa huoltokirja on Möysän PREsson kahvikuittipino hanskalokerossa.',
   'Subwoofer painaa 90 kiloa, mutta bassosta ei tingitä edes varttimaililla.',
   'Kansipahvi vaihdettu kolmesti tässä kuussa — nyt on kuparitiiviste!',
   'Veti pakoputken suoraan lokasuojan läpi että naapuritkin heräävät.',
@@ -154,7 +154,7 @@ const EASTER_EGG_CHARACTERS: EasterEggDef[] = [
     gender: 'm',
     avatar: 'jenkkiauto_tottoro',
     avatarBg: '#0d9488',
-    tagline: 'Töttörö tukka rasvattuna ja pelti kiiltää Möysän Esson valoissa.',
+    tagline: 'Töttörö tukka rasvattuna ja pelti kiiltää Möysän PREsson valoissa.',
   },
   {
     name: 'Jorma',
@@ -351,9 +351,9 @@ function buildRivalTuning(divIndex: number, baseHp: number, isEv: boolean, prest
   const pools: Record<number, string[]> = {
     0: ['Vapaavirtaussuodatin', '2.5" pako-putkisto', 'Kevyt kevennys', 'Katurenkaat'],
     1: ['Katuturbo / Lastu', '3" suora putkisto', 'Sport-kytkin', 'Kemppiperä', 'Semisliksit'],
-    2: ['Holset HX40 / Twin-Scroll', 'Kujalan portattu kansi', 'Vahvistettu laatikko', 'Kitkalukko', 'Semisliksit'],
+    2: ['Holsetti Superi / Twin-Scroll', 'Kujalan portattu kansi', 'Vahvistettu laatikko', 'Kitkalukko', 'Semisliksit'],
     3: ['Iso kisaturbo + E85', 'Takomännät & Kujala-työstö', 'Sekventiaalilaatikko', 'Drag-sliksit', 'Kevyt koripaketti'],
-    4: ['Precision 88 / Remmiahdin', 'Billet-lohko & Metanoli', 'Powerglide / Dogbox', 'Spool-perä', 'Pro Drag-sliksit'],
+    4: ['Presisiooni 88 / Remmiahdin', 'Billet-lohko & Metanoli', 'Voimaliuku / Dogbox', 'Spool-perä', 'Pro Drag-sliksit'],
     5: ['Top Fuel Nitro-ahdin', 'Nitrometaani 90%', 'Kilpavoimansiirto', 'Pro Drag-sliksit'],
   };
   return { rivalHp, rivalTuningSummary: pools[divIndex] ?? pools[0] };

@@ -50,7 +50,7 @@ const EXACT_PHRASES: Record<string, string> = {
   'Päivä': 'Day',
   'Ilta': 'Evening',
   'Yö': 'Night',
-  'Aurinkoinen kesäpäivä': 'Sunny summer day',
+  'Aurinkoinen kesäpäivä': 'Sunnari summer day',
   'Viileä ilta': 'Cool evening',
   'Tuulinen & kostea': 'Windy & damp',
   'Hellepäivä': 'Hot summer day',
@@ -73,7 +73,7 @@ const EXACT_PHRASES: Record<string, string> = {
   'Ahtiala High-End & Racing': 'Ahtiala High-End & Racing',
   'Ahtialan High-End & Racing': 'Ahtiala High-End & Racing',
   'Detail Putka': 'Detail Putka',
-  'Möysän Esso': 'Möysän Esso',
+  'Möysän PREsso': 'Möysän PREsso',
   'Kilpiäisten terassi': 'Kilpiäinen Terrace',
   'Kämppä — Liipola': 'Home — Liipola',
   'Kämppä – Liipola': 'Home – Liipola',
@@ -96,7 +96,7 @@ const EXACT_PHRASES: Record<string, string> = {
   'Luokka / Taso': 'Class / Tier',
   'Järjestys': 'Sort By',
   'Nollaa': 'Reset',
-  'Aurinkoinen (Kuiva)': 'Sunny (Dry)',
+  'Aurinkoinen (Kuiva)': 'Sunnari (Dry)',
   'Viileä / Kostea': 'Cool / Damp',
   'Sateinen / Märkä': 'Rainy / Wet',
   'Jokimaan Motorsport-keskus': 'Jokimaa Motorsport Center',
@@ -158,8 +158,8 @@ const EXACT_PHRASES: Record<string, string> = {
   'Työpöytä (Irralliset osat)': 'Workbench (Loose Parts)',
   'DIY-korjaus tallissa': 'DIY Repair in Garage',
   'Korjaa Kujalassa': 'Repair at Kujala',
-  'Hitsaa Kemppiperä': 'Weld Kemppi Diff',
-  'Kemppiperä hitsattu': 'Kemppi Diff Welded',
+  'Hitsaa Kemppiperä': 'Weld Kemppiliima Diff',
+  'Kemppiperä hitsattu': 'Kemppiliima Diff Welded',
   'Asenna autoon': 'Install on Car',
   'Kiinni autossa': 'Installed',
   'Palauta vakioksi': 'Revert to Stock',
@@ -249,8 +249,8 @@ const EXACT_PHRASES: Record<string, string> = {
     'Local swap meet — cheap bargains and occasional hidden race parts!',
   'Laita omat autosi ja ylimääräiset viritysosat myyntiin parhaaseen hintaan.':
     'List your own cars and spare performance parts for sale.',
-  'Harvinaiset japanilaiset tuontiautot (NISMO, 22B, Spirit R) & JDM-osat.':
-    'Rare Japanese import cars (NISMO, 22B, Spirit R) & JDM tuning parts.',
+  'Harvinaiset japanilaiset tuontiautot (NISSMO, 22B, Spirit R) & JDM-osat.':
+    'Rare Japanese import cars (NISSMO, 22B, Spirit R) & JDM tuning parts.',
   'Amerikkalaiset kiihdytysosat, drag-sliksit & keräilymuskelit suoraan Ohiosta.':
     'American drag racing parts, slicks & collector muscle shipped from Ohio.',
   'Saksalaiset kisavaihteistot, turbot & Euro-erikoismallit pikarahdilla.':
@@ -369,11 +369,11 @@ const EXACT_PHRASES: Record<string, string> = {
   'Peltivanteet / Retro': 'Steelies / Retro',
   '5-puolaiset Kevytmetallit': '5-Spoke Alloys',
   'Retro 3-puolaiset Turbiinit': 'Retro 3-Spoke Turbines',
-  'Jenkki-Cragar + Valkotekstit': 'Cragar Chrome + White-Letter Tires',
+  'Jenkki-Krakari + Valkotekstit': 'Krakari Chrome + White-Letter Tires',
   'Modernit Aero-vanteet': 'Modern Aero Wheels',
-  'BBS Mesh / Hunajakenno': 'BBS Mesh / Honeycomb',
-  'Klassiset Fuchs-vanteet': 'Classic Fuchs Wheels',
-  'Hoosier Drag-sliksit': 'Hoosier Drag Slicks',
+  'PeePeeÄs Mesh / Hunajakenno': 'PeePeeÄs Mesh / Honeycomb',
+  'Klassiset Fukssi-vanteet': 'Classic Fukssi Wheels',
+  'Huusieri Drag-sliksit': 'Huusieri Drag Slicks',
 
   // Vesivehmaa & Kukonkoivu
   'Kauden sarjakisat': 'Season Championship',
@@ -383,7 +383,7 @@ const EXACT_PHRASES: Record<string, string> = {
   'Turnauskaavio (32 kuljettajaa)': 'Tournament Bracket (32 Drivers)',
   'Valitse turnaussarja': 'Select Tournament Series',
   'Palkintoauto': 'Prize Car',
-  'Haastaja': 'Challenger',
+  'Haastaja': 'Haastaja',
   'Oma auto': 'Your Car',
   'Sääolosuhteet': 'Weather Conditions',
 
@@ -527,7 +527,7 @@ const EXACT_PHRASES: Record<string, string> = {
   'Täydellinen vaihtoalue': 'Perfect Shift Window',
 
   // Esso, Kilpiäinen, Liipola, Map, Calendar, CloudSave, CharacterCreator, Arcade
-  'Möysän Pikalaturi (HPC 350 kW)': 'Möysä Fast Charger (HPC 350 kW)',
+  'Möysän Pikalaturi (HPC 350 kW)': 'Möysä Fast Tsaartseri (HPC 350 kW)',
   'Tee Tuplavuoro (+300 € • Koko päivä • Fokus 0 %)': 'Work Double Shift (+300 € • Full Day • Focus 0%)',
   'Voittobonus:': 'Win Bonus:',
   'Legendaarinen huoltamo — Tankkaus, NOS-täyttö, sponsorit & iltakeikat':
@@ -642,7 +642,7 @@ const NPC_NICKNAME_MAP: Record<string, string> = {
   Salama: 'Lightning',
   Kuitu: 'Carbon',
   Mylly: 'Powerplant',
-  Hemi: 'Hemi',
+  Hemi: 'Hemppa',
   Vauhti: 'Speed',
   Öljypohja: 'Oilpan',
   Kuningas: 'The King',

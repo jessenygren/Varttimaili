@@ -31,7 +31,7 @@ import { LocationShell } from './LocationShell';
 
 const WEATHER_EN: Record<WeatherType, { label: string; shortDesc: string }> = {
   sunny: {
-    label: 'Sunny (Dry)',
+    label: 'Sunnari (Dry)',
     shortDesc: 'Warm, dry tarmac with ideal traction for slicks.',
   },
   cool_evening: {

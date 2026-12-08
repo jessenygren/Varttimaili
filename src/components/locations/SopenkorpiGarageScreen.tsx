@@ -1099,8 +1099,8 @@ export function SopenkorpiGarageScreen() {
                             </h3>
                             <p className="text-xs text-slate-300">
                               {tx(
-                                'Hitsaa vakioperä 100 % jumiin omalla Kemppi-hitsauskoneella (60 € lanka & kaasu). Kova pito, kuluu nopeammin.',
-                                'Weld your stock open diff 100% locked with your Kemppi welder (60 € wire & gas). Strong launch grip, faster wear.'
+                                'Hitsaa vakioperä 100 % jumiin omalla Kemppiliima-hitsauskoneella (60 € lanka & kaasu). Kova pito, kuluu nopeammin.',
+                                'Weld your stock open diff 100% locked with your Kemppiliima welder (60 € wire & gas). Strong launch grip, faster wear.'
                               )}
                             </p>
                           </div>

@@ -187,7 +187,7 @@ export function LahtiMapHub() {
       activeCar.condition.tires < 35);
 
   const weatherLabelMap: Record<WeatherType, string> = {
-    sunny: tx('Aurinkoinen (Kuiva)', 'Sunny (Dry)'),
+    sunny: tx('Aurinkoinen (Kuiva)', 'Sunnari (Dry)'),
     cool_evening: tx('Viileä / Kostea', 'Cool / Damp'),
     windy_damp: tx('Sateinen / Märkä', 'Rainy / Wet'),
   };
@@ -229,7 +229,7 @@ export function LahtiMapHub() {
       area: tx('Vesijärven Matkustajasatama', 'Lake Vesijärvi Passenger Harbor'),
       description: tx(
         'Aurinkoinen keli on kerännyt kymmeniä harrasteautoja ja yleisöä satamaan. Aja oma kalustosi riviin näytille!',
-        'Sunny weather has brought dozens of enthusiast cars and spectators to the harbor. Roll your ride into the lineup!'
+        'Sunnari weather has brought dozens of enthusiast cars and spectators to the harbor. Roll your ride into the lineup!'
       ),
       rewardText: activeSpecsForMap
         ? tx(
@@ -283,8 +283,8 @@ export function LahtiMapHub() {
       if (activeCar.fuel < 2) {
         useGameStore.setState({
           toastMessage: tx(
-            'Tankki / akku on tyhjä! Käy ensin Möysän Essolla tankkaamassa tai lataamassa.',
-            'Tank / battery is empty! Visit Möysän Esso to refuel or recharge first.'
+            'Tankki / akku on tyhjä! Käy ensin Möysän PREssolla tankkaamassa tai lataamassa.',
+            'Tank / battery is empty! Visit Möysän PREsso to refuel or recharge first.'
           ),
         });
         return;
@@ -376,8 +376,8 @@ export function LahtiMapHub() {
     },
     {
       id: 'moysa',
-      name: 'Möysän Esso',
-      shortName: 'Möysän Esso',
+      name: 'Möysän PREsso',
+      shortName: 'Möysän PREsso',
       x: 545,
       y: 340,
       accent: '#10b981',

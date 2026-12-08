@@ -236,8 +236,8 @@ export const GRILLIKAHVILA_GOSSIP: Array<{ speaker: string; text: string }> = [
     text: '”Lauantain kisoissa kannattaa pitää Kuskin Fokus korkealla — kunnon lihapiirakka ja kahvi ennen vetoja tekee ihmeitä reaktioajalle.”',
   },
   {
-    speaker: 'Saab-kerhon Make',
-    text: '”Ahtialan High-End -halliin tuotiin kuulemma F40 LM ja Pro Stock -Camaro. Hinta on miljoonia, mutta onpahan tavoitetta!”',
+    speaker: 'Saapas-kerhon Make',
+    text: '”Ahtialan High-End -halliin tuotiin kuulemma F40 LM ja Pro Stock -Kamaaro. Hinta on miljoonia, mutta onpahan tavoitetta!”',
   },
   {
     speaker: 'Pelikone-Tepi',
@@ -245,7 +245,7 @@ export const GRILLIKAHVILA_GOSSIP: Array<{ speaker: string; text: string }> = [
   },
   {
     speaker: 'Kuriirikuski Hessu',
-    text: '”Möysän Esson ilmoitustaululta saa hyviä kuriirikeikkoja pohjoiseen. Rovaniemen VIP-keikasta maksetaan 5 000 euroa, mutta varaa koko päivä ja tankkaa matkalla!”',
+    text: '”Möysän PREsson ilmoitustaululta saa hyviä kuriirikeikkoja pohjoiseen. Rovaniemen VIP-keikasta maksetaan 5 000 euroa, mutta varaa koko päivä ja tankkaa matkalla!”',
   },
   {
     speaker: 'Sopenkorven hitsari',
@@ -268,7 +268,7 @@ export const GRILLIKAHVILA_GOSSIP: Array<{ speaker: string; text: string }> = [
     text: '”Bensamiehet nauraa äänettömälle autolle niin kauan kunnes näkevät takavalot 60 jalan kohdalla. Muista vaan katsoa invertterin lämpöjä!”',
   },
   {
-    speaker: 'Kemppi-Kake',
+    speaker: 'Kemppiliima-Kake',
     text: '”Hitsasin taas yhen lukkoperän Sopenkorvessa. Kääntyminen parkkipaikalla kirskuu ku mikäkin, mutta viivalta lähtee molemmat pyörät tasan!”',
   },
   {
@@ -280,7 +280,7 @@ export const GRILLIKAHVILA_GOSSIP: Array<{ speaker: string; text: string }> = [
     text: '”Kevyt vauhtipyörä ja billet-alakerta maksaa hunajaa, mutta kun kone kiertää 9 000 rpm ilman että kiertokanki kurkkaa lohkosta, se on sen arvoista.”',
   },
   {
-    speaker: 'Möysän Esson vakioasiakas',
+    speaker: 'Möysän PREsson vakioasiakas',
     text: '”Päijät-Hämeen Sanomat julkaisee nykyään suoraan Top 10 -Leaderboardin ennätykset! Koko Lahti tietää heti kuka ajoi kovimman ajan.”',
   },
   {
@@ -354,7 +354,7 @@ const NEWSPAPER_STORIES: Array<{
   {
     headline: 'MUKKULAN JOBBARISSA VANHOJEN KLASSIKOIDEN KYSYNTÄ RÄJÄHTI',
     lead: '80- ja 90-luvun takavetoiset taskuraketit sekä diesel-Mersut viedään käsistä.',
-    body: 'Autokauppiaat kertovat, että erityisesti siistikuntoiset Starletit, Ladat, Saab 99 Turbot ja W124-dieselit kiinnostavat nyt nuoria virittäjiä. Halvimmissa yksilöissä on kuitenkin varauduttava ruostekorjauksiin.',
+    body: 'Autokauppiaat kertovat, että erityisesti siistikuntoiset Starletit, Ladat, Saapas 99 Turbot ja W124-dieselit kiinnostavat nyt nuoria virittäjiä. Halvimmissa yksilöissä on kuitenkin varauduttava ruostekorjauksiin.',
     photoUrl: '/scenes/mukkula_jobbari.jpg',
     photoCaption: 'Mukkulan häkkikaupassa piha täyttyi jälleen harvinaisista klassikoista.',
   },
@@ -367,7 +367,7 @@ const NEWSPAPER_STORIES: Array<{
   },
   {
     headline: 'LAUNEEN AUTOKAUPASSA UUSIEN PERUSAUTOJEN SESONKIKAMPANJA',
-    lead: 'Modernit farmarit, GTI-Golf ja täyssähköinen Kia EV6 GT vetävät yleisöä halliin.',
+    lead: 'Modernit farmarit, GTI-Golf ja täyssähköinen Kiia EV6 GT vetävät yleisöä halliin.',
     body: 'Uudet ja lähes uudet käyttöautot kiinnostavat myös harrastajia, jotka hakevat luotettavaa ja nopeaa arkiautoa moottoritien kuriirikeikoille.',
     photoUrl: '/scenes/laune.jpg',
     photoCaption: 'Launeen esittelyhallissa kiiltävät uudet ja lähes uudet perusautot.',
@@ -389,14 +389,14 @@ const NEWSPAPER_STORIES: Array<{
   {
     headline: 'MÖYSÄN ESSON ILMOITUSTAULULLA ENNÄTYSMÄÄRÄ KURIIRIKEIKKOJA',
     lead: 'Nopeille kuskeille tarjolla pikatoimituksia Helsinkiin ja pohjoiseen aina Rovaniemelle asti.',
-    body: 'Möysän Esson kahviossa käy kova kuhina aamusta iltaan. Kuriirikeikat Nelostietä pitkin vaativat koko ajopäivän, mutta hyvin pidetyllä autolla ja ripeällä kaasujalalla niistä kertyy mukava kassa auton virittämiseen.',
+    body: 'Möysän PREsson kahviossa käy kova kuhina aamusta iltaan. Kuriirikeikat Nelostietä pitkin vaativat koko ajopäivän, mutta hyvin pidetyllä autolla ja ripeällä kaasujalalla niistä kertyy mukava kassa auton virittämiseen.',
     photoUrl: '/scenes/moysa.jpg',
-    photoCaption: 'Möysän Essolla tankataan 98E5:tä, Dieseliä ja Kisabensaa kiihtyvällä tahdilla.',
+    photoCaption: 'Möysän PREssolla tankataan 98E5:tä, Dieseliä ja Kisabensaa kiihtyvällä tahdilla.',
   },
   {
     headline: 'DETAIL PUTKA AVASI OVET LAHDEN LÄNSIPUOLELLE',
     lead: 'Uusi maalauskoppi tarjoaa teippaukset, lasien tummennukset, tuning-vanteet ja ajovalopäivitykset.',
-    body: 'Autoharrastajien pitkään kaipaama erikoismaalaamo on vihdoin auki! Detail Putkassa autoa voi maalata sävysäätimillä juuri omaan makuun ja alle saa esimerkiksi klassiset BBS Mesh- tai Fuchs-vanteet.',
+    body: 'Autoharrastajien pitkään kaipaama erikoismaalaamo on vihdoin auki! Detail Putkassa autoa voi maalata sävysäätimillä juuri omaan makuun ja alle saa esimerkiksi klassiset PeePeeÄs Mesh- tai Fukssi-vanteet.',
     photoUrl: '/scenes/detail_putka.jpg',
     photoCaption: 'Detail Putkan maalauskopissa ei säästellä lakkaa eikä teippiä.',
   },
@@ -476,7 +476,7 @@ const MOTORSPORT_NEWS: MotorsportNewsItem[] = [
   },
   {
     title: 'Ilokaasun käyttö yleistynyt 4. ja 3. divisioonassa',
-    body: 'Möysän Esson NOS-täyttöasemalla raportoidaan vilkkaasta kysynnästä. Oikein ajoitettu nappi 2. ja 3. vaihteella voi kääntää tiukan lähdön voitoksi.',
+    body: 'Möysän PREsson NOS-täyttöasemalla raportoidaan vilkkaasta kysynnästä. Oikein ajoitettu nappi 2. ja 3. vaihteella voi kääntää tiukan lähdön voitoksi.',
   },
   {
     title: 'Amerikkalaiset V8-muskelit hallitsevat alaväännöllään',
@@ -515,7 +515,7 @@ const RANDOM_LOCAL_NEWS: Array<{ title: string; body: string }> = [
   },
   {
     title: 'Vesijärvestä nousi 11,4 kilon jättihauki',
-    body: 'Enonsaaren kupeesta uistellut kalastaja kertoo kalan taistelleen vastaan ”melkein yhtä kovaa kuin vanha lukkoperä-Volvo liukkaalla”.',
+    body: 'Enonsaaren kupeesta uistellut kalastaja kertoo kalan taistelleen vastaan ”melkein yhtä kovaa kuin vanha lukkoperä-Volle liukkaalla”.',
   },
   {
     title: 'Salpausselän mäkimontussa kaikuivat taas testiajot',
@@ -543,7 +543,7 @@ const RANDOM_LOCAL_NEWS: Array<{ title: string; body: string }> = [
   },
   {
     title: 'Orimattilassa järjestettiin vuoden hiljaisin puutarhakilpailu',
-    body: 'Kilpailun voitti 74-vuotias eläkeläinen, jonka pihassa kasvoi harvinainen jättikurpitsa — ja nurkassa kiiltävä vuoden 1978 Saab 99.',
+    body: 'Kilpailun voitti 74-vuotias eläkeläinen, jonka pihassa kasvoi harvinainen jättikurpitsa — ja nurkassa kiiltävä vuoden 1978 Saapas 99.',
   },
   {
     title: 'Lahden rautatieasemalla junat kulkivat poikkeuksellisen täsmällisesti',
@@ -633,7 +633,7 @@ const NAPPISPALSTA_COMPLAINTS: NappisEntry[] = [
     author: 'Rauhaa rakastava rouva',
   },
   {
-    text: 'Bensan hinta on taas noussut kahdella sentillä! Kohta pitää myydä vanha Corolla ja ostaa potkukelkka!',
+    text: 'Bensan hinta on taas noussut kahdella sentillä! Kohta pitää myydä vanha Korolla ja ostaa potkukelkka!',
     author: 'Säästäväinen vaari Nastolasta',
   },
   {
@@ -717,25 +717,25 @@ const NAPPISPALSTA_COMPLAINTS: NappisEntry[] = [
     author: 'Postin odottaja, Ahtiala',
   },
   {
-    text: 'Miksi nuo nuoret laittaa autoihin niin isot takasiivet että siinä voisi syödä pyhäpäivällisen?! Minun Lada kulki ilman siipiäkin!',
+    text: 'Miksi nuo nuoret laittaa autoihin niin isot takasiivet että siinä voisi syödä pyhäpäivällisen?! Minun Laada kulki ilman siipiäkin!',
     author: 'Aerodynamiikan vastustaja',
   },
   {
-    text: 'Kuulin että joku ajoi Nelostiellä yli kolmeasataa! Minun Corolla alkaa täristä jo kahdeksassakympissä!',
+    text: 'Kuulin että joku ajoi Nelostiellä yli kolmeasataa! Minun Korolla alkaa täristä jo kahdeksassakympissä!',
     author: 'Tarkka nopeusvahti',
   },
   {
-    text: 'Taas oli Kujalan pihalla jonoa kuin leipäjonossa 90-luvulla! Kaikki kuulemma jonottaa ”Kemppi-lukkoa” — mikä ihmeen hitsauskone se on?!',
+    text: 'Taas oli Kujalan pihalla jonoa kuin leipäjonossa 90-luvulla! Kaikki kuulemma jonottaa ”Kemppiliima-lukkoa” — mikä ihmeen hitsauskone se on?!',
     author: 'Ihmettelevä veronmaksaja',
   },
 ];
 
 const CLASSIFIED_ADS = [
   'MYYDÄÄN: Vanha peltipakosarja ladon perältä, en tiedä mihin käy. Hae pois Hollolasta!',
-  'OSTETAAN: Ehjä 5-vaihteinen laatikko takaveto-Toyotaan. Maksu käteisellä Möysän Essolla.',
+  'OSTETAAN: Ehjä 5-vaihteinen laatikko takaveto-Toyotaan. Maksu käteisellä Möysän PREssolla.',
   'VAIHDETAAN: Kaksi sarjaa käytettyjä kesäkumeja hyvään lihapiirakkaan ja kahviin.',
   'PALVELUT: Detail Putka maalaa, teippaa, tummentaa lasit ja vaihtaa vanteet samana päivänä!',
-  'ETSITÄÄN: Nopeaa kuriiria Nelostien pohjoisreitille. Kysy lisätietoja Möysän Esson ilmoitustaululta.',
+  'ETSITÄÄN: Nopeaa kuriiria Nelostien pohjoisreitille. Kysy lisätietoja Möysän PREsson ilmoitustaululta.',
   'MYYDÄÄN: Kotitekoinen ahtopainemittari, näyttää aina vähintään 1,5 bar. Hinta 15 €.',
   'OSTETAAN: Kaikki kadonneet 10 mm hylsyt Päijät-Hämeen alueelta. Maksan hyvän hinnan!',
   'MYYDÄÄN: Lähes uusi Wunderbaum (Mänty), tuoksuu vielä ainakin juhannukseen. 2 €.',
@@ -760,7 +760,7 @@ export const GRILLIKAHVILA_GOSSIP_EN: Array<{ speaker: string; text: string }> =
   },
   {
     speaker: 'Merc-Jari (W124)',
-    text: '“Bolt a 7mm diesel pump and a Holset onto a diesel and the whole Highway E75 disappears in black smoke! Just don’t put petrol in the wrong tank…”',
+    text: '“Bolt a 7mm diesel pump and a Holsetti onto a diesel and the whole Highway E75 disappears in black smoke! Just don’t put petrol in the wrong tank…”',
   },
   {
     speaker: 'Local Old-Timer',
@@ -771,8 +771,8 @@ export const GRILLIKAHVILA_GOSSIP_EN: Array<{ speaker: string; text: string }> =
     text: '“Before Saturday’s races, keep your Driver Focus high — a proper meat pie and coffee before your runs works wonders for your reaction time.”',
   },
   {
-    speaker: 'Saab Club Make',
-    text: '“Word is Ahtiala High-End just got an F40 LM and a Pro Stock Camaro. Costs millions, but it gives you something to aim for!”',
+    speaker: 'Saapas Club Make',
+    text: '“Word is Ahtiala High-End just got an F40 LM and a Pro Stock Kamaaro. Costs millions, but it gives you something to aim for!”',
   },
   {
     speaker: 'Kukonkoivu Night Watchman',
@@ -783,7 +783,7 @@ export const GRILLIKAHVILA_GOSSIP_EN: Array<{ speaker: string; text: string }> =
     text: '“Petrolheads laugh at a silent car until they see your taillights at the 60-foot mark. Just keep an eye on inverter temps!”',
   },
   {
-    speaker: 'Kemppi-Kake',
+    speaker: 'Kemppiliima-Kake',
     text: '“Welded another differential in Sopenkorpi today. Parking lots sound awful, but both rear tires hook dead even off the line!”',
   },
   {
@@ -818,7 +818,7 @@ const NEWSPAPER_STORIES_EN = [
 const MOTORSPORT_NEWS_EN: MotorsportNewsItem[] = [
   {
     title: 'Nitrous oxide use surging in Divisions 3 and 4',
-    body: 'Möysän Esso’s NOS refill station reports record demand. A well-timed shot in 2nd and 3rd gear can turn a close race into a decisive victory.',
+    body: 'Möysän PREsso’s NOS refill station reports record demand. A well-timed shot in 2nd and 3rd gear can turn a close race into a decisive victory.',
   },
   {
     title: 'Electric drag cars shock veterans on the 60-foot clock',
@@ -830,7 +830,7 @@ const MOTORSPORT_NEWS_EN: MotorsportNewsItem[] = [
   },
   {
     title: 'DIY differential welding booms in Sopenkorpi garages',
-    body: 'More budget racers are opting for welded Kemppi diffs to get both rear tires hooking on a shoestring budget.',
+    body: 'More budget racers are opting for welded Kemppiliima diffs to get both rear tires hooking on a shoestring budget.',
   },
 ];
 
@@ -848,7 +848,7 @@ const RANDOM_LOCAL_NEWS_EN: MotorsportNewsItem[] = [
     body: 'From pristine 1960s American muscle to gleaming Japanese coupes, enthusiasts packed the Vesijärvi waterfront until sunset.',
   },
   {
-    title: 'Möysän Esso meat pies voted best roadside fuel in Päijät-Häme',
+    title: 'Möysän PREsso meat pies voted best roadside fuel in Päijät-Häme',
     body: 'Truckers and drag racers alike agreed: nothing beats a hot meat pie with two sausages and mustard before a long drive north.',
   },
 ];
@@ -875,7 +875,7 @@ const NAPPISPALSTA_COMPLAINTS_EN: NappisEntry[] = [
     author: 'Laundry Owner, Möysä',
   },
   {
-    text: 'Why do young people bolt rear wings so huge onto their cars you could serve Sunday dinner on them?! My Lada ran fine without wings!',
+    text: 'Why do young people bolt rear wings so huge onto their cars you could serve Sunday dinner on them?! My Laada ran fine without wings!',
     author: 'Anti-Aerodynamics',
   },
   {
@@ -890,10 +890,10 @@ const NAPPISPALSTA_COMPLAINTS_EN: NappisEntry[] = [
 
 const CLASSIFIED_ADS_EN = [
   'FOR SALE: Old tubular exhaust header from the back of a barn, no idea what it fits. Pick up in Hollola!',
-  'WANTED: Intact 5-speed gearbox for a RWD Toyota. Cash payment at Möysän Esso.',
+  'WANTED: Intact 5-speed gearbox for a RWD Tojota. Cash payment at Möysän PREsso.',
   'TRADE: Two sets of used summer tires for a good meat pie and a cup of coffee.',
   'SERVICES: Detail Putka — paint jobs, vinyl wraps, window tints, and custom rims all in one day!',
-  'WANTED: Fast courier driver for the Highway E75 northern route. Check the Möysän Esso noticeboard.',
+  'WANTED: Fast courier driver for the Highway E75 northern route. Check the Möysän PREsso noticeboard.',
   'FOR SALE: Homemade boost gauge, always reads at least 1.5 bar. Price 15 €.',
   'WANTED: All lost 10 mm sockets in the Päijät-Häme area. Paying top euro!',
   'FOR SALE: Used drag slicks, tread left for “at least one more launch”. No refunds!',
@@ -976,7 +976,7 @@ export function getDailyNewspaper(
           }
         : {
             title: `VOITTOTILASTON KUNINGAS: ${topWins.driverNickname} jo ${topWins.wins} voittoa!`,
-            body: `${topWins.driverNickname} ja ${topWins.carName} dominoivat Päijät-Hämeen voittotilastoa uskomattomalla ${topWins.wins} voiton putkella. Möysän Esson kahvipöydissä ei enää uskalleta lyödä vetoa vastaan.`,
+            body: `${topWins.driverNickname} ja ${topWins.carName} dominoivat Päijät-Hämeen voittotilastoa uskomattomalla ${topWins.wins} voiton putkella. Möysän PREsson kahvipöydissä ei enää uskalleta lyödä vetoa vastaan.`,
           }
     );
   }
@@ -1016,8 +1016,8 @@ export function getDailyNewspaper(
         : `${daysUntil} päivän päästä`;
 
   const weatherLabelEn: Record<string, string> = {
-    sunny_dry: 'Sunny & Warm — Dry high-grip asphalt',
-    sunny: 'Sunny & Warm — Dry high-grip asphalt',
+    sunny_dry: 'Sunnari & Warm — Dry high-grip asphalt',
+    sunny: 'Sunnari & Warm — Dry high-grip asphalt',
     cool_evening: 'Cool Evening — Dense air (+3% power), cooler tarmac',
     windy_damp: 'Windy & Damp — Slippery surface, reduced traction',
     heatwave: 'Summer Heatwave — Sticky hot tarmac, higher engine heat',
@@ -1046,7 +1046,7 @@ export function getDailyNewspaper(
     localEventText: isEn
       ? 'Check the Summer Calendar for upcoming discounts, car meets, and special race days around Lahti.'
       : (options?.nextEventDesc ??
-        'Paikalliset autoharrastajat kokoontuvat iltaisin Vesijärven satamaan ja Möysän Essolle.'),
+        'Paikalliset autoharrastajat kokoontuvat iltaisin Vesijärven satamaan ja Möysän PREssolle.'),
     motorsportNews: [m1, m2],
     randomNews: [n1, n2],
     nappisEntries,

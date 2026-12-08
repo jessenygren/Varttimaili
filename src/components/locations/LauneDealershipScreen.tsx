@@ -119,9 +119,9 @@ const DEALERSHIP_CONFIG: Record<
     accentColor: '#a855f7',
     sceneImage: '/scenes/ahtiala_highend.jpg',
     bannerNoteFi:
-      'Lahden kovin erikoisliike: Koenigsegg, Ferrari F40, GT3/DTM Racing -versiot sekä Pro Mod & Top Fuel -dragsterit.',
+      'Lahden kovin erikoisliike: Köniksekki, Verrari F40, GT3/DTM Racing -versiot sekä Pro Mod & Top Fuel -dragsterit.',
     bannerNoteEn:
-      "Lahti's premier exotic showroom: Koenigsegg, Ferrari F40, GT3/DTM Racing editions, plus Pro Mod & Top Fuel dragsters.",
+      "Lahti's premier exotic showroom: Köniksekki, Verrari F40, GT3/DTM Racing editions, plus Pro Mod & Top Fuel dragsters.",
   },
 };
 

@@ -325,7 +325,7 @@ export function HelpGuideModal() {
                   </p>
                 </div>
                 <div className="comic-panel p-3">
-                  <strong className="text-emerald-400">⛽ Möysän Esso</strong>
+                  <strong className="text-emerald-400">⛽ Möysän PREsso</strong>
                   <p className="mt-0.5 text-xs text-slate-300">
                     Fill up 98E5, E85, Diesel or Nitromethane, refill NOS bottles, pick up courier
                     jobs and sponsors, or work a <strong>Shift</strong> for quick cash!
@@ -417,7 +417,7 @@ export function HelpGuideModal() {
                 </p>
               </div>
               <div className="comic-panel p-3">
-                <strong className="text-emerald-400">⛽ Möysän Esso</strong>
+                <strong className="text-emerald-400">⛽ Möysän PREsso</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
                   Tankkaa 98E5, E85, Diesel tai Nitrometaani, täytä NOS-pullo, nappaa
                   kuriirikeikat ja sponsorisopimukset tai tee <strong>Iltavuoro (+100 €)</strong>!
@@ -568,7 +568,7 @@ export function HelpGuideModal() {
                       in season races!
                     </li>
                     <li>
-                      <strong>Möysän Esso Cheap Fuel (-35%):</strong> Discounted petrol, E85,
+                      <strong>Möysän PREsso Cheap Fuel (-35%):</strong> Discounted petrol, E85,
                       Diesel, Nitro &amp; NOS!
                     </li>
                   </ul>
@@ -610,7 +610,7 @@ export function HelpGuideModal() {
                     kausikisoista!
                   </li>
                   <li>
-                    <strong>Möysän Esson Halpa Bensa (-35 %):</strong> Bensa, E85, Diesel, Nitro ja
+                    <strong>Möysän PREsson Halpa Bensa (-35 %):</strong> Bensa, E85, Diesel, Nitro ja
                     NOS halvalla!
                   </li>
                 </ul>
@@ -639,17 +639,17 @@ export function HelpGuideModal() {
                     )}
                   </li>
                   <li>
-                    <strong>🎨 {tx('Anime-estetiikan suuruudistus:', 'Full Anime Visual Overhaul:')}</strong>{' '}
+                    <strong>🎨 {tx('Visuaalinen uudistus & tarkemmat automallit:', 'Visual Overhaul & Precision Car Models:')}</strong>{' '}
                     {tx(
-                      'Cel-shaded anime-väritys ja terävät kiillot automalleihin (ylä- ja sivumallit, diagonaaliset ikkunakiillot, sliksit, takasiivet, ahtimet, ruoste), anime-taustat (mm. uusi Sopenkorven talli ja Kukonkoivun iltasuora), pelikortit, BTi-kalenteri sekä Vesijärven heijastukset ja vuorokaudenajan valaistus kartalla.',
-                      'Initial D / Wangan Midnight cel-shaded car rendering (diagonal windshield shine, wide slicks, rear wings, hood scoops, rust), anime location scenes (including new Sopenkorpi garage & Kukonkoivu twilight straight), anime-framed playing cards & calendar, plus Vesijärvi shimmer and time-of-day map lighting.'
+                      'Tarkemmat ylä- ja sivumallit autoille (sliksit, takasiivet, ahtimet, ruoste, uudet teippaukset ja vanteet), uudistetut karttaheijastukset sekä vuorokaudenajan valaistus.',
+                      'Upgraded top-down and side-view car rendering (wide slicks, rear wings, hood scoops, rust, custom wraps & rims), plus Vesijärvi shimmer and time-of-day map lighting.'
                     )}
                   </li>
                   <li>
-                    <strong>🔥 {tx('VFX, Sää & Suomi-core puhekuplat:', 'Anime VFX, Weather & Suomi-core Speech Bubbles:')}</strong>{' '}
+                    <strong>🔥 {tx('VFX, Sää & Vastustajien puhekuplat:', 'VFX, Weather & Rival Speech Bubbles:')}</strong>{' '}
                     {tx(
-                      'Anime-vauhtiviivat (speed lines) kovassa vauhdissa ja NOSilla, terävämmät siniset NOS- ja pakoputkiliekit, märän kelin lätäköt ja viistot anime-sadepisarat, säädettävä kameran tärinä sekä vastustajien Suomi-core manga-puhekuplat kisojen aikana!',
-                      'Anime speed lines at high speed & NOS, crisp blue NOS & backfire flames, wet puddles & slanted anime rain streaks, toggleable screen shake, and Suomi-core manga rival speech bubbles during drag races!'
+                      'Vauhtiviivat kovassa vauhdissa ja NOSilla, terävämmät siniset NOS- ja pakoputkiliekit, märän kelin lätäköt ja sadepisarat, säädettävä kameran tärinä sekä vastustajien puhekuplat kisojen aikana!',
+                      'Speed lines at high speed & NOS, crisp blue NOS & backfire flames, wet puddles & rain streaks, toggleable screen shake, and rival speech bubbles during drag races!'
                     )}
                   </li>
                   <li>

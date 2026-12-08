@@ -32,7 +32,7 @@ export const DIFF_PARTS: DiffOption[] = [
   },
   {
     id: 'kemppi_weld',
-    name: 'Kemppi-lukkoperä (Hitsilukko)',
+    name: 'Kemppiliima-lukkoperä (Hitsilukko)',
     price: 85, // Welding wire & electrodes material cost
     desc: 'Itse omassa tallissa hitsattu 100 % lukkoperä! Kova lähtöpito pikkurahalla, mutta kuluu nopeammin eikä kestä äärettömiä tehoja (kesto 580 Nm).',
     gripBonus: 0.14,
@@ -53,7 +53,7 @@ export const DIFF_PARTS: DiffOption[] = [
   },
   {
     id: 'torsen',
-    name: 'Torsen-lukkoperä (Helical LSD)',
+    name: 'Torsseni-lukkoperä (Helical LSD)',
     price: 3400,
     desc: 'Huoltovapaa rataslukko koville katu- ja kilpatehoille (kesto 1 550 Nm).',
     gripBonus: 0.21,
@@ -62,7 +62,7 @@ export const DIFF_PARTS: DiffOption[] = [
   },
   {
     id: 'race_spool',
-    name: 'Vahvistettu kisaperä / Ford 9" Spool',
+    name: 'Vahvistettu kisaperä / Voorti 9" Spool',
     price: 8200,
     desc: 'Täysiverinen kiihdytysperä kromimolybdeenivetoakseleilla — kestää jopa 3 800 Nm!',
     gripBonus: 0.28,
@@ -168,7 +168,7 @@ export const ENGINE_SUB_MOD_CATALOG: {
     },
     {
       id: 'fmic_pro',
-      name: 'Garrett Bar-and-Plate Pro Cooleri',
+      name: 'Barretti Bar-and-Plate Pro Cooleri',
       price: 1950,
       desc: 'Massiivinen virtaus ja kova jäähdytysteho (+9 % hv, +14 luotettavuus).',
       hpMult: 1.09,
@@ -189,7 +189,7 @@ export const ENGINE_SUB_MOD_CATALOG: {
     { id: 'stock', name: 'Vakio polttoainejärjestelmä', price: 0, desc: 'Vakiopumppu ja suuttimet.' },
     {
       id: 'high_flow_pump',
-      name: 'Walbro 450 LPH -pumppu & säädin',
+      name: 'Valpro 450 LPH -pumppu & säädin',
       price: 490,
       desc: 'Riittävä bensansyöttö katuvirityksille (+5 % hv, +6 luotettavuus).',
       hpMult: 1.05,
@@ -219,7 +219,7 @@ export const ENGINE_SUB_MOD_CATALOG: {
     { id: 'stock', name: 'Vakio alakerta', price: 0, desc: 'Valumännät ja vakioveivit.' },
     {
       id: 'forged_pistons',
-      name: 'Wiseco Takomännät & ARP-pultit',
+      name: 'Viseko Takomännät & AaÄrPee-pultit',
       price: 2200,
       desc: 'Kestää kovat ahtopaineet (+5 % hv, +18 luotettavuus).',
       hpMult: 1.05,
@@ -478,7 +478,7 @@ export const OIL_GRADES: Record<OilGradeId, OilGradeInfo> = {
 };
 
 export const CERAMIC_TREATMENT = {
-  name: 'Kera-X1 / RVS-Suoja Pro (Keraaminen käsittely)',
+  name: 'Kera-X1 / ÄrVeeÄs-Suoja Pro (Keraaminen käsittely)',
   priceEngine: 290,
   priceGearbox: 220,
   priceDiff: 180,

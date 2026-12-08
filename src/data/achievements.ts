@@ -155,7 +155,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'courier_done',
-    title: 'Esson pikakuriiri',
+    title: 'PREsson pikakuriiri',
     description: 'Toimita kuriirikeikka perille Nelostien kaupunkiin.',
     category: 'motari',
     icon: '📦',
@@ -343,7 +343,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: 'ceramic_pro',
     title: 'Keraaminen suoja',
-    description: 'Lisää Kera-X1 / RVS-Suoja Pro -käsittely moottoriin, laatikkoon tai perään.',
+    description: 'Lisää Kera-X1 / ÄrVeeÄs-Suoja Pro -käsittely moottoriin, laatikkoon tai perään.',
     category: 'talli',
     icon: '✨',
   },

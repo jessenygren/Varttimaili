@@ -166,11 +166,11 @@ export const KILPIAINEN_RUMORS: string[] = [
   'Pena kertoi grillillä, että Kujalan koneistamon lohkon poraus ja takomännät kestävät yli 1.8 barin ahdot ilman konerikkoa.',
   'Sopenkorven pojat huomasivat, että lyhyempi perävälitys (isompi luku) parantaa 60-jalkaisen aikaa, mutta huippunopeus voi loppua kesken 402 metrillä!',
   'Viileinä iltoina Vesivehmaalla ilma on tiheää ja turbokoneet heräävät paremmin — muista silti lämmittää renkaat kuminpoltolla.',
-  'Möysän Esson E85-kisabensa tuo paitsi lisätehoa, myös suojaa konetta nakutukselta kovilla ahdoilla.',
+  'Möysän PREsson E85-kisabensa tuo paitsi lisätehoa, myös suojaa konetta nakutukselta kovilla ahdoilla.',
   'Joku oli kuullut Launeen parkkiksella, että 4-tuuman suoraputki ei pelkästään pauku komeasti, vaan tuo isoilla koneilla reilusti ylätehoa.',
   'Muista laskea rengaspaineita tallin säädöistä (esim. 16–20 PSI) kun ajat slikseillä — lähtöpito paranee heti!',
   'Jos vaihdelaatikon kunto laskee alle 35 %, älä vedä täysillä ahdoilla tai rattaat lentävät kiitotielle.',
   'Saunominen Kilpiäisissä ennen kisaa rauhoittaa hermot ja helpottaa täydellisen vaihtokohdan ajoitusta.',
   'Varaslähtö (punainen valo) hylkää vedon heti. Odota kolmannen keltaisen jälkeen vihreää — tai ennakoi millisekunnit tarkasti!',
-  'Top Fuel -dragsteri ei suostu edes täyteen vetoon ilman Nitrometaania Möysän Essolta.',
+  'Top Fuel -dragsteri ei suostu edes täyteen vetoon ilman Nitrometaania Möysän PREssolta.',
 ];
