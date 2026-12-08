@@ -580,10 +580,90 @@ const SAFE_TEMPLATE_RULES: Array<[RegExp, string]> = [
   [/^Saapuu Pv (\d+) \((\d+) pv\)$/i, 'Arrives Day $1 ($2d)'],
 ];
 
+/** Complete English translations for all Finnish NPC rival nicknames (inside quotes) */
+const NPC_NICKNAME_MAP: Record<string, string> = {
+  // From rivalGenerator.ts & divisions.ts
+  Ahdin: 'Supercharger',
+  Kardaani: 'Driveshaft',
+  Rajoitin: 'Rev Limiter',
+  Sliksi: 'Slicks',
+  Bensa: 'Petrol',
+  Turbo: 'Turbo',
+  Sora: 'Gravel',
+  Nitro: 'Nitro',
+  Blower: 'Blower',
+  Kaasari: 'Carburetor',
+  Paine: 'Boost',
+  Liekit: 'Flames',
+  Kytkin: 'Clutch',
+  Mäntä: 'Piston',
+  Nokka: 'Camshaft',
+  Välitys: 'Gear Ratio',
+  Suoraputki: 'Straight Pipe',
+  Kumi: 'Rubber',
+  Savu: 'Smoke',
+  Jyrä: 'Steamroller',
+  Salama: 'Lightning',
+  Kuitu: 'Carbon',
+  Mylly: 'Powerplant',
+  Hemi: 'Hemi',
+  Vauhti: 'Speed',
+  Öljypohja: 'Oilpan',
+  Kuningas: 'The King',
+  Lento: 'Low Flight',
+  Kansipahvi: 'Head Gasket',
+  Nippuside: 'Ziptie',
+  Rälläkkä: 'Angle Grinder',
+  Sivuluisu: 'Sideways',
+  Hitsauslanka: 'Welding Wire',
+  Karvanoppa: 'Fuzzy Dice',
+  Hajukuusi: 'Air Freshener',
+  Jousisaha: 'Cut Springs',
+  Katsastusmies: 'Inspector',
+  Öljyvuoto: 'Oil Leak',
+  Kytkinpommi: 'Clutch Kick',
+  Sähköteippi: 'Electrical Tape',
+  Jakohihna: 'Timing Belt',
+  Syyläri: 'Radiator',
+  Bensalenkkari: 'Gearhead',
+  Käsijarru: 'Handbrake',
+  Tuplakaasari: 'Twin Carb',
+  Tunkki: 'Floor Jack',
+  Hinausköysi: 'Tow Rope',
+  Mopopoika: 'Moped Kid',
+  Lohkolämmitin: 'Block Heater',
+  Ruostesuoja: 'Undercoat',
+  Peltiseppä: 'Bodyworker',
+  Säätöpultti: 'Camber Bolt',
+  Katalysaattori: 'Cat Delete',
+  Ryyppy: 'Choke',
+  Matalalento: 'Low Flyer',
+  Kromi: 'Chrome',
+  Ahtopaine: 'Boost Pressure',
+  Sivuposki: 'Fender',
+  Mutteri: 'Lug Nut',
+  Pässinpää: 'Stubborn',
+  Kierrekorkki: 'Screw Cap',
+  Lattiamatto: 'Floor Mat',
+  Kymppimilli: '10mm Socket',
+  Vaihdekeppi: 'Shifter',
+  Takaveto: 'RWD',
+  'Taka-akseli': 'Rear Axle',
+  Pulttipyssy: 'Impact Gun',
+  Pajavasara: 'Sledgehammer',
+  Pääsuutin: 'Main Jet',
+  Kipinä: 'Spark',
+  Kärjetön: 'Electronic Ignition',
+  Kevytperä: 'Light Rear',
+  Kuminkäry: 'Tire Smoke',
+  Välijäähdytin: 'Intercooler',
+  Tötterö: 'Cone Filter',
+};
+
 const translationCache = new Map<string, string>();
 
 /**
- * Cleanly translate exact UI phrases & safe structured labels into natural English.
+ * Cleanly translate exact UI phrases, safe structured labels, and NPC quoted nicknames into natural English.
  * Never performs destructive word-by-word replacement!
  */
 export function translateToRallyEnglish(raw: string): string {
@@ -598,6 +678,24 @@ export function translateToRallyEnglish(raw: string): string {
 
   const leadingWs = raw.match(/^\s*/)?.[0] ?? '';
   const trailingWs = raw.match(/\s*$/)?.[0] ?? '';
+
+  // 0. Translate quoted NPC rival nicknames (e.g. Markku "Käsijarru" Kärkkäinen -> Markku "Handbrake" Kärkkäinen)
+  if (trimmed.includes('"')) {
+    let nicknameChanged = false;
+    const withNick = trimmed.replace(/"([^"]+)"/g, (full, nick: string) => {
+      const mapped = NPC_NICKNAME_MAP[nick];
+      if (mapped && mapped !== nick) {
+        nicknameChanged = true;
+        return `"${mapped}"`;
+      }
+      return full;
+    });
+    if (nicknameChanged) {
+      const out = leadingWs + withNick + trailingWs;
+      translationCache.set(raw, out);
+      return out;
+    }
+  }
 
   // 1. Exact phrase lookup
   if (EXACT_PHRASES[trimmed]) {
