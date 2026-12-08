@@ -1,19 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Beer,
   Calendar,
-  Car,
   CloudRain,
-  Cog,
-  Flag,
   Flame,
-  Fuel,
-  Home,
   Maximize2,
   Moon,
   Sparkles,
   Sun,
-  Wrench,
   X,
   ZoomIn,
   ZoomOut,
@@ -425,43 +418,6 @@ export function LahtiMapHub() {
     },
   ];
 
-  const getLocationIcon = (id: Exclude<LocationId, 'map' | 'netti'>) => {
-    switch (id) {
-      case 'vesivehmaa':
-      case 'kukonkoivu':
-        return <Flag className="h-4 w-4" aria-hidden="true" />;
-      case 'e75':
-        return (
-          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" fill="#facc15" stroke="#dc2626" strokeWidth="3" />
-            <text
-              x="12"
-              y="15.2"
-              textAnchor="middle"
-              fontFamily="sans-serif"
-              fontSize="8.5"
-              fontWeight="900"
-              fill="#020617"
-            >
-              120
-            </text>
-          </svg>
-        );
-      case 'kilpiainen':
-        return <Beer className="h-4 w-4" aria-hidden="true" />;
-      case 'moysa':
-        return <Fuel className="h-4 w-4" aria-hidden="true" />;
-      case 'sopenkorpi':
-        return <Wrench className="h-4 w-4" aria-hidden="true" />;
-      case 'laune':
-        return <Car className="h-4 w-4" aria-hidden="true" />;
-      case 'kujala':
-        return <Cog className="h-4 w-4" aria-hidden="true" />;
-      case 'liipola':
-        return <Home className="h-4 w-4" aria-hidden="true" />;
-    }
-  };
-
   // Sparse outer forest trees (calm at 1x)
   const outerTrees = [
     [345, 70], [525, 78], [690, 125], [725, 195],
@@ -636,13 +592,14 @@ export function LahtiMapHub() {
       <div className="comic-card relative flex-1 overflow-hidden bg-[#2b6b3f]">
         <svg
           viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
+          preserveAspectRatio="xMidYMid slice"
           onWheel={handleWheel}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onPointerLeave={handlePointerUp}
-          className={`h-full min-h-[380px] w-full select-none touch-none object-cover sm:min-h-[490px] ${
+          className={`h-full min-h-[460px] w-full select-none touch-none sm:min-h-[560px] ${
             zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''
           }`}
           role="img"
@@ -1466,41 +1423,6 @@ export function LahtiMapHub() {
           </div>
         </div>
       </div>
-
-      {/* Mobile Snap-Scrolling Location Ribbon / Desktop Quick-Tap Grid */}
-      <nav
-        aria-label={tx('Pikavalikko kohteisiin', 'Quick travel destinations')}
-        className="flex snap-x snap-proximity gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:gap-1.5 sm:overflow-visible sm:pb-0"
-      >
-        {pins.map((pin) => {
-          const highlight =
-            (noCarYet && pin.id === 'mukkula') ||
-            (!noCarYet && !drivingBanAlcohol && pin.id === 'vesivehmaa');
-          return (
-            <button
-              key={pin.id}
-              type="button"
-              onClick={() => handleOpenLocation(pin.id)}
-              className={`comic-btn flex min-h-[46px] shrink-0 snap-start items-center gap-2 rounded-xl px-3 py-1.5 text-left sm:min-w-0 sm:shrink sm:px-2.5 ${
-                highlight
-                  ? 'bg-amber-400 text-slate-950'
-                  : 'bg-[#1c2333] text-slate-100 hover:bg-[#252e42]'
-              }`}
-            >
-              <span
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-slate-950"
-                style={{
-                  backgroundColor: highlight ? '#0f172a' : pin.accent,
-                  color: highlight ? '#fbbf24' : '#020617',
-                }}
-              >
-                {getLocationIcon(pin.id)}
-              </span>
-              <span className="whitespace-nowrap text-xs font-black sm:truncate">{pin.shortName}</span>
-            </button>
-          );
-        })}
-      </nav>
 
       {/* Native <dialog> Modal for Clickable Map Events */}
       <dialog
