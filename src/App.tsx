@@ -7,6 +7,7 @@ import { HelpGuideModal } from './components/HelpGuideModal';
 import { LahtiMapHub } from './components/LahtiMapHub';
 import { LeaderboardModal } from './components/LeaderboardModal';
 import { MorningWakeupModal } from './components/MorningWakeupModal';
+import { SeoManager } from './components/SeoManager';
 import { SettingsModal } from './components/SettingsModal';
 import { SmsNotificationModal } from './components/SmsNotificationModal';
 import { TitleSplashScreen } from './components/TitleSplashScreen';
@@ -94,6 +95,7 @@ export default function App() {
   if (titleScreenVisible && !hasCreatedCharacter) {
     return (
       <>
+        <SeoManager />
         <DomTranslator />
         <TitleSplashScreen onStart={dismissTitleScreen} />
         <SettingsModal />
@@ -105,6 +107,7 @@ export default function App() {
   if (activeRace) {
     return (
       <>
+        <SeoManager />
         <DomTranslator />
         <DragRaceCanvas setup={activeRace} />
       </>
@@ -115,6 +118,7 @@ export default function App() {
   if (currentLocation === 'e75') {
     return (
       <>
+        <SeoManager />
         <DomTranslator />
         <E75HighwayCanvas />
       </>
@@ -123,6 +127,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#0b0f17] text-slate-100">
+      <SeoManager />
       <DomTranslator />
       <TopStatusBar />
 

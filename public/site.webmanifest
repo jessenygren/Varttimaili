@@ -1,0 +1,21 @@
+{
+  "name": "VARTTIMAILI – Kiihdytysajopeli (402 m Drag Racing)",
+  "short_name": "VARTTIMAILI",
+  "description": "Ilmainen suomalainen 402 metrin kiihdytysajopeli (drag racing) selaimessa. Yli 270 autoa, syvällinen viritys, dynopenkki, Vesivehmaan kiihdytyskilpailut ja Kukonkoivun 32 kuskin turnaukset.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141824",
+  "theme_color": "#141824",
+  "lang": "fi",
+  "categories": ["games", "racing", "simulation"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

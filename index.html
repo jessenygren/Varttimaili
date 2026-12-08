@@ -3,31 +3,210 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="referrer" content="no-referrer" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+
+    <title>VARTTIMAILI – Kiihdytysajopeli | Ilmainen Drag Racing -selainpeli (402 m)</title>
     <meta
       name="description"
-      content="VARTTIMAILI - Lahden katuautokulttuurista ammentava kiihdytysajopeli. Osta ja viritä autoja, elä katuautounelmaa ja raivaa tiesi voittajaksi varttimaililla."
+      content="Pelaa VARTTIMAILI-kiihdytysajopeliä ilmaiseksi selaimessa! Osta ja viritä yli 270 autoa, testaa dynossa, kilpaile 402 m varttimaililla Vesivehmaalla ja Kukonkoivun 32 kuskin drag racing -turnauksessa."
     />
-    <meta property="og:title" content="VARTTIMAILI - Kiihdytysajopeli" />
+    <meta
+      name="keywords"
+      content="kiihdytysajopeli, kiihdytyskilpailut, kiihdytysajo, varttimaili, 402m, drag racing, drag racing peli, ilmainen autopeli, selainpeli, autojen virityspeli, quarter mile drag racing game, free browser drag racing, car tuning game, Vesivehmaa, Lahti, Top Fuel, Pro Mod, JDM tuning"
+    />
+    <meta name="author" content="VARTTIMAILI" />
+    <meta name="application-name" content="VARTTIMAILI" />
+
+    <!-- Language Alternates -->
+    <link rel="alternate" hreflang="fi" href="/?lang=fi" />
+    <link rel="alternate" hreflang="en" href="/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="/" />
+
+    <!-- Icons & PWA Web Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:site_name" content="VARTTIMAILI – Kiihdytysajopeli" />
+    <meta
+      property="og:title"
+      content="VARTTIMAILI – Kiihdytysajopeli | Ilmainen Drag Racing -selainpeli (402 m)"
+    />
     <meta
       property="og:description"
-      content="VARTTIMAILI - Lahden katuautokulttuurista ammentava kiihdytysajopeli. Osta ja viritä autoja, elä katuautounelmaa ja raivaa tiesi voittajaksi varttimaililla."
+      content="Osta ja viritä yli 270 autoa, testaa dynossa ja aja 402 metrin kiihdytyskilpailuja Vesivehmaalla! Ilmainen suomalainen drag racing -selainpeli (Suomi & English)."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fi_FI" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:image" content="/scenes/vesivehmaa.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta
+      property="og:image:alt"
+      content="VARTTIMAILI – 402 metrin kiihdytysajopeli Vesivehmaan lentokentällä"
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="VARTTIMAILI – Kiihdytysajopeli | Drag Racing (402 m)"
+    />
+    <meta
+      name="twitter:description"
+      content="Ilmainen 402 m kiihdytysajopeli selaimessa! 270+ autoa, moottoriswapit, dyno, E75-motari ja 32 kuskin drag racing -turnaukset."
+    />
+    <meta name="twitter:image" content="/scenes/vesivehmaa.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="VARTTIMAILI – Kiihdytysajopeli ja drag racing -rata"
+    />
+
     <meta name="theme-color" content="#141824" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Bangers&family=Rubik:ital,wght@0,500;0,700;0,900;1,700&display=swap"
       rel="stylesheet"
     />
-    <title>VARTTIMAILI - Kiihdytysajopeli</title>
+
+    <!-- Structured Data: VideoGame & WebApplication (Finnish + English) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "name": "VARTTIMAILI – Kiihdytysajopeli",
+            "alternateName": [
+              "Varttimaili",
+              "Varttimaili Drag Racing",
+              "Quarter Mile Drag Racing Browser Game"
+            ],
+            "description": "Lahden katuautokulttuurista ammentava ilmainen 402 metrin kiihdytysajopeli (drag racing) selaimessa. Osta ja viritä yli 270 autoa, tee moottoriswappeja, säädä ahtopaineet ja välitykset dynossa, ja nouse 5. divisioonasta Top Fuel -huipulle.",
+            "genre": [
+              "Drag Racing",
+              "Racing",
+              "Car Tuning",
+              "Simulation",
+              "Kiihdytysajopeli"
+            ],
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Web Browser, Windows, macOS, Linux, Android, iOS",
+            "gamePlatform": ["Web Browser", "Desktop", "Mobile Web"],
+            "playMode": "SinglePlayer",
+            "inLanguage": ["fi", "en"],
+            "isAccessibleForFree": true,
+            "image": "/scenes/vesivehmaa.jpg",
+            "screenshot": [
+              "/scenes/vesivehmaa.jpg",
+              "/scenes/sopenkorpi.jpg",
+              "/scenes/kujala.jpg",
+              "/scenes/kukonkoivu.jpg"
+            ],
+            "keywords": "kiihdytysajopeli, kiihdytyskilpailut, varttimaili, drag racing, 402m, quarter mile, car tuning, selainpeli, autopeli",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "EUR",
+              "availability": "https://schema.org/InStock"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Mikä on VARTTIMAILI-kiihdytysajopeli?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "VARTTIMAILI on ilmainen suomalainen 402 metrin kiihdytysajopeli (drag racing) selaimessa. Peli sijoittuu Lahden katuautokulttuuriin, ja siinä on yli 270 ostettavaa ja viritettävää autoa, Vesivehmaan lentokentän kiihdytyskilpailut, Kukonkoivun 32 kuskin pudotusturnaukset, dynopenkki sekä moottoritie E75."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Miten 402 metrin kiihdytyskilpailu (varttimaili) pelataan?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Lämmitä renkaat burnoutilla oikeaan lämpötilaan, rullaa lähtöviivalle, reagoi joulukuusen vihreään valoon ja vaihda vaihteet täydellisellä kierrosalueella. Voit säätää ahtopaineita, vaihdevälityksiä, rengaspaineita ja käyttää ilokaasua (NOS)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Onko VARTTIMAILI ilmainen ja toimiiko se puhelimella sekä tietokoneella?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Kyllä! VARTTIMAILI on täysin ilmainen selainpeli, joka toimii suoraan ilman latauksia tietokoneella ja mobiililaitteilla. Pelissä on myös pilvitallennus palautusavaimella sekä globaalit Top 10 -ennätyslistat."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What is VARTTIMAILI Drag Racing and can I play it in English?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "VARTTIMAILI is a free browser-based 1/4 mile (402 m) drag racing and car tuning game featuring 270+ cars, engine swaps, dyno tuning, 5 championship divisions, 32-driver knockout brackets, and full English and Finnish language support."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#141824] text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950">
-    <div id="root"></div>
+    <div id="root">
+      <!-- Semantic crawler-friendly initial overview (seamlessly replaced when React mounts) -->
+      <main
+        style="max-width:860px;margin:0 auto;padding:32px 20px;font-family:Rubik,system-ui,sans-serif;line-height:1.6;"
+      >
+        <h1 style="font-size:2.2rem;font-weight:900;color:#fbbf24;margin-bottom:8px;">
+          VARTTIMAILI – Kiihdytysajopeli (402 m Drag Racing)
+        </h1>
+        <p style="font-size:1.05rem;color:#cbd5e1;margin-bottom:20px;">
+          Lahden katuautokulttuurista ammentava ilmainen kiihdytysajopeli selaimessa. Osta ja viritä
+          yli 270 klassikkoa, katuautoa, superautoa ja Top Fuel -dragsteria, säädä tekniikka
+          Sopenkorven tallin dynopenkissä ja kilpaile 402 metrin varttimaililla Vesivehmaan
+          lentokentällä sekä Kukonkoivun 32 kuljettajan pudotusturnauksissa!
+        </p>
+        <section style="margin-bottom:20px;">
+          <h2 style="font-size:1.3rem;font-weight:800;color:#38bdf8;margin-bottom:8px;">
+            Kiihdytyskilpailut, autojen viritys &amp; pelin ominaisuudet
+          </h2>
+          <ul style="color:#cbd5e1;padding-left:20px;">
+            <li><strong>402 m kiihdytyskilpailut (1/4 mile):</strong> Burnout-lämmitys, joulukuusen lähtövalot, reaktioaika, 1/8-maili, loppunopeus ja tarkka aikakortti (Time Slip).</li>
+            <li><strong>Yli 270 autoa &amp; moottoriswapit:</strong> 1950–2020-luvun klassikot, JDM-ikonit, jenkkimuskelit, sähköautot (EV), Pro Mod ja Top Fuel -dragsterit.</li>
+            <li><strong>Syvällinen viritys &amp; dyno:</strong> Turbot, mekaaniset ahtimet, ilokaasu (NOS), E85 &amp; nitrometaani, vaihdevälitykset, rengaspaineet ja Detail Putka -maalaamo.</li>
+            <li><strong>Verkkoselain &amp; ulkomaan tuonti:</strong> Osta käytettyjä autoja ja harvinaisia viritysosia kotimaan ja ulkomaan kauppapaikoilta (JDM-Parts.jp, PeakDragUSA, AutobahnTuning.de).</li>
+            <li><strong>Nelostie E75 &amp; Top 10 -ennätykset:</strong> Testaa huippunopeuksia moottoritiellä ja kilpaile globaaleilla Top 10 -tuloslistoilla.</li>
+          </ul>
+        </section>
+        <section>
+          <h2 style="font-size:1.3rem;font-weight:800;color:#38bdf8;margin-bottom:8px;">
+            Free Quarter Mile Drag Racing Browser Game (English &amp; Finnish)
+          </h2>
+          <p style="color:#cbd5e1;">
+            Build, tune, and race over 270 street cars, classics, JDM legends, muscle cars, EVs,
+            and Top Fuel dragsters in VARTTIMAILI — a free online 1/4 mile drag racing simulator
+            playable directly in your browser on desktop and mobile.
+          </p>
+        </section>
+        <noscript>
+          <p style="margin-top:20px;padding:12px;border:2px solid #f59e0b;border-radius:10px;color:#fde68a;">
+            VARTTIMAILI-kiihdytysajopeli vaatii JavaScriptin toimiakseen. Ota JavaScript käyttöön
+            selaimen asetuksista pelataksesi.
+          </p>
+        </noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
