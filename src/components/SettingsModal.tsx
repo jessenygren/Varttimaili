@@ -58,7 +58,7 @@ export function SettingsModal() {
               <Globe className="h-4 w-4" />
               <span>{t('languageLabel')}</span>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2" data-no-translate="true">
               <button
                 type="button"
                 onClick={() => {

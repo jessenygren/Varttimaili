@@ -29,6 +29,7 @@ import { SeasonSummaryModal } from './components/race/SeasonSummaryModal';
 import { TimeSlipModal } from './components/race/TimeSlipModal';
 import { audioEngine } from './engine/audioEngine';
 import { getOrCreateRecoveryKey, uploadCurrentSaveToCloud } from './data/cloudSave';
+import { DomTranslator } from './i18n/DomTranslator';
 import { useGameStore } from './store/useGameStore';
 
 export default function App() {
@@ -89,21 +90,38 @@ export default function App() {
 
   // Cinematic VARTTIMAILI Title Screen when starting a new game / career
   if (titleScreenVisible && !hasCreatedCharacter) {
-    return <TitleSplashScreen onStart={dismissTitleScreen} />;
+    return (
+      <>
+        <DomTranslator />
+        <TitleSplashScreen onStart={dismissTitleScreen} />
+        <SettingsModal />
+      </>
+    );
   }
 
   // Fullscreen Canvas drag race when activeRace is set
   if (activeRace) {
-    return <DragRaceCanvas setup={activeRace} />;
+    return (
+      <>
+        <DomTranslator />
+        <DragRaceCanvas setup={activeRace} />
+      </>
+    );
   }
 
   // Fullscreen Canvas E75 Motorway top-speed test
   if (currentLocation === 'e75') {
-    return <E75HighwayCanvas />;
+    return (
+      <>
+        <DomTranslator />
+        <E75HighwayCanvas />
+      </>
+    );
   }
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#0b0f17] text-slate-100">
+      <DomTranslator />
       <TopStatusBar />
 
       <main className="flex flex-1 flex-col">
