@@ -1008,7 +1008,7 @@ export function NettiScreen() {
                 {tx('#10mm-hylsy', '#10mm-socket')}
               </span>
               <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-black text-slate-800 shadow-sm">
-                {tx('#kemppiperä', '#welded-diff')}
+                {tx('#hitsiperä', '#welded-diff')}
               </span>
               <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-black text-slate-800 shadow-sm">
                 {tx('#halpa-ahdin', '#cheap-turbo')}

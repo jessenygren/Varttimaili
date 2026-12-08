@@ -146,13 +146,13 @@ function PokerCardContent({ card, compact = false }: { card: PokerCard; compact?
           ) : card.rank === 12 ? (
             <img
               src="/cards/card_queen.jpg"
-              alt={tx('Kuningatar — Avobemari', 'Queen — BMW Convertible')}
+              alt={tx('Kuningatar — Avobemari', 'Queen — Bemari Convertible')}
               className="h-full w-full object-cover object-center"
             />
           ) : (
             <img
               src="/cards/card_jack.jpg"
-              alt={tx('Jätkä — Mazda MX-5', 'Jack — Mazda MX-5')}
+              alt={tx('Jätkä — Matsa Mäksä5', 'Jack — Matsa Mäksä5')}
               className="h-full w-full object-cover object-center"
             />
           )}

@@ -478,13 +478,13 @@ export function LiipolaHomeScreen() {
               {lang === 'en' ? (
                 <>
                   Published <strong>once a week on Mondays</strong>! Always includes a valuable perk
-                  (such as a -25% Kujala coupon, free full tank at Esso, a special challenge, or
+                  (such as a -25% Kujala coupon, free full tank at Möysän PREsso, a special challenge, or
                   Pro Focus).
                 </>
               ) : (
                 <>
                   Ilmestyy <strong>kerran viikossa maanantaisin</strong>! Sisältää aina arvokkaan
-                  edun (esim. Kujalan -25 % kuponki, ilmainen täystankkaus Essolla, erikoishaaste tai
+                  edun (esim. Kujalan -25 % kuponki, ilmainen täystankkaus PREssolla, erikoishaaste tai
                   Pro-fokus).
                 </>
               )}

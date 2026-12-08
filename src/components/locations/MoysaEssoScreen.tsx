@@ -413,12 +413,12 @@ export function MoysaEssoScreen() {
             <p className="mt-1 text-xs text-slate-200">
               {lang === 'en' ? (
                 <>
-                  Out of cash or blew an engine? Pull a shift in the Esso service bay — earn instant
+                  Out of cash or blew an engine? Pull a shift in the PREsso service bay — earn instant
                   pay (uses 1 day). You’ll never get soft-locked!
                 </>
               ) : (
                 <>
-                  Kassa tyhjä tai kone pamahti? Auta Esson huoltohallissa iltavuoro — tienaat heti{' '}
+                  Kassa tyhjä tai kone pamahti? Auta PREsson huoltohallissa iltavuoro — tienaat heti{' '}
                   <strong className="text-emerald-400">+100 €</strong> (kuluttaa 1 päivän). Et jää
                   koskaan jumiin!
                 </>

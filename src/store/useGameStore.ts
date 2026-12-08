@@ -49,6 +49,7 @@ import {
 import { GARAGE_TIERS, getGarageTier, KILPIAINEN_RUMORS, rollWeather, SPONSORS } from '../data/world';
 import { audioEngine } from '../engine/audioEngine';
 import { triggerUiFx } from '../engine/uiFx';
+import { sanitizeParodyText } from '../utils/parodySanitizer';
 import {
   ActiveSponsor,
   AiRival,
@@ -4466,12 +4467,51 @@ export const useGameStore = create<GameState>()(
           leaderboardOptIn: Boolean(persisted.leaderboardOptIn),
           rivals:
             Array.isArray(persisted.rivals) && persisted.rivals.length > 0
-              ? persisted.rivals
+              ? persisted.rivals.map((r) => ({
+                  ...r,
+                  carName: r.carModelId ? getCarModel(r.carModelId).name : sanitizeParodyText(r.carName),
+                  tagline: sanitizeParodyText(r.tagline),
+                }))
               : currentState.rivals,
+          marketplaceListings: Array.isArray(persisted.marketplaceListings)
+            ? persisted.marketplaceListings.map((l) => ({
+                ...l,
+                title: sanitizeParodyText(l.title),
+                description: sanitizeParodyText(l.description),
+              }))
+            : currentState.marketplaceListings,
+          rotiListings: Array.isArray(persisted.rotiListings)
+            ? persisted.rotiListings.map((l) => ({
+                ...l,
+                title: sanitizeParodyText(l.title),
+                description: sanitizeParodyText(l.description),
+              }))
+            : currentState.rotiListings,
+          verkkoautoListings: Array.isArray(persisted.verkkoautoListings)
+            ? persisted.verkkoautoListings.map((u) => ({
+                ...u,
+                description: sanitizeParodyText(u.description),
+              }))
+            : currentState.verkkoautoListings,
+          activeSideBet: persisted.activeSideBet
+            ? {
+                ...persisted.activeSideBet,
+                carName: sanitizeParodyText(persisted.activeSideBet.carName),
+              }
+            : null,
           pendingDeliveries: Array.isArray(persisted.pendingDeliveries)
-            ? persisted.pendingDeliveries
+            ? persisted.pendingDeliveries.map((d) => ({
+                ...d,
+                shopName: sanitizeParodyText(d.shopName),
+                itemName: sanitizeParodyText(d.itemName),
+              }))
             : [],
-          playerListings: Array.isArray(persisted.playerListings) ? persisted.playerListings : [],
+          playerListings: Array.isArray(persisted.playerListings)
+            ? persisted.playerListings.map((p) => ({
+                ...p,
+                title: sanitizeParodyText(p.title),
+              }))
+            : [],
           lastCruisingDay:
             typeof persisted.lastCruisingDay === 'number' ? persisted.lastCruisingDay : 0,
           lastCoffeeDay:

@@ -383,7 +383,7 @@ export function HelpGuideModal() {
                 <strong className="text-pink-400">🎨 Detail Putka</strong>
                 <p className="mt-0.5 text-xs text-slate-300">
                   Automaalaamo ja ulkonäköpaja kartan vasemmassa laidassa! HSL-maalaus, 9
-                  tuning-vannetta (BBS Mesh, Fuchs, Cragar ym.), teippaukset, lasien tummennukset
+                  tuning-vannetta (PeePeeÄs Mesh, Fukssi, Krakari ym.), teippaukset, lasien tummennukset
                   ja ajovalot (Xenon, LED, Kusivalot) live-esikatselulla.
                 </p>
               </div>
@@ -708,7 +708,7 @@ export function HelpGuideModal() {
                   </li>
                   <li>
                     <strong>⚙️ Vaihdelaatikkouudistus &amp; vaihtokäyrä:</strong> Perävälitys
-                    säädettävissä nyt 2.20 : 1 asti (korjaa Powerglide-huippunopeusbugin!),
+                    säädettävissä nyt 2.20 : 1 asti (korjaa Voimaliuku-huippunopeusbugin!),
                     virityslaatikoissa yksilölliset vaihdevälitykset + visuaalinen vaihtokäyrä sekä
                     Kujalan Shift Kit, laatikon ja perän vahvistuskoneistukset.
                   </li>
@@ -734,7 +734,7 @@ export function HelpGuideModal() {
                     <strong>💎 Talous, Näyttävyys &amp; 6 Superharvinaisuutta:</strong> Cruisingin
                     palkkiot skaalautuvat auton Näyttävyys-mittarin (0–100) mukaan, ulkomaille
                     lisättiin 6 huippuharvinaista keräilyautoa, pelikoneiden maksimivoitto nousi
-                    10 000 €:oon, Esson Tuplavuoro maksaa 300 € (Fokus 0 %), kaikki syöminen/juominen
+                    10 000 €:oon, PREsson Tuplavuoro maksaa 300 € (Fokus 0 %), kaikki syöminen/juominen
                     vie 1 aikajakson ja BTi-kalenteri avautuu automaattisesti viikoittain.
                   </li>
                 </ul>
@@ -763,8 +763,8 @@ export function HelpGuideModal() {
                   </li>
                   <li>
                     <strong>Detail Putka (Uusi kauppa kartalla):</strong> Oma automaalaamo ja
-                    ulkonäköpaja (uusi R32 Skyline -maalauskoppikuva) — HSL-väriliukusäätimet,
-                    viimeksi käytetyt maalit, 9 vannemallia (mm. BBS Mesh, Fuchs, Cragar),
+                    ulkonäköpaja (uusi Taivaslinja -maalauskoppikuva) — HSL-väriliukusäätimet,
+                    viimeksi käytetyt maalit, 9 vannemallia (mm. PeePeeÄs Mesh, Fukssi, Krakari),
                     teippaukset, lasien tummennukset ja ajovalot (Xenon, LED, Kusivalot)
                     esikatseluineen.
                   </li>
@@ -794,7 +794,7 @@ export function HelpGuideModal() {
                   <li>
                     <strong>Talouden, osien &amp; korjaamon täystasapainotus:</strong> Katutason
                     osat edullisempia ja oikeat kisaosat arvokkaampia, alkupelin palkinnot ja
-                    sponsorit maltillisempia ja loppupelin suuremmat, Esson iltavuoro 100 €,
+                    sponsorit maltillisempia ja loppupelin suuremmat, PREsson iltavuoro 100 €,
                     kuriirikeikat max 5 000 € (koko päivä), korjaamoajat 1–14 pv vian mukaan, osien
                     asennus tallissa ilmaista ajallisesti.
                   </li>

@@ -367,7 +367,7 @@ const NEWSPAPER_STORIES: Array<{
   },
   {
     headline: 'LAUNEEN AUTOKAUPASSA UUSIEN PERUSAUTOJEN SESONKIKAMPANJA',
-    lead: 'Modernit farmarit, GTI-Golf ja täyssähköinen Kiia EeVee6 GT vetävät yleisöä halliin.',
+    lead: 'Modernit farmarit, GTI-Rolf ja täyssähköinen Kiia EeVee6 GT vetävät yleisöä halliin.',
     body: 'Uudet ja lähes uudet käyttöautot kiinnostavat myös harrastajia, jotka hakevat luotettavaa ja nopeaa arkiautoa moottoritien kuriirikeikoille.',
     photoUrl: '/scenes/laune.jpg',
     photoCaption: 'Launeen esittelyhallissa kiiltävät uudet ja lähes uudet perusautot.',
