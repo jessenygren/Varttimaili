@@ -4,19 +4,24 @@ import {
   BookOpen,
   Calendar,
   Car,
+  Clock,
   Cloud,
   Cog,
   Coffee,
+  Dices,
   Flag,
   Flame,
   Fuel,
   Globe,
   Grid2x2,
   Home,
+  ListChecks,
   Map,
   Moon,
+  Newspaper,
   Palette,
   Settings,
+  Spade,
   Sparkles,
   Trophy,
   User,
@@ -55,6 +60,9 @@ export function MobileGameNavDock() {
   const setGuideOpen = useGameStore((s) => s.setGuideOpen);
   const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
   const setProfileOpen = useGameStore((s) => s.setProfileOpen);
+  const openGrillikahvilaActivity = useGameStore((s) => s.openGrillikahvilaActivity);
+  const openTodoList = useGameStore((s) => s.openTodoList);
+  const passTimePeriod = useGameStore((s) => s.passTimePeriod);
   const sleepNextDay = useGameStore((s) => s.sleepNextDay);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const muted = useGameStore((s) => s.muted);
@@ -180,16 +188,16 @@ export function MobileGameNavDock() {
         aria-label={tx('Päävalikko', 'Main Navigation')}
         className="game-dock-bar fixed inset-x-0 bottom-0 z-40"
       >
-        <div className="mx-auto grid max-w-2xl grid-cols-5 items-end gap-1 px-2 pt-1.5">
+        <div className="mx-auto grid max-w-3xl grid-cols-5 items-end gap-1.5 px-2.5 pt-1.5 sm:gap-2.5 sm:px-4 sm:pt-2">
           {/* 1. Map */}
           <button
             type="button"
             onClick={() => go('map')}
             aria-current={currentLocation === 'map' ? 'page' : undefined}
-            className={`game-dock-btn ${currentLocation === 'map' ? 'is-active' : ''}`}
+            className={`game-dock-btn sm:min-h-[60px] ${currentLocation === 'map' ? 'is-active' : ''}`}
           >
-            <span className="relative flex h-6 w-6 items-center justify-center">
-              <Map className="h-5 w-5" aria-hidden="true" />
+            <span className="relative flex h-6 w-6 items-center justify-center sm:h-7 sm:w-7">
+              <Map className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
               {mapBadge && (
                 <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 animate-ping rounded-full bg-pink-500" />
               )}
@@ -197,7 +205,7 @@ export function MobileGameNavDock() {
                 <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border border-slate-950 bg-pink-500" />
               )}
             </span>
-            <span className="truncate text-[10px] font-black tracking-wide">
+            <span className="truncate text-[10px] font-black tracking-wide sm:text-xs">
               {tx('Kartta', 'Map')}
             </span>
           </button>
@@ -207,17 +215,17 @@ export function MobileGameNavDock() {
             type="button"
             onClick={() => go('sopenkorpi')}
             aria-current={currentLocation === 'sopenkorpi' ? 'page' : undefined}
-            className={`game-dock-btn ${currentLocation === 'sopenkorpi' ? 'is-active' : ''}`}
+            className={`game-dock-btn sm:min-h-[60px] ${currentLocation === 'sopenkorpi' ? 'is-active' : ''}`}
           >
-            <span className="relative flex h-6 w-6 items-center justify-center">
-              <Wrench className="h-5 w-5" aria-hidden="true" />
+            <span className="relative flex h-6 w-6 items-center justify-center sm:h-7 sm:w-7">
+              <Wrench className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
               {garageBadgeCount > 0 && (
                 <span className="absolute -right-2.5 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full border border-slate-950 bg-emerald-400 px-1 text-[9px] font-black text-slate-950">
                   +{garageBadgeCount}
                 </span>
               )}
             </span>
-            <span className="truncate text-[10px] font-black tracking-wide">
+            <span className="truncate text-[10px] font-black tracking-wide sm:text-xs">
               {tx('Talli', 'Garage')}
             </span>
           </button>
@@ -228,15 +236,17 @@ export function MobileGameNavDock() {
               type="button"
               onClick={handleHeroRaceTap}
               aria-current={heroConfig.active ? 'page' : undefined}
-              className={`game-hero-race-btn group -mt-5 flex h-[60px] w-full max-w-[92px] flex-col items-center justify-center rounded-2xl border-[3px] border-slate-950 bg-gradient-to-b ${heroConfig.gradient} px-2 text-slate-950 shadow-[0_5px_0_#020617,0_0_22px_rgba(251,191,36,0.35)] ${
+              className={`game-hero-race-btn group -mt-5 flex h-[62px] w-full max-w-[96px] flex-col items-center justify-center rounded-2xl border-[3px] border-slate-950 bg-gradient-to-b ${heroConfig.gradient} px-2 text-slate-950 shadow-[0_5px_0_#020617,0_0_24px_rgba(251,191,36,0.38)] sm:-mt-6 sm:h-[72px] sm:max-w-[124px] ${
                 heroConfig.active ? 'ring-2 ring-white' : ''
               }`}
             >
-              <HeroIcon className="h-5 w-5 stroke-[2.75] drop-shadow-sm" aria-hidden="true" />
-              <span className="font-comic text-base leading-none tracking-wider">
+              <HeroIcon className="h-5 w-5 stroke-[2.75] drop-shadow-sm sm:h-6 sm:w-6" aria-hidden="true" />
+              <span className="font-comic text-base leading-none tracking-wider sm:text-xl">
                 {heroConfig.label}
               </span>
-              <span className="text-[9px] font-black uppercase opacity-80">{heroConfig.sub}</span>
+              <span className="text-[9px] font-black uppercase opacity-80 sm:text-[10px]">
+                {heroConfig.sub}
+              </span>
             </button>
           </div>
 
@@ -245,17 +255,17 @@ export function MobileGameNavDock() {
             type="button"
             onClick={() => go('kujala')}
             aria-current={currentLocation === 'kujala' ? 'page' : undefined}
-            className={`game-dock-btn ${currentLocation === 'kujala' ? 'is-active' : ''}`}
+            className={`game-dock-btn sm:min-h-[60px] ${currentLocation === 'kujala' ? 'is-active' : ''}`}
           >
-            <span className="relative flex h-6 w-6 items-center justify-center">
-              <Cog className="h-5 w-5" aria-hidden="true" />
+            <span className="relative flex h-6 w-6 items-center justify-center sm:h-7 sm:w-7">
+              <Cog className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
               {brokenReason && (
                 <span className="absolute -right-1.5 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-slate-950 bg-red-500 text-[9px] font-black text-white">
                   !
                 </span>
               )}
             </span>
-            <span className="truncate text-[10px] font-black tracking-wide">
+            <span className="truncate text-[10px] font-black tracking-wide sm:text-xs">
               {tx('Viritys', 'Tuning')}
             </span>
           </button>
@@ -270,17 +280,17 @@ export function MobileGameNavDock() {
             }}
             aria-expanded={sheetOpen}
             aria-controls={sheetId}
-            className={`game-dock-btn ${sheetOpen ? 'is-active' : ''}`}
+            className={`game-dock-btn sm:min-h-[60px] ${sheetOpen ? 'is-active' : ''}`}
           >
-            <span className="relative flex h-6 w-6 items-center justify-center">
-              <Grid2x2 className="h-5 w-5" aria-hidden="true" />
+            <span className="relative flex h-6 w-6 items-center justify-center sm:h-7 sm:w-7">
+              <Grid2x2 className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
               {moreBadgeCount > 0 && (
                 <span className="absolute -right-2 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full border border-slate-950 bg-cyan-400 px-1 text-[9px] font-black text-slate-950">
                   {moreBadgeCount}
                 </span>
               )}
             </span>
-            <span className="truncate text-[10px] font-black tracking-wide">
+            <span className="truncate text-[10px] font-black tracking-wide sm:text-xs">
               {tx('Valikko', 'Menu')}
             </span>
           </button>
@@ -314,7 +324,7 @@ export function MobileGameNavDock() {
                 </span>
                 <div>
                   <h2 className="font-comic text-xl leading-none tracking-wider text-amber-300">
-                    {tx('LAHTI PIKAVALIKKO', 'LAHTI COMMAND MENU')}
+                    {tx('PIKAVALIKKO', 'QUICK MENU')}
                   </h2>
                   <p className="text-[11px] font-bold text-slate-400">
                     {playerNickname || playerName} • {tx(`Päivä ${day}`, `Day ${day}`)}
@@ -335,6 +345,68 @@ export function MobileGameNavDock() {
 
           {/* Scrollable Tile Sections */}
           <div className="flex-1 space-y-4 overflow-y-auto px-4 pb-6 pt-3 safe-bottom">
+            {/* Section 0: Activities (Newspaper, Ruplapotti, SokeriPokeri, To-Do) */}
+            <section>
+              <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-fuchsia-400">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                {tx('Aktiviteetit', 'Activities')}
+              </h3>
+              <div className="grid grid-cols-2 gap-2">
+                <SheetTile
+                  label={tx('Sanomalehti', 'Newspaper')}
+                  sub="Päijät-Hämeen Sanomat"
+                  icon={<Newspaper className="h-5 w-5" />}
+                  accent="#e2e8f0"
+                  active={false}
+                  onClick={() => {
+                    triggerHaptic(10);
+                    audioEngine.playUiClick('pin');
+                    setSheetOpen(false);
+                    openGrillikahvilaActivity('newspaper');
+                  }}
+                />
+                <SheetTile
+                  label="Ruplapotti"
+                  sub={tx('5 linjan hedelmäpeli', '5-Line Slot Machine')}
+                  icon={<Dices className="h-5 w-5" />}
+                  accent="#f59e0b"
+                  active={false}
+                  onClick={() => {
+                    triggerHaptic(10);
+                    audioEngine.playUiClick('pin');
+                    setSheetOpen(false);
+                    openGrillikahvilaActivity('ruplapotti');
+                  }}
+                />
+                <SheetTile
+                  label="SokeriPokeri"
+                  sub={tx('Klassinen videopokeri', 'Classic Video Poker')}
+                  icon={<Spade className="h-5 w-5" />}
+                  accent="#38bdf8"
+                  active={false}
+                  onClick={() => {
+                    triggerHaptic(10);
+                    audioEngine.playUiClick('pin');
+                    setSheetOpen(false);
+                    openGrillikahvilaActivity('sokeripokeri');
+                  }}
+                />
+                <SheetTile
+                  label={tx('To-Do -lista', 'To-Do List')}
+                  sub={tx('Saavutukset & haasteet', 'Achievements & Goals')}
+                  icon={<ListChecks className="h-5 w-5" />}
+                  accent="#34d399"
+                  active={false}
+                  onClick={() => {
+                    triggerHaptic(10);
+                    audioEngine.playUiClick('pin');
+                    setSheetOpen(false);
+                    openTodoList();
+                  }}
+                />
+              </div>
+            </section>
+
             {/* Section 1: Racing & Tracks */}
             <section>
               <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-amber-400">
@@ -525,19 +597,34 @@ export function MobileGameNavDock() {
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic(14);
-                  setSheetOpen(false);
-                  sleepNextDay();
-                }}
-                className="comic-btn mt-2.5 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2 text-xs font-black text-white hover:from-indigo-500 hover:to-purple-500"
-              >
-                <Moon className="h-4 w-4" aria-hidden="true" />
-                <span>{tx('Nuku seuraavaan aamuun (+15 % Fokus)', 'Sleep Until Morning (+15% Focus)')}</span>
-                <Cloud className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-              </button>
+              <div className="mt-2.5 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(12);
+                    audioEngine.playUiClick('button');
+                    setSheetOpen(false);
+                    passTimePeriod();
+                  }}
+                  className="comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-2 text-xs font-black text-slate-950 hover:from-amber-400 hover:to-orange-400"
+                >
+                  <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{tx('Kahvitauko (+1 jakso)', 'Pass Time (+1 period)')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(14);
+                    setSheetOpen(false);
+                    sleepNextDay();
+                  }}
+                  className="comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-3 py-2 text-xs font-black text-white hover:from-indigo-500 hover:to-purple-500"
+                >
+                  <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{tx('Nuku aamuun (+15 %)', 'Sleep (+15% Focus)')}</span>
+                  <Cloud className="hidden h-3.5 w-3.5 opacity-70 sm:inline" aria-hidden="true" />
+                </button>
+              </div>
             </section>
           </div>
         </div>

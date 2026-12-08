@@ -391,6 +391,7 @@ export interface OwnedCar {
   bestEt: number | null;
   bestTrapKmh: number | null;
   bestTopSpeedKmh?: number | null;
+  totalDistanceKm?: number; // Player-driven distance tracked for Leaderboards
   racesRun: number;
   wins?: number;
   losses?: number;

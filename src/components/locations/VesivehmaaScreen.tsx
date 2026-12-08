@@ -466,9 +466,13 @@ export function VesivehmaaScreen() {
 
       {/* Race Launch Actions */}
       <div className="grid gap-3 md:grid-cols-2">
-        {/* Official Season Race with Rival Avatar & Car Art */}
-        <div className="comic-card flex flex-col justify-between bg-gradient-to-br from-[#2a1724] via-[#1c2333] to-[#1c2333] p-4">
+        {/* Official Season Race with Rival Avatar & Car Art — HIGHLIGHTED MAIN EVENT */}
+        <div className="comic-card relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-amber-500/20 via-[#2a1724] to-[#1c2333] p-4 ring-2 ring-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.22)]">
           <div>
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border-2 border-slate-950 bg-gradient-to-r from-amber-400 to-orange-500 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-950">
+              <span>★ {tx('PÄÄTAPAHTUMA — SARJAN KISAKALENTERI', 'MAIN EVENT — CHAMPIONSHIP RACE')}</span>
+              <span>{raceInSeason + 1} / {div.racesPerSeason}</span>
+            </div>
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-md border-2 border-slate-950 bg-red-500 px-2 py-0.5 text-[11px] font-black uppercase text-white">
                 <Flag className="h-3.5 w-3.5" aria-hidden="true" />

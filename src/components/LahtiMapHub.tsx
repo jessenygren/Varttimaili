@@ -2,22 +2,32 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
   CloudRain,
+  Flag,
   Flame,
+  Globe,
   Maximize2,
   Moon,
+  Palette,
   Sparkles,
   Sun,
+  Trophy,
+  Wrench,
   X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
 import { getNextUpcomingEvent } from '../data/calendar';
+import { getCarModel } from '../data/cars';
+import { DIVISIONS } from '../data/divisions';
 import { GARAGE_TIERS, getGarageTier, WEATHER_DATA } from '../data/world';
 import { audioEngine } from '../engine/audioEngine';
 import { computeCarSpecs } from '../engine/carSpecs';
+import { DATA_TRANSLATIONS_EN } from '../i18n/dataTranslationsEn';
 import { useI18n } from '../i18n/translations';
 import { getCarBrokenReason, useGameStore } from '../store/useGameStore';
 import { GarageTierId, LocationId, WeatherType } from '../types';
+import { CarClassBadge } from './CarClassBadge';
+import { CarSideArt } from './art/CarSideArt';
 
 interface MapPinConfig {
   id: Exclude<LocationId, 'map' | 'netti'>;
@@ -55,13 +65,13 @@ const PURCHASABLE_GARAGE_PINS: PurchasableGaragePin[] = [
   { id: 'jokimaa', shortLabel: 'Jokimaa', x: 192, y: 505 },
 ];
 
-const MAP_W = 800;
-const MAP_H = 600;
+const MAP_W = 860;
+const MAP_H = 680;
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 2.8;
 
 export function LahtiMapHub() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const setLocation = useGameStore((s) => s.setLocation);
   const setGarageTab = useGameStore((s) => s.setGarageTab);
   const setCalendarOpen = useGameStore((s) => s.setCalendarOpen);
@@ -69,6 +79,10 @@ export function LahtiMapHub() {
   const startStreetRace = useGameStore((s) => s.startStreetRace);
   const claimHarborCruising = useGameStore((s) => s.claimHarborCruising);
   const day = useGameStore((s) => s.day);
+  const seasonEndDay = useGameStore((s) => s.seasonEndDay);
+  const divisionIndex = useGameStore((s) => s.divisionIndex);
+  const raceInSeason = useGameStore((s) => s.raceInSeason);
+  const pendingDeliveries = useGameStore((s) => s.pendingDeliveries);
   const money = useGameStore((s) => s.money);
   const timeOfDay = useGameStore((s) => s.timeOfDay);
   const weather = useGameStore((s) => s.weather);
@@ -96,9 +110,19 @@ export function LahtiMapHub() {
     }
   }, [selectedEvent]);
 
-  // Interactive Zoom & Pan state
+  // Interactive Zoom, Pan & Two-Finger Pinch-to-Zoom state
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchRef = useRef<{
+    active: boolean;
+    startDist: number;
+    startZoom: number;
+    startPanX: number;
+    startPanY: number;
+    startMidX: number;
+    startMidY: number;
+  }>({ active: false, startDist: 0, startZoom: 1, startPanX: 0, startPanY: 0, startMidX: 0, startMidY: 0 });
   const dragRef = useRef<{
     active: boolean;
     moved: boolean;
@@ -128,11 +152,11 @@ export function LahtiMapHub() {
     setPan({ x: 0, y: 0 });
   };
 
-  // Compute SVG viewBox from zoom & pan
+  // Compute SVG viewBox from zoom & pan (centered nicely over the expanded Lahti region)
   const vbW = MAP_W / zoom;
   const vbH = MAP_H / zoom;
-  const vbX = (MAP_W - vbW) / 2 - pan.x;
-  const vbY = (MAP_H - vbH) / 2 - pan.y;
+  const vbX = (800 - vbW) / 2 - pan.x;
+  const vbY = (600 - vbH) / 2 + 10 - pan.y;
 
   // LOD (Level of Detail) thresholds
   const showMediumDetail = zoom >= 1.35;
@@ -167,14 +191,6 @@ export function LahtiMapHub() {
     cool_evening: tx('Viileä / Kostea', 'Cool / Damp'),
     windy_damp: tx('Sateinen / Märkä', 'Rainy / Wet'),
   };
-  const localizedGarageName =
-    garageTier === 'sopenkorpi'
-      ? tx('Oma Talli — Sopenkorpi', 'My Garage — Sopenkorpi')
-      : garageTier === 'saksala'
-        ? tx('Saksalan Paja', 'Saksala Workshop')
-        : garageTier === 'salpakangas'
-          ? tx('Salpakankaan Halli', 'Salpakangas Hall')
-          : tx('Jokimaan Motorsport-keskus', 'Jokimaa Motorsport Center');
 
   // Dynamic clickable Map Events (SMS-announced 1/7 chance Street Races in Lahti Center, Sunny Harbor Cruising)
   const hasStreetRaceTonight = streetRaceDay === day && streetRacesLeftToday > 0;
@@ -326,7 +342,7 @@ export function LahtiMapHub() {
     },
     {
       id: 'sopenkorpi',
-      name: localizedGarageName,
+      name: tx('Oma Talli — Sopenkorpi', 'My Garage — Sopenkorpi'),
       shortName: tx('Oma Talli', 'My Garage'),
       x: 265,
       y: 385,
@@ -431,6 +447,25 @@ export function LahtiMapHub() {
   ];
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointersRef.current.size === 2) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      pinchRef.current = {
+        active: true,
+        startDist: Math.max(10, dist),
+        startZoom: zoom,
+        startPanX: pan.x,
+        startPanY: pan.y,
+        startMidX: (pts[0].x + pts[1].x) / 2,
+        startMidY: (pts[0].y + pts[1].y) / 2,
+      };
+      dragRef.current.active = false;
+      dragRef.current.moved = true;
+      return;
+    }
+
     if (zoom <= 1) return;
     dragRef.current = {
       active: true,
@@ -443,6 +478,40 @@ export function LahtiMapHub() {
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (activePointersRef.current.has(e.pointerId)) {
+      activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    // Native two-finger pinch-to-zoom + midpoint pan
+    if (pinchRef.current.active && activePointersRef.current.size >= 2) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      const ratio = dist / pinchRef.current.startDist;
+      const nextZoom = Math.max(
+        MIN_ZOOM,
+        Math.min(MAX_ZOOM, Number((pinchRef.current.startZoom * ratio).toFixed(2)))
+      );
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nextVbW = MAP_W / nextZoom;
+      const nextVbH = MAP_H / nextZoom;
+      const scaleX = nextVbW / Math.max(1, rect.width);
+      const scaleY = nextVbH / Math.max(1, rect.height);
+      const dx = (midX - pinchRef.current.startMidX) * scaleX;
+      const dy = (midY - pinchRef.current.startMidY) * scaleY;
+      setZoom(nextZoom);
+      setPan(
+        clampPan(
+          pinchRef.current.startPanX + dx,
+          pinchRef.current.startPanY + dy,
+          nextZoom
+        )
+      );
+      dragRef.current.moved = true;
+      return;
+    }
+
     if (!dragRef.current.active) return;
     const dx = e.clientX - dragRef.current.startX;
     const dy = e.clientY - dragRef.current.startY;
@@ -461,8 +530,14 @@ export function LahtiMapHub() {
     );
   };
 
-  const handlePointerUp = () => {
-    dragRef.current.active = false;
+  const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    activePointersRef.current.delete(e.pointerId);
+    if (activePointersRef.current.size < 2) {
+      pinchRef.current.active = false;
+    }
+    if (activePointersRef.current.size === 0) {
+      dragRef.current.active = false;
+    }
   };
 
   const handleWheel = (e: React.WheelEvent<SVGSVGElement>) => {
@@ -470,6 +545,27 @@ export function LahtiMapHub() {
     const delta = e.deltaY < 0 ? 0.25 : -0.25;
     applyZoom(zoom + delta);
   };
+
+  const activeModelForMap = activeCar ? getCarModel(activeCar.modelId) : null;
+  const currentDivision = DIVISIONS[divisionIndex] ?? DIVISIONS[0];
+  const localizedDivisionName =
+    lang === 'en'
+      ? DATA_TRANSLATIONS_EN[currentDivision.name] ?? currentDivision.name
+      : currentDivision.name;
+  const daysLeftInSeason = Math.max(0, seasonEndDay - day);
+  const seasonProgressPct = Math.min(
+    100,
+    Math.round((raceInSeason / Math.max(1, currentDivision.racesPerSeason)) * 100)
+  );
+  const activeFuelPct =
+    activeCar && activeModelForMap
+      ? Math.round((activeCar.fuel / Math.max(1, activeModelForMap.fuelCapacity)) * 100)
+      : 0;
+  const activeCondPct = activeCar
+    ? Math.round(
+        (activeCar.condition.engine + activeCar.condition.gearbox + activeCar.condition.tires) / 3
+      )
+    : 100;
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-2.5 px-3 py-2.5 safe-bottom">
@@ -588,8 +684,8 @@ export function LahtiMapHub() {
         </div>
       </div>
 
-      {/* Interactive Zoomable & Pannable Cartoon SVG Map of Lahti */}
-      <div className="comic-card relative flex-1 overflow-hidden bg-[#2b6b3f]">
+      {/* Interactive Zoomable & Pannable Cartoon SVG Map of Lahti (fills available screen height cleanly) */}
+      <div className="comic-card relative min-h-[340px] w-full flex-1 overflow-hidden bg-[#2b6b3f] sm:min-h-[500px]">
         <svg
           viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
           preserveAspectRatio="xMidYMid slice"
@@ -599,7 +695,7 @@ export function LahtiMapHub() {
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onPointerLeave={handlePointerUp}
-          className={`h-full min-h-[460px] w-full select-none touch-none sm:min-h-[560px] ${
+          className={`absolute inset-0 block h-full w-full select-none touch-none ${
             zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''
           }`}
           role="img"
@@ -621,19 +717,19 @@ export function LahtiMapHub() {
             </filter>
           </defs>
 
-          {/* Lush Green Terrain */}
-          <rect width="800" height="600" fill="url(#cartoonLand)" />
+          {/* Lush Green Terrain (extended bounds for wider Lahti panorama & tall screens) */}
+          <rect x="-240" y="-200" width="1280" height="1060" fill="url(#cartoonLand)" />
 
           {/* Subtle Salpausselkä Ridge */}
           <path
-            d="M -20 385 Q 170 330 390 385 T 820 360 L 820 455 Q 580 420 390 465 T -20 445 Z"
+            d="M -220 385 Q 170 330 390 385 T 1020 360 L 1020 455 Q 580 420 390 465 T -220 445 Z"
             fill="#4ca35b"
             opacity="0.4"
           />
 
-          {/* Lake Vesijärvi (Always visible) */}
+          {/* Lake Vesijärvi (Extended north & west for panoramic view) */}
           <path
-            d="M -5 -5 L 340 -5 C 332 55 308 100 286 136 C 262 175 292 218 265 258 C 242 292 208 318 164 326 C 122 332 82 302 44 322 L -5 332 Z"
+            d="M -220 -200 L 352 -200 L 340 -5 C 332 55 308 100 286 136 C 262 175 292 218 265 258 C 242 292 208 318 164 326 C 122 332 82 302 44 322 L -220 342 Z"
             fill="url(#cartoonLake)"
             stroke="#020617"
             strokeWidth="3.5"
@@ -816,23 +912,23 @@ export function LahtiMapHub() {
           ))}
 
           {/* Main Cartoon Roads */}
-          {/* Nelostie E75 */}
+          {/* Nelostie E75 (extends seamlessly across entire panoramic canvas) */}
           <path
-            d="M 655 -10 C 640 120 620 220 595 340 C 575 430 550 515 510 610"
+            d="M 686 -240 C 668 -90 652 20 634 150 C 618 245 604 300 595 340 C 575 430 550 515 510 610 C 475 700 440 785 405 880"
             fill="none"
             stroke="#020617"
             strokeWidth="15"
             strokeLinecap="round"
           />
           <path
-            d="M 655 -10 C 640 120 620 220 595 340 C 575 430 550 515 510 610"
+            d="M 686 -240 C 668 -90 652 20 634 150 C 618 245 604 300 595 340 C 575 430 550 515 510 610 C 475 700 440 785 405 880"
             fill="none"
             stroke="#334155"
             strokeWidth="10"
             strokeLinecap="round"
           />
           <path
-            d="M 655 -10 C 640 120 620 220 595 340 C 575 430 550 515 510 610"
+            d="M 686 -240 C 668 -90 652 20 634 150 C 618 245 604 300 595 340 C 575 430 550 515 510 610 C 475 700 440 785 405 880"
             fill="none"
             stroke="#fbbf24"
             strokeWidth="2"
@@ -1373,15 +1469,70 @@ export function LahtiMapHub() {
             </g>
           ))}
 
-          {/* Dynamic Anime Time-of-Day Lighting Tint */}
+          {/* Locked Kukonkoivu Track Pin (visible on west map before Division 2 unlock) */}
+          {!kukonkoivuUnlocked && (
+            <g
+              transform={`translate(42, 372) scale(${pinScale.toFixed(3)})`}
+              onClick={() => {
+                if (!dragRef.current.moved) {
+                  audioEngine.playUiClick('pin');
+                  useGameStore.setState({
+                    toastMessage: tx(
+                      '🔒 Kukonkoivun 32 kuskin haasteturnaukset avautuvat, kun nouset 2. divisioonaan!',
+                      '🔒 Kukonkoivu 32-Driver Brackets unlock when you reach Division 2!'
+                    ),
+                  });
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label={tx('Kukonkoivu — Lukittu (2. Divisioona)', 'Kukonkoivu — Locked (Division 2)')}
+              className="cursor-pointer outline-none group"
+            >
+              <circle r="28" fill="transparent" />
+              <g filter="url(#comicShadow)" className="transition-transform duration-150 group-hover:scale-110">
+                <circle r="15" fill="#1e293b" stroke="#020617" strokeWidth="3" />
+                <circle r="11" fill="none" stroke="#f59e0b" strokeWidth="1.6" strokeDasharray="3 2" opacity="0.8" />
+                {/* Padlock icon */}
+                <rect x="-5.5" y="-1" width="11" height="8" rx="2" fill="#f59e0b" stroke="#020617" strokeWidth="1.5" />
+                <path d="M -3.5 -1 V -4.5 A 3.5 3.5 0 0 1 3.5 -4.5 V -1" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" />
+              </g>
+              <g transform="translate(0, 26)">
+                <text
+                  x="0"
+                  y="0"
+                  textAnchor="middle"
+                  fill="#e2e8f0"
+                  fontSize="10"
+                  fontWeight="900"
+                  style={{ paintOrder: 'stroke', stroke: '#020617', strokeWidth: 3.4 }}
+                >
+                  Kukonkoivu
+                </text>
+                <text
+                  x="0"
+                  y="11"
+                  textAnchor="middle"
+                  fill="#fbbf24"
+                  fontSize="8.5"
+                  fontWeight="900"
+                  style={{ paintOrder: 'stroke', stroke: '#020617', strokeWidth: 3 }}
+                >
+                  🔒 {tx('2. Divisioona', 'Division 2')}
+                </text>
+              </g>
+            </g>
+          )}
+
+          {/* Dynamic Anime Time-of-Day Lighting Tint (covers full extended panoramic canvas) */}
           {timeOfDay === 'morning' && (
-            <rect width="800" height="600" fill="#fef08a" fillOpacity="0.07" pointerEvents="none" />
+            <rect x="-240" y="-200" width="1280" height="1060" fill="#fef08a" fillOpacity="0.07" pointerEvents="none" />
           )}
           {timeOfDay === 'evening' && (
-            <rect width="800" height="600" fill="#f97316" fillOpacity="0.16" pointerEvents="none" />
+            <rect x="-240" y="-200" width="1280" height="1060" fill="#f97316" fillOpacity="0.16" pointerEvents="none" />
           )}
           {timeOfDay === 'night' && (
-            <rect width="800" height="600" fill="#0f172a" fillOpacity="0.46" pointerEvents="none" />
+            <rect x="-240" y="-200" width="1280" height="1060" fill="#0f172a" fillOpacity="0.46" pointerEvents="none" />
           )}
         </svg>
 
@@ -1420,6 +1571,201 @@ export function LahtiMapHub() {
           )}
           <div className="rounded-lg border-2 border-slate-950 bg-slate-950/90 px-1.5 py-0.5 text-center font-mono text-[10px] font-black text-amber-300">
             {zoom.toFixed(1)}x
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile-Game Lobby Dashboard below the Map (Active Ride Showcase + Season Goal) */}
+      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+        {/* Card 1: Active Ride Showcase */}
+        <div className="comic-card flex flex-col justify-between gap-2.5 p-3">
+          {activeCar && activeModelForMap && activeSpecsForMap ? (
+            <>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <CarClassBadge
+                      carClass={activeSpecsForMap.carClass}
+                      pi={activeSpecsForMap.pi}
+                      size="xs"
+                    />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                      {tx('Aktiivinen auto', 'Active Ride')}
+                    </span>
+                  </div>
+                  <h2 className="mt-0.5 truncate font-comic text-xl tracking-wide text-white">
+                    {activeModelForMap.name}
+                  </h2>
+                </div>
+                <div className="flex shrink-0 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenLocation('sopenkorpi')}
+                    className="comic-btn flex h-9 items-center gap-1 rounded-xl bg-sky-500 px-2.5 text-[11px] font-black text-slate-950 hover:bg-sky-400"
+                  >
+                    <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{tx('Talli', 'Garage')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenLocation('detailputka')}
+                    aria-label="Detail Putka"
+                    className="comic-btn flex h-9 w-9 items-center justify-center rounded-xl bg-pink-500 text-slate-950 hover:bg-pink-400"
+                  >
+                    <Palette className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              <div
+                onClick={() => handleOpenLocation('sopenkorpi')}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleOpenLocation('sopenkorpi');
+                  }
+                }}
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-slate-950 bg-gradient-to-b from-slate-800/90 to-slate-950 px-3 py-2 transition hover:border-amber-400/60"
+              >
+                <CarSideArt
+                  modelId={activeCar.modelId}
+                  color={activeCar.color}
+                  rustLevel={activeCar.rustLevel ?? 0}
+                  customWheelStyle={activeCar.customWheelStyle}
+                  customWheelColor={activeCar.customWheelColor}
+                  liveryWrap={activeCar.liveryWrap}
+                  windowTint={activeCar.windowTint}
+                  headlightType={activeCar.headlightType}
+                  className="h-12 w-28 shrink-0 sm:h-16 sm:w-40"
+                />
+                <div className="grid flex-1 grid-cols-2 gap-1.5 text-center font-mono text-[11px]">
+                  <div className="rounded-lg border border-slate-800 bg-slate-900/90 py-1">
+                    <div className="text-[9px] font-bold uppercase text-slate-400">
+                      {tx('Teho', 'Power')}
+                    </div>
+                    <div className="font-black text-amber-400">
+                      {activeSpecsForMap.hp} {tx('hv', 'hp')}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-slate-800 bg-slate-900/90 py-1">
+                    <div className="text-[9px] font-bold uppercase text-slate-400">
+                      {tx('Arvio 1/4m', 'Est. 1/4m')}
+                    </div>
+                    <div className="font-black text-sky-300">
+                      {activeSpecsForMap.estimatedEt.toFixed(2)}s
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-slate-800 bg-slate-900/90 py-1">
+                    <div className="text-[9px] font-bold uppercase text-slate-400">
+                      {activeModelForMap.engineType === 'electric'
+                        ? tx('Akku', 'Battery')
+                        : tx('Tankki', 'Fuel')}
+                    </div>
+                    <div
+                      className={`font-black ${
+                        activeFuelPct < 20 ? 'text-red-400' : 'text-emerald-400'
+                      }`}
+                    >
+                      {activeFuelPct}%
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-slate-800 bg-slate-900/90 py-1">
+                    <div className="text-[9px] font-bold uppercase text-slate-400">
+                      {tx('Kunto', 'Cond.')}
+                    </div>
+                    <div
+                      className={`font-black ${
+                        activeCondPct < 50 ? 'text-orange-400' : 'text-emerald-300'
+                      }`}
+                    >
+                      {activeCondPct}%
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center gap-2 py-4 text-center">
+              <p className="font-comic text-xl text-amber-400">
+                {tx('Hanki ensimmäinen autosi!', 'Get Your First Ride!')}
+              </p>
+              <button
+                type="button"
+                onClick={() => handleOpenLocation('mukkula')}
+                className="comic-btn min-h-[42px] rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950"
+              >
+                {tx('Mukkulan Jobbari →', 'Visit Mukkula Used Cars →')}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Card 2: Season Progress & Quick Goals */}
+        <div className="comic-card flex flex-col justify-between gap-2.5 p-3">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Trophy className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                <span className="text-xs font-black uppercase tracking-wider text-amber-300">
+                  {localizedDivisionName}
+                </span>
+              </div>
+              <span
+                className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-black ${
+                  daysLeftInSeason <= 3
+                    ? 'bg-red-600 text-white'
+                    : 'bg-purple-600/80 text-white'
+                }`}
+              >
+                {daysLeftInSeason} {tx('pv jäljellä', 'd left')}
+              </span>
+            </div>
+
+            <div className="mt-2">
+              <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-slate-300">
+                <span>{tx('Kauden lähdöt', 'Season Races')}</span>
+                <span className="font-mono font-black text-white">
+                  {raceInSeason} / {currentDivision.racesPerSeason}
+                </span>
+              </div>
+              <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-slate-950 bg-slate-900">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300"
+                  style={{ width: `${seasonProgressPct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => handleOpenLocation('vesivehmaa')}
+              className="comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 px-3 py-2 text-xs font-black text-slate-950"
+            >
+              <Flag className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {activeSideBet ? tx('Aja Haaste!', 'Race Side Bet!') : tx('Vesivehmaa 402 m', 'Vesivehmaa Strip')}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                audioEngine.playUiClick('pin');
+                setLocation('netti');
+              }}
+              className="comic-btn relative flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-cyan-400 to-sky-500 px-3 py-2 text-xs font-black text-slate-950"
+            >
+              <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {pendingDeliveries.length > 0
+                  ? tx(`Toimitukset (${pendingDeliveries.length})`, `Deliveries (${pendingDeliveries.length})`)
+                  : tx('LAHTI-NET Selain', 'LAHTI-NET Web')}
+              </span>
+            </button>
           </div>
         </div>
       </div>

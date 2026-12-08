@@ -172,6 +172,17 @@ export function LiipolaHomeScreen() {
   const setLocation = useGameStore((s) => s.setLocation);
   const setCalendarOpen = useGameStore((s) => s.setCalendarOpen);
   const setLeaderboardOpen = useGameStore((s) => s.setLeaderboardOpen);
+  const liipolaFocusTodo = useGameStore((s) => s.liipolaFocusTodo);
+  const clearLiipolaFocusTodo = useGameStore((s) => s.clearLiipolaFocusTodo);
+
+  useEffect(() => {
+    if (!liipolaFocusTodo) return;
+    const el = document.getElementById('liipola-todo-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    clearLiipolaFocusTodo();
+  }, [liipolaFocusTodo, clearLiipolaFocusTodo]);
   const leaderboardOptIn = useGameStore((s) => s.leaderboardOptIn);
   const playerNickname = useGameStore((s) => s.playerNickname);
   const eatAtHome = useGameStore((s) => s.eatAtHome);
@@ -321,22 +332,24 @@ export function LiipolaHomeScreen() {
               )}
             </p>
           </div>
-          <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <button
               type="button"
               onClick={() => setLocation('netti')}
-              className="comic-btn min-h-[46px] w-full rounded-xl bg-sky-400 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-sky-300"
+              className="comic-btn flex min-h-[46px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-sky-400 px-3.5 py-2.5 text-xs font-black text-slate-950 hover:bg-sky-300 sm:text-sm"
             >
-              {tx('Avaa tietokone & Netti →', 'Open PC & Browser →')}
+              <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{tx('Avaa selain →', 'Open Browser →')}</span>
             </button>
             <button
               type="button"
               onClick={() => setLeaderboardOpen(true)}
-              className="comic-btn flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-black text-slate-950 hover:bg-amber-300"
+              className="comic-btn flex min-h-[46px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-amber-400 px-3.5 py-2.5 text-xs font-black text-slate-950 hover:bg-amber-300 sm:text-sm"
             >
-              <span>🏆 Leaderboard Top 10</span>
+              <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Top 10</span>
               {leaderboardOptIn && playerNickname && (
-                <span className="rounded bg-slate-950/20 px-1.5 py-0.5 text-[10px]">
+                <span className="max-w-[90px] truncate rounded bg-slate-950/20 px-1.5 py-0.5 text-[10px]">
                   {playerNickname}
                 </span>
               )}
@@ -711,7 +724,7 @@ export function LiipolaHomeScreen() {
       </section>
 
       {/* 7. Kämpän To-Do -lista (Achievement-järjestelmä + Varttimaili keltamusta progress bar) */}
-      <section className="comic-card p-4">
+      <section id="liipola-todo-section" className="comic-card scroll-mt-24 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="flex items-center gap-2 font-comic text-2xl tracking-wide text-amber-400">

@@ -3,11 +3,10 @@ import {
   Beer,
   Calendar,
   Car,
-  ChevronDown,
-  ChevronUp,
   Fuel,
   Globe,
   HelpCircle,
+  ListChecks,
   Map,
   Moon,
   RotateCcw,
@@ -55,6 +54,8 @@ export function TopStatusBar() {
   const setCalendarOpen = useGameStore((s) => s.setCalendarOpen);
   const setGuideOpen = useGameStore((s) => s.setGuideOpen);
   const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
+  const openTodoList = useGameStore((s) => s.openTodoList);
+  const unlockedAchievementsCount = useGameStore((s) => s.unlockedAchievements.length);
   const { t, tx } = useI18n();
   const weather = useGameStore((s) => s.weather);
   const sleepNextDay = useGameStore((s) => s.sleepNextDay);
@@ -102,40 +103,189 @@ export function TopStatusBar() {
       <header className="sticky top-0 z-30 border-b-[3px] border-slate-950 bg-[#1b2234] shadow-[0_4px_0_#020617] safe-top">
         <div className="hazard-strip h-1 w-full lg:h-1.5" />
 
-        {/* ================= ULTRA-COMPACT MOBILE / TABLET HEADER (< lg, max 2 slim rows) ================= */}
+        {/* ================= MOBILE / TABLET GAME RESOURCE HUD (< lg) ================= */}
         <div className="lg:hidden">
-          {/* Mobile Row 1 (~34px): Logo + Money + Date + Icon-only Map/Netti + Collapse-down */}
-          <div className="flex items-center justify-between gap-1 px-2 py-1">
-            <div className="flex min-w-0 items-center gap-1.5">
+          {/* Row 1: VARTTIMAILI Logo Top-Left + Avatar + Cash + Focus | Top 10 + Date + Browser + Settings */}
+          <div className="flex items-center justify-between gap-1.5 px-2 py-1.5 sm:px-3.5 sm:py-2">
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+              {/* VARTTIMAILI Logo Plaque in Top-Left Corner */}
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playUiClick('button');
+                  setLocation('map');
+                }}
+                title={tx('Palaa Lahden kartalle', 'Back to Lahti Map')}
+                className="flex h-9 shrink-0 cursor-pointer items-center rounded-xl border-2 border-slate-950 bg-amber-400 px-2 shadow-[2px_2px_0_#020617] -rotate-1 transition hover:bg-amber-300 active:translate-y-0.5 sm:h-11 sm:px-3"
+              >
+                <span className="font-comic text-sm leading-none tracking-wider text-slate-950 sm:text-xl">
+                  VARTTIMAILI
+                </span>
+              </button>
+
+              {/* Driver Avatar Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playUiClick('button');
+                  setProfileOpen(true);
+                }}
+                aria-label={tx('Avaa kuskiprofiili', 'Open driver profile')}
+                className="relative hidden h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-slate-950 bg-slate-800 shadow-[2px_2px_0_#020617] active:scale-95 xs:flex sm:flex sm:h-11 sm:w-11"
+              >
+                <RivalAvatar
+                  archetype={playerAvatar}
+                  bg={playerAvatarBg}
+                  seed={playerName}
+                  size={38}
+                />
+                {prestigeLevel > 0 && (
+                  <span className="absolute -bottom-0.5 -right-0.5 rounded bg-fuchsia-400 px-1 text-[8px] font-black leading-tight text-slate-950">
+                    P{prestigeLevel}
+                  </span>
+                )}
+              </button>
+
+              {/* Cash Resource Pill */}
+              <div className="flex h-9 shrink-0 items-center gap-1 rounded-xl border-2 border-slate-950 bg-gradient-to-b from-emerald-400 to-emerald-500 px-2 font-mono text-[11px] font-black text-slate-950 shadow-[2px_2px_0_#020617] sm:h-11 sm:px-3 sm:text-sm">
+                <span>{money.toLocaleString('fi-FI')} €</span>
+              </div>
+
+              {/* Focus Energy Pill */}
+              <button
+                type="button"
+                onClick={() => {
+                  setClassInfoOpen(false);
+                  setMobileMenuOpen(false);
+                  setFocusInfoOpen((v) => !v);
+                }}
+                aria-label={tx('Kuskin Fokus — klikkaa lisätietoja', 'Driver Focus — tap for details')}
+                className={`flex h-9 shrink-0 items-center gap-0.5 rounded-xl border-2 border-slate-950 px-1.5 font-mono text-[11px] font-black shadow-[2px_2px_0_#020617] active:scale-95 sm:h-11 sm:px-2.5 sm:text-xs ${
+                  fiilis >= 75
+                    ? 'bg-emerald-950 text-emerald-300'
+                    : fiilis >= 45
+                      ? 'bg-slate-800 text-amber-300'
+                      : 'bg-red-950 text-red-300'
+                }`}
+              >
+                <Zap className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                <span>{fiilis}%</span>
+              </button>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              {/* Prominent Golden Top 10 Leaderboard Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playUiClick('button');
+                  setLeaderboardOpen(true);
+                }}
+                aria-label="Top 10 Leaderboard"
+                className="flex h-9 shrink-0 items-center gap-1 rounded-xl border-2 border-slate-950 bg-gradient-to-b from-amber-300 to-amber-500 px-2 text-[11px] font-black text-slate-950 shadow-[2px_2px_0_#020617] active:scale-95 sm:h-11 sm:px-3 sm:text-xs"
+              >
+                <Trophy className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                <span>Top 10</span>
+              </button>
+
+              {/* Prominent Web Browser Pill */}
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playUiClick('pin');
+                  setMobileMenuOpen(false);
+                  setLocation(currentLocation === 'netti' ? 'map' : 'netti');
+                }}
+                aria-label={tx('Avaa verkkoselain (Netti)', 'Open Web Browser')}
+                className={`relative flex h-9 items-center gap-1 rounded-xl border-2 border-slate-950 px-2 text-[11px] font-black shadow-[2px_2px_0_#020617] active:scale-95 sm:h-11 sm:px-3 sm:text-xs ${
+                  currentLocation === 'netti'
+                    ? 'bg-cyan-300 text-slate-950 ring-2 ring-white'
+                    : 'bg-gradient-to-b from-cyan-400 to-sky-500 text-slate-950'
+                }`}
+              >
+                <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">{tx('Netti', 'Browser')}</span>
+                {pendingDeliveries.length > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border border-slate-950 bg-amber-400 px-0.5 text-[9px] font-black text-slate-950">
+                    {pendingDeliveries.length}
+                  </span>
+                )}
+              </button>
+
+              {/* Settings Gear */}
               <button
                 type="button"
                 onClick={() => {
                   audioEngine.playUiClick('button');
                   setMobileMenuOpen(false);
-                  setLocation('map');
+                  setSettingsOpen(true);
                 }}
-                title="Palaa Lahden kartalle"
-                className="flex shrink-0 cursor-pointer items-center rounded-md border-2 border-slate-950 bg-amber-400 px-1.5 py-0.5 shadow-[1.5px_1.5px_0_#020617] -rotate-1 active:translate-y-0.5"
+                aria-label={tx('Asetukset', 'Settings')}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-slate-950 bg-slate-800 text-amber-300 shadow-[2px_2px_0_#020617] active:scale-95 sm:h-11 sm:w-11"
               >
-                <span className="font-comic text-sm leading-none tracking-wider text-slate-950">
-                  VARTTIMAILI
-                </span>
+                <Settings className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </button>
-              {prestigeLevel > 0 && (
-                <span
-                  title={`New Game+ Prestige ${prestigeLevel}`}
-                  className="shrink-0 rounded-md border-2 border-slate-950 bg-fuchsia-400 px-1.5 py-0.5 font-mono text-[10px] font-black text-slate-950 shadow-[1.5px_1.5px_0_#020617]"
+            </div>
+          </div>
+
+          {/* Row 2: Compact Telemetry, Date, Season & Direct To-Do Strip */}
+          <div className="flex items-center justify-between gap-1.5 overflow-x-auto border-t border-slate-800/80 bg-[#121826] px-2 py-1 text-[11px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-3.5 sm:py-1.5 sm:text-xs">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playUiClick('pin');
+                  setGarageTab('specs');
+                  setLocation('sopenkorpi');
+                }}
+                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/90 bg-slate-800/90 px-2 py-0.5 font-bold text-slate-100 active:scale-95"
+              >
+                <Car className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+                <span className="max-w-[115px] truncate sm:max-w-[160px]">
+                  {activeModel ? activeModel.name : tx('Ei autoa', 'No car')}
+                </span>
+                {activeSpecs && (
+                  <CarClassBadge carClass={activeSpecs.carClass} pi={activeSpecs.pi} size="xs" />
+                )}
+                {activeCar && (
+                  <span
+                    className={`font-mono text-[10px] font-black ${
+                      fuelPct < 20
+                        ? 'text-red-400'
+                        : activeModel?.engineType === 'electric'
+                          ? 'text-sky-300'
+                          : 'text-emerald-300'
+                    }`}
+                  >
+                    ⛽ {fuelPct}%
+                  </span>
+                )}
+              </button>
+
+              {brokenReason && (
+                <button
+                  type="button"
+                  onClick={() => setLocation('kujala')}
+                  className="shrink-0 rounded-lg bg-red-600 px-2 py-0.5 text-[10px] font-black text-white"
                 >
-                  ★P{prestigeLevel}
+                  {tx('RIKKI!', 'BROKEN!')}
+                </button>
+              )}
+
+              {drivingBanAlcohol && (
+                <span className="flex shrink-0 items-center gap-0.5 rounded-lg bg-red-600 px-2 py-0.5 text-[10px] font-black text-white">
+                  <Beer className="h-3 w-3" aria-hidden="true" />
+                  {tx('Ajo-esto', 'DUI Ban')}
                 </span>
               )}
-              <div className="shrink-0 rounded-md border-2 border-slate-950 bg-emerald-500 px-1.5 py-0.5 font-mono text-[11px] font-black text-slate-950 shadow-[1.5px_1.5px_0_#020617]">
-                {money.toLocaleString('fi-FI')} €
-              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {/* Date & Time-of-Day Pill */}
               <button
                 type="button"
                 onClick={() => setCalendarOpen(true)}
-                className="flex h-8 shrink-0 items-center gap-1 rounded-lg border-2 border-slate-950 px-2 font-mono text-[10px] font-black shadow-[1.5px_1.5px_0_#020617] active:scale-95"
+                className="flex shrink-0 items-center gap-1 rounded-lg border border-slate-950 px-2 py-0.5 font-mono text-[10px] font-black active:scale-95"
                 style={{ backgroundColor: todInfo.badgeBg, color: todInfo.badgeText }}
               >
                 <span>
@@ -145,183 +295,38 @@ export function TopStatusBar() {
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-red-600 ring-1 ring-white" />
                 )}
               </button>
-            </div>
 
-            <div className="flex shrink-0 items-center gap-1.5">
-              {(timeOfDay === 'night' || drivingBanAlcohol) && (
-                <button
-                  type="button"
-                  onClick={() => sleepNextDay()}
-                  aria-label={tx('Nuku aamuun', 'Sleep until morning')}
-                  className="flex h-8 animate-pulse items-center justify-center rounded-lg border-2 border-slate-950 bg-indigo-500 px-2 text-[10px] font-black text-white ring-1 ring-amber-300 active:scale-95"
-                >
-                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-
-              {/* Prominent Netti Browser pill button (mobile) */}
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setLocation(currentLocation === 'netti' ? 'map' : 'netti');
-                }}
-                aria-label={tx('Avaa verkkoselain (Netti)', 'Open Web Browser')}
-                className={`relative flex h-8 items-center gap-1 rounded-lg border-2 border-slate-950 px-2.5 text-[11px] font-black shadow-[1.5px_1.5px_0_#020617] active:scale-95 ${
-                  currentLocation === 'netti'
-                    ? 'bg-cyan-300 text-slate-950 ring-2 ring-white'
-                    : 'bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 ring-1 ring-cyan-300/70'
+                onClick={() => setCalendarOpen(true)}
+                className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 font-mono text-[10px] font-black active:scale-95 ${
+                  daysLeftInSeason <= 2
+                    ? 'bg-red-600 text-white'
+                    : daysLeftInSeason <= 5
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'bg-purple-600 text-white'
                 }`}
               >
-                <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{tx('Netti', 'Browser')}</span>
-                {pendingDeliveries.length > 0 && (
-                  <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border border-slate-950 bg-amber-400 px-0.5 text-[9px] font-black text-slate-950">
-                    {pendingDeliveries.length}
-                  </span>
-                )}
-              </button>
-
-              {/* Quick Settings Button (mobile) */}
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setSettingsOpen(true);
-                }}
-                aria-label={tx('Asetukset', 'Settings')}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-slate-950 bg-slate-800 text-amber-300 shadow-[1.5px_1.5px_0_#020617] active:scale-95"
-              >
-                <Settings className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              {/* Collapse-Down Toggle Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setFocusInfoOpen(false);
-                  setClassInfoOpen(false);
-                  setMobileMenuOpen((v) => !v);
-                }}
-                aria-label={
-                  mobileMenuOpen
-                    ? tx('Piilota lisävalikko', 'Hide quick menu')
-                    : tx('Avaa lisävalikko', 'Open quick menu')
-                }
-                className={`flex h-8 w-8 items-center justify-center rounded-lg border-2 border-slate-950 shadow-[1.5px_1.5px_0_#020617] active:scale-95 ${
-                  mobileMenuOpen
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-slate-800 text-slate-100'
-                }`}
-              >
-                {mobileMenuOpen ? (
-                  <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile Row 2 (~26px): Ultra-slim single-line status strip (no player name, no max limit!) */}
-          <div className="flex items-center gap-1 overflow-x-auto border-t border-slate-800/80 bg-[#141a28] px-2 py-0.5 text-[10px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <button
-              type="button"
-              onClick={() => {
-                audioEngine.playUiClick('pin');
-                setGarageTab('specs');
-                setLocation('sopenkorpi');
-              }}
-              className="flex shrink-0 items-center gap-1 rounded border border-slate-700 bg-slate-800/90 px-1.5 py-0.5 font-bold text-slate-100"
-            >
-              <Car className="h-3 w-3 shrink-0 text-amber-400" aria-hidden="true" />
-              <span className="max-w-[92px] truncate">
-                {activeModel ? activeModel.name : 'Ei autoa'}
-              </span>
-              {activeSpecs && (
-                <CarClassBadge carClass={activeSpecs.carClass} pi={activeSpecs.pi} size="xs" />
-              )}
-              {activeCar && (
-                <span
-                  className={`font-mono text-[10px] font-black ${
-                    fuelPct < 20
-                      ? 'text-red-400'
-                      : activeModel?.engineType === 'electric'
-                        ? 'text-sky-300'
-                        : 'text-emerald-300'
-                  }`}
-                >
-                  {fuelPct}%
+                <Trophy className="h-3 w-3" aria-hidden="true" />
+                <span>
+                  {daysLeftInSeason}{tx('pv', 'd')} ({raceInSeason}/{division.racesPerSeason})
                 </span>
-              )}
-            </button>
-
-            {brokenReason && (
-              <button
-                type="button"
-                onClick={() => setLocation('kujala')}
-                className="shrink-0 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-black text-white"
-              >
-                RIKKI!
               </button>
-            )}
 
-            <button
-              type="button"
-              onClick={() => {
-                setClassInfoOpen(false);
-                setMobileMenuOpen(false);
-                setFocusInfoOpen((v) => !v);
-              }}
-              className={`flex shrink-0 items-center gap-0.5 rounded border border-slate-700 px-1.5 py-0.5 font-mono text-[10px] font-black ${
-                fiilis >= 75
-                  ? 'bg-emerald-950 text-emerald-300'
-                  : fiilis >= 45
-                    ? 'bg-slate-800 text-amber-300'
-                    : 'bg-red-950 text-red-300'
-              }`}
-            >
-              <Zap className="h-2.5 w-2.5" aria-hidden="true" />
-              <span>{fiilis}%</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setCalendarOpen(true)}
-              className={`flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-black ${
-                daysLeftInSeason <= 2
-                  ? 'bg-red-600 text-white'
-                  : daysLeftInSeason <= 5
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-purple-600 text-white'
-              }`}
-            >
-              <Trophy className="h-2.5 w-2.5" aria-hidden="true" />
-              <span>
-                {daysLeftInSeason}{tx('pv', 'd')} ({raceInSeason}/{division.racesPerSeason})
-              </span>
-            </button>
-
-            {leaderboardOptIn && (
+              {/* Direct To-Do Button */}
               <button
                 type="button"
                 onClick={() => {
                   audioEngine.playUiClick('button');
-                  setLeaderboardOpen(true);
+                  openTodoList();
                 }}
-                className="flex shrink-0 items-center gap-0.5 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-slate-950"
+                aria-label={tx('Avaa To-Do -lista', 'Open To-Do List')}
+                className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-black text-emerald-300 active:scale-95"
               >
-                <Trophy className="h-2.5 w-2.5" aria-hidden="true" />
-                <span>Top 10</span>
+                <ListChecks className="h-3 w-3" aria-hidden="true" />
+                <span>To-Do ({unlockedAchievementsCount})</span>
               </button>
-            )}
-
-            {drivingBanAlcohol && (
-              <span className="flex shrink-0 items-center gap-0.5 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-black text-white">
-                <Beer className="h-2.5 w-2.5" aria-hidden="true" />
-                Esto
-              </span>
-            )}
+            </div>
           </div>
 
           {/* Collapse-Down Mobile Drawer (Profile, Division Limits, Top 10, Help, Audio, Reset) */}

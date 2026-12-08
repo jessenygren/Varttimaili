@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { ArrowLeft, Settings } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useI18n } from '../../i18n/translations';
 import { useGameStore } from '../../store/useGameStore';
 
@@ -19,7 +19,6 @@ export function LocationShell({
   children,
 }: LocationShellProps) {
   const setLocation = useGameStore((s) => s.setLocation);
-  const setSettingsOpen = useGameStore((s) => s.setSettingsOpen);
   const { t } = useI18n();
 
   return (
@@ -34,7 +33,7 @@ export function LocationShell({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f17] via-[#0b0f17]/40 to-transparent" />
 
-          {/* Top Floating Controls: Back to Map + Settings */}
+          {/* Top Floating Control: Back to Map */}
           <button
             type="button"
             onClick={() => setLocation('map')}
@@ -42,16 +41,6 @@ export function LocationShell({
           >
             <ArrowLeft className="h-4 w-4 stroke-[3]" aria-hidden="true" />
             <span>{t('backToMap')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            aria-label={t('settings')}
-            title={t('settings')}
-            className="comic-btn absolute right-3 top-3 flex h-[44px] w-[44px] items-center justify-center rounded-xl bg-slate-900/90 text-amber-300 hover:bg-slate-800 hover:text-white"
-          >
-            <Settings className="h-5 w-5" aria-hidden="true" />
           </button>
 
           {/* Bottom Title Plaque */}

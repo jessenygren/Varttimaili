@@ -1869,6 +1869,7 @@ export function E75HighwayCanvas() {
                       onClick={() => {
                         recordE75Run({
                           topSpeedKmh: summary.topSpeedKmh,
+                          distanceKm: summary.distanceKm,
                           fuelLeft: summary.fuelLeft,
                           nosRemainingPct: summary.nosRemainingPct,
                           refuelSpent: summary.refuelSpent,
@@ -1888,6 +1889,7 @@ export function E75HighwayCanvas() {
                       onClick={() => {
                         recordE75Run({
                           topSpeedKmh: summary.topSpeedKmh,
+                          distanceKm: summary.distanceKm,
                           fuelLeft: summary.fuelLeft,
                           nosRemainingPct: summary.nosRemainingPct,
                           refuelSpent: summary.refuelSpent,
@@ -1907,6 +1909,7 @@ export function E75HighwayCanvas() {
                     onClick={() => {
                       recordE75Run({
                         topSpeedKmh: summary.topSpeedKmh,
+                        distanceKm: summary.distanceKm,
                         fuelLeft: summary.fuelLeft,
                         nosRemainingPct: summary.nosRemainingPct,
                         refuelSpent: summary.refuelSpent,
@@ -2030,6 +2033,7 @@ export function E75HighwayCanvas() {
                 onClick={() =>
                   recordE75Run({
                     topSpeedKmh: summary.topSpeedKmh,
+                    distanceKm: summary.distanceKm,
                     fuelLeft: summary.fuelLeft,
                     nosRemainingPct: summary.nosRemainingPct,
                     refuelSpent: summary.refuelSpent,

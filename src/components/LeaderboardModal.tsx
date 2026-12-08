@@ -557,45 +557,71 @@ export function LeaderboardModal() {
               </div>
             )}
 
-            {/* Category Tabs */}
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            {/* Category Tabs (5 categories including Distance & Highest HP) */}
+            <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-5">
               <button
                 type="button"
                 onClick={() => setCategory('quarter_mile')}
-                className={`comic-btn flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-black ${
+                className={`comic-btn flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-black ${
                   category === 'quarter_mile'
                     ? 'bg-amber-400 text-slate-950'
                     : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                 }`}
               >
-                <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{tx('Nopein 1/4 maili', 'Fastest 1/4 Mile')}</span>
+                <Timer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{tx('1/4 maili', '1/4 Mile')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setCategory('top_speed')}
-                className={`comic-btn flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-black ${
+                className={`comic-btn flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-black ${
                   category === 'top_speed'
                     ? 'bg-sky-400 text-slate-950'
                     : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                 }`}
               >
-                <Gauge className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Gauge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{tx('Huippunopeus', 'Top Speed')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setCategory('most_wins')}
-                className={`comic-btn flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-black ${
+                className={`comic-btn flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-black ${
                   category === 'most_wins'
                     ? 'bg-emerald-400 text-slate-950'
                     : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                 }`}
               >
-                <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{tx('Eniten voittoja', 'Most Wins')}</span>
+                <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{tx('Voitot', 'Most Wins')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCategory('longest_distance')}
+                className={`comic-btn flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-black ${
+                  category === 'longest_distance'
+                    ? 'bg-purple-400 text-slate-950'
+                    : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                }`}
+              >
+                <span aria-hidden="true">🛣️</span>
+                <span className="truncate">{tx('Pisin matka', 'Distance')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCategory('highest_hp')}
+                className={`comic-btn col-span-2 flex min-h-[42px] items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-black sm:col-span-1 ${
+                  category === 'highest_hp'
+                    ? 'bg-rose-400 text-slate-950'
+                    : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                }`}
+              >
+                <span aria-hidden="true">⚡</span>
+                <span className="truncate">{tx('Tehokkain', 'Most HP')}</span>
               </button>
             </div>
 
@@ -635,10 +661,14 @@ export function LeaderboardModal() {
                     ? `${entry.bestEt?.toFixed(3)} s`
                     : category === 'top_speed'
                       ? `${entry.topSpeedKmh} km/h`
-                      : tx(
-                          `${entry.wins} voittoa`,
-                          `${entry.wins} ${entry.wins === 1 ? 'win' : 'wins'}`
-                        );
+                      : category === 'longest_distance'
+                        ? `${(entry.totalDistanceKm ?? 0).toFixed(1)} km`
+                        : category === 'highest_hp'
+                          ? `${entry.peakHp ?? 0} ${tx('hv', 'hp')}`
+                          : tx(
+                              `${entry.wins} voittoa`,
+                              `${entry.wins} ${entry.wins === 1 ? 'win' : 'wins'}`
+                            );
 
                 return (
                   <button

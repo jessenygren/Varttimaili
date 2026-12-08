@@ -78,6 +78,7 @@ interface StoredLeaderboardRecord {
     bestEt: number | null;
     bestTrapKmh: number | null;
     bestTopSpeedKmh: number | null;
+    totalDistanceKm?: number;
     wins: number;
     losses: number;
     racesRun: number;
@@ -290,6 +291,10 @@ function validateAndSanitizeSubmission(
         bestEt,
         bestTrapKmh,
         bestTopSpeedKmh,
+        totalDistanceKm:
+          typeof car.totalDistanceKm === 'number' && Number.isFinite(car.totalDistanceKm)
+            ? Math.max(0, Math.min(500000, Number(car.totalDistanceKm.toFixed(2))))
+            : 0,
         wins,
         losses,
         racesRun,

@@ -88,7 +88,7 @@ export default function App() {
   // Auto-dismiss toast messages
   useEffect(() => {
     if (!toastMessage) return;
-    const t = window.setTimeout(() => clearToast(), 3800);
+    const t = window.setTimeout(() => clearToast(), 6200);
     return () => window.clearTimeout(t);
   }, [toastMessage, clearToast]);
 
@@ -132,7 +132,7 @@ export default function App() {
       <DomTranslator />
       <TopStatusBar />
 
-      <main className="flex flex-1 flex-col pb-[88px]">
+      <main className="flex flex-1 flex-col pb-[86px] sm:pb-[98px]">
         {currentLocation === 'map' && <LahtiMapHub />}
         {currentLocation === 'vesivehmaa' && <VesivehmaaScreen />}
         {currentLocation === 'kukonkoivu' && <KukonkoivuScreen />}

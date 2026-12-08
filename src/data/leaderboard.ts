@@ -1,4 +1,6 @@
 import { getCarModel } from './cars';
+import { WEATHER_DATA } from './world';
+import { computeCarSpecs } from '../engine/carSpecs';
 import {
   AvatarArchetype,
   CarParts,
@@ -11,7 +13,12 @@ import {
   WindowTintId,
 } from '../types';
 
-export type LeaderboardCategory = 'quarter_mile' | 'top_speed' | 'most_wins';
+export type LeaderboardCategory =
+  | 'quarter_mile'
+  | 'top_speed'
+  | 'most_wins'
+  | 'longest_distance'
+  | 'highest_hp';
 
 export interface PublicLeaderboardEntry {
   id: string;
@@ -25,6 +32,8 @@ export interface PublicLeaderboardEntry {
   carName: string;
   bestEt: number | null;
   topSpeedKmh: number;
+  totalDistanceKm?: number;
+  peakHp?: number;
   wins: number;
   losses: number;
 }
@@ -502,6 +511,8 @@ function rawServerEntryToPublic(raw: {
     carName: model.name,
     bestEt: fullCar.bestEt,
     topSpeedKmh: topSpeed,
+    totalDistanceKm: Number((fullCar.totalDistanceKm ?? fullCar.racesRun * 0.402).toFixed(2)),
+    peakHp: computeCarSpecs(fullCar, WEATHER_DATA.sunny).hp,
     wins: fullCar.wins ?? 0,
     losses: fullCar.losses ?? 0,
   };
@@ -516,6 +527,7 @@ export function buildPlayerLeaderboardEntry(
 ): PublicLeaderboardEntry {
   const model = getCarModel(car.modelId);
   const topSpeed = Math.max(car.bestTrapKmh ?? 0, car.bestTopSpeedKmh ?? 0);
+  const peakHp = computeCarSpecs(car, WEATHER_DATA.sunny).hp;
   return {
     id: `local_player_${car.instanceId}`,
     isPlayer: true,
@@ -527,6 +539,8 @@ export function buildPlayerLeaderboardEntry(
     carName: model.name,
     bestEt: car.bestEt,
     topSpeedKmh: topSpeed,
+    totalDistanceKm: Number((car.totalDistanceKm ?? car.racesRun * 0.402).toFixed(2)),
+    peakHp,
     wins: car.wins ?? 0,
     losses: car.losses ?? 0,
   };
@@ -605,6 +619,7 @@ export async function submitCarToSharedLeaderboard(
       bestEt: car.bestEt,
       bestTrapKmh: car.bestTrapKmh,
       bestTopSpeedKmh: car.bestTopSpeedKmh ?? null,
+      totalDistanceKm: Number((car.totalDistanceKm ?? car.racesRun * 0.402).toFixed(2)),
       wins: car.wins ?? 0,
       losses: car.losses ?? 0,
       racesRun: car.racesRun,
@@ -669,7 +684,9 @@ export function buildLeaderboardTop10(
             c.bestEt !== null ||
             (c.bestTopSpeedKmh ?? 0) > 0 ||
             (c.bestTrapKmh ?? 0) > 0 ||
-            (c.wins ?? 0) > 0
+            (c.totalDistanceKm ?? 0) > 0 ||
+            (c.wins ?? 0) > 0 ||
+            category === 'highest_hp'
         )
         .map((c) =>
           buildPlayerLeaderboardEntry(
@@ -681,11 +698,17 @@ export function buildLeaderboardTop10(
         )
     : [];
 
-  const combined = [...othersFromServer, ...playerEntries];
+  const combined = [...othersFromServer, ...playerEntries].map((e) => ({
+    ...e,
+    totalDistanceKm: e.totalDistanceKm ?? Number((e.car.totalDistanceKm ?? e.car.racesRun * 0.402).toFixed(2)),
+    peakHp: e.peakHp ?? computeCarSpecs(e.car, WEATHER_DATA.sunny).hp,
+  }));
 
   const eligible = combined.filter((e) => {
     if (category === 'quarter_mile') return e.bestEt !== null && e.bestEt > 0;
     if (category === 'top_speed') return e.topSpeedKmh > 0;
+    if (category === 'longest_distance') return (e.totalDistanceKm ?? 0) > 0;
+    if (category === 'highest_hp') return (e.peakHp ?? 0) > 0;
     return e.wins > 0;
   });
 
@@ -695,6 +718,12 @@ export function buildLeaderboardTop10(
     }
     if (category === 'top_speed') {
       return b.topSpeedKmh - a.topSpeedKmh;
+    }
+    if (category === 'longest_distance') {
+      return (b.totalDistanceKm ?? 0) - (a.totalDistanceKm ?? 0);
+    }
+    if (category === 'highest_hp') {
+      return (b.peakHp ?? 0) - (a.peakHp ?? 0);
     }
     return b.wins - a.wins || (a.bestEt ?? 999) - (b.bestEt ?? 999);
   });

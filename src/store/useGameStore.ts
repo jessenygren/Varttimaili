@@ -280,6 +280,8 @@ interface GameState {
   currentLocation: LocationId;
   garageTab: 'parts' | 'specs' | 'tuning' | 'dyno' | 'real_estate';
   kujalaTab: 'parts' | 'machining' | 'swap' | 'repair';
+  grillikahvilaStartTab: 'cafe' | 'ruplapotti' | 'sokeripokeri' | 'newspaper';
+  liipolaFocusTodo: boolean;
   calendarOpen: boolean;
   guideOpen: boolean;
   hasSeenGuide: boolean;
@@ -347,6 +349,11 @@ interface GameState {
   setGarageTab: (tab: 'parts' | 'specs' | 'tuning' | 'dyno' | 'real_estate') => void;
   setKujalaTab: (tab: 'parts' | 'machining' | 'swap' | 'repair') => void;
   openKujalaRepair: () => void;
+  openGrillikahvilaActivity: (tab: 'cafe' | 'ruplapotti' | 'sokeripokeri' | 'newspaper') => void;
+  clearGrillikahvilaStartTab: () => void;
+  openTodoList: () => void;
+  clearLiipolaFocusTodo: () => void;
+  passTimePeriod: () => void;
   dismissKukonkoivuUnlockModal: () => void;
   setCalendarOpen: (open: boolean) => void;
   setGuideOpen: (open: boolean) => void;
@@ -439,6 +446,7 @@ interface GameState {
   cancelCourierJob: () => void;
   recordE75Run: (payload: {
     topSpeedKmh: number;
+    distanceKm?: number;
     fuelLeft: number;
     nosRemainingPct: number;
     refuelSpent: number;
@@ -941,6 +949,8 @@ function createInitialState() {
     currentLocation: 'map' as LocationId,
     garageTab: 'specs' as 'parts' | 'specs' | 'tuning' | 'dyno' | 'real_estate',
     kujalaTab: 'parts' as 'parts' | 'machining' | 'swap' | 'repair',
+    grillikahvilaStartTab: 'cafe' as 'cafe' | 'ruplapotti' | 'sokeripokeri' | 'newspaper',
+    liipolaFocusTodo: false,
     calendarOpen: false,
     guideOpen: true,
     hasSeenGuide: false,
@@ -1037,6 +1047,27 @@ export const useGameStore = create<GameState>()(
       setGarageTab: (tab) => set({ garageTab: tab }),
       setKujalaTab: (tab) => set({ kujalaTab: tab }),
       openKujalaRepair: () => set({ currentLocation: 'kujala', kujalaTab: 'repair', lastRaceResult: null }),
+      openGrillikahvilaActivity: (tab) =>
+        set({ currentLocation: 'grillikahvila', grillikahvilaStartTab: tab }),
+      clearGrillikahvilaStartTab: () => set({ grillikahvilaStartTab: 'cafe' }),
+      openTodoList: () => set({ currentLocation: 'liipola', liipolaFocusTodo: true }),
+      clearLiipolaFocusTodo: () => set({ liipolaFocusTodo: false }),
+      passTimePeriod: () => {
+        const s = get();
+        if (s.timeOfDay === 'night') {
+          s.sleepNextDay();
+          return;
+        }
+        const adv = advanceTimeSlot(s.day, s.timeOfDay, 1);
+        const isEn = s.language === 'en';
+        set({
+          day: adv.day,
+          timeOfDay: adv.timeOfDay,
+          toastMessage: isEn
+            ? '☕ Took a quick coffee break and kicked some tires (+1 period)!'
+            : '☕ Pidit pienen kahvitauon ja potkit renkaita — aika kului (+1 jakso)!',
+        });
+      },
       dismissKukonkoivuUnlockModal: () => set({ kukonkoivuUnlockModalOpen: false }),
       setCalendarOpen: (open) =>
         set((s) => {
@@ -2733,6 +2764,7 @@ export const useGameStore = create<GameState>()(
             bestEt: isNewRecord ? result.playerQuarterEt : c.bestEt,
             bestTrapKmh:
               result.playerTrapKmh > (c.bestTrapKmh ?? 0) ? result.playerTrapKmh : c.bestTrapKmh,
+            totalDistanceKm: Number(((c.totalDistanceKm ?? 0) + 0.402).toFixed(3)),
             racesRun: c.racesRun + 1,
             wins: (c.wins ?? 0) + (result.mode !== 'test' && result.playerWon ? 1 : 0),
             losses: (c.losses ?? 0) + (result.mode !== 'test' && !result.playerWon ? 1 : 0),
@@ -3027,6 +3059,7 @@ export const useGameStore = create<GameState>()(
 
       recordE75Run: ({
         topSpeedKmh,
+        distanceKm,
         fuelLeft,
         nosRemainingPct,
         refuelSpent,
@@ -3041,6 +3074,7 @@ export const useGameStore = create<GameState>()(
           const isNewBest = topSpeedKmh > prevBest;
           const deliveredCity = deliveredCourierCityId ? getCityById(deliveredCourierCityId) : undefined;
           const courierReward = deliveredCity ? deliveredCity.rewardEur : 0;
+          const drivenKm = Math.max(0, distanceKm ?? 0);
 
           const updatedCars = s.cars.map((c) =>
             c.instanceId === car.instanceId
@@ -3049,6 +3083,7 @@ export const useGameStore = create<GameState>()(
                   fuel: Math.max(0, Number(fuelLeft.toFixed(2))),
                   nosBottles: Math.max(0, Math.min(100, Math.round(nosRemainingPct))),
                   bestTopSpeedKmh: isNewBest ? topSpeedKmh : prevBest || null,
+                  totalDistanceKm: Number(((c.totalDistanceKm ?? 0) + drivenKm).toFixed(2)),
                 }
               : c
           );

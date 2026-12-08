@@ -910,6 +910,8 @@ export function getDailyNewspaper(
     nextEventDesc?: string;
     nextEventDaysUntil?: number;
     playerCars?: OwnedCar[];
+    playerNickname?: string;
+    leaderboardOptIn?: boolean;
     lang?: 'fi' | 'en';
   }
 ): DailyNewspaper {
@@ -924,14 +926,15 @@ export function getDailyNewspaper(
     ? GRILLIKAHVILA_GOSSIP_EN[(day * 3) % GRILLIKAHVILA_GOSSIP_EN.length]
     : GRILLIKAHVILA_GOSSIP[(day * 3) % GRILLIKAHVILA_GOSSIP.length];
 
-  // Live Leaderboard News injected into Päijät-Hämeen Sanomat!
+  // Live Leaderboard News injected into Päijät-Hämeen Sanomat (PUBLIC NICKNAME ONLY — NEVER real playerName!)
+  const publicNick = options?.playerNickname?.trim() || (isEn ? 'Mystery Driver' : 'Anonyymi Kuski');
   const lbOpts = {
     sharedEntries: [],
     playerCars: options?.playerCars ?? [],
-    playerNickname: playerName,
+    playerNickname: publicNick,
     playerAvatar: 'lippalakki_takapiiska' as const,
     playerAvatarBg: '#1e293b',
-    leaderboardOptIn: true,
+    leaderboardOptIn: Boolean(options?.leaderboardOptIn && options?.playerNickname?.trim()),
   };
   const topEt = buildLeaderboardTop10('quarter_mile', lbOpts)[0];
   const topSpeed = buildLeaderboardTop10('top_speed', lbOpts)[0];

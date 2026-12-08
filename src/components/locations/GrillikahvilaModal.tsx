@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Coffee,
@@ -35,18 +35,38 @@ function GrillikahvilaBody() {
   const day = useGameStore((s) => s.day);
   const weather = useGameStore((s) => s.weather);
   const playerName = useGameStore((s) => s.playerName);
+  const playerNickname = useGameStore((s) => s.playerNickname);
+  const leaderboardOptIn = useGameStore((s) => s.leaderboardOptIn);
+  const grillikahvilaStartTab = useGameStore((s) => s.grillikahvilaStartTab);
+  const clearGrillikahvilaStartTab = useGameStore((s) => s.clearGrillikahvilaStartTab);
   const cars = useGameStore((s) => s.cars);
   const language = useGameStore((s) => s.language);
   const divisionIndex = useGameStore((s) => s.divisionIndex);
   const streetRaceDay = useGameStore((s) => s.streetRaceDay);
 
-  const [activeTab, setActiveTab] = useState<'cafe' | 'ruplapotti' | 'sokeripokeri'>('cafe');
+  const [activeTab, setActiveTab] = useState<'cafe' | 'ruplapotti' | 'sokeripokeri'>(() =>
+    grillikahvilaStartTab === 'ruplapotti' || grillikahvilaStartTab === 'sokeripokeri'
+      ? grillikahvilaStartTab
+      : 'cafe'
+  );
   const [gossipIdx, setGossipIdx] = useState<number>(() =>
     Math.floor(Math.random() * GRILLIKAHVILA_GOSSIP.length)
   );
   const [showGossip, setShowGossip] = useState(false);
-  const [showNewspaper, setShowNewspaper] = useState(false);
+  const [showNewspaper, setShowNewspaper] = useState(() => grillikahvilaStartTab === 'newspaper');
   const [cafeNote, setCafeNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (grillikahvilaStartTab === 'ruplapotti' || grillikahvilaStartTab === 'sokeripokeri') {
+      setActiveTab(grillikahvilaStartTab);
+      setShowNewspaper(false);
+      clearGrillikahvilaStartTab();
+    } else if (grillikahvilaStartTab === 'newspaper') {
+      setActiveTab('cafe');
+      setShowNewspaper(true);
+      clearGrillikahvilaStartTab();
+    }
+  }, [grillikahvilaStartTab, clearGrillikahvilaStartTab]);
 
   const rawDivisionName = DIVISIONS[divisionIndex]?.name ?? '5. Divisioona';
   const divisionName = lang === 'en' ? (DATA_TRANSLATIONS_EN[rawDivisionName] ?? rawDivisionName) : rawDivisionName;
@@ -57,6 +77,8 @@ function GrillikahvilaBody() {
     nextEventDesc: nextEvent.event.description,
     nextEventDaysUntil: nextEvent.daysUntil,
     playerCars: cars,
+    playerNickname: playerNickname || undefined,
+    leaderboardOptIn,
     lang: language,
   });
   const gossipList = lang === 'en' ? GRILLIKAHVILA_GOSSIP_EN : GRILLIKAHVILA_GOSSIP;
