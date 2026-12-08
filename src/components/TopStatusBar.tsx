@@ -168,23 +168,24 @@ export function TopStatusBar() {
                 <Map className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
 
-              {/* Netti icon-only button */}
+              {/* Prominent Netti Browser pill button (mobile) */}
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setLocation(currentLocation === 'netti' ? 'map' : 'netti');
                 }}
-                aria-label="Avaa Netti"
-                className={`relative flex h-7 w-7 items-center justify-center rounded-md border-2 border-slate-950 shadow-[1.5px_1.5px_0_#020617] ${
+                aria-label="Avaa verkkoselain (Netti)"
+                className={`relative flex h-7 items-center gap-1 rounded-md border-2 border-slate-950 px-2 text-[10px] font-black shadow-[1.5px_1.5px_0_#020617] ${
                   currentLocation === 'netti'
-                    ? 'bg-sky-400 text-slate-950'
-                    : 'bg-blue-600 text-white'
+                    ? 'bg-cyan-300 text-slate-950 ring-2 ring-white'
+                    : 'bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 ring-1 ring-cyan-300/70'
                 }`}
               >
-                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Netti</span>
                 {pendingDeliveries.length > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-amber-400 px-0.5 text-[8px] font-black text-slate-950">
+                  <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full border border-slate-950 bg-amber-400 px-0.5 text-[9px] font-black text-slate-950">
                     {pendingDeliveries.length}
                   </span>
                 )}
@@ -816,21 +817,21 @@ export function TopStatusBar() {
               <span>{t('map')}</span>
             </button>
 
-            {/* Netti / Puhelin shortcut button */}
+            {/* Prominent Netti / Web Browser shortcut button */}
             <button
               type="button"
               onClick={() => setLocation(currentLocation === 'netti' ? 'map' : 'netti')}
-              className={`comic-btn flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-black ${
+              className={`comic-btn flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-black transition ${
                 currentLocation === 'netti'
-                  ? 'bg-sky-400 text-slate-950'
-                  : 'bg-blue-600 text-white hover:bg-blue-500'
+                  ? 'bg-cyan-300 text-slate-950 ring-2 ring-white'
+                  : 'bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 text-slate-950 ring-2 ring-cyan-300/60 hover:brightness-110'
               }`}
-              title="Naamakirja, roti.tori, verkkoauto.auto & verkkokaupat"
+              title="Avaa verkkoselain — Naamakirja, roti.tori, verkkoauto & ulkomaiset verkkokaupat"
             >
-              <Globe className="h-4 w-4" aria-hidden="true" />
-              <span>{t('netti')}</span>
+              <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Netti / Selain</span>
               {pendingDeliveries.length > 0 && (
-                <span className="rounded-full bg-amber-400 px-1.5 text-[10px] font-black text-slate-950">
+                <span className="rounded-full border border-slate-950 bg-amber-400 px-1.5 text-[10px] font-black text-slate-950">
                   {pendingDeliveries.length}
                 </span>
               )}

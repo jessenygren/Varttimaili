@@ -1,16 +1,24 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   BadgeEuro,
   Car,
+  Flame,
   Globe,
+  Home,
+  Lock,
   MapPin,
   Package,
+  RefreshCw,
+  Search,
   ShoppingBag,
   ShoppingCart,
+  Sparkles,
   Tag,
   Trash2,
   Truck,
+  X,
 } from 'lucide-react';
 import { getCarModel } from '../../data/cars';
 import { ALADDIN_BABA_ITEMS, FOREIGN_IMPORT_CARS, FOREIGN_WEBSHOP_ITEMS } from '../../data/internet';
@@ -28,14 +36,44 @@ import { estimateCarMarketValue, useGameStore } from '../../store/useGameStore';
 import { CarCountry, CarDecade, CarParts, EngineType } from '../../types';
 import { CarSideArt } from '../art/CarSideArt';
 
-type NettiSite = 'naamakirja' | 'roti' | 'webshops' | 'verkkoauto' | 'myy';
+type NettiSite = 'home' | 'naamakirja' | 'roti' | 'webshops' | 'verkkoauto' | 'myy';
+type ForeignShopId = 'jdm' | 'usa' | 'de' | 'aladdin';
+
+interface BrowserHistoryEntry {
+  site: NettiSite;
+  shop?: ForeignShopId;
+}
 
 const SITE_URLS: Record<NettiSite, string> = {
+  home: 'https://netti.lahti.fi/etusivu',
   naamakirja: 'https://naamakirja.fi/marketplace/lahti-autonosat',
   roti: 'https://www.roti.tori/paijat-hame/autotarvike',
-  webshops: 'https://jdm-parts.jp  |  peakdragusa.com  |  autobahntuning.de  |  aladdinbaba.auto',
+  webshops: 'https://jdm-parts.jp/export',
   verkkoauto: 'https://www.verkkoauto.auto/vaihtoautot',
   myy: 'https://www.verkkoauto.auto/omat-ilmoitukset',
+};
+
+const FOREIGN_SHOP_URLS: Record<ForeignShopId, string> = {
+  jdm: 'https://www.jdm-parts.jp/export-finland',
+  usa: 'https://www.peakdragusa.com/international-drag',
+  de: 'https://www.autobahntuning.de/motorsport-eu',
+  aladdin: 'https://www.aladdinbaba.auto/flash-deals?currency=EUR',
+};
+
+const FOREIGN_SHOP_TITLES: Record<ForeignShopId, string> = {
+  jdm: 'JDM-Parts.jp — Japani',
+  usa: 'PeakDragUSA.com — USA',
+  de: 'AutobahnTuning.de — Saksa',
+  aladdin: 'AladdinBaba.auto — Flash Deals',
+};
+
+const SITE_TAB_LABELS: Record<NettiSite, string> = {
+  home: 'LAHTI-NET // Etusivu',
+  verkkoauto: 'verkkoauto.auto — Vaihtoautot',
+  naamakirja: 'Naamakirja — Kirppis',
+  roti: 'roti.tori — Rompetori',
+  webshops: 'Ulkomaiset verkkokaupat',
+  myy: 'Myy omat — Ilmoitukset',
 };
 
 const WEBSHOP_HEADERS: Record<'jdm' | 'usa' | 'de', { title: string; subtitle: string; cta: string; carCta: string }> = {
@@ -104,10 +142,48 @@ export function NettiScreen() {
   const cancelPlayerListing = useGameStore((s) => s.cancelPlayerListing);
   const setLocation = useGameStore((s) => s.setLocation);
 
-  const [site, setSite] = useState<NettiSite>('verkkoauto');
-  const [webshopTab, setWebshopTab] = useState<'jdm' | 'usa' | 'de' | 'aladdin'>('jdm');
+  const [site, setSite] = useState<NettiSite>('home');
+  const [webshopTab, setWebshopTab] = useState<ForeignShopId>('jdm');
   const [webshopView, setWebshopView] = useState<'cars' | 'parts'>('cars');
   const [aladdinCat, setAladdinCat] = useState<'all' | keyof CarParts>('all');
+  const [history, setHistory] = useState<BrowserHistoryEntry[]>([{ site: 'home' }]);
+  const [historyIdx, setHistoryIdx] = useState(0);
+  const [reloading, setReloading] = useState(false);
+
+  const navigateTo = (nextSite: NettiSite, nextShop?: ForeignShopId) => {
+    setSite(nextSite);
+    if (nextShop) setWebshopTab(nextShop);
+    const nextEntry: BrowserHistoryEntry = { site: nextSite, shop: nextShop };
+    const sliced = history.slice(0, historyIdx + 1);
+    setHistory([...sliced, nextEntry]);
+    setHistoryIdx(sliced.length);
+  };
+
+  const goBack = () => {
+    if (historyIdx <= 0) return;
+    const target = history[historyIdx - 1];
+    setHistoryIdx(historyIdx - 1);
+    setSite(target.site);
+    if (target.shop) setWebshopTab(target.shop);
+  };
+
+  const goForward = () => {
+    if (historyIdx >= history.length - 1) return;
+    const target = history[historyIdx + 1];
+    setHistoryIdx(historyIdx + 1);
+    setSite(target.site);
+    if (target.shop) setWebshopTab(target.shop);
+  };
+
+  const triggerReload = () => {
+    setReloading(true);
+    window.setTimeout(() => setReloading(false), 320);
+  };
+
+  const activeUrl =
+    site === 'webshops' ? FOREIGN_SHOP_URLS[webshopTab] : SITE_URLS[site];
+  const activeTabTitle =
+    site === 'webshops' ? FOREIGN_SHOP_TITLES[webshopTab] : SITE_TAB_LABELS[site];
 
   // Verkkoauto.com filters
   const [vaCountry, setVaCountry] = useState<CarCountry | 'all'>('all');
@@ -157,108 +233,495 @@ export function NettiScreen() {
   }, [activeCar]);
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-3 px-3 py-3 safe-bottom">
-      {/* Retro-Modern In-Game Browser Chrome */}
-      <div className="comic-card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-950 bg-slate-900 px-3 py-2.5">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLocation('map')}
-              className="comic-btn flex min-h-[42px] items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-amber-300"
-            >
-              <ArrowLeft className="h-4 w-4 stroke-[3]" aria-hidden="true" />
-              <span>Kartalle</span>
-            </button>
-            <div className="flex items-center gap-1.5">
-              <Globe className="h-5 w-5 text-sky-400" aria-hidden="true" />
-              <span className="font-comic text-xl tracking-wider text-white sm:text-2xl">
-                LAHTI-NETTI 2000
-              </span>
+    <div className="animate-view-enter mx-auto flex w-full max-w-5xl flex-1 flex-col gap-3 px-2.5 py-3 safe-bottom sm:px-3">
+      {/* ================= CYBERPUNK / RETRO-MODERN OS WEB BROWSER WINDOW ================= */}
+      <div className="overflow-hidden rounded-2xl border-[3px] border-slate-950 bg-[#0d1322] shadow-[6px_6px_0_#020617]">
+        {/* 1. OS Window Title Bar + Active Browser Tab */}
+        <div className="flex items-center justify-between gap-2 border-b-2 border-slate-950 bg-[#070b14] px-3 py-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {/* Traffic-light OS window controls (red returns to map) */}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setLocation('map')}
+                title="Sulje selain ja palaa kartalle"
+                aria-label="Sulje selain"
+                className="h-3.5 w-3.5 rounded-full border border-slate-950 bg-red-500 transition hover:brightness-125"
+              />
+              <span className="h-3.5 w-3.5 rounded-full border border-slate-950 bg-amber-400" />
+              <span className="h-3.5 w-3.5 rounded-full border border-slate-950 bg-emerald-400" />
             </div>
+
+            {/* Active Browser Tab */}
+            <div className="flex min-w-0 items-center gap-2 rounded-t-xl border-x-2 border-t-2 border-cyan-500/40 bg-[#141d33] px-3 py-1 text-xs font-black text-cyan-200">
+              <Globe className="h-3.5 w-3.5 shrink-0 text-cyan-400" aria-hidden="true" />
+              <span className="max-w-[160px] truncate sm:max-w-[260px]">{activeTabTitle}</span>
+              {site !== 'home' && (
+                <button
+                  type="button"
+                  onClick={() => navigateTo('home')}
+                  title="Sulje välilehti (Etusivulle)"
+                  aria-label="Etusivulle"
+                  className="ml-1 rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {/* New Tab / Home shortcut */}
+            {site !== 'home' && (
+              <button
+                type="button"
+                onClick={() => navigateTo('home')}
+                title="Avaa selaimen aloitussivu"
+                className="hidden h-7 w-7 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-xs font-black text-slate-300 hover:bg-slate-800 hover:text-white sm:flex"
+              >
+                +
+              </button>
+            )}
           </div>
 
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border-2 border-slate-950 bg-slate-950 px-3 py-1.5 font-mono text-xs text-emerald-400 sm:max-w-md">
-            <span className="truncate">
-              {site === 'webshops' && webshopTab === 'aladdin'
-                ? 'https://www.aladdinbaba.auto/flash-deals?lang=en&currency=EUR'
-                : SITE_URLS[site]}
-            </span>
+          <button
+            type="button"
+            onClick={() => setLocation('map')}
+            className="comic-btn flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1 text-xs font-black text-slate-950 hover:bg-amber-300"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" />
+            <span>Kartalle</span>
+          </button>
+        </div>
+
+        {/* 2. Browser Navigation & HTTPS Address Bar */}
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 bg-[#141d33] px-2.5 py-2 sm:flex-nowrap">
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={goBack}
+              disabled={historyIdx <= 0}
+              title="Edellinen sivu"
+              aria-label="Edellinen sivu"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-200 transition hover:bg-slate-800 disabled:opacity-35"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={goForward}
+              disabled={historyIdx >= history.length - 1}
+              title="Seuraava sivu"
+              aria-label="Seuraava sivu"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-200 transition hover:bg-slate-800 disabled:opacity-35"
+            >
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={triggerReload}
+              title="Päivitä sivu"
+              aria-label="Päivitä sivu"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-200 transition hover:bg-slate-800"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${reloading ? 'animate-spin text-cyan-400' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('home')}
+              title="Selaimen aloitussivu"
+              aria-label="Selaimen aloitussivu"
+              className={`flex h-9 w-9 items-center justify-center rounded-lg border transition ${
+                site === 'home'
+                  ? 'border-cyan-400 bg-cyan-500/20 text-cyan-300'
+                  : 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
+              }`}
+            >
+              <Home className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* Authentic HTTPS URL Bar */}
+          <div className="flex min-h-[36px] min-w-0 flex-1 items-center gap-2 rounded-xl border-2 border-slate-950 bg-[#070b14] px-3 py-1.5 font-mono text-xs shadow-inner">
+            <Lock className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+            <span className="truncate text-cyan-300">{activeUrl}</span>
+          </div>
+
+          {/* Wallet readout in browser bar */}
+          <div className="hidden shrink-0 items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-950/60 px-2.5 py-1.5 font-mono text-xs font-black text-emerald-300 sm:flex">
+            <span>{money.toLocaleString('fi-FI')} €</span>
           </div>
         </div>
 
-        {/* 5 Website Bookmark Tabs */}
-        <div className="grid grid-cols-2 gap-2 bg-[#161c2b] p-2.5 sm:grid-cols-5">
+        {/* 3. Bookmarks Bar (1-click access to Start Page & every website) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto border-b-2 border-slate-950 bg-[#0f172a] px-2.5 py-1.5 text-[11px] font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
-            onClick={() => setSite('verkkoauto')}
-            className={`comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-black ${
+            onClick={() => navigateTo('home')}
+            className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 transition ${
+              site === 'home'
+                ? 'bg-cyan-400 font-black text-slate-950'
+                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white'
+            }`}
+          >
+            <Home className="h-3 w-3" aria-hidden="true" />
+            <span>Etusivu</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateTo('verkkoauto')}
+            className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 transition ${
               site === 'verkkoauto'
-                ? 'bg-orange-500 text-white'
-                : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                ? 'bg-orange-500 font-black text-white'
+                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white'
             }`}
           >
-            <Car className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">verkkoauto</span>
+            <Car className="h-3 w-3" aria-hidden="true" />
+            <span>verkkoauto</span>
           </button>
-
           <button
             type="button"
-            onClick={() => setSite('naamakirja')}
-            className={`comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-black ${
+            onClick={() => navigateTo('naamakirja')}
+            className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 transition ${
               site === 'naamakirja'
-                ? 'bg-blue-500 text-white'
-                : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                ? 'bg-blue-500 font-black text-white'
+                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white'
             }`}
           >
-            <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">Naamakirja</span>
+            <ShoppingBag className="h-3 w-3" aria-hidden="true" />
+            <span>Naamakirja</span>
           </button>
-
           <button
             type="button"
-            onClick={() => setSite('roti')}
-            className={`comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-black ${
+            onClick={() => navigateTo('roti')}
+            className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 transition ${
               site === 'roti'
-                ? 'bg-red-500 text-white'
-                : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+                ? 'bg-red-500 font-black text-white'
+                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white'
             }`}
           >
-            <Tag className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">roti.tori</span>
+            <Tag className="h-3 w-3" aria-hidden="true" />
+            <span>roti.tori</span>
           </button>
-
+          <span className="mx-0.5 text-slate-700">|</span>
+          {(
+            [
+              { id: 'jdm', label: '🇯🇵 JDM-Parts.jp' },
+              { id: 'usa', label: '🇺🇸 PeakDragUSA' },
+              { id: 'de', label: '🇩🇪 AutobahnTuning' },
+              { id: 'aladdin', label: '🪔 AladdinBaba' },
+            ] as const
+          ).map((shop) => (
+            <button
+              key={shop.id}
+              type="button"
+              onClick={() => navigateTo('webshops', shop.id)}
+              className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 transition ${
+                site === 'webshops' && webshopTab === shop.id
+                  ? shop.id === 'aladdin'
+                    ? 'bg-orange-500 font-black text-white'
+                    : 'bg-purple-500 font-black text-white'
+                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white'
+              }`}
+            >
+              <span>{shop.label}</span>
+            </button>
+          ))}
+          <span className="mx-0.5 text-slate-700">|</span>
           <button
             type="button"
-            onClick={() => setSite('webshops')}
-            className={`comic-btn flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-black ${
-              site === 'webshops'
-                ? 'bg-purple-500 text-white'
-                : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
-            }`}
-          >
-            <Truck className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              Ulkomailta {pendingDeliveries.length > 0 ? `(${pendingDeliveries.length})` : ''}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSite('myy')}
-            className={`comic-btn col-span-2 flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-xs font-black sm:col-span-1 ${
+            onClick={() => navigateTo('myy')}
+            className={`flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 transition ${
               site === 'myy'
-                ? 'bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-400 text-slate-950 ring-2 ring-white'
-                : 'bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-400 text-slate-950 hover:from-yellow-400 hover:to-amber-300'
+                ? 'bg-amber-400 font-black text-slate-950'
+                : 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30'
             }`}
           >
-            <BadgeEuro className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              Myy omat {playerListings.length > 0 ? `(${playerListings.length})` : ''}
-            </span>
+            <BadgeEuro className="h-3 w-3" aria-hidden="true" />
+            <span>Myy omat {playerListings.length > 0 ? `(${playerListings.length})` : ''}</span>
           </button>
         </div>
       </div>
+
+      {/* ================= BROWSER VIEWPORT CONTENT ================= */}
+      <div className={`flex flex-col gap-3 transition-opacity duration-150 ${reloading ? 'opacity-40' : 'opacity-100'}`}>
+
+      {/* 0. CYBERPUNK-STYLE BROWSER START PAGE (PORTAL / SPEED DIAL) */}
+      {site === 'home' && (
+        <div className="space-y-4">
+          {/* Neon Cyber-Portal Hero */}
+          <div className="relative overflow-hidden rounded-2xl border-[3px] border-slate-950 bg-gradient-to-br from-[#0b132b] via-[#111c3a] to-[#1a1033] p-5 shadow-[5px_5px_0_#020617]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/50 bg-cyan-500/15 px-3 py-0.5 font-mono text-[10px] font-black uppercase tracking-[0.2em] text-cyan-300">
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  <span>LAHTI-NET 2026 • ONLINE</span>
+                </div>
+                <h1 className="mt-2 font-comic text-3xl tracking-wider text-white sm:text-4xl">
+                  VERKKOSELAIN &amp; KAUPPAPAIKAT
+                </h1>
+                <p className="mt-1 text-xs font-semibold text-slate-300 sm:text-sm">
+                  Valitse sivusto alta — osta käytettyjä autoja, metsästä halpoja osia tai tilaa
+                  harvinaisuuksia suoraan ulkomailta Suomeen.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 rounded-xl border border-cyan-500/30 bg-slate-950/80 px-3.5 py-2 font-mono text-xs text-slate-300">
+                <Search className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+                <span>Päivä {day} • {pendingDeliveries.length} pakettia matkalla</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Incoming Deliveries Tracker directly on Start Page */}
+          {pendingDeliveries.length > 0 && (
+            <div className="comic-card border-emerald-500/40 bg-emerald-950/40 p-3.5">
+              <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-300">
+                <Truck className="h-4 w-4" aria-hidden="true" />
+                <span>Matkalla Suomeen — Tulli &amp; Rahti ({pendingDeliveries.length})</span>
+              </div>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {pendingDeliveries.map((pkg) => (
+                  <div
+                    key={pkg.id}
+                    className="comic-panel flex items-center justify-between gap-2 px-3 py-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <span className="mr-1.5 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-black text-amber-300">
+                        {pkg.kind === 'car' ? 'TUONTIAUTO' : 'OSA'}
+                      </span>
+                      <strong className="truncate text-white">{pkg.itemName}</strong>
+                      <div className="text-[10px] text-slate-400">{pkg.shopName}</div>
+                    </div>
+                    <span className="shrink-0 font-mono text-[11px] font-black text-emerald-300">
+                      {Math.max(1, pkg.arrivesOnDay - day)} pv
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Section 1: Kotimaan sivustot */}
+          <div>
+            <div className="mb-2 flex items-center gap-2 px-1 text-xs font-black uppercase tracking-widest text-cyan-300">
+              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Kotimaan kauppapaikat (Lahti &amp; Suomi)</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <button
+                type="button"
+                onClick={() => navigateTo('verkkoauto')}
+                className="comic-card group flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5 hover:border-orange-400"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-950 bg-gradient-to-br from-orange-400 to-red-600 text-white shadow-[3px_3px_0_#020617]">
+                      <Car className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <span className="rounded-full bg-orange-500/20 px-2 py-0.5 font-mono text-[10px] font-black text-orange-300">
+                      {verkkoautoListings.length} autoa
+                    </span>
+                  </div>
+                  <div className="mt-3 text-base font-black text-white group-hover:text-orange-300">
+                    verkkoauto.auto
+                  </div>
+                  <div className="font-mono text-[10px] text-slate-400">www.verkkoauto.auto</div>
+                  <p className="mt-1.5 text-xs text-slate-300">
+                    Yksityisten käytetyt autot, projektit ja edulliset löydöt ympäri Suomen.
+                  </p>
+                </div>
+                <div className="mt-3 text-xs font-black text-orange-400">Avaa sivusto →</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('naamakirja')}
+                className="comic-card group flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5 hover:border-blue-400"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-950 bg-gradient-to-br from-blue-400 to-indigo-600 text-white shadow-[3px_3px_0_#020617]">
+                      <ShoppingBag className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <span className="rounded-full bg-blue-500/20 px-2 py-0.5 font-mono text-[10px] font-black text-blue-300">
+                      {marketplaceListings.length} osaa
+                    </span>
+                  </div>
+                  <div className="mt-3 text-base font-black text-white group-hover:text-blue-300">
+                    Naamakirja Kirppis
+                  </div>
+                  <div className="font-mono text-[10px] text-slate-400">naamakirja.fi/marketplace</div>
+                  <p className="mt-1.5 text-xs text-slate-300">
+                    Lahden paikallinen autonosakirppis — käytetyt ahtimet, laatikot ja kumit.
+                  </p>
+                </div>
+                <div className="mt-3 text-xs font-black text-blue-400">Avaa sivusto →</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('roti')}
+                className="comic-card group flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5 hover:border-red-400"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-950 bg-gradient-to-br from-red-500 to-rose-700 text-white shadow-[3px_3px_0_#020617]">
+                      <Tag className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <span className="rounded-full bg-red-500/20 px-2 py-0.5 font-mono text-[10px] font-black text-red-300">
+                      {rotiListings.length} ilmoitusta
+                    </span>
+                  </div>
+                  <div className="mt-3 text-base font-black text-white group-hover:text-red-300">
+                    roti.tori
+                  </div>
+                  <div className="font-mono text-[10px] text-slate-400">www.roti.tori</div>
+                  <p className="mt-1.5 text-xs text-slate-300">
+                    Päijät-Hämeen rompetori — halpoja löytöjä ja välillä piilotettuja kisaosia!
+                  </p>
+                </div>
+                <div className="mt-3 text-xs font-black text-red-400">Avaa sivusto →</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('myy')}
+                className="comic-card group flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5 hover:border-amber-400"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-950 bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950 shadow-[3px_3px_0_#020617]">
+                      <BadgeEuro className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-black text-amber-300">
+                      {playerListings.length} aktiivista
+                    </span>
+                  </div>
+                  <div className="mt-3 text-base font-black text-white group-hover:text-amber-300">
+                    Myy omat
+                  </div>
+                  <div className="font-mono text-[10px] text-slate-400">verkkoauto.auto/omat</div>
+                  <p className="mt-1.5 text-xs text-slate-300">
+                    Laita omat autosi ja ylimääräiset viritysosat myyntiin parhaaseen hintaan.
+                  </p>
+                </div>
+                <div className="mt-3 text-xs font-black text-amber-400">Avaa sivusto →</div>
+              </button>
+            </div>
+          </div>
+
+          {/* Section 2: Ulkomailta (Dedicated, crystal-clear cards for each foreign site!) */}
+          <div>
+            <div className="mb-2 flex items-center gap-2 px-1 text-xs font-black uppercase tracking-widest text-fuchsia-300">
+              <Truck className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Ulkomaiset verkkokaupat &amp; Tuontiautot</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <button
+                type="button"
+                onClick={() => navigateTo('webshops', 'jdm')}
+                className="comic-card group flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5 hover:border-fuchsia-400"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-950 bg-gradient-to-br from-rose-500 to-purple-700 text-2xl shadow-[3px_3px_0_#020617]">
+                      🇯🇵
+                    </div>
+                    <span className="rounded-full bg-fuchsia-500/20 px-2 py-0.5 font-mono text-[10px] font-black text-fuchsia-300">
+                      5–10 pv
+                    </span>
+                  </div>
+                  <div className="mt-3 text-base font-black text-white group-hover:text-fuchsia-300">
+                    JDM-Parts.jp
+                  </div>
+                  <div className="font-mono text-[10px] text-slate-400">jdm-parts.jp</div>
+                  <p className="mt-1.5 text-xs text-slate-300">
+                    Harvinaiset japanilaiset tuontiautot (NISMO, 22B, Spirit R) &amp; JDM-osat.
+                  </p>
+                </div>
+                <div className="mt-3 text-xs font-black text-fuchsia-400">Siirry kauppaan →</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('webshops', 'usa')}
+                className="comic-card group flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5 hover:border-sky-400"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-950 bg-gradient-to-br from-blue-600 to-red-600 text-2xl shadow-[3px_3px_0_#020617]">
+                      🇺🇸
+                    </div>
+                    <span className="rounded-full bg-sky-500/20 px-2 py-0.5 font-mono text-[10px] font-black text-sky-300">
+                      5–9 pv
+                    </span>
+                  </div>
+                  <div className="mt-3 text-base font-black text-white group-hover:text-sky-300">
+                    PeakDragUSA.com
+                  </div>
+                  <div className="font-mono text-[10px] text-slate-400">peakdragusa.com</div>
+                  <p className="mt-1.5 text-xs text-slate-300">
+                    Amerikkalaiset kiihdytysosat, drag-sliksit &amp; keräilymuskelit suoraan Ohiosta.
+                  </p>
+                </div>
+                <div className="mt-3 text-xs font-black text-sky-400">Siirry kauppaan →</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('webshops', 'de')}
+                className="comic-card group flex flex-col justify-between p-4 text-left transition hover:-translate-y-0.5 hover:border-amber-400"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-950 bg-gradient-to-br from-amber-500 to-slate-800 text-2xl shadow-[3px_3px_0_#020617]">
+                      🇩🇪
+                    </div>
+                    <span className="rounded-full bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-black text-amber-300">
+                      3–5 pv
+                    </span>
+                  </div>
+                  <div className="mt-3 text-base font-black text-white group-hover:text-amber-300">
+                    AutobahnTuning.de
+                  </div>
+                  <div className="font-mono text-[10px] text-slate-400">autobahntuning.de</div>
+                  <p className="mt-1.5 text-xs text-slate-300">
+                    Saksalaiset kisavaihteistot, turbot &amp; Euro-erikoismallit pikarahdilla.
+                  </p>
+                </div>
+                <div className="mt-3 text-xs font-black text-amber-400">Siirry kauppaan →</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateTo('webshops', 'aladdin')}
+                className="comic-card group flex flex-col justify-between border-orange-500/40 p-4 text-left transition hover:-translate-y-0.5 hover:border-orange-400"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-950 bg-gradient-to-br from-orange-500 to-red-600 text-2xl shadow-[3px_3px_0_#020617]">
+                      🪔
+                    </div>
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-red-500/20 px-2 py-0.5 font-mono text-[10px] font-black text-orange-300">
+                      <Flame className="h-3 w-3" aria-hidden="true" />
+                      -80%
+                    </span>
+                  </div>
+                  <div className="mt-3 text-base font-black text-white group-hover:text-orange-300">
+                    AladdinBaba.auto
+                  </div>
+                  <div className="font-mono text-[10px] text-slate-400">aladdinbaba.auto</div>
+                  <p className="mt-1.5 text-xs text-slate-300">
+                    Epäilyttävän halvat kiinalaiset ”1000 hv” turbot ja osat — omalla vastuulla!
+                  </p>
+                </div>
+                <div className="mt-3 text-xs font-black text-orange-400">Avaa tarjoukset →</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Active Car Info Strip */}
       <div className="comic-panel flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-xs">
@@ -411,68 +874,68 @@ export function NettiScreen() {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(
               [
-                { id: 'jdm', label: '🇯🇵 JDM-Parts.jp (日本語)' },
-                { id: 'usa', label: '🇺🇸 PeakDragUSA (EN)' },
-                { id: 'de', label: '🇩🇪 AutobahnTuning (DE)' },
-                { id: 'aladdin', label: '🪔 AladdinBaba.auto (EN)' },
+                { id: 'jdm', label: '🇯🇵 JDM-Parts.jp', sub: 'Japani • 5–10 pv' },
+                { id: 'usa', label: '🇺🇸 PeakDragUSA', sub: 'USA • 5–9 pv' },
+                { id: 'de', label: '🇩🇪 AutobahnTuning', sub: 'Saksa • 3–5 pv' },
+                { id: 'aladdin', label: '🪔 AladdinBaba', sub: 'Halpaosat • -80%' },
               ] as const
             ).map((s) => (
               <button
                 key={s.id}
                 type="button"
-                onClick={() => setWebshopTab(s.id)}
-                className={`comic-btn min-h-[46px] rounded-xl px-2.5 py-2 text-xs font-black ${
+                onClick={() => navigateTo('webshops', s.id)}
+                className={`comic-btn flex min-h-[52px] flex-col items-center justify-center rounded-xl px-2.5 py-2 text-xs font-black ${
                   webshopTab === s.id
                     ? s.id === 'aladdin'
                       ? 'bg-gradient-to-r from-orange-500 via-red-500 to-orange-500 text-white ring-2 ring-yellow-300'
-                      : 'bg-purple-500 text-white'
+                      : 'bg-purple-500 text-white ring-2 ring-cyan-300'
                     : s.id === 'aladdin'
                       ? 'bg-orange-950/70 text-orange-200 hover:bg-orange-900/80'
                       : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
                 }`}
               >
-                {s.label}
+                <span>{s.label}</span>
+                <span className="text-[10px] font-bold opacity-80">{s.sub}</span>
               </button>
             ))}
           </div>
 
-          {/* Native-language Shop Header (JDM / USA / DE) */}
+          {/* Crystal-Clear Shop Header (JDM / USA / DE) with Finnish clarity + live counts */}
           {webshopTab !== 'aladdin' && (
-            <div className="comic-card bg-gradient-to-r from-purple-800 to-indigo-900 p-4 text-white">
-              <h1 className="text-lg font-black sm:text-xl">{WEBSHOP_HEADERS[webshopTab].title}</h1>
-              <p className="mt-1 text-xs font-semibold text-purple-100">
-                {WEBSHOP_HEADERS[webshopTab].subtitle}
-              </p>
-              <div className="mt-3 flex gap-2">
+            <div className="comic-card bg-gradient-to-r from-purple-900/90 via-indigo-900/90 to-slate-900 p-4 text-white">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h1 className="text-lg font-black sm:text-xl">{WEBSHOP_HEADERS[webshopTab].title}</h1>
+                  <p className="mt-1 text-xs font-semibold text-purple-100">
+                    {WEBSHOP_HEADERS[webshopTab].subtitle}
+                  </p>
+                </div>
+                <span className="rounded-lg border border-emerald-400/50 bg-emerald-950/70 px-2.5 py-1 font-mono text-[11px] font-black text-emerald-300">
+                  Tallipaikat: {cars.length + incomingCarCount} / {currentGarage.capacity}
+                </span>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setWebshopView('cars')}
-                  className={`comic-btn min-h-[40px] rounded-xl px-4 py-1.5 text-xs font-black ${
+                  className={`comic-btn min-h-[44px] rounded-xl px-4 py-1.5 text-xs font-black ${
                     webshopView === 'cars'
                       ? 'bg-amber-400 text-slate-950'
-                      : 'bg-slate-900/70 text-slate-200'
+                      : 'bg-slate-900/80 text-slate-200 hover:bg-slate-800'
                   }`}
                 >
-                  {webshopTab === 'jdm'
-                    ? '🚗 限定輸入車 (Erikoisautot)'
-                    : webshopTab === 'usa'
-                      ? '🚗 Exclusive Import Cars'
-                      : '🚗 Seltene Importfahrzeuge'}
+                  🚗 Tuontiautot ({activeShopCars.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setWebshopView('parts')}
-                  className={`comic-btn min-h-[40px] rounded-xl px-4 py-1.5 text-xs font-black ${
+                  className={`comic-btn min-h-[44px] rounded-xl px-4 py-1.5 text-xs font-black ${
                     webshopView === 'parts'
                       ? 'bg-amber-400 text-slate-950'
-                      : 'bg-slate-900/70 text-slate-200'
+                      : 'bg-slate-900/80 text-slate-200 hover:bg-slate-800'
                   }`}
                 >
-                  {webshopTab === 'jdm'
-                    ? '⚙️ チューニングパーツ (Osat)'
-                    : webshopTab === 'usa'
-                      ? '⚙️ Performance Parts'
-                      : '⚙️ Motorsportteile'}
+                  ⚙️ Viritysosat ({activeShopParts.length})
                 </button>
               </div>
             </div>
@@ -1193,6 +1656,7 @@ export function NettiScreen() {
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 }
