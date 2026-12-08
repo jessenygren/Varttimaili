@@ -479,7 +479,7 @@ export function LiipolaHomeScreen() {
                     alt={isUnlocked ? page.carTitle : `Lukittu kalenterikuva viikko ${page.week}`}
                     loading="lazy"
                     className={`h-full w-full object-cover ${
-                      isUnlocked ? 'anime-scene-img' : 'scale-105 opacity-30 grayscale blur-[1px]'
+                      isUnlocked ? '' : 'scale-105 opacity-30 grayscale blur-[1px]'
                     }`}
                   />
                   {!isUnlocked && (
@@ -645,7 +645,7 @@ export function LiipolaHomeScreen() {
               <img
                 src={selectedCalendarPage.image}
                 alt={selectedCalendarPage.carTitle}
-                className="anime-scene-img max-h-[62vh] w-full object-contain"
+                className="max-h-[62vh] w-full object-contain"
               />
             </div>
             <p className="mt-2.5 text-center text-xs italic text-amber-200">

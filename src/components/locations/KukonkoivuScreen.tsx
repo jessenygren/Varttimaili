@@ -61,7 +61,7 @@ export function KukonkoivuScreen() {
       title="Kukonkoivu"
       subtitle="Teollisuusalueen 32 kuskin pudotushaasteet • Ei yleisöä, vain raaka vauhti!"
       accentColor="#f59e0b"
-      sceneImage="/scenes/kukonkoivu.svg"
+      sceneImage="/scenes/vesivehmaa.jpg"
     >
       {/* Top Action Bar: Active Car + Pit-Stop Tuning Button */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/90 p-3">

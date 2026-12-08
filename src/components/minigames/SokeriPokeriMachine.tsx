@@ -120,39 +120,37 @@ function PokerCardContent({ card, compact = false }: { card: PokerCard; compact?
       {/* Center Artwork: Court Illustration (K/Q/J), Dragster Joker, Oversized Ace Suit, or Authentic Number Pips (2..10) */}
       {isCourt ? (
         <div
-          className={`relative my-0.5 w-full flex-1 overflow-hidden rounded-md border-2 border-slate-950 ${
-            red ? 'ring-1 ring-red-400' : 'ring-1 ring-sky-400'
+          className={`my-0.5 w-full flex-1 overflow-hidden rounded-md border ${
+            red ? 'border-red-300' : 'border-slate-300'
           }`}
         >
           {card.rank === 13 ? (
             <img
               src="/cards/card_king.jpg"
               alt="Kuningas — Avojenkki"
-              className="anime-scene-img h-full w-full object-cover object-center"
+              className="h-full w-full object-cover object-center"
             />
           ) : card.rank === 12 ? (
             <img
               src="/cards/card_queen.jpg"
               alt="Kuningatar — Avobemari"
-              className="anime-scene-img h-full w-full object-cover object-center"
+              className="h-full w-full object-cover object-center"
             />
           ) : (
             <img
               src="/cards/card_jack.jpg"
               alt="Jätkä — Mazda MX-5"
-              className="anime-scene-img h-full w-full object-cover object-center"
+              className="h-full w-full object-cover object-center"
             />
           )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-slate-950/30 via-transparent to-white/15" />
         </div>
       ) : card.isJoker ? (
-        <div className="relative my-0.5 w-full flex-1 overflow-hidden rounded-md border-2 border-slate-950 ring-1 ring-fuchsia-400">
+        <div className="my-0.5 w-full flex-1 overflow-hidden rounded-md border border-fuchsia-400">
           <img
             src="/cards/card_joker.jpg"
             alt="Jokeri — Top Fuel Dragster"
-            className="anime-scene-img h-full w-full object-cover object-center"
+            className="h-full w-full object-cover object-center"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-fuchsia-950/35 via-transparent to-cyan-300/20" />
         </div>
       ) : isAce ? (
         <div className="relative flex flex-1 items-center justify-center">

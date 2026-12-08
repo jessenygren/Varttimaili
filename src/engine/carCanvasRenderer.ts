@@ -523,7 +523,30 @@ export function drawTopDownCarModel(
 
   ctx.fillStyle = bodyGrad;
   ctx.beginPath();
-  if (isLongHoodSports) {
+  if (isPorsche) {
+    // True Porsche 911 pear/coke-bottle planform: narrow tapered nose, pinched waist, massive rear haunches!
+    ctx.moveTo(-w * 0.36, -h / 2 + 2);
+    ctx.quadraticCurveTo(0, -h / 2 - 2, w * 0.36, -h / 2 + 2);
+    ctx.quadraticCurveTo(w * 0.47, -h * 0.25, w * 0.43, 0);
+    ctx.quadraticCurveTo(w * 0.54, h * 0.25, w * 0.48, h / 2 - 3);
+    ctx.quadraticCurveTo(0, h / 2 + 1, -w * 0.48, h / 2 - 3);
+    ctx.quadraticCurveTo(-w * 0.54, h * 0.25, -w * 0.43, 0);
+    ctx.quadraticCurveTo(-w * 0.47, -h * 0.25, -w * 0.36, -h / 2 + 2);
+    ctx.closePath();
+  } else if (modelId === 'skyline_gtr_r34' || modelId === 'jdm_nismo_400r' || modelId === 'nissan_r34_gt500') {
+    // True R34 Coke-bottle planform: flared front fenders, pinched cabin, muscular squared rear haunches!
+    ctx.moveTo(-w * 0.44, -h / 2);
+    ctx.lineTo(w * 0.44, -h / 2);
+    ctx.lineTo(w * 0.52, -h * 0.24);
+    ctx.lineTo(w * 0.46, 0);
+    ctx.lineTo(w * 0.54, h * 0.32);
+    ctx.lineTo(w * 0.47, h / 2);
+    ctx.lineTo(-w * 0.47, h / 2);
+    ctx.lineTo(-w * 0.54, h * 0.32);
+    ctx.lineTo(-w * 0.46, 0);
+    ctx.lineTo(-w * 0.52, -h * 0.24);
+    ctx.closePath();
+  } else if (isLongHoodSports) {
     // Tapered aerodynamic nose + sculpted wider rear haunches for Corvette / Viper / Aston / Supra / Z!
     ctx.moveTo(-w * 0.43, -h / 2);
     ctx.lineTo(w * 0.43, -h / 2);
@@ -541,6 +564,97 @@ export function drawTopDownCarModel(
   ctx.strokeStyle = '#020617';
   ctx.lineWidth = 2.2;
   ctx.stroke();
+
+  // v0.7 Beta: Detail Putka Custom Vinyl Wraps / Liveries rendered crisply in Top-Down View!
+  const wrap = cosmetics?.liveryWrap ?? 'none';
+  if (wrap !== 'none') {
+    ctx.save();
+    if (wrap === 'racing_stripes') {
+      // Twin precision Le Mans white + gold pinstripe racing stripes nose-to-tail
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-6.5, -h / 2 + 1.5, 4.5, h - 3);
+      ctx.fillRect(2, -h / 2 + 1.5, 4.5, h - 3);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-7.8, -h / 2 + 1.5, 1.1, h - 3);
+      ctx.fillRect(6.7, -h / 2 + 1.5, 1.1, h - 3);
+    } else if (wrap === 'rally_stripe') {
+      // Iconic Tri-Color diagonal motorsport stripes across hood & roof
+      ctx.beginPath();
+      ctx.moveTo(-w / 2 + 2, -h / 2 + 12);
+      ctx.lineTo(w / 2 - 2, -h / 2 + 2);
+      ctx.lineTo(w / 2 - 2, -h / 2 + 8);
+      ctx.lineTo(-w / 2 + 2, -h / 2 + 18);
+      ctx.closePath();
+      ctx.fillStyle = '#38bdf8';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-w / 2 + 2, -h / 2 + 18);
+      ctx.lineTo(w / 2 - 2, -h / 2 + 8);
+      ctx.lineTo(w / 2 - 2, -h / 2 + 13);
+      ctx.lineTo(-w / 2 + 2, -h / 2 + 23);
+      ctx.closePath();
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-w / 2 + 2, -h / 2 + 23);
+      ctx.lineTo(w / 2 - 2, -h / 2 + 13);
+      ctx.lineTo(w / 2 - 2, -h / 2 + 17.5);
+      ctx.lineTo(-w / 2 + 2, -h / 2 + 27.5);
+      ctx.closePath();
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+    } else if (wrap === 'side_flames') {
+      // Multi-tone hot-rod hood flames licking back from nose
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.42, -h / 2 + 1);
+      ctx.lineTo(w * 0.42, -h / 2 + 1);
+      ctx.lineTo(w * 0.36, -h / 2 + 24);
+      ctx.lineTo(w * 0.16, -h / 2 + 15);
+      ctx.lineTo(0, -h / 2 + 27);
+      ctx.lineTo(-w * 0.16, -h / 2 + 15);
+      ctx.lineTo(-w * 0.36, -h / 2 + 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.32, -h / 2 + 2);
+      ctx.lineTo(w * 0.32, -h / 2 + 2);
+      ctx.lineTo(w * 0.24, -h / 2 + 16);
+      ctx.lineTo(0, -h / 2 + 19);
+      ctx.lineTo(-w * 0.24, -h / 2 + 16);
+      ctx.closePath();
+      ctx.fill();
+    } else if (wrap === 'two_tone_black') {
+      // Gloss-black motorsport roof & lower skirt accent with silver pinstripe
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(-w / 2 + 2, -h / 2 + 2, 3, h - 4);
+      ctx.fillRect(w / 2 - 5, -h / 2 + 2, 3, h - 4);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-w / 2 + 5, -h / 2 + 2, 1, h - 4);
+      ctx.fillRect(w / 2 - 6, -h / 2 + 2, 1, h - 4);
+    } else if (wrap === 'carbon_hood') {
+      // Realistic crosshatch woven carbon-fiber hood + metallic hood pins!
+      const hoodH = Math.min(23, h * 0.3);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-w / 2 + 3.5, -h / 2 + 2, w - 7, hoodH);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+      ctx.lineWidth = 0.8;
+      for (let cy = -h / 2 + 4; cy < -h / 2 + hoodH; cy += 3.5) {
+        ctx.beginPath();
+        ctx.moveTo(-w / 2 + 4, cy);
+        ctx.lineTo(w / 2 - 4, cy);
+        ctx.stroke();
+      }
+      // Chrome hood pins
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.arc(-w * 0.28, -h / 2 + 6, 1.3, 0, Math.PI * 2);
+      ctx.arc(w * 0.28, -h / 2 + 6, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
 
   // Subtle hood character creases on standard/muscle/JDM cars
   if (!isVan && !isBeetle) {
@@ -636,6 +750,48 @@ export function drawTopDownCarModel(
     ctx.roundRect(-w / 2 + 2, h / 2 - 14, w - 4, 11, 4);
     ctx.fill();
     ctx.stroke();
+  } else if (modelId.startsWith('subaru_') || modelId === 'jdm_22b_sti') {
+    // Subaru Impreza WRX STI: Iconic central TMIC hood scoop + rally wing
+    ctx.fillStyle = shadeHex(color, -24);
+    ctx.strokeStyle = '#020617';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-6.5, -h / 2 + 8, 13, 9, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-5, -h / 2 + 8, 10, 2.5);
+    // Stadium rally wing
+    ctx.fillStyle = color;
+    ctx.fillRect(-w / 2 - 1, h / 2 - 7.5, w + 2, 4.5);
+    ctx.strokeRect(-w / 2 - 1, h / 2 - 7.5, w + 2, 4.5);
+  } else if (modelId.startsWith('mitsubishi_evo')) {
+    // Mitsubishi Lancer Evo: Hot-air hood extractor vents + roof vortex generators + carbon wing!
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-5.5, -h / 2 + 9, 11, 6);
+    ctx.fillRect(-11, -h / 2 + 12, 3.5, 5);
+    ctx.fillRect(7.5, -h / 2 + 12, 3.5, 5);
+    // Roof vortex generators along rear glass top
+    for (let vx = -9; vx <= 9; vx += 4.5) {
+      ctx.fillRect(vx - 0.8, h * 0.08, 1.6, 3);
+    }
+    // Carbon rear wing
+    ctx.fillRect(-w / 2 - 1, h / 2 - 7, w + 2, 4.5);
+  } else if (modelId.startsWith('skyline_gtr_') || modelId === 'jdm_nismo_400r' || modelId === 'nissan_r34_gt500') {
+    // Nissan Skyline GT-R: Asymmetric hood NACA duct + tall rear wing + iconic 4 round taillights!
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.moveTo(3, -h / 2 + 9);
+    ctx.lineTo(8, -h / 2 + 9);
+    ctx.lineTo(9.5, -h / 2 + 16);
+    ctx.lineTo(1.5, -h / 2 + 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = '#020617';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-w / 2 - 1, h / 2 - 7.5, w + 2, 4.5);
+    ctx.strokeRect(-w / 2 - 1, h / 2 - 7.5, w + 2, 4.5);
   } else if (isJdmCoupe) {
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 1.2;
@@ -863,6 +1019,13 @@ export function drawTopDownCarModel(
   if (isEvFastback) {
     // Sleek full-width rear LED lightbar
     ctx.fillRect(-w / 2 + 4, h / 2 - 4, w - 8, 2.5);
+  } else if (modelId.startsWith('skyline_gtr_') || modelId === 'jdm_nismo_400r' || modelId === 'nissan_r34_gt500') {
+    // Iconic 4 round Skyline GT-R "afterburner" quad taillights!
+    for (const tx of [-w / 2 + 5.5, -w / 2 + 11, w / 2 - 11, w / 2 - 5.5]) {
+      ctx.beginPath();
+      ctx.arc(tx, h / 2 - 2.2, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
   } else {
     ctx.fillRect(-w / 2 + 3, h / 2 - 4, 7, 3);
     ctx.fillRect(w / 2 - 10, h / 2 - 4, 7, 3);

@@ -30,17 +30,9 @@ export function LocationShell({
           <img
             src={sceneImage}
             alt={title}
-            className="anime-scene-img h-full w-full object-cover object-center"
+            className="h-full w-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f17] via-[#0b0f17]/40 to-transparent" />
-          {/* Subtle anime cel diagonal light sheen */}
-          <div
-            className="pointer-events-none absolute inset-0 opacity-20"
-            style={{
-              background:
-                'linear-gradient(125deg, rgba(255,255,255,0.28) 0%, transparent 28%, transparent 72%, rgba(56,189,248,0.2) 100%)',
-            }}
-          />
 
           {/* Top Floating Controls: Back to Map + Settings */}
           <button

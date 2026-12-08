@@ -1133,11 +1133,13 @@ export function CarSideArt({
     }
 
     // =========================================================================
-    // 6. HONDA CIVIC / CRX / INTEGRA TYPE R — Low-hood 90s Honda wedge + Type R red badge & white rims
+    // 6. HONDA CIVIC EF / EG6 / CRX / INTEGRA TYPE R — Reference-Accurate Silhouettes
     // =========================================================================
     if (modelId.startsWith('honda_') && modelId !== 'honda_nsx_na1' && modelId !== 'jdm_nsx_r_na2') {
       const isSedan = modelId === 'honda_civic_eg_sedan';
       const isIntegra = modelId === 'honda_integra_dc2';
+      const isCrx = modelId === 'honda_crx_vtec';
+      const isEg6 = modelId === 'honda_civic_eg6';
       return (
         <g>
           {isIntegra && (
@@ -1145,33 +1147,58 @@ export function CarSideArt({
           )}
           <path
             d={
-              isSedan || isIntegra
-                ? 'M 20 65 L 22 44 L 54 41 L 78 24 L 136 24 L 160 43 L 200 49 L 198 65 Z'
-                : 'M 28 65 L 32 42 L 56 24 L 128 24 L 156 43 L 198 49 L 196 65 Z'
+              isCrx
+                ? // Honda CR-X ED/EF: Radical low-slung Kammback wedge with abrupt vertical chopped tail
+                  'M 25 65 L 26 42 L 58 26 L 118 25 L 154 43 L 200 49 L 198 65 Z'
+                : isEg6
+                  ? // Honda Civic EG6: Fluid bio-organic teardrop curve, low cowl, swept rounded C-pillar
+                    'M 27 65 C 26 50 32 39 58 25 C 86 22 114 23 130 26 L 158 43 L 199 49 C 201 54 200 61 196 65 Z'
+                  : isSedan || isIntegra
+                    ? 'M 20 65 L 22 44 L 54 41 L 78 24 L 136 24 L 160 43 L 200 49 L 198 65 Z'
+                    : // Honda Civic EF: Crisp 80s boxy Kammback with upright rear hatch & flat roof
+                      'M 28 65 L 30 41 L 46 24 L 126 24 L 156 43 L 198 49 L 196 65 Z'
             }
             fill={paintFill}
             stroke={outlineStroke}
             strokeWidth="2.6"
             strokeLinejoin="round"
           />
-          <StudioShine d="M 80 27 L 132 27 M 164 46 L 194 50" />
-          {isSedan || isIntegra ? (
+          <StudioShine d={isCrx ? 'M 62 28 L 116 28 M 162 46 L 195 50' : 'M 72 27 L 126 27 M 164 46 L 194 50'} />
+          {isCrx ? (
+            <>
+              {/* CR-X signature long wrap-around side glass + vertical lower Kammback tail glass + mid lip */}
+              <polygon points="58,29 116,28 148,43 44,43" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
+              <line x1="94" y1="28.5" x2="94" y2="43" stroke="#020617" strokeWidth="1.7" />
+              <rect x="24" y="40" width="12" height="3.2" rx="0.8" fill="#0f172a" stroke="#020617" strokeWidth="1.2" />
+              <rect x="25" y="43.5" width="7" height="6" fill={glassFill} stroke="#020617" strokeWidth="1.2" />
+              {/* CR-X lower grey/black aero cladding */}
+              <path d="M 25 57 L 197 57 L 196 65 L 25 65 Z" fill="#1e293b" opacity="0.85" />
+            </>
+          ) : isSedan || isIntegra ? (
             <>
               <polygon points="80,28 108,28 108,41 62,41" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
               <polygon points="112,28 134,28 152,42 112,42" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
             </>
+          ) : isEg6 ? (
+            <>
+              {/* EG6 panoramic curved glasshouse & split-tailgate horizontal seam */}
+              <path d="M 58 28 Q 84 26 98 27 L 98 42 L 42 42 Z" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
+              <polygon points="102,27 126,28 150,42 102,42" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
+              <line x1="28" y1="45" x2="40" y2="45" stroke="#020617" strokeWidth="1.4" />
+            </>
           ) : (
             <>
-              <polygon points="60,28 96,28 96,42 42,42" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
-              <polygon points="100,28 126,28 148,42 100,42" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
+              {/* EF boxy panoramic greenhouse */}
+              <polygon points="49,28 92,28 92,42 36,42" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
+              <polygon points="96,28 124,28 148,42 96,42" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
             </>
           )}
           {/* Type R red fender decal */}
           {isIntegra && <rect x="74" y="54" width="16" height="3" rx="0.8" fill="#dc2626" />}
-          <line x1="25" y1="53" x2="195" y2="54" stroke="#0f172a" strokeWidth="2.1" />
+          {!isCrx && <line x1="27" y1="53" x2="195" y2="54" stroke="#0f172a" strokeWidth="2.1" />}
           <DoorDetails doorX1={76} doorX2={136} handleX={94} handleY={46} mirrorX={144} mirrorY={41} paintFill={paintFill} />
           <rect x="190" y="50" width="8" height="4.5" fill="#fef08a" stroke="#020617" strokeWidth="1.4" />
-          <rect x="22" y="46" width="7" height="6" fill="#ef4444" stroke="#020617" strokeWidth="1.4" />
+          <rect x="24" y={isCrx ? 49 : 46} width="7" height="5.5" fill="#ef4444" stroke="#020617" strokeWidth="1.4" />
           <Wheel cx={56} cy={65} r={14} style="alloy" rimColor={isIntegra ? '#f8fafc' : undefined} />
           <Wheel cx={164} cy={65} r={14} style="alloy" rimColor={isIntegra ? '#f8fafc' : undefined} />
         </g>
@@ -1418,27 +1445,88 @@ export function CarSideArt({
     }
 
     // =========================================================================
-    // 12. RALLY SEDANS — Subaru Impreza STI / 22B (WRC gold swoosh!) & Mitsubishi Evo III / VI / IX (Rally stripe!)
+    // 12. RALLY SEDANS — Subaru GC8 vs GD Blobeye (TMIC Scoop + Stadium Wing) & Mitsubishi Evo III/VI/IX (Hood Extractors + Vortex Generators + Carbon Wing)
     // =========================================================================
     if (model.bodyStyle === 'rally_sedan') {
       const isSubaru = modelId.includes('subaru') || modelId.includes('22b');
+      const isGdBlob = modelId === 'subaru_sti_blobeye' || modelId === 'subaru_wrx_sti';
       const isEvo6 = modelId === 'mitsubishi_evo6';
+      const isEvo9 = modelId === 'mitsubishi_evo9' || modelId === 'mitsubishi_evo10';
       return (
         <g>
-          {/* Solid color-matched WRC tall rally wing */}
-          <path d="M 22 44 L 21 25 L 39 25 L 37 44 Z" fill={paintFill} stroke={outlineStroke} strokeWidth="2.2" />
-          <rect x="25" y="29" width="9" height="11" fill="#090d16" />
-          <rect x="17" y="22.5" width="26" height="4.8" rx="1.5" fill={paintFill} stroke={outlineStroke} strokeWidth="2" />
-          {/* Hood intercooler scoop */}
-          <path d="M 162 42 L 176 36 L 182 43 Z" fill={paintFill} stroke={outlineStroke} strokeWidth="1.9" />
+          {/* Rear Wing: GD Blobeye towering stadium plank vs GC8 WRC vs Evo carbon-blade wing */}
+          {isSubaru ? (
+            <>
+              <path
+                d={isGdBlob ? 'M 21 43 L 20 21 L 38 21 L 37 43 Z' : 'M 22 44 L 22 26 L 39 26 L 37 44 Z'}
+                fill={paintFill}
+                stroke={outlineStroke}
+                strokeWidth="2.2"
+              />
+              <rect x="25" y={isGdBlob ? 25 : 30} width="9" height={isGdBlob ? 14 : 10} fill="#090d16" />
+              <rect
+                x="16"
+                y={isGdBlob ? 19 : 24}
+                width="26"
+                height="4.6"
+                rx="1.5"
+                fill={paintFill}
+                stroke={outlineStroke}
+                strokeWidth="2"
+              />
+            </>
+          ) : (
+            <>
+              {/* Evo upright pedestals + black carbon wing blade */}
+              <path d="M 22 43 L 24 23 L 30 23 L 30 43 Z" fill={paintFill} stroke={outlineStroke} strokeWidth="2" />
+              <rect x="17" y="22" width="24" height="4.2" rx="1" fill="#0f172a" stroke="#020617" strokeWidth="1.8" />
+            </>
+          )}
+
+          {/* Hood Aerodynamics: Subaru Top-Mount Intercooler Scoop vs Evo Flush Hot-Air Extractor Vents! */}
+          {isSubaru ? (
+            <path
+              d={isGdBlob ? 'M 157 42 L 176 32.5 L 185 43.5 Z' : 'M 162 42 L 175 36.5 L 182 43 Z'}
+              fill={paintFill}
+              stroke={outlineStroke}
+              strokeWidth="1.9"
+            />
+          ) : (
+            /* Evo IX roof-edge vortex generators */
+            isEvo9 && (
+              <path
+                d="M 74 23 L 78 20.5 L 82 23 L 86 20.5 L 90 23"
+                fill="none"
+                stroke="#0f172a"
+                strokeWidth="2"
+              />
+            )
+          )}
+
+          {/* Body shell: GD taller arched roof vs GC8 classic 3-box vs Evo angular chiseled wedge */}
           <path
-            d="M 22 65 L 24 43 L 54 41 L 76 24 L 136 24 L 156 42 L 200 47 L 198 65 Z"
+            d={
+              isGdBlob
+                ? 'M 21 65 L 23 42 L 54 39 L 76 22 C 98 20 120 20 138 24 L 160 42 L 201 48 L 199 65 Z'
+                : !isSubaru
+                  ? 'M 20 65 L 22 41 L 56 39 L 78 23 L 136 23 L 158 42 L 202 48 L 200 65 Z'
+                  : 'M 22 65 L 24 43 L 54 41 L 76 24 L 136 24 L 156 42 L 200 47 L 198 65 Z'
+            }
             fill={paintFill}
             stroke={outlineStroke}
             strokeWidth="2.6"
             strokeLinejoin="round"
           />
           <StudioShine d="M 79 27 L 132 27 M 160 45 L 194 49" />
+
+          {/* Evo hood extractor vent louvers + wide factory fender arch flare */}
+          {!isSubaru && (
+            <>
+              <line x1="164" y1="44" x2="177" y2="45.5" stroke="#020617" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M 40 60 Q 56 46 72 60" fill="none" stroke="#020617" strokeWidth="1.4" opacity="0.55" />
+            </>
+          )}
+
           {/* Iconic Rally Liveries */}
           {isSubaru && (
             <path d="M 30 56 C 72 52 128 50 176 54" fill="none" stroke="#facc15" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
@@ -1452,7 +1540,8 @@ export function CarSideArt({
           <polygon points="78,28 106,28 106,41 62,41" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
           <polygon points="110,28 134,28 148,41 110,41" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
           <DoorDetails doorX1={74} doorX2={108} handleX={116} handleY={46} mirrorX={144} mirrorY={40} paintFill={paintFill} />
-          <rect x="190" y="55" width="9" height="6" fill="#cbd5e1" stroke="#020617" strokeWidth="1.4" />
+          {/* Large FMIC opening on Evo vs foglight cover on Subaru */}
+          <rect x="190" y="55" width={isSubaru ? 8 : 11} height="6" fill="#cbd5e1" stroke="#020617" strokeWidth="1.4" />
           <rect x="192" y="48" width="7" height="5" fill="#fef08a" stroke="#020617" strokeWidth="1.4" />
           <rect x="23" y="45" width="6" height="6" fill="#ef4444" stroke="#020617" strokeWidth="1.3" />
           <Wheel cx={56} cy={65} r={14.5} style="alloy" rimColor={isSubaru ? '#facc15' : '#f8fafc'} />
@@ -1645,24 +1734,29 @@ export function CarSideArt({
     }
 
     // =========================================================================
-    // 17. VANS (Toyota Hiace, Chevy Van G20 with 80s custom stripes, VW T3)
+    // 17. VANS (Toyota Hiace Flat-Face Cab-Over, VW T3 Rear-Engine with Side Intake Louvers, Chevy Van G20)
     // =========================================================================
     if (model.bodyStyle === 'van') {
       const isChevyVan = modelId === 'chevy_van_g20';
+      const isVwT3 = modelId === 'vw_transporter_t3';
       return (
         <g>
           <path
             d={
               isChevyVan
                 ? 'M 20 65 L 20 22 L 152 22 L 170 40 L 198 44 L 198 65 Z'
-                : 'M 22 65 L 22 20 L 166 20 L 194 38 L 196 65 Z'
+                : isVwT3
+                  ? // VW T3 Vanagon: Distinct semi-cab-over slanted nose + squared architectural body
+                    'M 20 65 L 20 21 L 166 21 L 185 37 L 196 43 L 196 65 Z'
+                  : // Toyota Hiace: Pure flat-face cab-over-engine vertical nose
+                    'M 22 65 L 22 20 L 176 20 L 194 37 L 196 65 Z'
             }
             fill={paintFill}
             stroke={outlineStroke}
             strokeWidth="2.6"
             strokeLinejoin="round"
           />
-          <StudioShine d="M 28 24 L 154 24" />
+          <StudioShine d="M 28 24 L 160 24" />
           {/* 80s Chevy Van retro sunset racing stripes! */}
           {isChevyVan && (
             <g>
@@ -1671,13 +1765,37 @@ export function CarSideArt({
               <line x1="22" y1="53" x2="194" y2="53" stroke="#dc2626" strokeWidth="2.5" />
             </g>
           )}
+          {/* VW T3 iconic wrap-around horizontal body swage line + rear-engine side cooling vents */}
+          {isVwT3 && (
+            <g>
+              <line x1="21" y1="44" x2="194" y2="44" stroke="#020617" strokeWidth="1.5" opacity="0.6" />
+              <rect x="23" y="27" width="7" height="14" rx="1" fill="#0f172a" stroke="#020617" strokeWidth="1.2" />
+              <line x1="24" y1="30" x2="29" y2="30" stroke="#475569" strokeWidth="1" />
+              <line x1="24" y1="34" x2="29" y2="34" stroke="#475569" strokeWidth="1" />
+              <line x1="24" y1="38" x2="29" y2="38" stroke="#475569" strokeWidth="1" />
+              {/* Sliding door runner track */}
+              <line x1="48" y1="47" x2="112" y2="47" stroke="#020617" strokeWidth="1.6" />
+            </g>
+          )}
+          {/* Toyota Hiace sliding door rail & lower black bumper */}
+          {!isChevyVan && !isVwT3 && (
+            <>
+              <line x1="44" y1="45" x2="122" y2="45" stroke="#020617" strokeWidth="1.8" />
+              <rect x="188" y="57" width="10" height="7" rx="1" fill="#1e293b" stroke="#020617" strokeWidth="1.3" />
+            </>
+          )}
           <rect x="34" y="26" width="46" height="15" rx="2" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
           <rect x="86" y="26" width="44" height="15" rx="2" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
-          <polygon points="136,26 160,26 180,40 136,40" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
+          <polygon
+            points={isChevyVan ? '136,26 156,26 172,40 136,40' : '136,26 164,26 184,40 136,40'}
+            fill={glassFill}
+            stroke="#020617"
+            strokeWidth="1.9"
+          />
           <rect x="190" y="46" width="7" height="7" fill="#fef08a" stroke="#020617" strokeWidth="1.4" />
           <rect x="20" y="46" width="5" height="10" fill="#ef4444" stroke="#020617" strokeWidth="1.4" />
           <Wheel cx={56} cy={65} r={14.5} style={isChevyVan ? 'muscle' : 'steel'} />
-          <Wheel cx={164} cy={65} r={14.5} style={isChevyVan ? 'muscle' : 'steel'} />
+          <Wheel cx={isChevyVan ? 164 : 172} cy={65} r={14.5} style={isChevyVan ? 'muscle' : 'steel'} />
         </g>
       );
     }
@@ -1925,25 +2043,45 @@ export function CarSideArt({
     }
 
     // =========================================================================
-    // 20A. NISSAN SKYLINE GT-R (R32, R33, R34, JGTC Racing, NISMO 400R)
+    // 20A. NISSAN SKYLINE GT-R (Distinct R32 Lean 80s vs R33 vs R34 Muscular Box-Haunch & Tall Wing)
     // =========================================================================
     if (modelId.startsWith('skyline_gtr_') || modelId === 'jdm_nismo_400r' || modelId === 'nissan_r34_gt500') {
+      const isR32 = modelId === 'skyline_gtr_r32';
+      const isR34 = modelId === 'skyline_gtr_r34' || modelId === 'nissan_r34_gt500';
       const is400R = modelId === 'jdm_nismo_400r' || modelId === 'nissan_r34_gt500';
       return (
         <g>
-          {/* Solid color-matched Skyline GT-R wing (zero floating gaps!) */}
-          <path d="M 20 44 L 22 31 L 40 31 L 38 44 Z" fill={paintFill} stroke={outlineStroke} strokeWidth="2.2" />
-          <rect x="25" y="34" width="10" height="8" fill="#090d16" />
-          <rect x="16" y="29" width="27" height="4.5" rx="1.5" fill={paintFill} stroke={outlineStroke} strokeWidth="1.9" />
-          {/* Iconic muscular Skyline 3-box coupe silhouette */}
+          {/* Rear Wing: R32 sleek low flush pedestal vs R34 tall aggressive dual-plane wing */}
+          {isR32 ? (
+            <path d="M 20 44 L 23 36 L 41 36 L 39 44 Z" fill={paintFill} stroke={outlineStroke} strokeWidth="2.1" />
+          ) : (
+            <>
+              <path d="M 19 43 L 21 28 L 39 28 L 37 43 Z" fill={paintFill} stroke={outlineStroke} strokeWidth="2.2" />
+              <rect x="24" y="31" width="10" height="9" fill="#090d16" />
+              <rect x="15" y="26.5" width="28" height="4.2" rx="1.2" fill={paintFill} stroke={outlineStroke} strokeWidth="1.9" />
+            </>
+          )}
+          {/* Body shell: R32 low airy beltline vs R34 high muscular beltline & chiseled jawline bumper */}
           <path
-            d="M 18 65 L 20 44 L 58 42 L 78 24 L 138 24 L 158 42 L 202 46 L 200 65 Z"
+            d={
+              isR32
+                ? 'M 19 65 L 21 44 L 58 43 L 77 24 L 136 24 L 156 43 L 200 47 L 199 65 Z'
+                : 'M 18 65 L 20 42 L 56 40 L 79 24 L 138 24 L 159 41 L 203 46 L 201 65 Z'
+            }
             fill={paintFill}
             stroke={outlineStroke}
             strokeWidth="2.6"
             strokeLinejoin="round"
           />
-          <StudioShine d="M 81 27 L 135 27 M 162 45 L 196 48" />
+          <StudioShine d="M 81 27 L 135 27 M 162 44 L 196 48" />
+          {/* R34 pronounced boxy fender haunch creases + hood NACA duct hint */}
+          {isR34 && (
+            <g stroke="#020617" strokeWidth="1.4" opacity="0.55" fill="none">
+              <path d="M 38 56 Q 56 45 73 56" />
+              <path d="M 149 56 Q 166 45 184 56" />
+              <line x1="168" y1="42.5" x2="180" y2="44" strokeWidth="2" />
+            </g>
+          )}
           {/* NISMO 400R iconic black/red side stripe */}
           {is400R && (
             <g>
@@ -1951,17 +2089,29 @@ export function CarSideArt({
               <line x1="22" y1="56" x2="196" y2="56" stroke="#dc2626" strokeWidth="1.8" />
             </g>
           )}
-          <polygon points="68,41 81,28 110,28 110,41" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
-          <polygon points="114,28 136,28 152,41 114,41" fill={glassFill} stroke="#020617" strokeWidth="1.9" />
+          {/* Greenhouse: R32 taller airy glass vs R34 shallower thick C-pillar */}
+          <polygon
+            points={isR32 ? '66,42 80,27 110,27 110,42' : '70,39.5 82,27.5 110,27.5 110,39.5'}
+            fill={glassFill}
+            stroke="#020617"
+            strokeWidth="1.9"
+          />
+          <polygon
+            points={isR32 ? '114,27 134,27 151,42 114,42' : '114,27.5 135,27.5 152,39.5 114,39.5'}
+            fill={glassFill}
+            stroke="#020617"
+            strokeWidth="1.9"
+          />
           {/* Red GT-R fender emblem + front intercooler */}
           <rect x="142" y="47" width="6" height="3.2" rx="0.6" fill="#dc2626" stroke="#f8fafc" strokeWidth="0.6" />
           <DoorDetails doorX1={78} doorX2={138} handleX={94} handleY={46} mirrorX={145} mirrorY={40} paintFill={paintFill} />
-          <rect x="190" y="56" width="10" height="6" fill="#cbd5e1" stroke="#020617" strokeWidth="1.4" />
-          <rect x="192" y="47" width="9" height="5" fill="#fef08a" stroke="#020617" strokeWidth="1.4" />
-          {/* Twin round Skyline taillights hint */}
-          <circle cx="22" cy="49" r="3" fill="#ef4444" stroke="#020617" strokeWidth="1.2" />
-          <Wheel cx={56} cy={65} r={15} style="alloy" rimColor={is400R ? '#facc15' : '#e2e8f0'} />
-          <Wheel cx={166} cy={65} r={15} style="alloy" rimColor={is400R ? '#facc15' : '#e2e8f0'} />
+          <rect x="190" y="56" width="11" height="6" fill="#cbd5e1" stroke="#020617" strokeWidth="1.4" />
+          <rect x="192" y="47" width="9" height={isR34 ? 4.2 : 5} fill="#fef08a" stroke="#020617" strokeWidth="1.4" />
+          {/* Iconic Skyline Round Taillights */}
+          <circle cx="22" cy="48.5" r="3" fill="#ef4444" stroke="#020617" strokeWidth="1.2" />
+          <circle cx="28" cy="48.5" r="2.2" fill="#ef4444" stroke="#020617" strokeWidth="1" />
+          <Wheel cx={56} cy={65} r={15} style="alloy" rimColor={is400R || isR34 ? '#facc15' : '#e2e8f0'} />
+          <Wheel cx={166} cy={65} r={15} style="alloy" rimColor={is400R || isR34 ? '#facc15' : '#e2e8f0'} />
         </g>
       );
     }
@@ -1978,13 +2128,14 @@ export function CarSideArt({
         modelId === 'nissan_200sx' ||
         modelId === 'porsche_944_turbo';
       const isFcTurbo = modelId === 'mazda_rx7_fc';
-      const isCurvyJdm = modelId === 'mazda_rx7_fd' || modelId === 'jdm_rx7_spirit_r' || modelId === 'nissan_350z' || modelId === 'nissan_370z';
+      const isZ32 = modelId === 'nissan_300zx_tt';
+      const isRx7Fd = modelId === 'mazda_rx7_fd' || modelId === 'jdm_rx7_spirit_r';
+      const isCurvyJdm = isRx7Fd || isZ32 || modelId === 'nissan_350z' || modelId === 'nissan_370z';
       const hasAttachedWing =
         modelId === 'toyota_celica_gt4' ||
         modelId === 'mitsubishi_3000gt' ||
         modelId === 'nissan_s15_specr' ||
-        modelId === 'mazda_rx7_fd' ||
-        modelId === 'jdm_rx7_spirit_r';
+        isRx7Fd;
 
       return (
         <g>
@@ -1999,12 +2150,14 @@ export function CarSideArt({
           {/* RX-7 FC Turbo II iconic hood scoop */}
           {isFcTurbo && <path d="M 158 43 L 172 39 L 176 44 Z" fill={paintFill} stroke={outlineStroke} strokeWidth="1.6" />}
 
-          {/* Body shell: sharp 80s wedge vs curvy 90s/00s sports coupe */}
+          {/* Body shell: Z32 low teardrop Kamm-tail vs RX-7 FD organic curves vs sharp 80s wedge */}
           <path
             d={
-              isCurvyJdm
-                ? 'M 20 65 C 18 52 25 44 50 42 L 80 27 C 102 23 130 24 148 33 L 166 43 C 186 45 204 50 204 63 L 200 65 Z'
-                : 'M 20 65 L 23 45 L 60 41 L 88 26 L 136 26 L 160 43 L 204 49 L 202 65 Z'
+              isZ32
+                ? 'M 21 65 L 22 45 L 54 41 C 74 29 94 24 128 26 L 156 42 L 204 51 L 202 65 Z'
+                : isCurvyJdm
+                  ? 'M 20 65 C 18 52 25 44 50 42 L 80 27 C 102 23 130 24 148 33 L 166 43 C 186 45 204 50 204 63 L 200 65 Z'
+                  : 'M 20 65 L 23 45 L 60 41 L 88 26 L 136 26 L 160 43 L 204 49 L 202 65 Z'
             }
             fill={paintFill}
             stroke={outlineStroke}
@@ -2012,6 +2165,19 @@ export function CarSideArt({
             strokeLinejoin="round"
           />
           <StudioShine d={isCurvyJdm ? 'M 86 28 L 134 29 M 168 46 L 196 51' : 'M 91 29 L 133 29 M 164 46 L 198 51'} />
+
+          {/* RX-7 FD signature side fender extractor vent behind front wheel */}
+          {isRx7Fd && (
+            <path d="M 140 53 L 147 51 L 145 58 L 139 58 Z" fill="#0f172a" stroke="#020617" strokeWidth="1.1" />
+          )}
+
+          {/* 300ZX Z32 signature smoked rear taillight bar & slanted flush headlights */}
+          {isZ32 && (
+            <>
+              <rect x="21" y="45" width="12" height="5.5" rx="1" fill="#0f172a" stroke="#020617" strokeWidth="1.2" />
+              <rect x="22" y="46.5" width="9" height="2.5" fill="#ef4444" />
+            </>
+          )}
 
           {/* 80s black rub-strip & pop-up headlamp lid seam on FB, FC, Supra MK3, S13, 944 */}
           {isPopUpWedge && (
@@ -2597,6 +2763,19 @@ export function CarSideArt({
           <stop offset="70%" stopColor="#020617" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#020617" stopOpacity="0" />
         </radialGradient>
+        {/* Woven Carbon-Fiber SVG Pattern for Detail Putka Carbon Hood */}
+        <pattern id={`${uid}-carbon`} width="4" height="4" patternUnits="userSpaceOnUse">
+          <rect width="4" height="4" fill="#0f172a" />
+          <rect x="0" y="0" width="2" height="2" fill="#1e293b" />
+          <rect x="2" y="2" width="2" height="2" fill="#334155" />
+        </pattern>
+        {/* Multi-Tone Hot-Rod Flame Gradient for Detail Putka Side Flames */}
+        <linearGradient id={`${uid}-flame`} x1="1" y1="0.5" x2="0" y2="0.5">
+          <stop offset="0%" stopColor="#fef08a" />
+          <stop offset="35%" stopColor="#f97316" />
+          <stop offset="85%" stopColor="#dc2626" />
+          <stop offset="100%" stopColor="#991b1b" />
+        </linearGradient>
       </defs>
       <ellipse cx="110" cy="79" rx="96" ry="7.5" fill={`url(#${uid}-shadow)`} />
       {renderCar()}
@@ -2647,84 +2826,103 @@ export function CarSideArt({
             {liveryWrap !== 'none' && (
               <g pointerEvents="none" mask={`url(#${uid}-wrap-mask)`}>
                 {liveryWrap === 'racing_stripes' && (
-                  <>
-                    <rect
-                      x={doorX1}
-                      y={doorMidY - 1.5}
-                      width={doorW}
-                      height="2.8"
-                      rx="1"
+                  <g>
+                    {/* Crisp twin motorsport side stripes with tapered speed-tail */}
+                    <polygon
+                      points={`${doorX1 - 12},${doorMidY - 2} ${doorX2 + 12},${doorMidY - 2} ${doorX2 + 8},${doorMidY + 1.2} ${doorX1 - 15},${doorMidY + 1.2}`}
                       fill="#ffffff"
-                      opacity="0.92"
-                    />
-                    <rect
-                      x={doorX1}
-                      y={doorMidY + 2.2}
-                      width={doorW}
-                      height="1.6"
-                      rx="0.5"
-                      fill="#facc15"
+                      stroke="#020617"
+                      strokeWidth="0.7"
                       opacity="0.95"
                     />
-                  </>
+                    <polygon
+                      points={`${doorX1 - 16},${doorMidY + 2.2} ${doorX2 + 10},${doorMidY + 2.2} ${doorX2 + 7},${doorMidY + 4.4} ${doorX1 - 18},${doorMidY + 4.4}`}
+                      fill="#facc15"
+                      stroke="#020617"
+                      strokeWidth="0.6"
+                      opacity="0.96"
+                    />
+                  </g>
                 )}
                 {liveryWrap === 'side_flames' && (
-                  <path
-                    d={`M ${doorX2} ${doorMidY - 0.5} C ${doorX2 - 12} ${doorMidY - 5} ${doorX2 - 22} ${doorMidY - 2} ${doorX2 - 32} ${doorMidY + 1} C ${doorX2 - 24} ${doorMidY - 3} ${doorX2 - 34} ${doorMidY - 6} ${doorX1 + 14} ${doorMidY - 1} C ${doorX1 + 22} ${doorMidY + 0.5} ${doorX1 + 16} ${doorMidY + 4} ${doorX1 + 2} ${doorMidY + 5} C ${doorX1 + 18} ${doorMidY + 7} ${doorX2 - 22} ${doorMidY + 7} ${doorX2 - 8} ${doorMidY + 5} C ${doorX2 - 3} ${doorMidY + 5.5} ${doorX2} ${doorMidY + 3.5} ${doorX2} ${doorMidY - 0.5} Z`}
-                    fill="#f97316"
-                    stroke="#fef08a"
-                    strokeWidth="1.1"
-                    opacity="0.94"
-                  />
+                  <g>
+                    {/* Multi-layered hot-rod flames licking back from front wheel arch */}
+                    <path
+                      d={`M ${doorX2 + 8} ${doorMidY - 2} C ${doorX2 - 8} ${doorMidY - 7} ${doorX2 - 22} ${doorMidY - 3} ${doorX2 - 34} ${doorMidY + 0.5} C ${doorX2 - 24} ${doorMidY - 4} ${doorX2 - 36} ${doorMidY - 8} ${doorX1 + 8} ${doorMidY - 1.5} C ${doorX1 + 20} ${doorMidY + 0.5} ${doorX1 + 14} ${doorMidY + 4.5} ${doorX1 - 6} ${doorMidY + 6} C ${doorX1 + 16} ${doorMidY + 8.5} ${doorX2 - 18} ${doorMidY + 8.5} ${doorX2 - 4} ${doorMidY + 6} C ${doorX2 + 2} ${doorMidY + 6.5} ${doorX2 + 8} ${doorMidY + 3.5} ${doorX2 + 8} ${doorMidY - 2} Z`}
+                      fill={`url(#${uid}-flame)`}
+                      stroke="#7f1d1d"
+                      strokeWidth="1"
+                      opacity="0.96"
+                    />
+                    <path
+                      d={`M ${doorX2 + 5} ${doorMidY} C ${doorX2 - 6} ${doorMidY - 3.5} ${doorX2 - 18} ${doorMidY - 0.5} ${doorX2 - 26} ${doorMidY + 1.5} C ${doorX2 - 14} ${doorMidY + 2} ${doorX2 - 20} ${doorMidY + 4.5} ${doorX1 + 22} ${doorMidY + 4.5} C ${doorX1 + 32} ${doorMidY + 5.5} ${doorX2 - 6} ${doorMidY + 5.5} ${doorX2 + 5} ${doorMidY} Z`}
+                      fill="#fef08a"
+                      opacity="0.88"
+                    />
+                  </g>
                 )}
                 {liveryWrap === 'rally_stripe' && (
-                  <>
+                  <g stroke="#020617" strokeWidth="0.6">
+                    {/* M-Sport / Martini-inspired sweeping diagonal tri-color livery */}
                     <polygon
-                      points={`${doorX1 + 10},${doorMidY + 8} ${doorX1 + 21},${doorMidY - 6} ${doorX1 + 29},${doorMidY - 6} ${doorX1 + 18},${doorMidY + 8}`}
+                      points={`${doorX1 + 6},${doorMidY + 9} ${doorX1 + 22},${doorMidY - 7} ${doorX1 + 31},${doorMidY - 7} ${doorX1 + 15},${doorMidY + 9}`}
                       fill="#38bdf8"
-                      opacity="0.92"
+                      opacity="0.94"
                     />
                     <polygon
-                      points={`${doorX1 + 21},${doorMidY + 8} ${doorX1 + 32},${doorMidY - 6} ${doorX1 + 39},${doorMidY - 6} ${doorX1 + 28},${doorMidY + 8}`}
+                      points={`${doorX1 + 17},${doorMidY + 9} ${doorX1 + 33},${doorMidY - 7} ${doorX1 + 41},${doorMidY - 7} ${doorX1 + 25},${doorMidY + 9}`}
                       fill="#1d4ed8"
-                      opacity="0.92"
+                      opacity="0.94"
                     />
                     <polygon
-                      points={`${doorX1 + 31},${doorMidY + 8} ${doorX1 + 42},${doorMidY - 6} ${doorX1 + 49},${doorMidY - 6} ${doorX1 + 38},${doorMidY + 8}`}
+                      points={`${doorX1 + 27},${doorMidY + 9} ${doorX1 + 43},${doorMidY - 7} ${doorX1 + 51},${doorMidY - 7} ${doorX1 + 35},${doorMidY + 9}`}
                       fill="#ef4444"
-                      opacity="0.92"
+                      opacity="0.94"
                     />
-                  </>
+                  </g>
                 )}
                 {liveryWrap === 'two_tone_black' && (
-                  <rect
-                    x={doorX1}
-                    y={doorMidY + 3.5}
-                    width={doorW}
-                    height="6"
-                    rx="1.2"
-                    fill="#090d16"
-                    opacity="0.92"
-                  />
+                  <g>
+                    {/* Authentic JDM Panda / Euro Two-Tone lower body cladding + silver beltline pinstripe */}
+                    <rect
+                      x={doorX1 - 24}
+                      y={doorMidY + 3.2}
+                      width={doorW + 48}
+                      height="8"
+                      rx="1"
+                      fill="#090d16"
+                      opacity="0.94"
+                    />
+                    <line
+                      x1={doorX1 - 24}
+                      y1={doorMidY + 2.8}
+                      x2={doorX2 + 24}
+                      y2={doorMidY + 2.8}
+                      stroke="#e2e8f0"
+                      strokeWidth="1.2"
+                      opacity="0.9"
+                    />
+                  </g>
                 )}
                 {liveryWrap === 'carbon_hood' && (
                   <g>
+                    {/* True Woven Carbon-Fiber Hood + Clearcoat Gloss + Hood Pin */}
                     <path
-                      d={`M ${hoodX1} ${hoodY - 1.5} L ${hoodX2} ${hoodY + 0.5} L ${hoodX2} ${hoodY + 4.2} L ${hoodX1} ${hoodY + 2.5} Z`}
-                      fill="#111827"
+                      d={`M ${hoodX1} ${hoodY - 1.5} L ${hoodX2} ${hoodY + 0.8} L ${hoodX2} ${hoodY + 4.8} L ${hoodX1} ${hoodY + 2.8} Z`}
+                      fill={`url(#${uid}-carbon)`}
                       stroke="#020617"
-                      strokeWidth="0.9"
-                      opacity="0.96"
+                      strokeWidth="1"
                     />
                     <line
                       x1={hoodX1 + 3}
-                      y1={hoodY + 0.6}
-                      x2={hoodX2 - 3}
-                      y2={hoodY + 2.2}
-                      stroke="#334155"
-                      strokeWidth="0.8"
-                      strokeDasharray="2 2"
+                      y1={hoodY}
+                      x2={hoodX2 - 4}
+                      y2={hoodY + 1.8}
+                      stroke="#ffffff"
+                      strokeWidth="0.9"
+                      opacity="0.35"
                     />
+                    <circle cx={hoodX2 - 6} cy={hoodY + 2.2} r="1.1" fill="#e2e8f0" stroke="#020617" strokeWidth="0.5" />
                   </g>
                 )}
               </g>
